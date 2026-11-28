@@ -1,0 +1,30 @@
+287864
+# 部署供电心跳 power_report.sh 第二步:落地+boot加自启+启动(仅当第一步md5校验OK后执行)
+# 校验临时脚本
+MD=$(md5sum /tmp/power_report.sh 2>/dev/null | cut -d' ' -f1)
+[ "$MD" = "28daa5f7da29300c9cd53535108255c1" ] || { echo "第一步脚本md5不符($MD),中止"; exit 1; }
+bash -n /tmp/power_report.sh 2>&1 | grep -q . && { echo "语法FAIL,中止"; exit 1; }
+# 备份并落地
+cp /root/power_report.sh /root/power_report.sh.bak_pre_1128 2>/dev/null
+cp /tmp/power_report.sh /root/power_report.sh && chmod +x /root/power_report.sh
+echo "落地md5=$(md5sum /root/power_report.sh | cut -d' ' -f1)"
+# boot加自启行(proot块内,autoheal行后),锚点唯一校验
+BOOT=/data/data/com.termux/files/home/.termux/boot/asar_boot.sh
+LINE='pgrep -f "[p]ower_report.sh" >/dev/null || setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null &'
+CNT=$(grep -c 'power_report' "$BOOT" 2>/dev/null || echo 0)
+if [ "$CNT" = "0" ]; then
+  cp "$BOOT" "$BOOT.bak_power_1128"
+  awk -v line="$LINE" '{print} /azar_autoheal.sh/ && !done {print line; done=1}' "$BOOT" > /tmp/boot_pw.new
+  bash -n /tmp/boot_pw.new 2>&1 | grep -q . && { echo "boot语法FAIL,回滚"; cp "$BOOT.bak_power_1128" "$BOOT"; } || { cp /tmp/boot_pw.new "$BOOT"; echo "boot插行OK"; }
+else
+  echo "boot已有power_report行,跳过"
+fi
+echo "boot新md5=$(md5sum "$BOOT" | cut -d' ' -f1)"
+# 立即启动(不等重启)
+pgrep -f "[p]ower_report.sh" >/dev/null && echo "已在跑,不重复启动" || { setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null & echo "已启动 pid=$!"; }
+sleep 8
+echo "=== 启动验证 ==="
+echo "进程=$(pgrep -f '[p]ower_report.sh' | tr '\n' ' ')"
+echo "本地last=$(cat /root/power.txt.local 2>/dev/null)"
+echo "日志尾=$(tail -3 /root/power_report.log 2>/dev/null | tr '\n' '|')"
+echo "=== DEPLOY_POWER_DONE ==="
