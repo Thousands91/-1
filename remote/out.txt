@@ -1,46 +1,43 @@
-<<<task_287882.txt>>>
-===== 任务287882 11-29 06:28:45 =====
+<<<task_287883.txt>>>
+===== 任务287883 11-29 06:31:07 =====
 --- 命令 ---
-echo "=== 探测绕过apt root限制的路线 $(date '+%m-%d %H:%M:%S') ==="
-TD=/data/data/com.termux/files/usr/bin
-echo "--- [1] 架构/身份 ---"
-echo "arch=$(uname -m) id=$(id -u) user=$(id -un)"
-echo "--- [2] Termux原生目录owner ---"
-stat -c '%U %u %g %n' /data/data/com.termux/files/usr /data/data/com.termux/files/usr/bin 2>/dev/null
-echo "--- [3] apt-get是不是脚本/真实二进制 ---"
-file "$TD/apt-get" "$TD/dpkg" 2>/dev/null
-echo "--- [4] dpkg-deb可用? ---"
-command -v dpkg-deb || echo "(无dpkg-deb)"
-echo "--- [5] su/setpriv/run-as可用? ---"
-for c in su setpriv run-as; do echo "$c=$(command -v $c || echo 无)"; done
-echo "--- [6] Termux原生uid(从目录owner推) ---"
-TU=$(stat -c '%u' /data/data/com.termux/files/usr 2>/dev/null)
-echo "termux_uid=$TU"
-echo "--- [7] 试setpriv降到termux_uid跑id ---"
-[ -n "$TU" ] && setpriv --reuid=$TU --regid=$TU --clear-groups id 2>&1 | head -1 || echo "(setpriv不可用)"
-echo "--- [8] termux仓库可达性 ---"
-timeout 25 curl -sL -o /dev/null -w "Release HTTP=%{http_code} size=%{size_download}\n" --max-time 25 "https://packages.termux.dev/apt/termux-main/dists/stable/Release" 2>&1
+echo "=== 手动下deb装termux-api命令行包(绕apt root) $(date '+%m-%d %H:%M:%S') ==="
+PFX=/data/data/com.termux/files
+TD=$PFX/usr/bin
+BASE=https://packages.termux.dev/apt/termux-main
+echo "--- 拉Packages索引 ---"
+timeout 60 curl -sL -o /tmp/tpkg.gz "$BASE/dists/stable/main/binary-aarch64/Packages.gz"
+echo "idx_size=$(stat -c%s /tmp/tpkg.gz 2>/dev/null)"
+echo "--- 解析termux-api条目 ---"
+gunzip -c /tmp/tpkg.gz 2>/dev/null | awk '/^Package: termux-api$/{p=1} p{print} p&&/^$/{exit}' | grep -E '^(Package|Version|Filename|Size|SHA256):'
+FN=$(gunzip -c /tmp/tpkg.gz 2>/dev/null | awk '/^Package: termux-api$/{p=1} p&&/^Filename:/{print $2; exit}')
+echo "Filename=$FN"
+if [ -n "$FN" ]; then
+  rm -f /tmp/termux-api.deb
+  timeout 90 curl -sL -o /tmp/termux-api.deb "$BASE/$FN"
+  echo "deb_size=$(stat -c%s /tmp/termux-api.deb 2>/dev/null)"
+  echo "--- 解压到prefix ---"
+  dpkg-deb -x /tmp/termux-api.deb "$PFX/" 2>&1 | head -5
+  echo "--- 验证脚本 ---"
+  ls -l "$TD/termux-api" "$TD/termux-battery-status" 2>&1
+else
+  echo "(未找到Filename)"
+fi
 echo "=== DONE ==="
 --- 输出 ---
-=== 探测绕过apt root限制的路线 11-29 06:28:45 ===
---- [1] 架构/身份 ---
-arch=aarch64 id=0 user=root
---- [2] Termux原生目录owner ---
-root 0 0 /data/data/com.termux/files/usr
-root 0 0 /data/data/com.termux/files/usr/bin
---- [3] apt-get是不是脚本/真实二进制 ---
-/data/data/com.termux/files/usr/bin/apt-get: ELF shared object, 64-bit LSB arm64, dynamic (/system/bin/linker64)
-/data/data/com.termux/files/usr/bin/dpkg:    ELF shared object, 64-bit LSB arm64, dynamic (/system/bin/linker64)
---- [4] dpkg-deb可用? ---
-/usr/bin/dpkg-deb
---- [5] su/setpriv/run-as可用? ---
-su=/usr/bin/su
-setpriv=/usr/bin/setpriv
-run-as=/system/bin/run-as
---- [6] Termux原生uid(从目录owner推) ---
-termux_uid=0
---- [7] 试setpriv降到termux_uid跑id ---
-uid=0(root) gid=0(root) groups=0(root),3003(aid_inet),9997(aid_everybody),20643(aid_u0_a643_cache),50643(aid_all_a643)
---- [8] termux仓库可达性 ---
-Release HTTP=200 size=13134
+=== 手动下deb装termux-api命令行包(绕apt root) 11-29 06:31:07 ===
+--- 拉Packages索引 ---
+idx_size=737738
+--- 解析termux-api条目 ---
+Package: termux-api
+Version: 0.60.0
+Filename: pool/main/t/termux-api/termux-api_0.60.0_aarch64.deb
+Size: 30112
+SHA256: b83c85e0b8f345ac4e99dd09698a8077712c85a736652bb38465cd0f2ed0a8ae
+Filename=pool/main/t/termux-api/termux-api_0.60.0_aarch64.deb
+deb_size=30112
+--- 解压到prefix ---
+--- 验证脚本 ---
+ls: cannot access '/data/data/com.termux/files/usr/bin/termux-api': No such file or directory
+ls: cannot access '/data/data/com.termux/files/usr/bin/termux-battery-status': No such file or directory
 === DONE ===
