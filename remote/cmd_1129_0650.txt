@@ -1,0 +1,21 @@
+287888
+echo "=== 诊断termux-api安装失败 $(date '+%m-%d %H:%M:%S') ==="
+APK=/sdcard/Download/termux-api-v0.53.0.apk
+echo "--- [1] apk完整性 ---"
+stat -c 'size=%s' "$APK" 2>&1
+md5sum "$APK" 2>&1
+echo "--- [2] logcat安装错误(真实失败码) ---"
+timeout 15 /system/bin/logcat -d -v brief 2>&1 | grep -iE 'PackageManager|install|termux.api|INSTALL_FAILED|signature|PARSE' | tail -30 || echo "(logcat读不到)"
+echo "--- [3] 设备Termux签名DN(v2块,精确) ---"
+/system/bin/pm path com.termux 2>&1 | head -2
+echo "--- [4] 两apk签名关键字对比 ---"
+for f in /data/app/com.termux-*/base.apk "$APK"; do
+  echo "== $f =="
+  python3 -c "
+import sys
+d=open('$f','rb').read()
+for kw in [b'APK Signer',b'Earth',b'FDroid',b'Android Debug',b'debug']:
+    print(' ',kw.decode(),'@'+str(d.find(kw)) if d.find(kw)>=0 else '无')
+" 2>&1 | head -8
+done
+echo "=== DONE ==="
