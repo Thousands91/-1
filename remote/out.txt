@@ -1,34 +1,34 @@
-<<<task_287865.txt>>>
-===== 任务287865 11-29 05:36:31 =====
+<<<task_287866.txt>>>
+===== 任务287866 11-29 05:40:33 =====
 --- 命令 ---
-echo "=== 电量读取路径探测 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- [1] proot内 /sys/class/power_supply ---"
-ls /sys/class/power_supply/ 2>/dev/null || echo "(proot无此目录)"
-echo "battery/capacity=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null || echo NA)"
-echo "BAT0/capacity=$(cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo NA)"
-echo "--- [2] termux-battery-status (Termux层命令,在proot内能否调到) ---"
-command -v termux-battery-status 2>/dev/null || echo "(proot内无此命令)"
-echo "--- [3] Termux层直接执行(不经proot) ---"
-TD=/data/data/com.termux/files/usr/bin
-[ -x "$TD/termux-battery-status" ] && { timeout 8 "$TD/termux-battery-status" 2>&1 | head -c 400; echo; } || echo "(Termux层也无termux-battery-status)"
-echo "--- [4] 已知备用文件 ---"
-for f in /data/data/com.termux/files/home/power_batt.txt /sdcard/power_batt.txt /root/power_batt.txt; do echo "$f=$(cat "$f" 2>/dev/null || echo 无)"; done
-echo "--- [5] 设备型号/安卓版本 ---"
-grep -E 'model|version.release' /system/build.prop 2>/dev/null | head -4
+echo "=== 电量读取二次探测: dumpsys/toybox/sysfs $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [A] dumpsys battery (PATH) ---"
+timeout 8 dumpsys battery 2>&1 | head -12 || echo "(dumpsys不可用)"
+echo "--- [B] /system/bin/dumpsys battery (绝对路径) ---"
+timeout 8 /system/bin/dumpsys battery 2>&1 | head -12 || echo "(绝对路径也不可用)"
+echo "--- [C] proot内/sys挂载情况 ---"
+ls -ld /sys /sys/class 2>/dev/null
+mount | grep ' /sys ' | head -3
+echo "--- [D] 其它sysfs路径 ---"
+for p in /sys/class/power_supply /sys/devices/platform/battery /sys/module/battery; do echo "$p: $(ls "$p" 2>&1 | head -c 100)"; done
+echo "--- [E] proot内能否exec termux原生dumpsys ---"
+ls -l /data/data/com.termux/files/usr/bin/dumpsys 2>/dev/null || echo "(无)"
 echo "=== DONE ==="
 --- 输出 ---
-=== 电量读取路径探测 11-29 05:36:31 ===
---- [1] proot内 /sys/class/power_supply ---
-(proot无此目录)
-battery/capacity=NA
-BAT0/capacity=NA
---- [2] termux-battery-status (Termux层命令,在proot内能否调到) ---
-(proot内无此命令)
---- [3] Termux层直接执行(不经proot) ---
-(Termux层也无termux-battery-status)
---- [4] 已知备用文件 ---
-/data/data/com.termux/files/home/power_batt.txt=无
-/sdcard/power_batt.txt=无
-/root/power_batt.txt=无
---- [5] 设备型号/安卓版本 ---
+=== 电量读取二次探测: dumpsys/toybox/sysfs 11-29 05:40:33 ===
+--- [A] dumpsys battery (PATH) ---
+Can't find service: battery
+--- [B] /system/bin/dumpsys battery (绝对路径) ---
+Can't find service: battery
+--- [C] proot内/sys挂载情况 ---
+dr-xr-xr-x  15 root root 0 Nov 28 20:04 /sys
+drwxr-xr-x 150 root root 0 Nov 29 05:25 /sys/class
+sysfs on /sys type sysfs (rw,relatime,seclabel)
+/sys on /sys type bind (rw,relatime)
+--- [D] 其它sysfs路径 ---
+/sys/class/power_supply: ls: cannot open directory '/sys/class/power_supply': Permission denied
+/sys/devices/platform/battery: ls: cannot open directory '/sys/devices/platform/battery': Permission denied
+/sys/module/battery: ls: cannot access '/sys/module/battery': No such file or directory
+--- [E] proot内能否exec termux原生dumpsys ---
+(无)
 === DONE ===
