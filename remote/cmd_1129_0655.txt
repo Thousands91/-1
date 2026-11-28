@@ -1,0 +1,19 @@
+287889
+echo "=== 签名精确对比+调起系统安装器 $(date '+%m-%d %H:%M:%S') ==="
+TA=/data/app/com.termux-KvDY2A2IZAZGgocT0Sob8A==/base.apk
+APK=/sdcard/Download/termux-api-v0.53.0.apk
+echo "--- [1] 两apk签名关键字逐字节对比 ---"
+for f in "$TA" "$APK"; do
+  echo "== $(basename $f) =="
+  ls -l "$f" 2>&1 | head -1
+  python3 -c "
+d=open('$f','rb').read()
+for kw in [b'APK Signer',b'Earth',b'FDroid',b'fdroid',b'Android Debug',b'C=US',b'OU=Earth']:
+    print('  ',kw.decode(),'@'+str(d.find(kw)) if d.find(kw)>=0 else '无')
+" 2>&1 | head -9
+done
+echo "--- [2] 现有termux包(看有无残留冲突) ---"
+/system/bin/pm list packages 2>/dev/null | grep -i termux || echo "(无termux包可见)"
+echo "--- [3] 调起系统安装器(来源=shell非文件管理) ---"
+/system/bin/am start -a android.intent.action.VIEW -d "file:///sdcard/Download/termux-api-v0.53.0.apk" -t application/vnd.android.package-archive 2>&1 | head -6
+echo "=== DONE ==="
