@@ -1,12 +1,30 @@
-287863
-# 部署供电心跳 power_report.sh (2026-11-28) 第一部分:分段写base64
-TF=/tmp/power_report.b64
-: > "$TF"
-printf 'IyEvYmluL2Jhc2gKIyBwb3dlcl9yZXBvcnQuc2gg4oCUIFgxMCDkvpvnlLUv5a2Y5rS75Yik5o2uICgyMDI2LTExLTI4KQojIOW4uOmpu+W+queOr++8jOavjzXliIbpkp/opobnm5blhpkgR2l0SHViIHJlbW90ZS9wb3dlci50eHTvvIjlj6rnlZnmnIDmlrDkuIDmnaHvvIkKIyDlhoXlrrk9W+aXtumXtF0gYmF0dD0855S16YePJT4gY2hnPTzlhYXmlL7nlLXnirbmgIE+IGJvb3Q9POacrOasoeW8gOacuuaXtuWIuz4gcmM9PHJlbW90ZV9jdGwgUElEPgojIOebrueahO+8muaUtuS4jeWIsOWbnuS8oOaXtu+8jOaymeeusSByYy5zaCB3aHkg6K+75pyA5ZCO5LiA5p2h5Y2z5Y+v5LiA55y85Yik5a6aIuayoeeUteWFs+acui/lnKjlhYXnlLUv5Ya757uTIu+8jOS4jeWGjea1i+S4gOWghgojIOeUtemHj+WcqCBwcm9vdCDph4zlj6/og73or7vkuI3liLAoTkEp4oCU4oCU5aSa6Lev5b6EIGZhbGxiYWNr77yM5byA5py65ZCO5Y+v5aKe5by65Li6IFRlcm11eCDlsYLor7vmlbAKc2V0IC11CkJBU0U9Imh0dHBzOi8vYXBpLmdpdGh1Yi5jb20vcmVwb3MvVGhvdXNhbmRzOTEvLTEvY29udGVudHMvcmVtb3RlIgpMT0c9L3Jvb3QvcG93ZXJfcmVwb3J0LmxvZwpTRUVOPS9yb290Ly5wb3dlcl9zZWVuX3JjCkJUPS9yb290Ly5wb3dlcl9ib290dHMKCiMg6Ziy6YeN5aSN5ZCv5Yqo77yIUElEIOaWh+S7tu+8iQppZiBbIC1mIC9yb290Ly5wb3dlcl9yZXBvcnRfcGlkIF07IHRoZW4KICBPUD0kKGNhdCAvcm9vdC8ucG93ZXJfcmVwb3J0X3BpZCAyPi9kZXYvbnVsbCkKICBbIC1uICIkT1AiIF0gJiYgWyAiJE9QIiAhPSAiJCQiIF0gJiYga2lsbCAtMCAiJE9QIiAyPi9kZXYvbnVsbCAmJiBleGl0IDAKZmkKZWNobyAkJCA+IC9yb290Ly5wb3dlcl9yZXBvcnRfcGlkCgpnZXRfdG9rKCkgewogIHByaW50ZiAncHJvdG9jb2w9aHR0cHNcbmhvc3Q9Z2l0aHViLmNvbVxuXG4nIHwgdGltZW91dCAxMCBnaXQgY3JlZGVudGlhbCBmaWxsIDI+L2Rldi9udWxsIHwgc2VkIC1uICdzL15wYXNzd29yZD0vL3AnIHwgaGVhZCAtMQp9CgojIOeUtemHj+aOoua1i++8muWkmui3r+W+hCBmYWxsYmFja++8jHByb290IOivu+S4jeWIsOWwsSBOQe+8iOW8gOacuuWQjuWPr+WinuW8uu+8iQpkZXRlY3RfYmF0dCgpIHsKICBsb2NhbCBwIHYKICBmb3IgcCBpbiAvc3lzL2NsYXNzL3Bvd2VyX3N1cHBseS9iYXR0ZXJ5L2NhcGFjaXR5IC9zeXMvY2xhc3MvcG93ZXJfc3VwcGx5L0JBVDAvY2FwYWNpdHk7IGRvCiAgICBpZiBbIC1yICIkcCIgXTsgdGhlbiB2PSQoY2F0ICIkcCIgMj4vZGV2L251bGwgfCBoZWFkIC0xKTsgWyAtbiAiJHYiIF0gJiYgeyBlY2hvICIkdiI7IHJldHVybjsgfTsgZmkKICBkb25lCiAgaWYgY29t' '' >> "$TF"
-printf 'bWFuZCAtdiB0ZXJtdXgtYmF0dGVyeS1zdGF0dXMgPi9kZXYvbnVsbCAyPiYxOyB0aGVuCiAgICB2PSQodGltZW91dCA4IHRlcm11eC1iYXR0ZXJ5LXN0YXR1cyAyPi9kZXYvbnVsbCB8IHNlZCAtbiAncy8uKiJwZXJjZW50YWdlIlsgOl0qXChbMC05XSpcKS4qL1wxL3AnKQogICAgWyAtbiAiJHYiIF0gJiYgeyBlY2hvICIkdiI7IHJldHVybjsgfQogIGZpCiAgIyDlvIDmnLrlkI7lj6/lop7lvLrvvJror7sgVGVybXV4IOWxguWGmeWFpeeahOWFseS6q+eUtemHj+aWh+S7tgogIGlmIFsgLXIgL2RhdGEvZGF0YS9jb20udGVybXV4L2ZpbGVzL2hvbWUvcG93ZXJfYmF0dC50eHQgXTsgdGhlbgogICAgdj0kKGNhdCAvZGF0YS9kYXRhL2NvbS50ZXJtdXgvZmlsZXMvaG9tZS9wb3dlcl9iYXR0LnR4dCAyPi9kZXYvbnVsbCB8IGhlYWQgLTEpCiAgICBbIC1uICIkdiIgXSAmJiB7IGVjaG8gIiR2IjsgcmV0dXJuOyB9CiAgZmkKICBlY2hvIE5BCn0KCmRldGVjdF9jaGcoKSB7CiAgbG9jYWwgcCB2CiAgZm9yIHAgaW4gL3N5cy9jbGFzcy9wb3dlcl9zdXBwbHkvYmF0dGVyeS9zdGF0dXMgL3N5cy9jbGFzcy9wb3dlcl9zdXBwbHkvQkFUMC9zdGF0dXM7IGRvCiAgICBpZiBbIC1yICIkcCIgXTsgdGhlbiB2PSQoY2F0ICIkcCIgMj4vZGV2L251bGwgfCBoZWFkIC0xKTsgWyAtbiAiJHYiIF0gJiYgeyBlY2hvICIkdiI7IHJldHVybjsgfTsgZmkKICBkb25lCiAgZWNobyBOQQp9CgpyZXBvcnRfb25jZSgpIHsKICBsb2NhbCBUT0sgYmF0dCBjaGcgUkMgTk9XIEJPT1QgTEFTVFJDIFRYVCBTSEEgQjY0IFIKICBUT0s9JChnZXRfdG9rKQogIFsgLW4gIiRUT0siIF0gfHwgVE9LPSQoZ3JlcCAtb0UgJ2dpdGh1Yl9wYXRfW0EtWmEtejAtOV9dK3xnaHBfW0EtWmEtejAtOV0rJyAvcm9vdC8uZ2l0LWNyZWRlbnRpYWxzIDI+L2Rldi9udWxsIHwgaGVhZCAtMSkKICBiYXR0PSQoZGV0ZWN0X2JhdHQpOyBjaGc9JChkZXRlY3RfY2hnKQogIFJDPSQoY2F0IC9yb290Ly5yZW1vdGVfcGlkIDI+L2Rldi9udWxsIHx8IGVjaG8gTkEpCiAgTk9XPSQoZGF0ZSAnKyVtLSVkICVIOiVNOiVTJykKCiAgIyDmo4DmtYsgcmVtb3RlX2N0bCBQSUQg5Y+Y5YyWID0g5pW05py66YeN5ZCv6L+HKOaWreeUteWQjuadpeeUteW8gOacuinvvIzliLfmlrDlvIDmnLrml7bliLsKICBMQVNUUkM9JChjYXQgIiRTRUVOIiAyPi9kZXYvbnVsbCB8fCBlY2hvICIiKQogIGlmIFsgLW4gIiRMQVNUUkMiIF0gJiYgWyAiJFJDIiAhPSAiTkEiIF0gJiYgWyAiJFJDIiAhPSAiJExBU1RSQyIgXTsgdGhlbgogICAgZGF0ZSAnKyVtLSVkICVIOiVNOiVTJyA+ICIkQlQiCiAgICBlY2hvICJbJE5PV10gUkVCT09UOiByZW1vdGVfY3RsICRMQVNU' '' >> "$TF"
-printf 'UkMgLT4gJFJDIiA+PiAiJExPRyIKICBmaQogIFsgLW4gIiRSQyIgXSAmJiBbICIkUkMiICE9ICJOQSIgXSAmJiBlY2hvICIkUkMiID4gIiRTRUVOIgogIFsgLWYgIiRCVCIgXSB8fCBkYXRlICcrJW0tJWQgJUg6JU06JVMnID4gIiRCVCIKICBCT09UPSQoY2F0ICIkQlQiIDI+L2Rldi9udWxsKQoKICBUWFQ9IlskTk9XXSBiYXR0PSR7YmF0dH0lIGNoZz0kY2hnIGJvb3Q9JEJPT1QgcmM9JFJDIgogIGVjaG8gIiRUWFQiID4gL3Jvb3QvcG93ZXIudHh0LmxvY2FsCiAgZWNobyAiJFRYVCIgPj4gIiRMT0ciCgogIFsgLW4gIiRUT0siIF0gfHwgeyBlY2hvICJbJE5PV10gbm8gdG9rZW4sIHNraXAgcHVzaCIgPj4gIiRMT0ciOyByZXR1cm4gMDsgfQogIFNIQT0kKHRpbWVvdXQgMzAgY3VybCAtcyAtSCAiQXV0aG9yaXphdGlvbjogdG9rZW4gJFRPSyIgIiRCQVNFL3Bvd2VyLnR4dD9jYj0kKGRhdGUgKyVzJU4pIiB8IHRyIC1kICcgJyB8IGdyZXAgLW8gJyJzaGEiOiJbXiJdKiInIHwgaGVhZCAtMSB8IGN1dCAtZCciJyAtZjQpCiAgQjY0PSQocHJpbnRmICclcycgIiRUWFQiIHwgYmFzZTY0IC13MCkKICBSPSQodGltZW91dCA2MCBjdXJsIC1zIC1YIFBVVCAtSCAiQXV0aG9yaXphdGlvbjogdG9rZW4gJFRPSyIgLWQgIntcIm1lc3NhZ2VcIjpcInBvd2VyXCIsXCJjb250ZW50XCI6XCIkQjY0XCIke1NIQTorLFwic2hhXCI6XCIkU0hBXCJ9fSIgIiRCQVNFL3Bvd2VyLnR4dCIpCiAgZWNobyAiJFIiIHwgZ3JlcCAtcSAnImNvbnRlbnQiJyAmJiBlY2hvICJbJE5PV10gcHVzaCBvayIgPj4gIiRMT0ciIHx8IGVjaG8gIlskTk9XXSBwdXNoIEZBSUw6JChlY2hvICIkUiIgfCBoZWFkIC1jIDgwKSIgPj4gIiRMT0ciCn0KCmVjaG8gIlskKGRhdGUgJyslbS0lZCAlSDolTTolUycpXSBwb3dlcl9yZXBvcnQg5ZCv5YqoIHBpZD0kJCIgPj4gIiRMT0ciCndoaWxlIHRydWU7IGRvCiAgcmVwb3J0X29uY2UKICBzbGVlcCAzMDAKZG9uZQo=' '' >> "$TF"
-echo "写入字节=$(wc -c < "$TF") (应为4900)"
-base64 -d "$TF" > /tmp/power_report.sh 2>/dev/null && echo "解码OK" || echo "解码FAIL"
-echo "md5=$(md5sum /tmp/power_report.sh 2>/dev/null | cut -d\  -f1) (应为28daa5f7da29300c9cd53535108255c1)"
-echo "语法=$(bash -n /tmp/power_report.sh 2>&1 && echo OK || echo FAIL)"
-echo "=== DEPLOY_POWER_STEP1_DONE ==="
+287864
+# 部署供电心跳 power_report.sh 第二步:落地+boot加自启+启动(仅当第一步md5校验OK后执行)
+# 校验临时脚本
+MD=$(md5sum /tmp/power_report.sh 2>/dev/null | cut -d' ' -f1)
+[ "$MD" = "28daa5f7da29300c9cd53535108255c1" ] || { echo "第一步脚本md5不符($MD),中止"; exit 1; }
+bash -n /tmp/power_report.sh 2>&1 | grep -q . && { echo "语法FAIL,中止"; exit 1; }
+# 备份并落地
+cp /root/power_report.sh /root/power_report.sh.bak_pre_1128 2>/dev/null
+cp /tmp/power_report.sh /root/power_report.sh && chmod +x /root/power_report.sh
+echo "落地md5=$(md5sum /root/power_report.sh | cut -d' ' -f1)"
+# boot加自启行(proot块内,autoheal行后),锚点唯一校验
+BOOT=/data/data/com.termux/files/home/.termux/boot/asar_boot.sh
+LINE='pgrep -f "[p]ower_report.sh" >/dev/null || setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null &'
+CNT=$(grep -c 'power_report' "$BOOT" 2>/dev/null || echo 0)
+if [ "$CNT" = "0" ]; then
+  cp "$BOOT" "$BOOT.bak_power_1128"
+  awk -v line="$LINE" '{print} /azar_autoheal.sh/ && !done {print line; done=1}' "$BOOT" > /tmp/boot_pw.new
+  bash -n /tmp/boot_pw.new 2>&1 | grep -q . && { echo "boot语法FAIL,回滚"; cp "$BOOT.bak_power_1128" "$BOOT"; } || { cp /tmp/boot_pw.new "$BOOT"; echo "boot插行OK"; }
+else
+  echo "boot已有power_report行,跳过"
+fi
+echo "boot新md5=$(md5sum "$BOOT" | cut -d' ' -f1)"
+# 立即启动(不等重启)
+pgrep -f "[p]ower_report.sh" >/dev/null && echo "已在跑,不重复启动" || { setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null & echo "已启动 pid=$!"; }
+sleep 8
+echo "=== 启动验证 ==="
+echo "进程=$(pgrep -f '[p]ower_report.sh' | tr '\n' ' ')"
+echo "本地last=$(cat /root/power.txt.local 2>/dev/null)"
+echo "日志尾=$(tail -3 /root/power_report.log 2>/dev/null | tr '\n' '|')"
+echo "=== DEPLOY_POWER_DONE ==="
