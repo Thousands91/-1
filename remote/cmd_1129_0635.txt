@@ -1,12 +1,11 @@
-287885
-echo "=== 检查termux-api helper与脚本依赖 $(date '+%m-%d %H:%M:%S') ==="
+287886
+echo "=== 实测termux-battery-status(验证是否只差app) $(date '+%m-%d %H:%M:%S') ==="
 TD=/data/data/com.termux/files/usr/bin
-echo "--- [1] deb里所有文件(后半段,找helper二进制) ---"
-dpkg-deb -c /tmp/termux-api.deb 2>/dev/null | awk '{print $6}' | tail -20
-echo "--- [2] termux-battery-status脚本内容 ---"
-cat "$TD/termux-battery-status" 2>/dev/null | head -30
-echo "--- [3] 它调用的helper在哪 ---"
-grep -oE 'termux-api[A-Za-z_-]*' "$TD/termux-battery-status" 2>/dev/null | sort -u
-echo "--- [4] libexec目录(helper可能在这) ---"
-ls -l /data/data/com.termux/files/usr/libexec/termux-api 2>/dev/null || echo "(无libexec/termux-api)"
+echo "--- [1] 脚本/helper权限 ---"
+ls -l "$TD/termux-battery-status" /data/data/com.termux/files/usr/libexec/termux-api 2>&1
+echo "--- [2] 直接跑(无app时应报无响应) ---"
+timeout 12 "$TD/termux-battery-status" 2>&1 | head -c 400
+echo
+echo "--- [3] app是否安装 ---"
+/system/bin/pm list packages 2>/dev/null | grep -i 'com.termux.api' || echo "(Termux:API app未装)"
 echo "=== DONE ==="
