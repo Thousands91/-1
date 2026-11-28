@@ -1,9 +1,18 @@
-287877
-echo "=== 复制Boot apk到易找位置 $(date '+%m-%d %H:%M:%S') ==="
-SRC=/data/data/com.termux/files/home/Downloads/termux-boot-v0.8.1-github.apk
+287878
+echo "=== 下载Termux:API apk到设备 $(date '+%m-%d %H:%M:%S') ==="
+DEST=/data/data/com.termux/files/home/Downloads
+mkdir -p "$DEST" 2>/dev/null
+APK="$DEST/termux-api-v0.53.0-github.apk"
+rm -f "$APK"
+timeout 180 curl -sL -o "$APK" "https://github.com/termux/termux-api/releases/download/v0.53.0/termux-api-app_v0.53.0%2Bgithub.debug.apk"
+SZ=$(stat -c%s "$APK" 2>/dev/null || echo 0)
+MD=$(md5sum "$APK" 2>/dev/null | cut -d' ' -f1)
+echo "大小=$SZ (应=8854381)"
+echo "md5=$MD (应=5a52217d35105ecf3e3446033aae00cb)"
+echo "校验=$([ "$SZ" = "8854381" ] && [ "$MD" = "5a52217d35105ecf3e3446033aae00cb" ] && echo OK || echo FAIL)"
 for D in /sdcard/Download /storage/emulated/0/Download; do
-  mkdir -p "$D" 2>/dev/null && cp "$SRC" "$D/termux-boot-v0.8.1.apk" 2>/dev/null && echo "复制到 $D/termux-boot-v0.8.1.apk 成功 md5=$(md5sum "$D/termux-boot-v0.8.1.apk" 2>/dev/null | cut -d' ' -f1)"
+  mkdir -p "$D" 2>/dev/null && cp "$APK" "$D/termux-api-v0.53.0.apk" 2>/dev/null && echo "复制到 $D/termux-api-v0.53.0.apk md5=$(md5sum "$D/termux-api-v0.53.0.apk" 2>/dev/null | cut -d' ' -f1)"
 done
-echo "--- Downloads目录列表 ---"
-ls -l /sdcard/Download/termux-boot* 2>/dev/null
+echo "--- Download目录全部apk ---"
+ls -l /sdcard/Download/*.apk 2>/dev/null
 echo "=== DONE ==="
