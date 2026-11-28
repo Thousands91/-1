@@ -1,13 +1,16 @@
-287869
-echo "=== Termux版本精确探测 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- [1] pm path + dumpsys 全路径 ---"
-/system/bin/pm path com.termux 2>&1 | head -2
-/system/bin/dumpsys package com.termux 2>&1 | grep -iE 'versionName|versionCode' | head -4 || echo "(dumpsys无输出)"
-echo "--- [2] cmd package 查版本 ---"
-/system/bin/cmd package dump com.termux 2>&1 | grep -iE 'versionName|versionCode' | head -4 || echo "(cmd无输出)"
-echo "--- [3] pm list 带版本 ---"
-/system/bin/pm list packages -f 2>/dev/null | grep -i 'com.termux' | head -5
-echo "--- [4] getprop ---"
-/system/bin/getprop ro.build.version.release 2>/dev/null
-/system/bin/getprop ro.product.model 2>/dev/null
+287870
+echo "=== 从APK读Termux版本/签名 $(date '+%m-%d %H:%M:%S') ==="
+APK=/data/app/com.termux-KvDY2A2IZAZGgocT0Sob8A==/base.apk
+echo "--- [1] aapt dump badging ---"
+AAPT=$(find /data/data/com.termux/files/usr/bin /system/bin -name 'aapt*' 2>/dev/null | head -1)
+echo "aapt=$AAPT"
+[ -n "$AAPT" ] && timeout 15 "$AAPT" dump badging "$APK" 2>/dev/null | head -3 || echo "(无aapt)"
+echo "--- [2] APK里AndroidManifest version (strings粗暴法) ---"
+strings "$APK" 2>/dev/null | grep -iE 'versionName|versionCode' | head -5
+echo "--- [3] 签名证书 subjects (keytool/apksigner) ---"
+KT=$(find /data/data/com.termux/files/usr/bin -name 'keytool' 2>/dev/null | head -1)
+echo "keytool=$KT"
+echo "--- [4] APK大小与md5 ---"
+ls -l "$APK" 2>/dev/null
+md5sum "$APK" 2>/dev/null
 echo "=== DONE ==="
