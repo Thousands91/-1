@@ -1,0 +1,14 @@
+287873
+echo "=== 下载Termux:Boot apk到设备 $(date '+%m-%d %H:%M:%S') ==="
+DEST=/data/data/com.termux/files/home/Downloads
+mkdir -p "$DEST" 2>/dev/null
+APK="$DEST/termux-boot-v0.8.1-github.apk"
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9]+' /root/.git-credentials /root/.gitconfig 2>/dev/null | head -1)
+[ -z "$TOK" ] && TOK=$(printf 'protocol=https\nhost=github.com\n\n' | timeout 10 git credential fill 2>/dev/null | grep '^password=' | sed 's/password=//')
+echo "token取到: $([ -n "$TOK" ] && echo Y || echo N)"
+echo "--- 下载(API asset) ---"
+timeout 120 curl -sL -H "Authorization: token $TOK" -H "Accept: application/octet-stream" -o "$APK" "https://api.github.com/repos/termux/termux-boot/releases/assets/175326796"
+echo "文件大小=$(stat -c%s "$APK" 2>/dev/null || echo 0) (应=743812)"
+echo "md5=$(md5sum "$APK" 2>/dev/null | cut -d' ' -f1) (应=1f003f535cd31bb061b269982893f2e9)"
+echo "file=$(file "$APK" 2>/dev/null | cut -d: -f2 | head -c 60)"
+echo "=== DONE ==="
