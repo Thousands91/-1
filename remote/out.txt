@@ -1,38 +1,29 @@
-<<<task_287867.txt>>>
-===== 任务287867 11-29 05:41:34 =====
+<<<task_287868.txt>>>
+===== 任务287868 11-29 05:45:40 =====
 --- 命令 ---
-echo "=== 电量读取三次探测: 权限与替代节点 $(date '+%m-%d %H:%M:%S') ==="
-echo "id: $(id)"
-echo "--- [1] 直接读capacity测试 ---"
-cat /sys/class/power_supply/battery/capacity 2>&1 | head -2
-echo "--- [2] power_supply目录stat ---"
-stat /sys/class/power_supply/ 2>&1 | head -6
-echo "--- [3] 列/sys/class下含battery/power的项 ---"
-ls /sys/class/ 2>/dev/null | grep -iE 'batt|power' || echo "(无battery/power类)"
-echo "--- [4] termux层能否读到(用绝对路径cat一个已知可读节点对比) ---"
-cat /sys/class/thermal/thermal_zone0/temp 2>&1 | head -1
-echo "--- [5] 找一下有没有其它电量文件 ---"
-find /sys -maxdepth 4 -iname '*capacity*' 2>/dev/null | head -8
-echo "--- [6] 是否root/能否chmod ---"
-touch /sys/class/power_supply/testfile 2>&1 | head -1
+echo "=== Termux版本与来源探测 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] Termux包名与版本(Termux层pm) ---"
+/data/data/com.termux/files/usr/bin/pm list packages 2>/dev/null | grep -i termux || echo "(proot内无pm,试绝对路径)"
+echo "--- [2] 用cmd/package_manager ---"
+command -v cmd pm 2>/dev/null
+echo "--- [3] Termux应用版本(build.prop/apk路径) ---"
+ls /data/app/*/com.termux*/base.apk 2>/dev/null | head -3
+echo "--- [4] 已装termux相关包 ---"
+for p in com.termux com.termux.boot com.termux.api; do echo "$p: $(ls -d /data/app/*/${p}* 2>/dev/null | head -1 || echo 未装)"; done
+echo "--- [5] dumpsys package com.termux versionName ---"
+timeout 8 dumpsys package com.termux 2>/dev/null | grep -E 'versionName|versionCode' | head -2 || echo "(dumpsys不可用)"
 echo "=== DONE ==="
 --- 输出 ---
-=== 电量读取三次探测: 权限与替代节点 11-29 05:41:34 ===
-id: uid=0(root) gid=0(root) groups=0(root),3003(aid_inet),9997(aid_everybody),20643(aid_u0_a643_cache),50643(aid_all_a643)
---- [1] 直接读capacity测试 ---
-cat: /sys/class/power_supply/battery/capacity: No such file or directory
---- [2] power_supply目录stat ---
-  File: /sys/class/power_supply/
-  Size: 0         	Blocks: 0          IO Block: 4096   directory
-Device: 0h/0d	Inode: 41016       Links: 2
-Access: (0755/drwxr-xr-x)  Uid: (    0/    root)   Gid: (    0/    root)
-Access: 2026-11-29 05:25:14.329125614 +0800
-Modify: 2026-11-29 05:25:14.329125614 +0800
---- [3] 列/sys/class下含battery/power的项 ---
-(无battery/power类)
---- [4] termux层能否读到(用绝对路径cat一个已知可读节点对比) ---
-cat: /sys/class/thermal/thermal_zone0/temp: No such file or directory
---- [5] 找一下有没有其它电量文件 ---
---- [6] 是否root/能否chmod ---
-touch: cannot touch '/sys/class/power_supply/testfile': Permission denied
+=== Termux版本与来源探测 11-29 05:45:40 ===
+--- [1] Termux包名与版本(Termux层pm) ---
+package:com.termux
+--- [2] 用cmd/package_manager ---
+/system/bin/cmd
+/system/bin/pm
+--- [3] Termux应用版本(build.prop/apk路径) ---
+--- [4] 已装termux相关包 ---
+com.termux: 
+com.termux.boot: 
+com.termux.api: 
+--- [5] dumpsys package com.termux versionName ---
 === DONE ===
