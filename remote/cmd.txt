@@ -1,16 +1,14 @@
-287865
-echo "=== 电量读取路径探测 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- [1] proot内 /sys/class/power_supply ---"
-ls /sys/class/power_supply/ 2>/dev/null || echo "(proot无此目录)"
-echo "battery/capacity=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null || echo NA)"
-echo "BAT0/capacity=$(cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo NA)"
-echo "--- [2] termux-battery-status (Termux层命令,在proot内能否调到) ---"
-command -v termux-battery-status 2>/dev/null || echo "(proot内无此命令)"
-echo "--- [3] Termux层直接执行(不经proot) ---"
-TD=/data/data/com.termux/files/usr/bin
-[ -x "$TD/termux-battery-status" ] && { timeout 8 "$TD/termux-battery-status" 2>&1 | head -c 400; echo; } || echo "(Termux层也无termux-battery-status)"
-echo "--- [4] 已知备用文件 ---"
-for f in /data/data/com.termux/files/home/power_batt.txt /sdcard/power_batt.txt /root/power_batt.txt; do echo "$f=$(cat "$f" 2>/dev/null || echo 无)"; done
-echo "--- [5] 设备型号/安卓版本 ---"
-grep -E 'model|version.release' /system/build.prop 2>/dev/null | head -4
+287866
+echo "=== 电量读取二次探测: dumpsys/toybox/sysfs $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [A] dumpsys battery (PATH) ---"
+timeout 8 dumpsys battery 2>&1 | head -12 || echo "(dumpsys不可用)"
+echo "--- [B] /system/bin/dumpsys battery (绝对路径) ---"
+timeout 8 /system/bin/dumpsys battery 2>&1 | head -12 || echo "(绝对路径也不可用)"
+echo "--- [C] proot内/sys挂载情况 ---"
+ls -ld /sys /sys/class 2>/dev/null
+mount | grep ' /sys ' | head -3
+echo "--- [D] 其它sysfs路径 ---"
+for p in /sys/class/power_supply /sys/devices/platform/battery /sys/module/battery; do echo "$p: $(ls "$p" 2>&1 | head -c 100)"; done
+echo "--- [E] proot内能否exec termux原生dumpsys ---"
+ls -l /data/data/com.termux/files/usr/bin/dumpsys 2>/dev/null || echo "(无)"
 echo "=== DONE ==="
