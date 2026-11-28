@@ -1,24 +1,14 @@
-287883
-echo "=== 手动下deb装termux-api命令行包(绕apt root) $(date '+%m-%d %H:%M:%S') ==="
-PFX=/data/data/com.termux/files
-TD=$PFX/usr/bin
-BASE=https://packages.termux.dev/apt/termux-main
-echo "--- 拉Packages索引 ---"
-timeout 60 curl -sL -o /tmp/tpkg.gz "$BASE/dists/stable/main/binary-aarch64/Packages.gz"
-echo "idx_size=$(stat -c%s /tmp/tpkg.gz 2>/dev/null)"
-echo "--- 解析termux-api条目 ---"
-gunzip -c /tmp/tpkg.gz 2>/dev/null | awk '/^Package: termux-api$/{p=1} p{print} p&&/^$/{exit}' | grep -E '^(Package|Version|Filename|Size|SHA256):'
-FN=$(gunzip -c /tmp/tpkg.gz 2>/dev/null | awk '/^Package: termux-api$/{p=1} p&&/^Filename:/{print $2; exit}')
-echo "Filename=$FN"
-if [ -n "$FN" ]; then
-  rm -f /tmp/termux-api.deb
-  timeout 90 curl -sL -o /tmp/termux-api.deb "$BASE/$FN"
-  echo "deb_size=$(stat -c%s /tmp/termux-api.deb 2>/dev/null)"
-  echo "--- 解压到prefix ---"
-  dpkg-deb -x /tmp/termux-api.deb "$PFX/" 2>&1 | head -5
-  echo "--- 验证脚本 ---"
-  ls -l "$TD/termux-api" "$TD/termux-battery-status" 2>&1
-else
-  echo "(未找到Filename)"
-fi
+287884
+echo "=== 修正deb解压路径 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- deb内部路径列表 ---"
+dpkg-deb -c /tmp/termux-api.deb 2>/dev/null | awk '{print $6}' | head -30
+echo "--- 先清掉上次错解压的嵌套目录 ---"
+rm -rf /data/data/com.termux/files/data 2>/dev/null
+echo "--- 重新解压到根(deb内部已是绝对路径) ---"
+dpkg-deb -x /tmp/termux-api.deb / 2>&1 | head -5
+TD=/data/data/com.termux/files/usr/bin
+echo "--- 验证脚本 ---"
+ls -l "$TD/termux-api" "$TD/termux-battery-status" 2>&1
+echo "--- 清理旧嵌套 ---"
+find /data/data/com.termux/files -maxdepth 3 -type d -name data 2>/dev/null | head
 echo "=== DONE ==="
