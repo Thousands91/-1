@@ -1,26 +1,30 @@
-<<<task_287856.txt>>>
-===== 任务287856 11-28 14:53:08 =====
+<<<task_287861.txt>>>
+===== 任务287861 11-29 05:25:09 =====
 --- 命令 ---
-echo "=== 最终健康快照 ==="
-echo "时间: $(date '+%m-%d %H:%M:%S')"
-echo "remote_ctl: $(cat /root/.remote_pid 2>/dev/null) alive=$(kill -0 $(cat /root/.remote_pid 2>/dev/null) 2>/dev/null && echo Y || echo N)"
-echo "watchdog: $(pgrep -f 'x10_watchdog[.]sh' | tr '\n' ' ')"
-echo "bot: $(pgrep -f '[m]ain.py' | tail -1)"
-echo "PBOX: $(ls /root/.remote_pending/ 2>/dev/null | wc -l)"
-echo "wd日志行数: $(wc -l < /root/watchdog.log 2>/dev/null)"
-echo "丢弃日志: $(grep -c 'PBOX超量丢弃' /root/remote_ctl.log 2>/dev/null)"
-echo "登录: $(bash /root/logincheck.sh 2>/dev/null | grep -oE '\[(在线|未登录|掉线)\]' | head -1)"
-echo "status尾: $(grep message=status /dev/null 2>/dev/null; tail -1 /root/remote_ctl.log | cut -c1-60)"
-echo "=== DONE_FINAL ==="
+echo "=== 开机自启诊断 $(date '+%m-%d %H:%M:%S') ==="
+echo "uptime: $(uptime)"
+echo "--- asar_boot.log 尾 ---"
+tail -8 /data/data/com.termux/files/home/asar_boot.log 2>/dev/null
+echo "--- proot容器进程 ---"
+pgrep -f "[r]emote_ctl[.]sh" | head -3
+pgrep -f "[m]ain.py" | head -3
+echo "--- remote_ctl.log 尾 ---"
+tail -3 /root/remote_ctl.log 2>/dev/null
+echo "=== DONE ==="
 --- 输出 ---
-=== 最终健康快照 ===
-时间: 11-28 14:53:08
-remote_ctl: 21128 alive=Y
-watchdog: 27022 
-bot: 29005
-PBOX: 1
-wd日志行数: 0
-丢弃日志: 7
-登录: [在线]
-status尾: [11-28 14:52] intake:槽位=1128_1450/1128_1445 命中ID=287
-=== DONE_FINAL ===
+=== 开机自启诊断 11-29 05:25:10 ===
+uptime:  05:25:10 up 2 min,  0 users,  load average: 0.12, 0.07, 0.02
+--- asar_boot.log 尾 ---
+boot自启已触发 Sun Nov 29 05:25:06 CST 2026
+--- proot容器进程 ---
+23654
+23662
+23663
+23654
+23662
+23663
+--- remote_ctl.log 尾 ---
+[11-28 19:26] intake:槽位=1128_1925/1128_1920 命中ID=287856
+[11-28 19:28] intake:槽位=1128_1925/1128_1920 命中ID=287856
+[11-29 05:25] intake:槽位=1129_0525/1129_0520 命中ID=287861
+=== DONE ===
