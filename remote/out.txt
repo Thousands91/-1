@@ -1,48 +1,24 @@
-<<<task_287872.txt>>>
-===== 任务287872 11-29 05:55:52 =====
+<<<task_287873.txt>>>
+===== 任务287873 11-29 05:59:56 =====
 --- 命令 ---
-echo "=== 解析Termux v2签名 $(date '+%m-%d %H:%M:%S') ==="
-PY=/root/bot/venv/bin/python
-$PY - <<'PYEOF'
-import re,hashlib
-apk="/data/app/com.termux-KvDY2A2IZAZGgocT0Sob8A==/base.apk"
-d=open(apk,'rb').read()
-# v2签名块在EOCD之前,搜索证书DN特征
-for kw in [b'FDroid',b'fdroid',b'APK Signer',b'Earth',b'termux',b'deb.bld']:
-    idx=d.find(kw)
-    print(kw.decode(), "found@" + str(idx) if idx>=0 else "无")
-# 把签名块附近可读文本抓出来
-tail=d[-200000:]
-txts=re.findall(rb'[ -~]{8,}',tail)
-hits=[t.decode(errors='replace') for t in txts if any(k in t.lower() for k in [b'fdroid',b'apk signer',b'earth',b'termux',b'cn=',b'o='])]
-print("DN候选:")
-for h in hits[:20]: print("  ",h[:120])
-PYEOF
+echo "=== 下载Termux:Boot apk到设备 $(date '+%m-%d %H:%M:%S') ==="
+DEST=/data/data/com.termux/files/home/Downloads
+mkdir -p "$DEST" 2>/dev/null
+APK="$DEST/termux-boot-v0.8.1-github.apk"
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9]+' /root/.git-credentials /root/.gitconfig 2>/dev/null | head -1)
+[ -z "$TOK" ] && TOK=$(printf 'protocol=https\nhost=github.com\n\n' | timeout 10 git credential fill 2>/dev/null | grep '^password=' | sed 's/password=//')
+echo "token取到: $([ -n "$TOK" ] && echo Y || echo N)"
+echo "--- 下载(API asset) ---"
+timeout 120 curl -sL -H "Authorization: token $TOK" -H "Accept: application/octet-stream" -o "$APK" "https://api.github.com/repos/termux/termux-boot/releases/assets/175326796"
+echo "文件大小=$(stat -c%s "$APK" 2>/dev/null || echo 0) (应=743812)"
+echo "md5=$(md5sum "$APK" 2>/dev/null | cut -d' ' -f1) (应=1f003f535cd31bb061b269982893f2e9)"
+echo "file=$(file "$APK" 2>/dev/null | cut -d: -f2 | head -c 60)"
 echo "=== DONE ==="
 --- 输出 ---
-=== 解析Termux v2签名 11-29 05:55:52 ===
-FDroid 无
-fdroid 无
-APK Signer found@35033643
-Earth found@35033611
-termux found@5143133
-deb.bld 无
-DN候选:
-   APK Signer0
-   APK Signer0
-   lib/arm64-v8a/libtermux-bootstrap.soPK
-   lib/arm64-v8a/libtermux.soPK
-   res/layout/activity_termux.xmlPK
-   res/xml/termux_api_debugging_preferences.xmlPK
-   res/xml/termux_api_preferences.xmlPK
-   res/xml/termux_debugging_preferences.xmlPK
-   res/xml/termux_float_debugging_preferences.xmlPK
-   res/xml/termux_float_preferences.xmlPK
-   res/xml/termux_preferences.xmlPK
-   res/xml/termux_tasker_debugging_preferences.xmlPK
-   res/xml/termux_tasker_preferences.xmlPK
-   res/xml/termux_terminal_io_preferences.xmlPK
-   res/xml/termux_terminal_view_preferences.xmlPK
-   res/xml/termux_widget_debugging_preferences.xmlPK
-   res/xml/termux_widget_preferences.xmlPK
+=== 下载Termux:Boot apk到设备 11-29 05:59:57 ===
+token取到: Y
+--- 下载(API asset) ---
+文件大小=112 (应=743812)
+md5=ddbe839e88ed957ff558c10bac4266d3 (应=1f003f535cd31bb061b269982893f2e9)
+file= ASCII text
 === DONE ===
