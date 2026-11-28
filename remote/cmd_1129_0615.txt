@@ -1,0 +1,12 @@
+287879
+echo "=== Termux层termux-api命令行工具状态 $(date '+%m-%d %H:%M:%S') ==="
+TD=/data/data/com.termux/files/usr/bin
+echo "--- [1] 命令行脚本是否存在 ---"
+for c in termux-battery-status termux-api; do echo "$TD/$c: $([ -e "$TD/$c" ] && echo 存在 || echo 无)"; done
+echo "--- [2] termux-api包安装状态 ---"
+/data/data/com.termux/files/usr/bin/pkg list-installed 2>/dev/null | grep -i 'termux-api' || echo "(termux-api包未装)"
+echo "--- [3] apt源是否可用(不装,只测list) ---"
+ls /data/data/com.termux/files/usr/etc/apt/sources.list* 2>/dev/null | head -3
+echo "--- [4] proot内能否调到Termux层命令 ---"
+PATH="$TD:$PATH" timeout 5 termux-battery-status 2>&1 | head -c 200 || echo "(调不到)"
+echo "=== DONE ==="
