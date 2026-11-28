@@ -1,33 +1,21 @@
-287887
-echo "=== 部署power_report.sh v2(接termux-api电量) $(date +%m-%d\ %H:%M:%S) ==="
-B=/tmp/pwr_v2.b64
-rm -f $B
-printf '%s' 'IyEvYmluL2Jhc2gKIyBwb3dlcl9yZXBvcnQuc2gg4oCUIFgxMCDkvpvnlLUv5a2Y5rS75Yik5o2uICgyMDI2LTExLTI4KQojIOW4uOmpu+W+queOr++8jOavjzXliIbpkp/opobnm5blhpkgR2l0SHViIHJlbW90ZS9wb3dlci50eHTvvIjlj6rnlZnmnIDmlrDkuIDmnaHvvIkKIyDlhoXlrrk9W+aXtumXtF0gYmF0dD0855S16YePJT4gY2hnPTzlhYXmlL7nlLXnirbmgIE+IGJvb3Q9POacrOasoeW8gOacuuaXtuWIuz4gcmM9PHJlbW90ZV9jdGwgUElEPgojIOebrueahO+8muaUtuS4jeWIsOWbnuS8oOaXtu+8jOaymeeusSByYy5zaCB3aHkg6K+75pyA5ZCO5LiA5p2h5Y2z5Y+v5LiA55y85Yik5a6aIuayoeeUteWFs+acui/lnKjlhYXnlLUv5Ya757uTIu+8jOS4' >> $B
-printf '%s' 'jeWGjea1i+S4gOWghgojIOeUtemHj+WcqCBwcm9vdCDph4zlj6/og73or7vkuI3liLAoTkEp4oCU4oCU5aSa6Lev5b6EIGZhbGxiYWNr77yM5byA5py65ZCO5Y+v5aKe5by65Li6IFRlcm11eCDlsYLor7vmlbAKc2V0IC11CkJBU0U9Imh0dHBzOi8vYXBpLmdpdGh1Yi5jb20vcmVwb3MvVGhvdXNhbmRzOTEvLTEvY29udGVudHMvcmVtb3RlIgpMT0c9L3Jvb3QvcG93ZXJfcmVwb3J0LmxvZwpTRUVOPS9yb290Ly5wb3dlcl9zZWVuX3JjCkJUPS9yb290Ly5wb3dlcl9ib290dHMKCiMg6Ziy6YeN5aSN5ZCv5Yqo77yIUElEIOaWh+S7tu+8iQppZiBbIC1mIC9yb290Ly5wb3dlcl9yZXBvcnRfcGlkIF07IHRoZW4KICBPUD0kKGNhdCAvcm9vdC8ucG93ZXJfcmVwb3J0' >> $B
-printf '%s' 'X3BpZCAyPi9kZXYvbnVsbCkKICBbIC1uICIkT1AiIF0gJiYgWyAiJE9QIiAhPSAiJCQiIF0gJiYga2lsbCAtMCAiJE9QIiAyPi9kZXYvbnVsbCAmJiBleGl0IDAKZmkKZWNobyAkJCA+IC9yb290Ly5wb3dlcl9yZXBvcnRfcGlkCgpnZXRfdG9rKCkgewogIHByaW50ZiAncHJvdG9jb2w9aHR0cHNcbmhvc3Q9Z2l0aHViLmNvbVxuXG4nIHwgdGltZW91dCAxMCBnaXQgY3JlZGVudGlhbCBmaWxsIDI+L2Rldi9udWxsIHwgc2VkIC1uICdzL15wYXNzd29yZD0vL3AnIHwgaGVhZCAtMQp9CgojIFRlcm11eOWxgiB0ZXJtdXgtYXBpIOWRveS7pCjkuI3lnKhwcm9vdOeahFBBVEjph4ws6LWw57ud5a+56Lev5b6EKQpUQlM9L2RhdGEvZGF0YS9jb20udGVybXV4L2ZpbGVz' >> $B
-printf '%s' 'L3Vzci9iaW4vdGVybXV4LWJhdHRlcnktc3RhdHVzCiMg55S16YeP5o6i5rWL77ya5aSa6Lev5b6EIGZhbGxiYWNr77yMdGVybXV4LWFwaSjpnIBhcHAp5LyY5YWILOWFtuasoXN5c2ZzLOWGjU5BCmRldGVjdF9iYXR0KCkgewogIGxvY2FsIHAgdgogIGlmIFsgLXggIiRUQlMiIF07IHRoZW4KICAgIHY9JCh0aW1lb3V0IDEwICIkVEJTIiAyPi9kZXYvbnVsbCB8IHNlZCAtbiAncy8uKiJwZXJjZW50YWdlIlsgOl0qXChbMC05XSpcKS4qL1wxL3AnKQogICAgWyAtbiAiJHYiIF0gJiYgeyBlY2hvICIkdiI7IHJldHVybjsgfQogIGZpCiAgZm9yIHAgaW4gL3N5cy9jbGFzcy9wb3dlcl9zdXBwbHkvYmF0dGVyeS9jYXBhY2l0eSAvc3lzL2NsYXNzL3Bvd2VyX3N1cHBs' >> $B
-printf '%s' 'eS9CQVQwL2NhcGFjaXR5OyBkbwogICAgaWYgWyAtciAiJHAiIF07IHRoZW4gdj0kKGNhdCAiJHAiIDI+L2Rldi9udWxsIHwgaGVhZCAtMSk7IFsgLW4gIiR2IiBdICYmIHsgZWNobyAiJHYiOyByZXR1cm47IH07IGZpCiAgZG9uZQogIGVjaG8gTkEKfQoKZGV0ZWN0X2NoZygpIHsKICBsb2NhbCBwIHYKICBpZiBbIC14ICIkVEJTIiBdOyB0aGVuCiAgICB2PSQodGltZW91dCAxMCAiJFRCUyIgMj4vZGV2L251bGwgfCBzZWQgLW4gJ3MvLioic3RhdHVzIlsgOl0qIlwoW14iXSpcKSIuKi9cMS9wJykKICAgIFsgLW4gIiR2IiBdICYmIHsgZWNobyAiJHYiOyByZXR1cm47IH0KICBmaQogIGZvciBwIGluIC9zeXMvY2xhc3MvcG93ZXJfc3VwcGx5L2JhdHRlcnkvc3Rh' >> $B
-printf '%s' 'dHVzIC9zeXMvY2xhc3MvcG93ZXJfc3VwcGx5L0JBVDAvc3RhdHVzOyBkbwogICAgaWYgWyAtciAiJHAiIF07IHRoZW4gdj0kKGNhdCAiJHAiIDI+L2Rldi9udWxsIHwgaGVhZCAtMSk7IFsgLW4gIiR2IiBdICYmIHsgZWNobyAiJHYiOyByZXR1cm47IH07IGZpCiAgZG9uZQogIGVjaG8gTkEKfQoKcmVwb3J0X29uY2UoKSB7CiAgbG9jYWwgVE9LIGJhdHQgY2hnIFJDIE5PVyBCT09UIExBU1RSQyBUWFQgU0hBIEI2NCBSCiAgVE9LPSQoZ2V0X3RvaykKICBbIC1uICIkVE9LIiBdIHx8IFRPSz0kKGdyZXAgLW9FICdnaXRodWJfcGF0X1tBLVphLXowLTlfXSt8Z2hwX1tBLVphLXowLTldKycgL3Jvb3QvLmdpdC1jcmVkZW50aWFscyAyPi9kZXYvbnVsbCB8IGhlYWQg' >> $B
-printf '%s' 'LTEpCiAgYmF0dD0kKGRldGVjdF9iYXR0KTsgY2hnPSQoZGV0ZWN0X2NoZykKICBSQz0kKGNhdCAvcm9vdC8ucmVtb3RlX3BpZCAyPi9kZXYvbnVsbCB8fCBlY2hvIE5BKQogIE5PVz0kKGRhdGUgJyslbS0lZCAlSDolTTolUycpCgogICMg5qOA5rWLIHJlbW90ZV9jdGwgUElEIOWPmOWMliA9IOaVtOacuumHjeWQr+i/hyjmlq3nlLXlkI7mnaXnlLXlvIDmnLop77yM5Yi35paw5byA5py65pe25Yi7CiAgTEFTVFJDPSQoY2F0ICIkU0VFTiIgMj4vZGV2L251bGwgfHwgZWNobyAiIikKICBpZiBbIC1uICIkTEFTVFJDIiBdICYmIFsgIiRSQyIgIT0gIk5BIiBdICYmIFsgIiRSQyIgIT0gIiRMQVNUUkMiIF07IHRoZW4KICAgIGRhdGUgJyslbS0lZCAlSDolTTolUycg' >> $B
-printf '%s' 'PiAiJEJUIgogICAgZWNobyAiWyROT1ddIFJFQk9PVDogcmVtb3RlX2N0bCAkTEFTVFJDIC0+ICRSQyIgPj4gIiRMT0ciCiAgZmkKICBbIC1uICIkUkMiIF0gJiYgWyAiJFJDIiAhPSAiTkEiIF0gJiYgZWNobyAiJFJDIiA+ICIkU0VFTiIKICBbIC1mICIkQlQiIF0gfHwgZGF0ZSAnKyVtLSVkICVIOiVNOiVTJyA+ICIkQlQiCiAgQk9PVD0kKGNhdCAiJEJUIiAyPi9kZXYvbnVsbCkKCiAgVFhUPSJbJE5PV10gYmF0dD0ke2JhdHR9JSBjaGc9JGNoZyBib290PSRCT09UIHJjPSRSQyIKICBlY2hvICIkVFhUIiA+IC9yb290L3Bvd2VyLnR4dC5sb2NhbAogIGVjaG8gIiRUWFQiID4+ICIkTE9HIgoKICBbIC1uICIkVE9LIiBdIHx8IHsgZWNobyAiWyROT1ddIG5vIHRv' >> $B
-printf '%s' 'a2VuLCBza2lwIHB1c2giID4+ICIkTE9HIjsgcmV0dXJuIDA7IH0KICBTSEE9JCh0aW1lb3V0IDMwIGN1cmwgLXMgLUggIkF1dGhvcml6YXRpb246IHRva2VuICRUT0siICIkQkFTRS9wb3dlci50eHQ/Y2I9JChkYXRlICslcyVOKSIgfCB0ciAtZCAnICcgfCBncmVwIC1vICcic2hhIjoiW14iXSoiJyB8IGhlYWQgLTEgfCBjdXQgLWQnIicgLWY0KQogIEI2ND0kKHByaW50ZiAnJXMnICIkVFhUIiB8IGJhc2U2NCAtdzApCiAgUj0kKHRpbWVvdXQgNjAgY3VybCAtcyAtWCBQVVQgLUggIkF1dGhvcml6YXRpb246IHRva2VuICRUT0siIC1kICJ7XCJtZXNzYWdlXCI6XCJwb3dlclwiLFwiY29udGVudFwiOlwiJEI2NFwiJHtTSEE6KyxcInNoYVwiOlwiJFNIQVwifX0i' >> $B
-printf '%s' 'ICIkQkFTRS9wb3dlci50eHQiKQogIGVjaG8gIiRSIiB8IGdyZXAgLXEgJyJjb250ZW50IicgJiYgZWNobyAiWyROT1ddIHB1c2ggb2siID4+ICIkTE9HIiB8fCBlY2hvICJbJE5PV10gcHVzaCBGQUlMOiQoZWNobyAiJFIiIHwgaGVhZCAtYyA4MCkiID4+ICIkTE9HIgp9CgplY2hvICJbJChkYXRlICcrJW0tJWQgJUg6JU06JVMnKV0gcG93ZXJfcmVwb3J0IOWQr+WKqCBwaWQ9JCQiID4+ICIkTE9HIgp3aGlsZSB0cnVlOyBkbwogIHJlcG9ydF9vbmNlCiAgc2xlZXAgMzAwCmRvbmUK' >> $B
-base64 -d $B > /tmp/power_report_v2.sh 2>/dev/null || { echo '解码失败'; exit 1; }
-MD=$(md5sum /tmp/power_report_v2.sh | cut -d' ' -f1)
-echo "落地md5=$MD (应=52d1b9ab07a49d1247b15067481f28fb)"
-[ "$MD" = '52d1b9ab07a49d1247b15067481f28fb' ] || { echo 'MD5闸门未过,终止'; exit 1; }
-bash -n /tmp/power_report_v2.sh || { echo '语法错,终止'; exit 1; }
-cp /root/power_report.sh /root/power_report.sh.bak_v1_1129 2>/dev/null
-cp /tmp/power_report_v2.sh /root/power_report.sh && chmod +x /root/power_report.sh
-OLD=$(cat /root/.power_report_pid 2>/dev/null)
-[ -n "$OLD" ] && kill $OLD 2>/dev/null && echo "停旧pid $OLD"
-sleep 2
-setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null &
-echo "新pid=$!"
-sleep 3
-echo '--- 立即读数测试 ---'
-timeout 12 /data/data/com.termux/files/usr/bin/termux-battery-status 2>&1 | head -c 200 || echo '(app未装,读数空属正常)'
-echo
-echo '--- local心跳 ---'
-tail -2 /root/power.txt.local 2>/dev/null
-echo '=== DONE ==='
+287888
+echo "=== 诊断termux-api安装失败 $(date '+%m-%d %H:%M:%S') ==="
+APK=/sdcard/Download/termux-api-v0.53.0.apk
+echo "--- [1] apk完整性 ---"
+stat -c 'size=%s' "$APK" 2>&1
+md5sum "$APK" 2>&1
+echo "--- [2] logcat安装错误(真实失败码) ---"
+timeout 15 /system/bin/logcat -d -v brief 2>&1 | grep -iE 'PackageManager|install|termux.api|INSTALL_FAILED|signature|PARSE' | tail -30 || echo "(logcat读不到)"
+echo "--- [3] 设备Termux签名DN(v2块,精确) ---"
+/system/bin/pm path com.termux 2>&1 | head -2
+echo "--- [4] 两apk签名关键字对比 ---"
+for f in /data/app/com.termux-*/base.apk "$APK"; do
+  echo "== $f =="
+  python3 -c "
+import sys
+d=open('$f','rb').read()
+for kw in [b'APK Signer',b'Earth',b'FDroid',b'Android Debug',b'debug']:
+    print(' ',kw.decode(),'@'+str(d.find(kw)) if d.find(kw)>=0 else '无')
+" 2>&1 | head -8
+done
+echo "=== DONE ==="
