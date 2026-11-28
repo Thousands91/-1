@@ -1,29 +1,26 @@
-<<<task_287868.txt>>>
-===== 任务287868 11-29 05:45:40 =====
+<<<task_287869.txt>>>
+===== 任务287869 11-29 05:47:56 =====
 --- 命令 ---
-echo "=== Termux版本与来源探测 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- [1] Termux包名与版本(Termux层pm) ---"
-/data/data/com.termux/files/usr/bin/pm list packages 2>/dev/null | grep -i termux || echo "(proot内无pm,试绝对路径)"
-echo "--- [2] 用cmd/package_manager ---"
-command -v cmd pm 2>/dev/null
-echo "--- [3] Termux应用版本(build.prop/apk路径) ---"
-ls /data/app/*/com.termux*/base.apk 2>/dev/null | head -3
-echo "--- [4] 已装termux相关包 ---"
-for p in com.termux com.termux.boot com.termux.api; do echo "$p: $(ls -d /data/app/*/${p}* 2>/dev/null | head -1 || echo 未装)"; done
-echo "--- [5] dumpsys package com.termux versionName ---"
-timeout 8 dumpsys package com.termux 2>/dev/null | grep -E 'versionName|versionCode' | head -2 || echo "(dumpsys不可用)"
+echo "=== Termux版本精确探测 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] pm path + dumpsys 全路径 ---"
+/system/bin/pm path com.termux 2>&1 | head -2
+/system/bin/dumpsys package com.termux 2>&1 | grep -iE 'versionName|versionCode' | head -4 || echo "(dumpsys无输出)"
+echo "--- [2] cmd package 查版本 ---"
+/system/bin/cmd package dump com.termux 2>&1 | grep -iE 'versionName|versionCode' | head -4 || echo "(cmd无输出)"
+echo "--- [3] pm list 带版本 ---"
+/system/bin/pm list packages -f 2>/dev/null | grep -i 'com.termux' | head -5
+echo "--- [4] getprop ---"
+/system/bin/getprop ro.build.version.release 2>/dev/null
+/system/bin/getprop ro.product.model 2>/dev/null
 echo "=== DONE ==="
 --- 输出 ---
-=== Termux版本与来源探测 11-29 05:45:40 ===
---- [1] Termux包名与版本(Termux层pm) ---
-package:com.termux
---- [2] 用cmd/package_manager ---
-/system/bin/cmd
-/system/bin/pm
---- [3] Termux应用版本(build.prop/apk路径) ---
---- [4] 已装termux相关包 ---
-com.termux: 
-com.termux.boot: 
-com.termux.api: 
---- [5] dumpsys package com.termux versionName ---
+=== Termux版本精确探测 11-29 05:47:56 ===
+--- [1] pm path + dumpsys 全路径 ---
+package:/data/app/com.termux-KvDY2A2IZAZGgocT0Sob8A==/base.apk
+--- [2] cmd package 查版本 ---
+--- [3] pm list 带版本 ---
+package:/data/app/com.termux-KvDY2A2IZAZGgocT0Sob8A==/base.apk=com.termux
+--- [4] getprop ---
+10
+TEL-AN00a
 === DONE ===
