@@ -1,12 +1,9 @@
-287876
-echo "=== 安装Termux:Boot $(date '+%m-%d %H:%M:%S') ==="
-APK=/data/data/com.termux/files/home/Downloads/termux-boot-v0.8.1-github.apk
-echo "--- 安装前状态 ---"
-/system/bin/pm list packages 2>/dev/null | grep -i 'termux.boot' || echo "(boot未装)"
-echo "--- pm install ---"
-timeout 120 /system/bin/pm install -r "$APK" 2>&1 | head -10
-echo "--- 安装后状态 ---"
-/system/bin/pm list packages 2>/dev/null | grep -i 'termux.boot' || echo "(boot仍未装)"
-echo "--- boot目录 ---"
-ls -ld /data/data/com.termux/files/home/.termux/boot 2>/dev/null
+287877
+echo "=== 复制Boot apk到易找位置 $(date '+%m-%d %H:%M:%S') ==="
+SRC=/data/data/com.termux/files/home/Downloads/termux-boot-v0.8.1-github.apk
+for D in /sdcard/Download /storage/emulated/0/Download; do
+  mkdir -p "$D" 2>/dev/null && cp "$SRC" "$D/termux-boot-v0.8.1.apk" 2>/dev/null && echo "复制到 $D/termux-boot-v0.8.1.apk 成功 md5=$(md5sum "$D/termux-boot-v0.8.1.apk" 2>/dev/null | cut -d' ' -f1)"
+done
+echo "--- Downloads目录列表 ---"
+ls -l /sdcard/Download/termux-boot* 2>/dev/null
 echo "=== DONE ==="
