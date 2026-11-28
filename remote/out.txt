@@ -1,34 +1,38 @@
-<<<task_287866.txt>>>
-===== 任务287866 11-29 05:40:33 =====
+<<<task_287867.txt>>>
+===== 任务287867 11-29 05:41:34 =====
 --- 命令 ---
-echo "=== 电量读取二次探测: dumpsys/toybox/sysfs $(date '+%m-%d %H:%M:%S') ==="
-echo "--- [A] dumpsys battery (PATH) ---"
-timeout 8 dumpsys battery 2>&1 | head -12 || echo "(dumpsys不可用)"
-echo "--- [B] /system/bin/dumpsys battery (绝对路径) ---"
-timeout 8 /system/bin/dumpsys battery 2>&1 | head -12 || echo "(绝对路径也不可用)"
-echo "--- [C] proot内/sys挂载情况 ---"
-ls -ld /sys /sys/class 2>/dev/null
-mount | grep ' /sys ' | head -3
-echo "--- [D] 其它sysfs路径 ---"
-for p in /sys/class/power_supply /sys/devices/platform/battery /sys/module/battery; do echo "$p: $(ls "$p" 2>&1 | head -c 100)"; done
-echo "--- [E] proot内能否exec termux原生dumpsys ---"
-ls -l /data/data/com.termux/files/usr/bin/dumpsys 2>/dev/null || echo "(无)"
+echo "=== 电量读取三次探测: 权限与替代节点 $(date '+%m-%d %H:%M:%S') ==="
+echo "id: $(id)"
+echo "--- [1] 直接读capacity测试 ---"
+cat /sys/class/power_supply/battery/capacity 2>&1 | head -2
+echo "--- [2] power_supply目录stat ---"
+stat /sys/class/power_supply/ 2>&1 | head -6
+echo "--- [3] 列/sys/class下含battery/power的项 ---"
+ls /sys/class/ 2>/dev/null | grep -iE 'batt|power' || echo "(无battery/power类)"
+echo "--- [4] termux层能否读到(用绝对路径cat一个已知可读节点对比) ---"
+cat /sys/class/thermal/thermal_zone0/temp 2>&1 | head -1
+echo "--- [5] 找一下有没有其它电量文件 ---"
+find /sys -maxdepth 4 -iname '*capacity*' 2>/dev/null | head -8
+echo "--- [6] 是否root/能否chmod ---"
+touch /sys/class/power_supply/testfile 2>&1 | head -1
 echo "=== DONE ==="
 --- 输出 ---
-=== 电量读取二次探测: dumpsys/toybox/sysfs 11-29 05:40:33 ===
---- [A] dumpsys battery (PATH) ---
-Can't find service: battery
---- [B] /system/bin/dumpsys battery (绝对路径) ---
-Can't find service: battery
---- [C] proot内/sys挂载情况 ---
-dr-xr-xr-x  15 root root 0 Nov 28 20:04 /sys
-drwxr-xr-x 150 root root 0 Nov 29 05:25 /sys/class
-sysfs on /sys type sysfs (rw,relatime,seclabel)
-/sys on /sys type bind (rw,relatime)
---- [D] 其它sysfs路径 ---
-/sys/class/power_supply: ls: cannot open directory '/sys/class/power_supply': Permission denied
-/sys/devices/platform/battery: ls: cannot open directory '/sys/devices/platform/battery': Permission denied
-/sys/module/battery: ls: cannot access '/sys/module/battery': No such file or directory
---- [E] proot内能否exec termux原生dumpsys ---
-(无)
+=== 电量读取三次探测: 权限与替代节点 11-29 05:41:34 ===
+id: uid=0(root) gid=0(root) groups=0(root),3003(aid_inet),9997(aid_everybody),20643(aid_u0_a643_cache),50643(aid_all_a643)
+--- [1] 直接读capacity测试 ---
+cat: /sys/class/power_supply/battery/capacity: No such file or directory
+--- [2] power_supply目录stat ---
+  File: /sys/class/power_supply/
+  Size: 0         	Blocks: 0          IO Block: 4096   directory
+Device: 0h/0d	Inode: 41016       Links: 2
+Access: (0755/drwxr-xr-x)  Uid: (    0/    root)   Gid: (    0/    root)
+Access: 2026-11-29 05:25:14.329125614 +0800
+Modify: 2026-11-29 05:25:14.329125614 +0800
+--- [3] 列/sys/class下含battery/power的项 ---
+(无battery/power类)
+--- [4] termux层能否读到(用绝对路径cat一个已知可读节点对比) ---
+cat: /sys/class/thermal/thermal_zone0/temp: No such file or directory
+--- [5] 找一下有没有其它电量文件 ---
+--- [6] 是否root/能否chmod ---
+touch: cannot touch '/sys/class/power_supply/testfile': Permission denied
 === DONE ===
