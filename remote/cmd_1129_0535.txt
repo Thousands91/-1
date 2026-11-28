@@ -1,0 +1,16 @@
+287865
+echo "=== 电量读取路径探测 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] proot内 /sys/class/power_supply ---"
+ls /sys/class/power_supply/ 2>/dev/null || echo "(proot无此目录)"
+echo "battery/capacity=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null || echo NA)"
+echo "BAT0/capacity=$(cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo NA)"
+echo "--- [2] termux-battery-status (Termux层命令,在proot内能否调到) ---"
+command -v termux-battery-status 2>/dev/null || echo "(proot内无此命令)"
+echo "--- [3] Termux层直接执行(不经proot) ---"
+TD=/data/data/com.termux/files/usr/bin
+[ -x "$TD/termux-battery-status" ] && { timeout 8 "$TD/termux-battery-status" 2>&1 | head -c 400; echo; } || echo "(Termux层也无termux-battery-status)"
+echo "--- [4] 已知备用文件 ---"
+for f in /data/data/com.termux/files/home/power_batt.txt /sdcard/power_batt.txt /root/power_batt.txt; do echo "$f=$(cat "$f" 2>/dev/null || echo 无)"; done
+echo "--- [5] 设备型号/安卓版本 ---"
+grep -E 'model|version.release' /system/build.prop 2>/dev/null | head -4
+echo "=== DONE ==="
