@@ -1,2 +1,32 @@
-<<<ALERT.txt>>>
-2026-11-29 05:26:09 阿萨尔掉线([未登录])! 本次在线1979分/距最后发送35841秒/距最后收信35859秒;已自愈,5分钟不恢复需本人扫码
+<<<task_287862.txt>>>
+===== 任务287862 11-29 05:27:39 =====
+--- 命令 ---
+echo "=== 现场md5复核+健康快照 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- ai_chat.py md5(应=437cd23a183ea169f7d604432f8990f4) ---"
+md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null
+echo "--- 进程 ---"
+echo "remote_ctl: $(pgrep -f '[r]emote_ctl[.]sh' | tr '\n' ' ')"
+echo "watchdog: $(pgrep -f '[x]10_watchdog[.]sh' | tr '\n' ' ')"
+echo "bot: $(pgrep -f '[m]ain.py' | tail -1)"
+echo "--- PBOX积压 ---"
+ls -1 /root/.remote_pending/task_*.txt 2>/dev/null | wc -l
+echo "--- 登录态 ---"
+bash /root/logincheck.sh 2>/dev/null | grep -oE '\[(在线|未登录|掉线)\]' | head -1
+echo "--- uptime ---"
+uptime
+echo "=== DONE ==="
+--- 输出 ---
+=== 现场md5复核+健康快照 11-29 05:27:39 ===
+--- ai_chat.py md5(应=437cd23a183ea169f7d604432f8990f4) ---
+437cd23a183ea169f7d604432f8990f4  /root/bot/bot/plugins/ai_chat.py
+--- 进程 ---
+remote_ctl: 23654 23662 23663 23664 
+watchdog: 23654 23662 23663 
+bot: 23682
+--- PBOX积压 ---
+1
+--- 登录态 ---
+[未登录]
+--- uptime ---
+ 05:27:39 up 2 min,  0 users,  load average: 0.12, 0.07, 0.02
+=== DONE ===
