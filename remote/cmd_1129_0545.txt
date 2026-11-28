@@ -1,0 +1,13 @@
+287869
+echo "=== Termux版本精确探测 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] pm path + dumpsys 全路径 ---"
+/system/bin/pm path com.termux 2>&1 | head -2
+/system/bin/dumpsys package com.termux 2>&1 | grep -iE 'versionName|versionCode' | head -4 || echo "(dumpsys无输出)"
+echo "--- [2] cmd package 查版本 ---"
+/system/bin/cmd package dump com.termux 2>&1 | grep -iE 'versionName|versionCode' | head -4 || echo "(cmd无输出)"
+echo "--- [3] pm list 带版本 ---"
+/system/bin/pm list packages -f 2>/dev/null | grep -i 'com.termux' | head -5
+echo "--- [4] getprop ---"
+/system/bin/getprop ro.build.version.release 2>/dev/null
+/system/bin/getprop ro.product.model 2>/dev/null
+echo "=== DONE ==="
