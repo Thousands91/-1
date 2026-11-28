@@ -1,14 +1,12 @@
-287884
-echo "=== 修正deb解压路径 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- deb内部路径列表 ---"
-dpkg-deb -c /tmp/termux-api.deb 2>/dev/null | awk '{print $6}' | head -30
-echo "--- 先清掉上次错解压的嵌套目录 ---"
-rm -rf /data/data/com.termux/files/data 2>/dev/null
-echo "--- 重新解压到根(deb内部已是绝对路径) ---"
-dpkg-deb -x /tmp/termux-api.deb / 2>&1 | head -5
+287885
+echo "=== 检查termux-api helper与脚本依赖 $(date '+%m-%d %H:%M:%S') ==="
 TD=/data/data/com.termux/files/usr/bin
-echo "--- 验证脚本 ---"
-ls -l "$TD/termux-api" "$TD/termux-battery-status" 2>&1
-echo "--- 清理旧嵌套 ---"
-find /data/data/com.termux/files -maxdepth 3 -type d -name data 2>/dev/null | head
+echo "--- [1] deb里所有文件(后半段,找helper二进制) ---"
+dpkg-deb -c /tmp/termux-api.deb 2>/dev/null | awk '{print $6}' | tail -20
+echo "--- [2] termux-battery-status脚本内容 ---"
+cat "$TD/termux-battery-status" 2>/dev/null | head -30
+echo "--- [3] 它调用的helper在哪 ---"
+grep -oE 'termux-api[A-Za-z_-]*' "$TD/termux-battery-status" 2>/dev/null | sort -u
+echo "--- [4] libexec目录(helper可能在这) ---"
+ls -l /data/data/com.termux/files/usr/libexec/termux-api 2>/dev/null || echo "(无libexec/termux-api)"
 echo "=== DONE ==="
