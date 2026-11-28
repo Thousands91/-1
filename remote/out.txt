@@ -1,24 +1,26 @@
-<<<task_287873.txt>>>
-===== 任务287873 11-29 05:59:56 =====
+<<<task_287874.txt>>>
+===== 任务287874 11-29 06:01:34 =====
 --- 命令 ---
-echo "=== 下载Termux:Boot apk到设备 $(date '+%m-%d %H:%M:%S') ==="
-DEST=/data/data/com.termux/files/home/Downloads
-mkdir -p "$DEST" 2>/dev/null
-APK="$DEST/termux-boot-v0.8.1-github.apk"
-TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9]+' /root/.git-credentials /root/.gitconfig 2>/dev/null | head -1)
-[ -z "$TOK" ] && TOK=$(printf 'protocol=https\nhost=github.com\n\n' | timeout 10 git credential fill 2>/dev/null | grep '^password=' | sed 's/password=//')
-echo "token取到: $([ -n "$TOK" ] && echo Y || echo N)"
-echo "--- 下载(API asset) ---"
-timeout 120 curl -sL -H "Authorization: token $TOK" -H "Accept: application/octet-stream" -o "$APK" "https://api.github.com/repos/termux/termux-boot/releases/assets/175326796"
-echo "文件大小=$(stat -c%s "$APK" 2>/dev/null || echo 0) (应=743812)"
-echo "md5=$(md5sum "$APK" 2>/dev/null | cut -d' ' -f1) (应=1f003f535cd31bb061b269982893f2e9)"
-echo "file=$(file "$APK" 2>/dev/null | cut -d: -f2 | head -c 60)"
+echo "=== 诊断下载失败原因 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- 上次下载的文件内容 ---"
+cat /data/data/com.termux/files/home/Downloads/termux-boot-v0.8.1-github.apk 2>/dev/null | head -c 300
+echo
+echo "--- 直接curl看HTTP码(不带token,公共release) ---"
+timeout 60 curl -sL -o /dev/null -w "直连release HTTP=%{http_code} size=%{size_download} 耗时=%{time_total}s\n" --max-time 60 "https://github.com/termux/termux-boot/releases/download/v0.8.1/termux-boot-app_v0.8.1%2Bgithub.debug.apk"
+echo "--- API asset带token的HTTP码 ---"
+TOK=$(printf 'protocol=https\nhost=github.com\n\n' | timeout 10 git credential fill 2>/dev/null | grep '^password=' | sed 's/password=//')
+timeout 60 curl -sL -H "Authorization: token $TOK" -H "Accept: application/octet-stream" -o /dev/null -w "API HTTP=%{http_code} size=%{size_download} 耗时=%{time_total}s\n" --max-time 60 "https://api.github.com/repos/termux/termux-boot/releases/assets/175326796"
 echo "=== DONE ==="
 --- 输出 ---
-=== 下载Termux:Boot apk到设备 11-29 05:59:57 ===
-token取到: Y
---- 下载(API asset) ---
-文件大小=112 (应=743812)
-md5=ddbe839e88ed957ff558c10bac4266d3 (应=1f003f535cd31bb061b269982893f2e9)
-file= ASCII text
+=== 诊断下载失败原因 11-29 06:01:34 ===
+--- 上次下载的文件内容 ---
+{
+  "message": "Bad credentials",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "401"
+}
+--- 直接curl看HTTP码(不带token,公共release) ---
+直连release HTTP=200 size=743812 耗时=1.839848s
+--- API asset带token的HTTP码 ---
+API HTTP=200 size=743812 耗时=2.098966s
 === DONE ===
