@@ -1,0 +1,12 @@
+287885
+echo "=== 检查termux-api helper与脚本依赖 $(date '+%m-%d %H:%M:%S') ==="
+TD=/data/data/com.termux/files/usr/bin
+echo "--- [1] deb里所有文件(后半段,找helper二进制) ---"
+dpkg-deb -c /tmp/termux-api.deb 2>/dev/null | awk '{print $6}' | tail -20
+echo "--- [2] termux-battery-status脚本内容 ---"
+cat "$TD/termux-battery-status" 2>/dev/null | head -30
+echo "--- [3] 它调用的helper在哪 ---"
+grep -oE 'termux-api[A-Za-z_-]*' "$TD/termux-battery-status" 2>/dev/null | sort -u
+echo "--- [4] libexec目录(helper可能在这) ---"
+ls -l /data/data/com.termux/files/usr/libexec/termux-api 2>/dev/null || echo "(无libexec/termux-api)"
+echo "=== DONE ==="
