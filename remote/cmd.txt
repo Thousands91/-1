@@ -1,21 +1,24 @@
-287882
-echo "=== 探测绕过apt root限制的路线 $(date '+%m-%d %H:%M:%S') ==="
-TD=/data/data/com.termux/files/usr/bin
-echo "--- [1] 架构/身份 ---"
-echo "arch=$(uname -m) id=$(id -u) user=$(id -un)"
-echo "--- [2] Termux原生目录owner ---"
-stat -c '%U %u %g %n' /data/data/com.termux/files/usr /data/data/com.termux/files/usr/bin 2>/dev/null
-echo "--- [3] apt-get是不是脚本/真实二进制 ---"
-file "$TD/apt-get" "$TD/dpkg" 2>/dev/null
-echo "--- [4] dpkg-deb可用? ---"
-command -v dpkg-deb || echo "(无dpkg-deb)"
-echo "--- [5] su/setpriv/run-as可用? ---"
-for c in su setpriv run-as; do echo "$c=$(command -v $c || echo 无)"; done
-echo "--- [6] Termux原生uid(从目录owner推) ---"
-TU=$(stat -c '%u' /data/data/com.termux/files/usr 2>/dev/null)
-echo "termux_uid=$TU"
-echo "--- [7] 试setpriv降到termux_uid跑id ---"
-[ -n "$TU" ] && setpriv --reuid=$TU --regid=$TU --clear-groups id 2>&1 | head -1 || echo "(setpriv不可用)"
-echo "--- [8] termux仓库可达性 ---"
-timeout 25 curl -sL -o /dev/null -w "Release HTTP=%{http_code} size=%{size_download}\n" --max-time 25 "https://packages.termux.dev/apt/termux-main/dists/stable/Release" 2>&1
+287883
+echo "=== 手动下deb装termux-api命令行包(绕apt root) $(date '+%m-%d %H:%M:%S') ==="
+PFX=/data/data/com.termux/files
+TD=$PFX/usr/bin
+BASE=https://packages.termux.dev/apt/termux-main
+echo "--- 拉Packages索引 ---"
+timeout 60 curl -sL -o /tmp/tpkg.gz "$BASE/dists/stable/main/binary-aarch64/Packages.gz"
+echo "idx_size=$(stat -c%s /tmp/tpkg.gz 2>/dev/null)"
+echo "--- 解析termux-api条目 ---"
+gunzip -c /tmp/tpkg.gz 2>/dev/null | awk '/^Package: termux-api$/{p=1} p{print} p&&/^$/{exit}' | grep -E '^(Package|Version|Filename|Size|SHA256):'
+FN=$(gunzip -c /tmp/tpkg.gz 2>/dev/null | awk '/^Package: termux-api$/{p=1} p&&/^Filename:/{print $2; exit}')
+echo "Filename=$FN"
+if [ -n "$FN" ]; then
+  rm -f /tmp/termux-api.deb
+  timeout 90 curl -sL -o /tmp/termux-api.deb "$BASE/$FN"
+  echo "deb_size=$(stat -c%s /tmp/termux-api.deb 2>/dev/null)"
+  echo "--- 解压到prefix ---"
+  dpkg-deb -x /tmp/termux-api.deb "$PFX/" 2>&1 | head -5
+  echo "--- 验证脚本 ---"
+  ls -l "$TD/termux-api" "$TD/termux-battery-status" 2>&1
+else
+  echo "(未找到Filename)"
+fi
 echo "=== DONE ==="
