@@ -1,18 +1,31 @@
-<<<task_287877.txt>>>
-===== 任务287877 11-29 06:11:20 =====
+<<<task_287878.txt>>>
+===== 任务287878 11-29 06:14:56 =====
 --- 命令 ---
-echo "=== 复制Boot apk到易找位置 $(date '+%m-%d %H:%M:%S') ==="
-SRC=/data/data/com.termux/files/home/Downloads/termux-boot-v0.8.1-github.apk
+echo "=== 下载Termux:API apk到设备 $(date '+%m-%d %H:%M:%S') ==="
+DEST=/data/data/com.termux/files/home/Downloads
+mkdir -p "$DEST" 2>/dev/null
+APK="$DEST/termux-api-v0.53.0-github.apk"
+rm -f "$APK"
+timeout 180 curl -sL -o "$APK" "https://github.com/termux/termux-api/releases/download/v0.53.0/termux-api-app_v0.53.0%2Bgithub.debug.apk"
+SZ=$(stat -c%s "$APK" 2>/dev/null || echo 0)
+MD=$(md5sum "$APK" 2>/dev/null | cut -d' ' -f1)
+echo "大小=$SZ (应=8854381)"
+echo "md5=$MD (应=5a52217d35105ecf3e3446033aae00cb)"
+echo "校验=$([ "$SZ" = "8854381" ] && [ "$MD" = "5a52217d35105ecf3e3446033aae00cb" ] && echo OK || echo FAIL)"
 for D in /sdcard/Download /storage/emulated/0/Download; do
-  mkdir -p "$D" 2>/dev/null && cp "$SRC" "$D/termux-boot-v0.8.1.apk" 2>/dev/null && echo "复制到 $D/termux-boot-v0.8.1.apk 成功 md5=$(md5sum "$D/termux-boot-v0.8.1.apk" 2>/dev/null | cut -d' ' -f1)"
+  mkdir -p "$D" 2>/dev/null && cp "$APK" "$D/termux-api-v0.53.0.apk" 2>/dev/null && echo "复制到 $D/termux-api-v0.53.0.apk md5=$(md5sum "$D/termux-api-v0.53.0.apk" 2>/dev/null | cut -d' ' -f1)"
 done
-echo "--- Downloads目录列表 ---"
-ls -l /sdcard/Download/termux-boot* 2>/dev/null
+echo "--- Download目录全部apk ---"
+ls -l /sdcard/Download/*.apk 2>/dev/null
 echo "=== DONE ==="
 --- 输出 ---
-=== 复制Boot apk到易找位置 11-29 06:11:20 ===
-复制到 /sdcard/Download/termux-boot-v0.8.1.apk 成功 md5=1f003f535cd31bb061b269982893f2e9
-复制到 /storage/emulated/0/Download/termux-boot-v0.8.1.apk 成功 md5=1f003f535cd31bb061b269982893f2e9
---- Downloads目录列表 ---
--rw-rw---- 1 root aid_everybody 743812 Nov 29 06:11 /sdcard/Download/termux-boot-v0.8.1.apk
+=== 下载Termux:API apk到设备 11-29 06:14:56 ===
+大小=8854381 (应=8854381)
+md5=5a52217d35105ecf3e3446033aae00cb (应=5a52217d35105ecf3e3446033aae00cb)
+校验=OK
+复制到 /sdcard/Download/termux-api-v0.53.0.apk md5=5a52217d35105ecf3e3446033aae00cb
+复制到 /storage/emulated/0/Download/termux-api-v0.53.0.apk md5=5a52217d35105ecf3e3446033aae00cb
+--- Download目录全部apk ---
+-rw-rw---- 1 root aid_everybody 8854381 Nov 29 06:15 /sdcard/Download/termux-api-v0.53.0.apk
+-rw-rw---- 1 root aid_everybody  743812 Nov 29 06:11 /sdcard/Download/termux-boot-v0.8.1.apk
 === DONE ===
