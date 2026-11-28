@@ -1,53 +1,41 @@
-<<<task_287889.txt>>>
-===== 任务287889 11-29 06:56:24 =====
+<<<task_287890.txt>>>
+===== 任务287890 11-29 07:01:39 =====
 --- 命令 ---
-echo "=== 签名精确对比+调起系统安装器 $(date '+%m-%d %H:%M:%S') ==="
-TA=/data/app/com.termux-KvDY2A2IZAZGgocT0Sob8A==/base.apk
-APK=/sdcard/Download/termux-api-v0.53.0.apk
-echo "--- [1] 两apk签名关键字逐字节对比 ---"
-for f in "$TA" "$APK"; do
+echo "=== 对比能装的Boot与装失败的API $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] 两apk基础属性 ---"
+for f in /sdcard/Download/termux-boot-v0.8.1.apk /sdcard/Download/termux-api-v0.53.0.apk; do
   echo "== $(basename $f) =="
-  ls -l "$f" 2>&1 | head -1
+  stat -c 'size=%s perms=%A owner=%U:%G' "$f" 2>&1
+  md5sum "$f" 2>&1
+  file "$f" 2>&1 | head -1
+done
+echo "--- [2] Boot版本(已装成功) ---"
+/system/bin/dumpsys package com.termux.boot 2>/dev/null | grep -iE 'versionName|versionCode' | head -2 || echo "(dumpsys无)"
+echo "--- [3] API包当前状态 ---"
+/system/bin/pm list packages 2>/dev/null | grep -i 'termux.api' || echo "(com.termux.api未安装,确认失败)"
+echo "--- [4] 签名方案(v1/v2/v3)对比: 找APK Sig Block magic ---"
+for f in /sdcard/Download/termux-boot-v0.8.1.apk /sdcard/Download/termux-api-v0.53.0.apk; do
   python3 -c "
 d=open('$f','rb').read()
-for kw in [b'APK Signer',b'Earth',b'FDroid',b'fdroid',b'Android Debug',b'C=US',b'OU=Earth']:
-    print('  ',kw.decode(),'@'+str(d.find(kw)) if d.find(kw)>=0 else '无')
-" 2>&1 | head -9
+print('$(basename $f):', 'v2sig' if b'APK Sig Block 42' in d[-70000:] else 'nov2', '| zipCentralDir', d.rfind(b'PK\x01\x02'))
+" 2>&1
 done
-echo "--- [2] 现有termux包(看有无残留冲突) ---"
-/system/bin/pm list packages 2>/dev/null | grep -i termux || echo "(无termux包可见)"
-echo "--- [3] 调起系统安装器(来源=shell非文件管理) ---"
-/system/bin/am start -a android.intent.action.VIEW -d "file:///sdcard/Download/termux-api-v0.53.0.apk" -t application/vnd.android.package-archive 2>&1 | head -6
 echo "=== DONE ==="
 --- 输出 ---
-=== 签名精确对比+调起系统安装器 11-29 06:56:25 ===
---- [1] 两apk签名关键字逐字节对比 ---
-== base.apk ==
--rw-r--r-- 1 1000 1000 35106607 Nov 11 20:13 /data/app/com.termux-KvDY2A2IZAZGgocT0Sob8A==/base.apk
-   APK Signer @35033643
-   Earth @35033611
-   FDroid 无
-   fdroid 无
-   Android Debug 无
-   C=US 无
-   OU=Earth 无
+=== 对比能装的Boot与装失败的API 11-29 07:01:39 ===
+--- [1] 两apk基础属性 ---
+== termux-boot-v0.8.1.apk ==
+size=743812 perms=-rw-rw---- owner=root:aid_everybody
+1f003f535cd31bb061b269982893f2e9  /sdcard/Download/termux-boot-v0.8.1.apk
+/sdcard/Download/termux-boot-v0.8.1.apk: Zip archive data
 == termux-api-v0.53.0.apk ==
--rw-rw---- 1 root aid_everybody 8854381 Nov 29 06:15 /sdcard/Download/termux-api-v0.53.0.apk
-   APK Signer @8671517
-   Earth @8671485
-   FDroid 无
-   fdroid 无
-   Android Debug 无
-   C=US 无
-   OU=Earth 无
---- [2] 现有termux包(看有无残留冲突) ---
-package:com.termux.boot
-package:com.termux
---- [3] 调起系统安装器(来源=shell非文件管理) ---
-Starting: Intent { act=android.intent.action.VIEW dat=file:///sdcard/Download/termux-api-v0.53.0.apk typ=application/vnd.android.package-archive }
-Security exception: Permission Denial: package=com.android.shell does not belong to uid=10643
-
-java.lang.SecurityException: Permission Denial: package=com.android.shell does not belong to uid=10643
-	at com.android.server.wm.ActivityTaskManagerService.assertPackageMatchesCallingUid(libmapleservices.so:11130588)
-	at com.android.server.wm.ActivityTaskManagerService.startActivityAsUser(libmapleservices.so:5636084)
+size=8854381 perms=-rw-rw---- owner=root:aid_everybody
+5a52217d35105ecf3e3446033aae00cb  /sdcard/Download/termux-api-v0.53.0.apk
+/sdcard/Download/termux-api-v0.53.0.apk: Zip archive data
+--- [2] Boot版本(已装成功) ---
+--- [3] API包当前状态 ---
+(com.termux.api未安装,确认失败)
+--- [4] 签名方案(v1/v2/v3)对比: 找APK Sig Block magic ---
+termux-boot-v0.8.1.apk: v2sig | zipCentralDir 743724
+termux-api-v0.53.0.apk: nov2 | zipCentralDir 8854265
 === DONE ===
