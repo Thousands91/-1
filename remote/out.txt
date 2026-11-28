@@ -1,43 +1,56 @@
-<<<task_287883.txt>>>
-===== 任务287883 11-29 06:31:07 =====
+<<<task_287884.txt>>>
+===== 任务287884 11-29 06:36:14 =====
 --- 命令 ---
-echo "=== 手动下deb装termux-api命令行包(绕apt root) $(date '+%m-%d %H:%M:%S') ==="
-PFX=/data/data/com.termux/files
-TD=$PFX/usr/bin
-BASE=https://packages.termux.dev/apt/termux-main
-echo "--- 拉Packages索引 ---"
-timeout 60 curl -sL -o /tmp/tpkg.gz "$BASE/dists/stable/main/binary-aarch64/Packages.gz"
-echo "idx_size=$(stat -c%s /tmp/tpkg.gz 2>/dev/null)"
-echo "--- 解析termux-api条目 ---"
-gunzip -c /tmp/tpkg.gz 2>/dev/null | awk '/^Package: termux-api$/{p=1} p{print} p&&/^$/{exit}' | grep -E '^(Package|Version|Filename|Size|SHA256):'
-FN=$(gunzip -c /tmp/tpkg.gz 2>/dev/null | awk '/^Package: termux-api$/{p=1} p&&/^Filename:/{print $2; exit}')
-echo "Filename=$FN"
-if [ -n "$FN" ]; then
-  rm -f /tmp/termux-api.deb
-  timeout 90 curl -sL -o /tmp/termux-api.deb "$BASE/$FN"
-  echo "deb_size=$(stat -c%s /tmp/termux-api.deb 2>/dev/null)"
-  echo "--- 解压到prefix ---"
-  dpkg-deb -x /tmp/termux-api.deb "$PFX/" 2>&1 | head -5
-  echo "--- 验证脚本 ---"
-  ls -l "$TD/termux-api" "$TD/termux-battery-status" 2>&1
-else
-  echo "(未找到Filename)"
-fi
+echo "=== 修正deb解压路径 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- deb内部路径列表 ---"
+dpkg-deb -c /tmp/termux-api.deb 2>/dev/null | awk '{print $6}' | head -30
+echo "--- 先清掉上次错解压的嵌套目录 ---"
+rm -rf /data/data/com.termux/files/data 2>/dev/null
+echo "--- 重新解压到根(deb内部已是绝对路径) ---"
+dpkg-deb -x /tmp/termux-api.deb / 2>&1 | head -5
+TD=/data/data/com.termux/files/usr/bin
+echo "--- 验证脚本 ---"
+ls -l "$TD/termux-api" "$TD/termux-battery-status" 2>&1
+echo "--- 清理旧嵌套 ---"
+find /data/data/com.termux/files -maxdepth 3 -type d -name data 2>/dev/null | head
 echo "=== DONE ==="
 --- 输出 ---
-=== 手动下deb装termux-api命令行包(绕apt root) 11-29 06:31:07 ===
---- 拉Packages索引 ---
-idx_size=737738
---- 解析termux-api条目 ---
-Package: termux-api
-Version: 0.60.0
-Filename: pool/main/t/termux-api/termux-api_0.60.0_aarch64.deb
-Size: 30112
-SHA256: b83c85e0b8f345ac4e99dd09698a8077712c85a736652bb38465cd0f2ed0a8ae
-Filename=pool/main/t/termux-api/termux-api_0.60.0_aarch64.deb
-deb_size=30112
---- 解压到prefix ---
+=== 修正deb解压路径 11-29 06:36:15 ===
+--- deb内部路径列表 ---
+./
+./data/
+./data/data/
+./data/data/com.termux/
+./data/data/com.termux/files/
+./data/data/com.termux/files/usr/
+./data/data/com.termux/files/usr/bin/
+./data/data/com.termux/files/usr/bin/termux-api-start
+./data/data/com.termux/files/usr/bin/termux-api-stop
+./data/data/com.termux/files/usr/bin/termux-audio-info
+./data/data/com.termux/files/usr/bin/termux-battery-status
+./data/data/com.termux/files/usr/bin/termux-brightness
+./data/data/com.termux/files/usr/bin/termux-call-log
+./data/data/com.termux/files/usr/bin/termux-camera-info
+./data/data/com.termux/files/usr/bin/termux-camera-photo
+./data/data/com.termux/files/usr/bin/termux-clipboard-get
+./data/data/com.termux/files/usr/bin/termux-clipboard-set
+./data/data/com.termux/files/usr/bin/termux-contact-list
+./data/data/com.termux/files/usr/bin/termux-dialog
+./data/data/com.termux/files/usr/bin/termux-download
+./data/data/com.termux/files/usr/bin/termux-fingerprint
+./data/data/com.termux/files/usr/bin/termux-infrared-frequencies
+./data/data/com.termux/files/usr/bin/termux-infrared-transmit
+./data/data/com.termux/files/usr/bin/termux-job-scheduler
+./data/data/com.termux/files/usr/bin/termux-keystore
+./data/data/com.termux/files/usr/bin/termux-location
+./data/data/com.termux/files/usr/bin/termux-media-player
+./data/data/com.termux/files/usr/bin/termux-media-scan
+./data/data/com.termux/files/usr/bin/termux-microphone-record
+./data/data/com.termux/files/usr/bin/termux-nfc
+--- 先清掉上次错解压的嵌套目录 ---
+--- 重新解压到根(deb内部已是绝对路径) ---
 --- 验证脚本 ---
 ls: cannot access '/data/data/com.termux/files/usr/bin/termux-api': No such file or directory
-ls: cannot access '/data/data/com.termux/files/usr/bin/termux-battery-status': No such file or directory
+-rwx------ 1 root root 504 Sep 17 06:30 /data/data/com.termux/files/usr/bin/termux-battery-status
+--- 清理旧嵌套 ---
 === DONE ===
