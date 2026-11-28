@@ -1,0 +1,11 @@
+287861
+echo "=== 开机自启诊断 $(date '+%m-%d %H:%M:%S') ==="
+echo "uptime: $(uptime)"
+echo "--- asar_boot.log 尾 ---"
+tail -8 /data/data/com.termux/files/home/asar_boot.log 2>/dev/null
+echo "--- proot容器进程 ---"
+pgrep -f "[r]emote_ctl[.]sh" | head -3
+pgrep -f "[m]ain.py" | head -3
+echo "--- remote_ctl.log 尾 ---"
+tail -3 /root/remote_ctl.log 2>/dev/null
+echo "=== DONE ==="
