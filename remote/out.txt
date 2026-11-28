@@ -1,34 +1,18 @@
-<<<task_287876.txt>>>
-===== 任务287876 11-29 06:07:39 =====
+<<<task_287877.txt>>>
+===== 任务287877 11-29 06:11:20 =====
 --- 命令 ---
-echo "=== 安装Termux:Boot $(date '+%m-%d %H:%M:%S') ==="
-APK=/data/data/com.termux/files/home/Downloads/termux-boot-v0.8.1-github.apk
-echo "--- 安装前状态 ---"
-/system/bin/pm list packages 2>/dev/null | grep -i 'termux.boot' || echo "(boot未装)"
-echo "--- pm install ---"
-timeout 120 /system/bin/pm install -r "$APK" 2>&1 | head -10
-echo "--- 安装后状态 ---"
-/system/bin/pm list packages 2>/dev/null | grep -i 'termux.boot' || echo "(boot仍未装)"
-echo "--- boot目录 ---"
-ls -ld /data/data/com.termux/files/home/.termux/boot 2>/dev/null
+echo "=== 复制Boot apk到易找位置 $(date '+%m-%d %H:%M:%S') ==="
+SRC=/data/data/com.termux/files/home/Downloads/termux-boot-v0.8.1-github.apk
+for D in /sdcard/Download /storage/emulated/0/Download; do
+  mkdir -p "$D" 2>/dev/null && cp "$SRC" "$D/termux-boot-v0.8.1.apk" 2>/dev/null && echo "复制到 $D/termux-boot-v0.8.1.apk 成功 md5=$(md5sum "$D/termux-boot-v0.8.1.apk" 2>/dev/null | cut -d' ' -f1)"
+done
+echo "--- Downloads目录列表 ---"
+ls -l /sdcard/Download/termux-boot* 2>/dev/null
 echo "=== DONE ==="
 --- 输出 ---
-=== 安装Termux:Boot 11-29 06:07:39 ===
---- 安装前状态 ---
-(boot未装)
---- pm install ---
-Security exception: Permission Denial: runInstallCreate from pm command asks to run as user -1 but is calling from uid u0a643; this requires android.permission.INTERACT_ACROSS_USERS_FULL
-
-java.lang.SecurityException: Permission Denial: runInstallCreate from pm command asks to run as user -1 but is calling from uid u0a643; this requires android.permission.INTERACT_ACROSS_USERS_FULL
-	at com.android.server.am.UserController.handleIncomingUser(libmapleservices.so:7536840)
-	at android.app.ActivityManager.handleIncomingUser(libmapleframework.so:5608560)
-	at com.android.server.pm.PackageManagerShellCommand.translateUserId(libmapleservices.so:3789404)
-	at com.android.server.pm.PackageManagerShellCommand.doCreateSession(libmapleservices.so:3819464)
-	at com.android.server.pm.PackageManagerShellCommand.runInstall(libmapleservices.so:3831928)
-	at com.android.server.pm.PackageManagerShellCommand.onCommand(libmapleservices.so:3868344)
-	at android.os.ShellCommand.exec(libmapleframework.so:2621916)
---- 安装后状态 ---
-(boot仍未装)
---- boot目录 ---
-drwxr-xr-x 2 root root 3488 Nov 28 14:41 /data/data/com.termux/files/home/.termux/boot
+=== 复制Boot apk到易找位置 11-29 06:11:20 ===
+复制到 /sdcard/Download/termux-boot-v0.8.1.apk 成功 md5=1f003f535cd31bb061b269982893f2e9
+复制到 /storage/emulated/0/Download/termux-boot-v0.8.1.apk 成功 md5=1f003f535cd31bb061b269982893f2e9
+--- Downloads目录列表 ---
+-rw-rw---- 1 root aid_everybody 743812 Nov 29 06:11 /sdcard/Download/termux-boot-v0.8.1.apk
 === DONE ===
