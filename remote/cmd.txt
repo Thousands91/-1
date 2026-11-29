@@ -1,16 +1,20 @@
-287921
+287922
 AUTO
-echo "===== 第4轮独立审计发现:L462死代码是否真修·只读实证 $(date '+%m-%d %H:%M:%S') ====="
-SR=$(find /root/bot /data/data/com.termux/files/home -name 'song_request.py' 2>/dev/null | head -1)
-echo "[1] song_request.py 路径: $SR"
-[ -n "$SR" ] || { echo "未找到,中止"; exit 0; }
-echo "[2] md5:"; md5sum "$SR"
-echo "[3] 坑140/audio成功路径/deliver/vip_original 标志行:"
-grep -nE '坑140|坑137|坑139|audio成功|成功路径|deliver|vip_original|if not audio|死代码' "$SR" | head -40
-echo "[4] L455~470 附近代码(原L462疑点区):"
-sed -n '455,470p' "$SR"
-echo "[5] L520~535 附近(旧deliver是否被移出死块):"
-sed -n '520,535p' "$SR"
-echo "[6] audio变量赋值与if块配对:"
-grep -nE 'audio *=|if (not )?audio|^ *deliver|deliver *\(' "$SR" | head -30
+echo "===== 未完成事项·设备实证盘点 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 联网搜索依赖 requests/bs4 (坑101是否真修):"
+V=/root/bot/venv/bin/python
+"$V" -c "import requests; print('  requests OK', requests.__version__)" 2>&1
+"$V" -c "import bs4; print('  bs4 OK')" 2>&1 || echo "  bs4 无(手册说已无人用,不补)"
+echo "[2] 快速登录密码env是否注入 (asar_boot/start_nap):"
+for f in /root/.termux/boot/asar_boot.sh /root/start_nap.sh /root/start_napcat.sh; do
+  [ -f "$f" ] && echo "  $f: NAPCAT_QUICK计数=$(grep -c NAPCAT_QUICK "$f" 2>/dev/null)"
+done
+echo "[3] 掉线原因码取证 v3.1 是否在 (KickedOffLine/status记录):"
+for f in /root/bot/bot/plugins/*.py /root/*.sh; do
+  grep -lE 'KickedOffLine|ErrCode|掉线原因|离线原因' "$f" 2>/dev/null
+done | head -10
+echo "[4] 内存持久化相关 (是否有重启恢复上下文的代码):"
+ls -la /root/bot/bot/data/ 2>/dev/null | grep -iE 'memory|context|session|chat' | head -10
+echo "[5] 当前在线状态:"
+bash /workspace/rc.sh why 2>&1 | grep -E 'status.txt|power.txt' | head -2
 echo "===== END ====="
