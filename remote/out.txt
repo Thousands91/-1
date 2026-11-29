@@ -1,63 +1,75 @@
-<<<task_287951.txt>>>
-===== 任务287951 11-30 01:45:29 =====
+<<<task_287952.txt>>>
+===== 任务287952 11-30 01:48:51 =====
 --- 命令 ---
-echo "=== 扫码前体检 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- 1.大脑进程/版本 ---"
-echo "bot PID: $(pgrep -f 'python main[.]py' | head -1)"
-md5sum /root/bot/bot/plugins/ai_chat.py
-grep -c "_CRISIS_RE\|_calc_math" /root/bot/bot/plugins/ai_chat.py
-echo "--- 2.bot.log 启动后报错扫描 ---"
-grep -n -iE "Traceback|ERROR|ModuleNotFound|ImportError|AttributeError|SyntaxError" /root/bot/bot/bot.log 2>/dev/null | tail -10
-echo "--- 3.插件加载情况 ---"
-grep -n -iE "Succeeded to load|failed to load|nonebot_plugin|ai_chat" /root/bot/bot/bot.log 2>/dev/null | tail -10
-echo "--- 4.log最后5行 ---"
-tail -5 /root/bot/bot/bot.log 2>/dev/null | head -c 800
-echo ""
-echo "--- 5.NapCat进程/端口 ---"
+echo "=== 扫码前隐患处理 $(date '+%H:%M:%S') ==="
+echo "--- 1.防冻结wake-lock ---"
+termux-wake-lock 2>&1; echo "wake-lock已拉起: $?"
+echo "--- 2.watchdog/定时任务排查 ---"
+crontab -l 2>/dev/null | head -8 || echo "无crontab"
+ls -la /root/*.sh 2>/dev/null | awk '{print $NF}' | head -15
+pgrep -af "watchdog|keepalive|asar_watch" 2>/dev/null | head -3 || echo "无watchdog进程"
+echo "--- 3.磁盘92%清理 ---"
+du -sh /root/bot/bot/bot.log* /root/napcat-restart.log 2>/dev/null
+find /root -maxdepth 2 -name "*.log" -size +20M 2>/dev/null | head -5
+ls /sdcard/DCIM/Camera/asar_qr*.png 2>/dev/null
+echo "--- 4.新鲜二维码 ---"
+pkill -f '[o]pt/QQ/qq' 2>/dev/null; sleep 3
+cd /root/Napcat 2>/dev/null || cd /root
+nohup /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox >> /root/napcat-restart.log 2>&1 &
+echo "napcat拉起，等50秒出码"
+sleep 50
 echo "napcat PID: $(pgrep -f '[o]pt/QQ/qq' | head -1)"
-netstat -tlnp 2>/dev/null | grep -E "8080|8081|3000|3001" | head -5
-echo "--- 6.磁盘/内存 ---"
-df -h /root | tail -1; free -m | head -2
-echo "--- 7.napcat日志报错(最近) ---"
-NL=$(find /root/Napcat /opt/QQ -maxdepth 4 -name "*.log" -mmin -60 2>/dev/null | head -2)
-echo "log文件: ${NL:-无}"
-for f in $NL; do tail -4 "$f" 2>/dev/null | head -c 400; echo ""; done
-echo "--- 8.ws连接配置(nonebot连napcat) ---"
-grep -n -E "8081|ws|port" /root/bot/bot/.env* 2>/dev/null | head -8
-echo "=== done ==="
+rm -f /sdcard/DCIM/Camera/asar_qr.png
+QR=$(find /root/Napcat /root -maxdepth 8 \( -iname "*qr*.png" -o -iname "qrcode*" \) -mmin -3 -type f 2>/dev/null | head -3)
+echo "QR: ${QR:-仍无}"
+Q1=$(echo "$QR" | head -1)
+if [ -n "$Q1" ]; then
+  cp "$Q1" /sdcard/DCIM/Camera/asar_qr.png && echo "✅新鲜码已入相册"
+  TOK=$(grep -oE 'ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
+  B=$(base64 -w0 "$Q1")
+  SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/asar_qr_b64.txt?cb=$(date +%s%N)" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
+  P=$(python3 -c "import json,sys;print(json.dumps({'message':'qr-fresh','content':sys.argv[1],**({'sha':sys.argv[2]} if len(sys.argv)>2 and sys.argv[2] else {}),'branch':'main'}))" "$B" "$SHA")
+  curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/asar_qr_b64.txt" -d "$P" -o /dev/null -w "QR PUT:%{http_code}\n"
+else
+  echo "--- 出码失败，napcat日志尾 ---"
+  tail -10 /root/napcat-restart.log | head -c 600
+fi
+echo "--- 5.确认bot大脑没被殃及 ---"
+echo "bot PID: $(pgrep -f 'python main[.]py' | head -1)"
+echo "=== done $(date '+%H:%M:%S') ==="
 --- 输出 ---
-=== 扫码前体检 11-30 01:45:29 ===
---- 1.大脑进程/版本 ---
-bot PID: 22939
-b2778667a933a8bb2e4f12ec71580f0e  /root/bot/bot/plugins/ai_chat.py
-4
---- 2.bot.log 启动后报错扫描 ---
---- 3.插件加载情况 ---
-7:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-8:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
-9:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
-10:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
-11:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
-12:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
-13:11-30 01:16:08 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-46:11-30 01:16:08 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
-47:11-30 01:16:08 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
-48:11-30 01:16:08 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
---- 4.log最后5行 ---
-11-30 01:16:08 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
-11-30 01:16:08 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
-11-30 01:16:08 [INFO] __main__ | ==================================================
-11-30 01:16:08 [INFO] uvicorn | Application startup complete.
-11-30 01:16:08 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-
---- 5.NapCat进程/端口 ---
+=== 扫码前隐患处理 01:48:51 ===
+--- 1.防冻结wake-lock ---
+wake-lock已拉起: 0
+--- 2.watchdog/定时任务排查 ---
+/root/azar_autoheal.sh
+/root/azar_guard.sh
+/root/azar_login.sh
+/root/azar_session_heal.sh
+/root/check.sh
+/root/health_probe.sh
+/root/ipwatch.sh
+/root/login_watch.sh
+/root/logincheck.sh
+/root/morning.sh
+/root/napcat.sh
+/root/netmon.sh
+/root/offline_snapshot.sh
+/root/offline_watch.sh
+/root/offline_watch_v2.sh
+7314 bash /root/x10_watchdog.sh
+23654 /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=. --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/shm:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/storage --bind=/storage/emulated/0:/sdcard --bind=/storage/emulated/0:/mnt/sdcard --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/system/product --bind=/system --bind=/vendor --bind=/data/data/com.termux/files/usr /bin/bash -c bash -c ' cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 & pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & exec sleep infinity '
+--- 3.磁盘92%清理 ---
+8.0K	/root/bot/bot/bot.log
+8.9M	/root/napcat-restart.log
+/sdcard/DCIM/Camera/asar_qr.png
+--- 4.新鲜二维码 ---
+napcat拉起，等50秒出码
 napcat PID: 23654
---- 6.磁盘/内存 ---
-/dev/block/by-name/userdata  111G  101G  9.6G  92% /
-               total        used        free      shared  buff/cache   available
-Mem:            5571        3067          91          11        2411        2254
---- 7.napcat日志报错(最近) ---
-log文件: 无
---- 8.ws连接配置(nonebot连napcat) ---
-/root/bot/bot/.env.example:6:ONEBOT_WS_URL=ws://127.0.0.1:8080/onebot/v11/ws
-=== done ===
+rm: cannot remove '/sdcard/DCIM/Camera/asar_qr.png': Owner died
+QR: /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+✅新鲜码已入相册
+QR PUT:401
+--- 5.确认bot大脑没被殃及 ---
+bot PID: 22939
+=== done 01:49:52 ===
