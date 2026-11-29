@@ -1,19 +1,19 @@
-287947
-echo "=== 修复重启大脑 $(date '+%H:%M:%S') ==="
-echo "--- boot脚本里的启动行 ---"
-grep -n "main.py" /root/.termux/boot/asar_boot.sh 2>/dev/null | head -5
-echo "--- venv候选 ---"
-ls -d /root/bot/venv /root/bot/bot/venv /root/.venv /opt/venv 2>/dev/null
-pkill -f 'python main[.]py' 2>/dev/null; sleep 1
-cd /root/bot/bot || exit 1
-PYBIN=""
-for P in /root/bot/venv/bin/python /root/bot/bot/venv/bin/python /root/.venv/bin/python /opt/venv/bin/python; do
-  if [ -x "$P" ]; then PYBIN=$P; break; fi
-done
-[ -z "$PYBIN" ] && PYBIN=$(command -v python3)
-echo "用 $PYBIN 重启"
-nohup $PYBIN main.py > /root/bot/bot/bot.log 2>&1 &
-sleep 15
-echo "PID: $(pgrep -f 'python main[.]py' | head -1)"
-echo "log尾: $(tail -4 /root/bot/bot/bot.log | head -c 500)"
-echo "=== done $(date '+%H:%M:%S') ==="
+287948
+echo "=== 出码找QR $(date '+%H:%M:%S') ==="
+QR=$(find /root /opt/QQ /data/data/com.termux/files/home -maxdepth 7 \( -iname "*qr*.png" -o -iname "qrcode*" \) -mmin -180 -type f 2>/dev/null | head -5)
+echo "QR候选: ${QR:-无}"
+Q1=$(echo "$QR" | head -1)
+if [ -n "$Q1" ]; then
+  mkdir -p /sdcard/DCIM/Camera 2>/dev/null
+  cp "$Q1" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null && echo "✅已入相册: /sdcard/DCIM/Camera/asar_qr.png ($(date '+%H:%M' 刚生成))"
+  ls -la /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
+  TOK=$(grep -oE 'ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
+  B=$(base64 -w0 "$Q1")
+  SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/asar_qr_b64.txt?cb=$(date +%s%N)" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
+  P=$(python3 -c "import json,sys;print(json.dumps({'message':'qr','content':sys.argv[1],**({'sha':sys.argv[2]} if len(sys.argv)>2 and sys.argv[2] else {}),'branch':'main'}))" "$B" "$SHA")
+  curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/asar_qr_b64.txt" -d "$P" -o /dev/null -w "QR PUT:%{http_code}\n"
+else
+  echo "180分钟内没找到QR文件——NapCat可能没在出新码，需查napcat日志"
+  tail -5 /opt/QQ/napcat.log 2>/dev/null || find /opt/QQ /root -maxdepth 3 -name "*.log" -mmin -30 2>/dev/null | head -3
+fi
+echo "=== done ==="
