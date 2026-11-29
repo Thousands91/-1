@@ -1,2 +1,29 @@
-<<<ALERT.txt>>>
-2026-11-30 01:58:46 阿萨尔掉线([未登录])! 本次在线3212分/距最后发送109798秒/距最后收信109816秒;已自愈,5分钟不恢复需本人扫码
+<<<task_287955.txt>>>
+===== 任务287955 11-30 02:03:00 =====
+--- 命令 ---
+echo "=== 23654身份与双实例排查 $(date '+%H:%M:%S') ==="
+for P in $(pgrep -f 'opt/QQ/qq'); do
+  echo "$P: $(tr '\0' ' ' < /proc/$P/cmdline 2>/dev/null | head -c 130)"
+done | grep -vE "curl|sleep" | head -15
+echo "--- 真正的QQ主进程数(electron) ---"
+pgrep -f 'napcat' | wc -l
+echo "--- 端口占用 ---"
+netstat -tlnp 2>/dev/null | grep -E "6099|8080|8081" | head -6
+echo "=== done ==="
+--- 输出 ---
+=== 23654身份与双实例排查 02:03:00 ===
+2045: /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disab
+2067: /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=-
+2075: /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox 
+2077: /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox 
+2093: /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disab
+2232: /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=-
+2262: /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox 
+2266: /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox 
+2294: /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox 
+2339: /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox 
+23654: /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-D
+--- 真正的QQ主进程数(electron) ---
+1
+--- 端口占用 ---
+=== done ===
