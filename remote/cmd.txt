@@ -1,19 +1,26 @@
-287948
-echo "=== 出码找QR $(date '+%H:%M:%S') ==="
-QR=$(find /root /opt/QQ /data/data/com.termux/files/home -maxdepth 7 \( -iname "*qr*.png" -o -iname "qrcode*" \) -mmin -180 -type f 2>/dev/null | head -5)
-echo "QR候选: ${QR:-无}"
+287949
+echo "=== 重启NapCat出新码 $(date '+%H:%M:%S') ==="
+ls /root/*.sh 2>/dev/null
+echo "--- boot脚本napcat相关行 ---"
+grep -n -iE "napcat|qq|8081" /root/.termux/boot/asar_boot.sh 2>/dev/null | head -8
+echo "--- napcat-restart.log尾 ---"
+tail -4 /root/napcat-restart.log 2>/dev/null
+if [ -f /root/napcat_restart.sh ]; then echo "执行 napcat_restart.sh"; bash /root/napcat_restart.sh >>/root/napcat-restart.log 2>&1;
+elif [ -f /root/napcat-restart.sh ]; then echo "执行 napcat-restart.sh"; bash /root/napcat-restart.sh >>/root/napcat-restart.log 2>&1;
+else
+  NP=$(pgrep -f "[o]pt/QQ/qq" | head -1)
+  echo "napcat cmdline: $(tr '\0' ' ' < /proc/$NP/cmdline 2>/dev/null | head -c 300)"
+fi
+sleep 30
+QR=$(find /root /opt/QQ -maxdepth 7 \( -iname "*qr*.png" -o -iname "qrcode*" \) -mmin -3 -type f 2>/dev/null | head -3)
+echo "QR: ${QR:-仍无}"
 Q1=$(echo "$QR" | head -1)
 if [ -n "$Q1" ]; then
-  mkdir -p /sdcard/DCIM/Camera 2>/dev/null
-  cp "$Q1" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null && echo "✅已入相册: /sdcard/DCIM/Camera/asar_qr.png ($(date '+%H:%M' 刚生成))"
-  ls -la /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
+  cp "$Q1" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null && echo "✅已入相册 DCIM/Camera/asar_qr.png"
   TOK=$(grep -oE 'ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
   B=$(base64 -w0 "$Q1")
   SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/asar_qr_b64.txt?cb=$(date +%s%N)" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
   P=$(python3 -c "import json,sys;print(json.dumps({'message':'qr','content':sys.argv[1],**({'sha':sys.argv[2]} if len(sys.argv)>2 and sys.argv[2] else {}),'branch':'main'}))" "$B" "$SHA")
   curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/asar_qr_b64.txt" -d "$P" -o /dev/null -w "QR PUT:%{http_code}\n"
-else
-  echo "180分钟内没找到QR文件——NapCat可能没在出新码，需查napcat日志"
-  tail -5 /opt/QQ/napcat.log 2>/dev/null || find /opt/QQ /root -maxdepth 3 -name "*.log" -mmin -30 2>/dev/null | head -3
 fi
 echo "=== done ==="
