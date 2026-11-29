@@ -1,78 +1,51 @@
-<<<task_287910.txt>>>
-===== 任务287910 11-29 12:43:51 =====
+<<<task_287911.txt>>>
+===== 任务287911 11-29 12:48:51 =====
 --- 命令 ---
-echo "===== Boot/API 二次核实 $(date '+%m-%d %H:%M:%S') ====="
+AUTO
+echo "===== 升级 asar_boot.sh: 补供电心跳自启+常驻通知 $(date '+%m-%d %H:%M:%S') ====="
 BS=/data/data/com.termux/files/home/.termux/boot/asar_boot.sh
-TD=/data/data/com.termux/files/usr/bin
-echo "---[1] asar_boot.sh 全文(带行号)---"
-cat -n "$BS" 2>&1
-echo "---[2] power_report 自启行是否存在(精确)---"
-grep -n 'power_report' "$BS" 2>&1 || echo "  >>> 全文无 power_report 字样"
-echo "---[3] Boot 插件是否真装上---"
-pm list packages 2>/dev/null | grep -iE 'termux.boot|termux.api' || echo "  pm不可用或都没装"
-echo "---[4] termux-notification 用法(前25行)---"
-timeout 10 "$TD/termux-notification" --help 2>&1 | head -25
-echo "---[5] 当前 ongoing 通知是否已存在(读API状态)---"
-ls -la /data/data/com.termux/files/home/.termux/ 2>/dev/null | head -20
+TMP=/root/.asar_boot.new.b64
+DE=/root/.asar_boot.new
+# 1) 备份设备当前版(带回滚点)
+cp -f "$BS" "$BS.bak_bootapi_1129" && echo "备份OK: $BS.bak_bootapi_1129"
+# 2) 分段写base64
+rm -f "$TMP"
+printf '%s' 'IyEvZGF0YS9kYXRhL2NvbS50ZXJtdXgvZmlsZXMvdXNyL2Jpbi9iYXNoCiMgYXNhcl9ib290LnNoIOKAlCBYMTAg5byA5py66Ieq5ZCv5ZSv5LiA5YWl5Y+j77yIMjAyNi0xMS0yMyDooaXpvZDvvIzlnZExODDvvIkKIyDnlKjms5XvvJpUZXJtdXg6Qm9vdCDmj5Lku7blvIDmnLroh6rliqjop6blj5HmnKzohJrmnKzvvJvmiYvliqjot5EgYmFzaCB+Ly50ZXJtdXgvYm9v' > "$TMP"
+printf '%s' 'dC9hc2FyX2Jvb3Quc2ggPSDnrYnmlYjoh6rlkK8Kc2xlZXAgMjUKL2RhdGEvZGF0YS9jb20udGVybXV4L2ZpbGVzL3Vzci9iaW4vdGVybXV4LXdha2UtbG9jawovZGF0YS9kYXRhL2NvbS50ZXJtdXgvZmlsZXMvdXNyL2Jpbi90ZXJtdXgtbm90aWZpY2F0aW9uIC0tb25nb2luZyAtLWlkIDEwMDAgLS10aXRsZSAi6Zi/6JCo5bCUIiAtLWNvbnRlbnQgIuS/nea0u+S4rSIg' >> "$TMP"
+printf '%s' 'Mj4vZGV2L251bGwgJgplY2hvICJib2906Ieq5ZCv5bey6Kem5Y+RICQoZGF0ZSkiID4+ICIkSE9NRS9hc2FyX2Jvb3QubG9nIgpzZXRzaWQgbm9odXAgcHJvb3QtZGlzdHJvIGxvZ2luIHVidW50dSAtLSBiYXNoIC1jICcKY2QgL3Jvb3QvTmFwY2F0ICYmIHNldHNpZCBub2h1cCB4dmZiLXJ1biAtYSAvcm9vdC9OYXBjYXQvb3B0L1FRL3FxIC1xIDM0Mjc5NDMxODcgLS1u' >> "$TMP"
+printf '%s' 'by1zYW5kYm94IC0tZGlzYWJsZS1ncHUgLS1kaXNhYmxlLXNvZnR3YXJlLXJhc3Rlcml6ZXIgLS1kaXNhYmxlLWRldi1zaG0tdXNhZ2UgLS1qcy1mbGFncz0tLW1heC1vbGQtc3BhY2Utc2l6ZT01MTIgPj4gL3Jvb3QvbmFwY2F0LmxvZyAyPiYxIDwgL2Rldi9udWxsICYKY2QgL3Jvb3QvYm90L2JvdCAmJiBzZXRzaWQgbm9odXAgL3Jvb3QvYm90L3ZlbnYvYmluL3B5dGhv' >> "$TMP"
+printf '%s' 'biBtYWluLnB5ID4+IC9yb290L2JvdC5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmCnNldHNpZCBub2h1cCBiYXNoIC9yb290L3JlbW90ZV9jdGwuc2ggPj4gL3Jvb3QvcmVtb3RlX2N0bC5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmCnNldHNpZCBub2h1cCBiYXNoIC9yb290L2F6YXJfZ3VhcmQuc2ggPj4gL3Jvb3QvZ3VhcmRfcnVuLmxvZyAyPiYxIDwgL2Rldi9udWxsICYKcGdy' >> "$TMP"
+printf '%s' 'ZXAgLWYgIlt0XWljay5zaCIgPi9kZXYvbnVsbCB8fCBzZXRzaWQgbm9odXAgL3Jvb3QvdGljay5zaCA+L2Rldi9udWxsIDI+JjEgJgpwZ3JlcCAtZiAiW2hdZWFsdGhfcHJvYmUiID4vZGV2L251bGwgfHwgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvaGVhbHRoX3Byb2JlLnNoID4vZGV2L251bGwgMj4mMSA8IC9kZXYvbnVsbCAmCnBncmVwIC1mICJbbl1ldG1vbiIgPi9k' >> "$TMP"
+printf '%s' 'ZXYvbnVsbCB8fCBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9uZXRtb24uc2ggPi9kZXYvbnVsbCAyPiYxIDwgL2Rldi9udWxsICYKcGdyZXAgLWYgIltsXW9naW5fd2F0Y2giID4vZGV2L251bGwgfHwgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvbG9naW5fd2F0Y2guc2ggPi9kZXYvbnVsbCAyPiYxIDwgL2Rldi9udWxsICYKcGdyZXAgLWYgIltpXXB3YXRjaCIgPi9kZXYv' >> "$TMP"
+printf '%s' 'bnVsbCB8fCBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9pcHdhdGNoLnNoID4vZGV2L251bGwgMj4mMSA8IC9kZXYvbnVsbCAmCnNldHNpZCBub2h1cCBiYXNoIC9yb290L2F6YXJfYXV0b2hlYWwuc2ggPj4gL3Jvb3QvYXV0b2hlYWxfcnVuLmxvZyAyPiYxIDwgL2Rldi9udWxsICYKcGdyZXAgLWYgIlt4XTEwX3dhdGNoZG9nIiA+L2Rldi9udWxsIHx8IHNldHNpZCBub2h1' >> "$TMP"
+printf '%s' 'cCBiYXNoIC9yb290L3gxMF93YXRjaGRvZy5zaCA+PiAvcm9vdC93YXRjaGRvZy5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmCnBncmVwIC1mICJbcF1vd2VyX3JlcG9ydC5zaCIgPi9kZXYvbnVsbCB8fCBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9wb3dlcl9yZXBvcnQuc2ggPj4gL3Jvb3QvcG93ZXJfcmVwb3J0LmxvZyAyPiYxIDwgL2Rldi9udWxsICYKZXhlYyBzbGVlcCBp' >> "$TMP"
+printf '%s' 'bmZpbml0eQonID4+ICIkSE9NRS9hc2FyX2Jvb3QubG9nIiAyPiYxIDwgL2Rldi9udWxsICYK' >> "$TMP"
+# 3) 解码
+base64 -d "$TMP" > "$DE" 2>/dev/null && echo "解码OK" || { echo "解码失败,中止"; exit 1; }
+# 4) md5闸门(不符绝不覆盖)
+MD=$(md5sum "$DE" | cut -d" " -f1)
+echo "新文件md5=$MD"
+[ "$MD" = "0dcaaaa816a645587d54622003493191" ] || { echo "MD5不符!期望0dcaaaa8...,中止,设备版未动"; exit 1; }
+# 5) 语法校验
+bash -n "$DE" && echo "语法OK" || { echo "语法错误,中止"; exit 1; }
+# 6) 落地+权限
+cp -f "$DE" "$BS" && chmod 755 "$BS" && echo "落地OK"
+# 7) 验证关键行
+echo "--- 新增两行确认 ---"
+grep -nE "termux-notification|power_report" "$BS"
+echo "--- 新md5 ---"; md5sum "$BS"
 echo "===== END ====="
 --- 输出 ---
-===== Boot/API 二次核实 11-29 12:43:51 =====
----[1] asar_boot.sh 全文(带行号)---
-     1	#!/data/data/com.termux/files/usr/bin/bash
-     2	# asar_boot.sh — X10 开机自启唯一入口（2026-11-23 补齐，坑180）
-     3	# 用法：Termux:Boot 插件开机自动触发本脚本；手动跑 bash ~/.termux/boot/asar_boot.sh = 等效自启
-     4	sleep 25
-     5	/data/data/com.termux/files/usr/bin/termux-wake-lock
-     6	echo "boot自启已触发 $(date)" >> "$HOME/asar_boot.log"
-     7	setsid nohup proot-distro login ubuntu -- bash -c '
-     8	cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null &
-     9	cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
-    10	setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null &
-    11	setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null &
-    12	pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 &
-    13	pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null &
-    14	pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null &
-    15	pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null &
-    16	pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null &
-    17	setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null &
-    18	pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null &
-    19	exec sleep infinity
-    20	' >> "$HOME/asar_boot.log" 2>&1 < /dev/null &
----[2] power_report 自启行是否存在(精确)---
-  >>> 全文无 power_report 字样
----[3] Boot 插件是否真装上---
-package:com.termux.api
-package:com.termux.boot
----[4] termux-notification 用法(前25行)---
-Usage: termux-notification [options]
-Display a system notification. Content text is specified using -c/--content or read from stdin.
-Please read --help-actions for help with action arguments.
-  --action action          action to execute when pressing the notification
-  --alert-once             do not alert when the notification is edited
-  --button1 text           text to show on the first notification button
-  --button1-action action  action to execute on the first notification button
-  --button2 text           text to show on the second notification button
-  --button2-action action  action to execute on the second notification button
-  --button3 text           text to show on the third notification button
-  --button3-action action  action to execute on the third notification button
-  -c/--content content     content to show in the notification. Will take
-                           precedence over stdin. If content is not passed as
-                           an argument or with stdin, then there will be a 3s delay.
-  --channel channel-id     Specifies the notification channel id this notification should be send on.
-                           On Android versions lower than 8.0 this is a no-op.
-                           Create custom channels with termux-notification-channel.
-                           If the channel id is invalid, the notification will not be send.
-  --group group            notification group (notifications with the same
-                           group are shown together)
-  -h/--help                show this help
-  --help-actions           show the help for actions
-  -i/--id id               notification id (will overwrite any previous notification
-                           with the same id)
-  --icon icon-name         set the icon that shows up in the status bar. View
----[5] 当前 ongoing 通知是否已存在(读API状态)---
-total 0
-drwx------ 3 root root 3488 Nov 23 19:47 .
-drwx------ 7 root root 3488 Nov 29 05:59 ..
-drwxr-xr-x 2 root root 3488 Nov 28 14:41 boot
--rw------- 1 root root 6037 Nov 11 20:14 termux.properties
+bash: line 1: AUTO: command not found
+===== 升级 asar_boot.sh: 补供电心跳自启+常驻通知 11-29 12:48:51 =====
+备份OK: /data/data/com.termux/files/home/.termux/boot/asar_boot.sh.bak_bootapi_1129
+解码OK
+新文件md5=0dcaaaa816a645587d54622003493191
+语法OK
+落地OK
+--- 新增两行确认 ---
+6:/data/data/com.termux/files/usr/bin/termux-notification --ongoing --id 1000 --title "阿萨尔" --content "保活中" 2>/dev/null &
+20:pgrep -f "[p]ower_report.sh" >/dev/null || setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null &
+--- 新md5 ---
+0dcaaaa816a645587d54622003493191  /data/data/com.termux/files/home/.termux/boot/asar_boot.sh
 ===== END =====
