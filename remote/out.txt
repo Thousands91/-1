@@ -1,51 +1,82 @@
-<<<task_287914.txt>>>
-===== 任务287914 11-29 13:02:55 =====
+<<<task_287915.txt>>>
+===== 任务287915 11-29 13:08:00 =====
 --- 命令 ---
 AUTO
-echo "===== API优先回传提速·只读调查 $(date '+%m-%d %H:%M:%S') ====="
-echo "---[1] remote_ctl 脚本版本与进程---"
-md5sum /root/remote_ctl.sh 2>&1
-wc -l /root/remote_ctl.sh 2>&1
-pgrep -af 'remote_ctl[.]sh' 2>&1
-echo "PID文件: $(cat /root/.remote_pid 2>/dev/null)"
-echo "---[2] 回传函数定义(git_report/api_report及调用)---"
-grep -nE 'git_report|api_report|git push|git pull|API_BASE|contents|PUT|回传|report' /root/remote_ctl.sh 2>&1 | head -50
-echo "---[3] 当前回传路径:看日志里最近一次上报方式---"
-tail -20 /root/remote_ctl.log 2>&1 | grep -iE 'push|api|PUT|report|回传|git|out.txt' | head -10 || echo "  日志无明确上报字样"
-echo "---[4] 登录态与服务进程(判断重启影响面)---"
-echo -n "QQ: "; pgrep -af 'opt/QQ/[q]q' | head -1
-echo -n "bot: "; pgrep -af '[m]ain.py' | head -1
-echo -n "NapCat: "; pgrep -af '[n]apcat' | head -1
-echo "status尾: $(tail -1 /root/status.txt 2>/dev/null)"
+echo "===== 确认回传是否已全API化 $(date '+%m-%d %H:%M:%S') ====="
+echo "---[1] remote_ctl.sh 第30~60行(回传函数体)---"
+sed -n '30,60p' /root/remote_ctl.sh
+echo "---[2] 第108~125行(调用点)---"
+sed -n '108,125p' /root/remote_ctl.sh
+echo "---[3] 全文是否还有 git push/pull 上报---"
+grep -nE 'git push|git pull|git_report' /root/remote_ctl.sh || echo "  >>> 全文无 git push/pull,已全API化"
+echo "---[4] 日志最近10条report---"
+grep 'report:' /root/remote_ctl.log 2>/dev/null | tail -10
 echo "===== END ====="
 --- 输出 ---
 bash: line 1: AUTO: command not found
-===== API优先回传提速·只读调查 11-29 13:02:55 =====
----[1] remote_ctl 脚本版本与进程---
-42a11a0726721f692258c08b1e5e089e  /root/remote_ctl.sh
-137 /root/remote_ctl.sh
-18732 bash /root/remote_ctl.sh
-23654 /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=. --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/shm:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/storage --bind=/storage/emulated/0:/sdcard --bind=/storage/emulated/0:/mnt/sdcard --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/system/product --bind=/system --bind=/vendor --bind=/data/data/com.termux/files/usr /bin/bash -c bash -c ' cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 & pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & exec sleep infinity '
-23664 bash /root/remote_ctl.sh
-PID文件: 23664
----[2] 回传函数定义(git_report/api_report及调用)---
-6:BASE="https://api.github.com/repos/Thousands91/-1/contents/remote"
-35:api_report() {
-42:    echo "[$(date '+%m-%d %H:%M')] report:PBOX超量丢弃$((NT-3))个旧task(留最新3)" >> "$LOG"
-48:  [ -n "$TOK" ] || { echo "[$(date '+%m-%d %H:%M')] report:无token,留待下轮" >> "$LOG"; return 1; }
-51:  R=$(timeout 60 curl -s -X PUT -H "Authorization: token $TOK" -d "{\"message\":\"遥控输出(API) $(date '+%m-%d %H:%M')\",\"content\":\"$B64\"${SHA:+,\"sha\":\"$SHA\"}}" "$OUT_URL")
-54:    echo "[$(date '+%m-%d %H:%M')] report:API回传成功" >> "$LOG"
-56:    echo "[$(date '+%m-%d %H:%M')] report:API回传失败:$(echo "$R" | head -c 120)" >> "$LOG"
-96:  R=$(timeout 60 curl -s -X PUT -H "Authorization: token $TOK" -d "{\"message\":\"status\",\"content\":\"$B64S\"${SHA:+,\"sha\":\"$SHA\"}}" "$BASE/status.txt")
-116:    api_report
-118:  api_report
----[3] 当前回传路径:看日志里最近一次上报方式---
----[3] 其余API能力的实际可用性(各发一次无害命令看exit)---
+===== 确认回传是否已全API化 11-29 13:08:00 =====
+---[1] remote_ctl.sh 第30~60行(回传函数体)---
+  O="$PBOX/task_$1.txt"
+  { echo "===== 任务$1 $(date '+%m-%d %H:%M:%S') ====="; echo "--- 命令 ---"; tail -n +2 "$2"; echo "--- 输出 ---"; tail -n +2 "$2" | timeout 90 bash 2>&1; } > "$O"
+  cat "$O" >> "$LOG"
+}
+
+api_report() {
+  ls "$PBOX" >/dev/null 2>&1 || return 0
+  F=$(ls -A "$PBOX" 2>/dev/null); [ -n "$F" ] || return 0
+  # PBOX超量丢弃(坑1000,11-28补):只留最新3个task,防bundle过大→ARG_MAX死锁(11-27事故根因)
+  NT=$(ls -1t "$PBOX"/task_*.txt 2>/dev/null | wc -l)
+  if [ "$NT" -gt 3 ]; then
+    ls -1t "$PBOX"/task_*.txt 2>/dev/null | tail -n +4 | while read -r OLD; do rm -f "$OLD"; done
+    echo "[$(date '+%m-%d %H:%M')] report:PBOX超量丢弃$((NT-3))个旧task(留最新3)" >> "$LOG"
+    F=$(ls -A "$PBOX" 2>/dev/null)
+  fi
+  : > /tmp/remote_bundle.txt
+  for f in $F; do echo "<<<$f>>>" >> /tmp/remote_bundle.txt; cat "$PBOX/$f" >> /tmp/remote_bundle.txt; done
+  [ -n "$TOK" ] || TOK=$(get_tok)
+  [ -n "$TOK" ] || { echo "[$(date '+%m-%d %H:%M')] report:无token,留待下轮" >> "$LOG"; return 1; }
+  SHA=$(timeout 30 curl -s -H "Authorization: token $TOK" "$OUT_URL?cb=$(date +%s)" | tr -d ' ' | grep -o '"sha":"[^"]*"' | head -1 | cut -d'"' -f4)
+  B64=$(base64 -w0 /tmp/remote_bundle.txt) || return 1
+  R=$(timeout 60 curl -s -X PUT -H "Authorization: token $TOK" -d "{\"message\":\"遥控输出(API) $(date '+%m-%d %H:%M')\",\"content\":\"$B64\"${SHA:+,\"sha\":\"$SHA\"}}" "$OUT_URL")
+  if echo "$R" | grep -q '"content"'; then
+    rm -f "$PBOX"/*
+    echo "[$(date '+%m-%d %H:%M')] report:API回传成功" >> "$LOG"
+  else
+    echo "[$(date '+%m-%d %H:%M')] report:API回传失败:$(echo "$R" | head -c 120)" >> "$LOG"
+  fi
+}
+
+NAP_FUSE=/root/.napcat_pulls
+---[2] 第108~125行(调用点)---
+    RAW=$(timeout 15 curl -s "$RAWBASE/$U?cb=$(date +%s%N)")
+    RID=$(printf '%s\n' "$RAW" | head -1 | tr -dc 0-9)
+    if [ -n "$RID" ] && [ "$RID" -gt "$BESTID" ]; then BESTID=$RID; BEST="$RAW"; fi
+  done
+  [ $((C % 4)) -eq 0 ] && echo "[$(date '+%m-%d %H:%M')] intake:槽位=$CUR/$PRV 命中ID=$BESTID" >> "$LOG"
+  if [ -n "$BEST" ]; then
+    printf '%s\n' "$BEST" > "/tmp/remote_cmd_$BESTID.txt"
+    run_task "$BESTID" "/tmp/remote_cmd_$BESTID.txt"
+    api_report
+  fi
+  api_report
+  C=$((C+1))
+  # 看护检查每 4 轮跑一次（约 60s），任务拉取每轮都跑（15s）——拉任务轻、看护重，分开节流
+  if [ $((C % 4)) -eq 0 ]; then
+  ST=$(timeout 20 bash /root/logincheck.sh 2>/dev/null | grep -c "\[未登录\]\|\[掉线\]")
+  if [ "$ST" = "1" ] && [ -f "$QR" ]; then
+    NOW=$(date +%s); MT=$(stat -c %Y "$QR" 2>/dev/null || echo "$NOW")
+    AGE=$((NOW - MT))
+---[3] 全文是否还有 git push/pull 上报---
+  >>> 全文无 git push/pull,已全API化
+---[4] 日志最近10条report---
+[11-29 12:51] report:API回传成功
 [11-29 12:54] report:API回传成功
 [11-29 13:02] report:API回传成功
----[4] 登录态与服务进程(判断重启影响面)---
-QQ: 18734 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox
-bot: 23654 /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=. --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/shm:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/storage --bind=/storage/emulated/0:/sdcard --bind=/storage/emulated/0:/mnt/sdcard --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/system/product --bind=/system --bind=/vendor --bind=/data/data/com.termux/files/usr /bin/bash -c bash -c ' cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 & pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & exec sleep infinity '
-NapCat: 23654 /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=. --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/shm:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/storage --bind=/storage/emulated/0:/sdcard --bind=/storage/emulated/0:/mnt/sdcard --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/system/product --bind=/system --bind=/vendor --bind=/data/data/com.termux/files/usr /bin/bash -c bash -c ' cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 & pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & exec sleep infinity '
-status尾: 
+42:    echo "[$(date '+%m-%d %H:%M')] report:PBOX超量丢弃$((NT-3))个旧task(留最新3)" >> "$LOG"
+48:  [ -n "$TOK" ] || { echo "[$(date '+%m-%d %H:%M')] report:无token,留待下轮" >> "$LOG"; return 1; }
+54:    echo "[$(date '+%m-%d %H:%M')] report:API回传成功" >> "$LOG"
+56:    echo "[$(date '+%m-%d %H:%M')] report:API回传失败:$(echo "$R" | head -c 120)" >> "$LOG"
+[11-29 12:54] report:API回传成功
+[11-29 13:02] report:API回传成功
+[11-29 13:03] report:API回传成功
 ===== END =====
