@@ -1,17 +1,23 @@
-287932
+287933
 AUTO
-echo "===== 大脑重启二次验证 $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] main.py 进程明细(启动时间应为刚刚):"
-ps -eo pid,lstart,cmd | grep '[m]ain.py' | grep -v grep
-echo "[2] 新进程 stdout 指向:"
-for P in $(pgrep -f '[m]ain.py'); do ls -l /proc/$P/fd/1 2>/dev/null; done
-echo "[3] NapCat 未被误动:"
-pgrep -fc 'opt/QQ/[q]q' 2>/dev/null
-echo "[4] 最新日志文件定位:"
-ls -lt /root/bot/bot/bot.log /root/bot.log /root/bot/bot/log/*.log 2>/dev/null | head -4
-echo "[5] 新启动日志(横幅/插件加载/报错):"
-NEW=$(ls -t /root/bot/bot/bot.log /root/bot.log 2>/dev/null | head -1)
-tail -15 "$NEW" | grep -E 'Succeeded|Failed|ERROR|启动|15:1' | tail -10
-echo "[6] games 插件加载确认:"
-grep -E 'games' "$NEW" | tail -3
+echo "===== 大脑急救 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] autoheal活否: PID=$(cat /root/.autoheal.lock/pid 2>/dev/null) $(kill -0 $(cat /root/.autoheal.lock/pid 2>/dev/null) 2>/dev/null && echo 活 || echo 死)"
+echo "[2] 真大脑进程(完整argv匹配):"
+pgrep -af 'venv/bin/python main' | head -3 || echo "  无"
+echo "[3] 8080端口监听:"
+netstat -tlnp 2>/dev/null | grep 8080 || echo "  无监听=大脑确实没在"
+echo "[4] 两日志最新3行:"
+echo "-- /root/bot.log:"; tail -3 /root/bot.log
+echo "-- /root/bot/bot/bot.log:"; tail -3 /root/bot/bot/bot.log
+echo "[5] 若无进程则强制拉起(与autoheal同款重定向):"
+pgrep -f 'venv/bin/python main' >/dev/null || {
+  ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
+  echo "  已发拉起,等15秒..."
+  sleep 15
+}
+echo "[6] 拉起后复查:"
+pgrep -af 'venv/bin/python main' | head -2
+echo "-- bot.log 最新5行:"; tail -5 /root/bot/bot/bot.log
+echo "-- games插件加载:"
+grep 'Succeeded to load plugin "games"' /root/bot/bot/bot.log | tail -1
 echo "===== END ====="
