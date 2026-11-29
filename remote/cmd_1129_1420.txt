@@ -1,0 +1,16 @@
+287924
+AUTO
+echo "===== 密码回退装前必查·拉起路径-q链路 $(date '+%m-%d %H:%M:%S') ====="
+for f in /root/.termux/boot/asar_boot.sh /root/start_nap.sh /root/azar_guard.sh /root/azar_autoheal.sh /root/morning.sh; do
+  if [ -f "$f" ]; then
+    echo "--- $f (md5 $(md5sum "$f" | cut -c1-8)) ---"
+    grep -nE '\-q |quick| napcat|NapCat|QQ' "$f" | grep -viE '^\s*#' | head -12
+  else
+    echo "--- $f 不存在 ---"
+  fi
+done
+echo "[附] 当前 NapCat 进程/启动方式:"
+pgrep -af 'napcat|QQ' 2>/dev/null | head -5 || echo "  无napcat进程"
+echo "[附] 当前启动脚本里 env 注入点候选(echo export 行附近):"
+grep -nE 'export |NAPCAT_' /root/start_nap.sh /root/.termux/boot/asar_boot.sh 2>/dev/null | head -15
+echo "===== END ====="
