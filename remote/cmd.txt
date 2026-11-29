@@ -1,24 +1,9 @@
-287928
+287929
 AUTO
-echo "===== 上下文持久化+掷骰输出·只读实证 $(date '+%m-%d %H:%M:%S') ====="
-AI=/root/bot/bot/plugins/ai_chat.py
-echo "[1] ai_chat.py md5: $(md5sum $AI | cut -d' ' -f1)"
-echo "[2] 上下文持久化标志(_load_contexts/ARCHIVE/data/context落盘):"
-grep -nE '_load_contexts|ARCHIVE|data/context|context/g|_save|原子|\.tmp' "$AI" | head -20
-echo "[3] context/ 目录文件样例(最近1个的结构):"
-F=$(ls -t /root/bot/bot/data/context/*.json 2>/dev/null | head -1)
-echo "  最新文件: $F"
-/root/bot/venv/bin/python -c "
-import json,sys
-d=json.load(open('$F'))
-print('  顶层类型:',type(d).__name__,'段数/条数:',len(d))
-if isinstance(d,list) and d: print('  首条样例:',str(d[0])[:100])
-elif isinstance(d,dict): print('  键:',list(d.keys())[:6])
-"
-echo "[4] games插件掷骰输出格式:"
-G=$(find /root/bot/bot/plugins -name 'games*.py' 2>/dev/null | head -1)
-echo "  文件: $G (md5 $(md5sum $G | cut -c1-8))"
-grep -nE '掷|骰|dice|投出|扔出|roll' "$G" | grep -iE 'send|finish|消息|输出|f"|f\x27' | head -12
-echo "[5] 掷骰输出现场样例(实际发过的):"
-grep -E '掷|骰' /root/bot/bot/bot.log 2>/dev/null | tail -4
+echo "===== 拉取掷骰函数全文 $(date '+%m-%d %H:%M:%S') ====="
+G=/root/bot/bot/plugins/games.py
+echo "md5=$(md5sum $G | cut -d' ' -f1)"
+echo "=====DICE_FN====="
+sed -n '40,100p' "$G"
+echo "=====ENDFN====="
 echo "===== END ====="
