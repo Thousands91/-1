@@ -1,2 +1,72 @@
-<<<ALERT.txt>>>
-2026-11-29 15:16:36 阿萨尔掉线([未登录])! 本次在线2569分/距最后发送71268秒/距最后收信71286秒;已自愈,5分钟不恢复需本人扫码
+<<<task_287934.txt>>>
+===== 任务287934 11-29 15:21:50 =====
+--- 命令 ---
+AUTO
+echo "===== 大脑强制拉起 + autoheal 监控盲区修复 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 锚定模式查真大脑(壳的cmdline不以python开头,不被骗):"
+pgrep -af "^/root/bot/venv/bin/python main[.]py$" || echo "  真大脑确认不在"
+echo "[2] 无条件拉起(重定向与开机一致走/root/bot.log):"
+( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & )
+echo "  已发拉起,等20秒..."
+sleep 20
+echo "[3] 8080监听:"
+netstat -tlnp 2>/dev/null | grep 8080 || echo "  仍无监听!"
+echo "[4] 新启动横幅与插件加载:"
+tail -30 /root/bot.log | grep -E "15:1[6-9]|Succeeded|Failed|ERROR" | tail -8
+echo "[5] 修autoheal盲区(两处pgrep加行首行尾锚定):"
+cp -f /root/azar_autoheal.sh /root/azar_autoheal.sh.bak_guarmd_1129 && echo "备份OK"
+python3 - <<'PYR'
+p='/root/azar_autoheal.sh'
+s=open(p,encoding='utf-8').read()
+o1="pgrep -f '/root/bot/venv/bin/python main.py' >/dev/null || {"
+n1="pgrep -f '^/root/bot/venv/bin/python main[.]py$' >/dev/null || {"
+o2="pgrep -f 'opt/QQ/[q]q' >/dev/null || {"
+n2="pgrep -f '^/root/Napcat/opt/QQ/[q]q' >/dev/null || {"
+for i,(o,n) in enumerate([(o1,n1),(o2,n2)],1):
+    c=s.count(o)
+    assert c==1, f'锚点{i}命中{c}次,中止'
+    s=s.replace(o,n)
+open(p+'.new','w',encoding='utf-8').write(s)
+print('锚定修复完成')
+PYR
+[ $? -ne 0 ] && { echo "替换失败,中止"; exit 1; }
+bash -n /root/azar_autoheal.sh.new && echo "语法OK" || { echo "语法错,中止"; exit 1; }
+cp -f /root/azar_autoheal.sh.new /root/azar_autoheal.sh && rm -f /root/azar_autoheal.sh.new && echo "落地OK"
+grep -n "pgrep -f" /root/azar_autoheal.sh | head -3
+echo "[6] 重启autoheal:"
+pkill -f "/root/azar_autoheal[.]sh" 2>/dev/null; sleep 2
+rm -rf /root/.autoheal.lock
+cd /root && setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null &
+sleep 3
+echo "新PID=$(cat /root/.autoheal.lock/pid 2>/dev/null)"
+tail -1 /root/autoheal.log
+echo "===== END ====="
+--- 输出 ---
+bash: line 1: AUTO: command not found
+===== 大脑强制拉起 + autoheal 监控盲区修复 11-29 15:21:50 =====
+[1] 锚定模式查真大脑(壳的cmdline不以python开头,不被骗):
+  真大脑确认不在
+[2] 无条件拉起(重定向与开机一致走/root/bot.log):
+  已发拉起,等20秒...
+[3] 8080监听:
+  仍无监听!
+[4] 新启动横幅与插件加载:
+11-29 15:22:01 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
+11-29 15:22:01 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
+11-29 15:22:01 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
+11-29 15:22:01 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+11-29 15:22:01 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
+11-29 15:22:01 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
+11-29 15:22:02 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
+11-29 15:22:02 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+[5] 修autoheal盲区(两处pgrep加行首行尾锚定):
+备份OK
+锚定修复完成
+语法OK
+落地OK
+76:  pgrep -f '^/root/bot/venv/bin/python main[.]py$' >/dev/null || {
+81:  pgrep -f '^/root/Napcat/opt/QQ/[q]q' >/dev/null || {
+[6] 重启autoheal:
+新PID=1455
+[11-29 15:22:16] 登录态: 初始 -> [未登录]
+===== END =====
