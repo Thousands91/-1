@@ -1,0 +1,11 @@
+287891
+echo "=== logcat可用性探测 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] logcat原始输出(不grep,看读到几行) ---"
+timeout 12 /system/bin/logcat -d -v time 2>&1 | tail -15
+echo "行数=$(timeout 8 /system/bin/logcat -d 2>/dev/null | wc -l)"
+echo "--- [2] 权限/环境 ---"
+id
+ls -l /system/bin/logcat 2>&1 | head -1
+echo "--- [3] 用shell uid能装吗(试dry,看错误类型) ---"
+/system/bin/pm install --help 2>&1 | head -3
+echo "=== DONE ==="
