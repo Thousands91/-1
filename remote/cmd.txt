@@ -1,5 +1,5 @@
-287897
-echo "=== 部署power_report.sh v3(修电量读取) $(date +%m-%d\ %H:%M:%S) ==="
+287898
+echo "=== 部署power_report.sh v3(修电量) $(date +%m-%d\ %H:%M:%S) ==="
 B=/tmp/pwr_v3.b64
 rm -f $B
 printf '%s' 'IyEvYmluL2Jhc2gKIyBwb3dlcl9yZXBvcnQuc2gg4oCUIFgxMCDkvpvnlLUv5a2Y5rS75Yik5o2uICgyMDI2LTExLTI4KQojIOW4uOmpu+W+queOr++8jOavjzXliIbpkp/opobnm5blhpkgR2l0SHViIHJlbW90ZS9wb3dlci50eHTvvIjlj6rnlZnmnIDmlrDkuIDmnaHvvIkKIyDlhoXlrrk9W+aXtumXtF0gYmF0dD0855S16YePJT4gY2hnPTzlhYXmlL7nlLXnirbmgIE+IGJvb3Q9POacrOasoeW8gOacuuaXtuWIuz4gcmM9PHJlbW90ZV9jdGwgUElEPgojIOebrueahO+8muaUtuS4jeWIsOWbnuS8oOaXtu+8jOaymeeusSByYy5zaCB3aHkg6K+75pyA5ZCO5LiA5p2h5Y2z5Y+v5LiA55y85Yik5a6aIuayoeeUteWFs+acui/lnKjlhYXnlLUv5Ya757uTIu+8jOS4' >> $B
@@ -15,13 +15,13 @@ printf '%s' 'JyA+ICIkQlQiCiAgICBlY2hvICJbJE5PV10gUkVCT09UOiByZW1vdGVfY3RsICRMQVN
 printf '%s' 'dG9rZW4sIHNraXAgcHVzaCIgPj4gIiRMT0ciOyByZXR1cm4gMDsgfQogIFNIQT0kKHRpbWVvdXQgMzAgY3VybCAtcyAtSCAiQXV0aG9yaXphdGlvbjogdG9rZW4gJFRPSyIgIiRCQVNFL3Bvd2VyLnR4dD9jYj0kKGRhdGUgKyVzJU4pIiB8IHRyIC1kICcgJyB8IGdyZXAgLW8gJyJzaGEiOiJbXiJdKiInIHwgaGVhZCAtMSB8IGN1dCAtZCciJyAtZjQpCiAgQjY0PSQocHJpbnRmICclcycgIiRUWFQiIHwgYmFzZTY0IC13MCkKICBSPSQodGltZW91dCA2MCBjdXJsIC1zIC1YIFBVVCAtSCAiQXV0aG9yaXphdGlvbjogdG9rZW4gJFRPSyIgLWQgIntcIm1lc3NhZ2VcIjpcInBvd2VyXCIsXCJjb250ZW50XCI6XCIkQjY0XCIke1NIQTorLFwic2hhXCI6XCIkU0hBXCJ9' >> $B
 printf '%s' 'fSIgIiRCQVNFL3Bvd2VyLnR4dCIpCiAgZWNobyAiJFIiIHwgZ3JlcCAtcSAnImNvbnRlbnQiJyAmJiBlY2hvICJbJE5PV10gcHVzaCBvayIgPj4gIiRMT0ciIHx8IGVjaG8gIlskTk9XXSBwdXNoIEZBSUw6JChlY2hvICIkUiIgfCBoZWFkIC1jIDgwKSIgPj4gIiRMT0ciCn0KCmVjaG8gIlskKGRhdGUgJyslbS0lZCAlSDolTTolUycpXSBwb3dlcl9yZXBvcnQg5ZCv5YqoIHBpZD0kJCIgPj4gIiRMT0ciCndoaWxlIHRydWU7IGRvCiAgcmVwb3J0X29uY2UKICBzbGVlcCAzMDAKZG9uZQo=' >> $B
 base64 -d $B > /tmp/power_report_v3.sh 2>/dev/null || { echo '解码失败'; exit 1; }
-MD=$(md5sum /tmp/power_report_v3.sh | cut -d' ' -f1)
-echo "落地md5=$MD (应=)"
-[ "$MD" = '' ] || { echo 'MD5闸门未过,终止'; exit 1; }
+MD=$(md5sum /tmp/power_report_v3.sh | cut -d" " -f1)
+echo "落地md5=$MD (应=c895431b04a27253ddc7d50145957e68)"
+[ "$MD" = 'c895431b04a27253ddc7d50145957e68' ] || { echo 'MD5闸门未过,终止'; exit 1; }
 bash -n /tmp/power_report_v3.sh || { echo '语法错,终止'; exit 1; }
 cp /root/power_report.sh /root/power_report.sh.bak_v2_1129 2>/dev/null
 cp /tmp/power_report_v3.sh /root/power_report.sh && chmod +x /root/power_report.sh
-OLD=$(cat /root/.power_report_pid 2>/dev/null)
+OLD=\$(cat /root/.power_report_pid 2>/dev/null)
 [ -n "$OLD" ] && kill $OLD 2>/dev/null && echo "停旧pid $OLD"
 rm -f /root/.batt_json.tmp
 sleep 2
