@@ -1,0 +1,18 @@
+287914
+AUTO
+echo "===== API优先回传提速·只读调查 $(date '+%m-%d %H:%M:%S') ====="
+echo "---[1] remote_ctl 脚本版本与进程---"
+md5sum /root/remote_ctl.sh 2>&1
+wc -l /root/remote_ctl.sh 2>&1
+pgrep -af 'remote_ctl[.]sh' 2>&1
+echo "PID文件: $(cat /root/.remote_pid 2>/dev/null)"
+echo "---[2] 回传函数定义(git_report/api_report及调用)---"
+grep -nE 'git_report|api_report|git push|git pull|API_BASE|contents|PUT|回传|report' /root/remote_ctl.sh 2>&1 | head -50
+echo "---[3] 当前回传路径:看日志里最近一次上报方式---"
+tail -20 /root/remote_ctl.log 2>&1 | grep -iE 'push|api|PUT|report|回传|git|out.txt' | head -10 || echo "  日志无明确上报字样"
+echo "---[4] 登录态与服务进程(判断重启影响面)---"
+echo -n "QQ: "; pgrep -af 'opt/QQ/[q]q' | head -1
+echo -n "bot: "; pgrep -af '[m]ain.py' | head -1
+echo -n "NapCat: "; pgrep -af '[n]apcat' | head -1
+echo "status尾: $(tail -1 /root/status.txt 2>/dev/null)"
+echo "===== END ====="
