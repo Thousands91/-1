@@ -1,0 +1,27 @@
+287936
+AUTO
+echo "===== 扫码后运行风险终检 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 真QQ进程完整cmdline(逐参数):"
+QP=$(pgrep -f '/root/Napcat/opt/QQ' | head -1)
+[ -n "$QP" ] && tr '\0' '\n' < /proc/$QP/cmdline | head -8 || echo "  QQ进程不在!"
+echo "[2] autoheal现行QQ检测模式能否命中真QQ:"
+pgrep -f '^/root/Napcat/opt/QQ/[q]q$' >/dev/null && echo "  整行锚定$: 命中" || echo "  整行锚定$: 不命中!"
+pgrep -f '^/root/Napcat/opt/QQ/[q]q' >/dev/null && echo "  仅行首锚定^: 命中" || echo "  仅行首锚定^: 不命中!"
+echo "[3] 真大脑cmdline与autoheal检测比对:"
+BP=$(pgrep -f '^/root/bot/venv/bin/python main' | head -1)
+[ -n "$BP" ] && tr '\0' '\n' < /proc/$BP/cmdline | head -4
+pgrep -f '^/root/bot/venv/bin/python main[.]py$' >/dev/null && echo "  大脑整行锚定: 命中" || echo "  大脑整行锚定: 不命中!"
+echo "[4] remote_ctl/watchdog/power_report/autoheal存活:"
+for n in 'remote_ctl[.]sh' 'x10_watchdog[.]sh' 'power_report' 'azar_autoheal[.]sh'; do
+  pgrep -af "$n" | head -1 || echo "  $n 不在!"
+done
+echo "[5] x10_watchdog检测remote_ctl是否会被asar_boot壳欺骗:"
+grep -n 'pgrep' /root/x10_watchdog.sh | head -5
+pgrep -af '^bash /root/remote_ctl[.]sh' | head -1
+echo "[6] bot.log 15:22以来有无ERROR/Traceback:"
+tail -200 /root/bot.log | grep -E 'ERROR|Traceback|Failed' | tail -6 || echo "  无错误"
+echo "[7] 三心跳最新值:"
+grep '^remote' /root/remote_status.py 2>/dev/null | head -0
+tail -2 /root/hb_status.log 2>/dev/null
+echo "status_last: $(tail -1 /root/status_last_push.txt 2>/dev/null)"
+echo "===== END ====="
