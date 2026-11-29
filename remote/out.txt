@@ -1,51 +1,23 @@
-<<<task_287911.txt>>>
-===== 任务287911 11-29 12:48:51 =====
+<<<task_287912.txt>>>
+===== 任务287912 11-29 12:50:06 =====
 --- 命令 ---
 AUTO
-echo "===== 升级 asar_boot.sh: 补供电心跳自启+常驻通知 $(date '+%m-%d %H:%M:%S') ====="
-BS=/data/data/com.termux/files/home/.termux/boot/asar_boot.sh
-TMP=/root/.asar_boot.new.b64
-DE=/root/.asar_boot.new
-# 1) 备份设备当前版(带回滚点)
-cp -f "$BS" "$BS.bak_bootapi_1129" && echo "备份OK: $BS.bak_bootapi_1129"
-# 2) 分段写base64
-rm -f "$TMP"
-printf '%s' 'IyEvZGF0YS9kYXRhL2NvbS50ZXJtdXgvZmlsZXMvdXNyL2Jpbi9iYXNoCiMgYXNhcl9ib290LnNoIOKAlCBYMTAg5byA5py66Ieq5ZCv5ZSv5LiA5YWl5Y+j77yIMjAyNi0xMS0yMyDooaXpvZDvvIzlnZExODDvvIkKIyDnlKjms5XvvJpUZXJtdXg6Qm9vdCDmj5Lku7blvIDmnLroh6rliqjop6blj5HmnKzohJrmnKzvvJvmiYvliqjot5EgYmFzaCB+Ly50ZXJtdXgvYm9v' > "$TMP"
-printf '%s' 'dC9hc2FyX2Jvb3Quc2ggPSDnrYnmlYjoh6rlkK8Kc2xlZXAgMjUKL2RhdGEvZGF0YS9jb20udGVybXV4L2ZpbGVzL3Vzci9iaW4vdGVybXV4LXdha2UtbG9jawovZGF0YS9kYXRhL2NvbS50ZXJtdXgvZmlsZXMvdXNyL2Jpbi90ZXJtdXgtbm90aWZpY2F0aW9uIC0tb25nb2luZyAtLWlkIDEwMDAgLS10aXRsZSAi6Zi/6JCo5bCUIiAtLWNvbnRlbnQgIuS/nea0u+S4rSIg' >> "$TMP"
-printf '%s' 'Mj4vZGV2L251bGwgJgplY2hvICJib2906Ieq5ZCv5bey6Kem5Y+RICQoZGF0ZSkiID4+ICIkSE9NRS9hc2FyX2Jvb3QubG9nIgpzZXRzaWQgbm9odXAgcHJvb3QtZGlzdHJvIGxvZ2luIHVidW50dSAtLSBiYXNoIC1jICcKY2QgL3Jvb3QvTmFwY2F0ICYmIHNldHNpZCBub2h1cCB4dmZiLXJ1biAtYSAvcm9vdC9OYXBjYXQvb3B0L1FRL3FxIC1xIDM0Mjc5NDMxODcgLS1u' >> "$TMP"
-printf '%s' 'by1zYW5kYm94IC0tZGlzYWJsZS1ncHUgLS1kaXNhYmxlLXNvZnR3YXJlLXJhc3Rlcml6ZXIgLS1kaXNhYmxlLWRldi1zaG0tdXNhZ2UgLS1qcy1mbGFncz0tLW1heC1vbGQtc3BhY2Utc2l6ZT01MTIgPj4gL3Jvb3QvbmFwY2F0LmxvZyAyPiYxIDwgL2Rldi9udWxsICYKY2QgL3Jvb3QvYm90L2JvdCAmJiBzZXRzaWQgbm9odXAgL3Jvb3QvYm90L3ZlbnYvYmluL3B5dGhv' >> "$TMP"
-printf '%s' 'biBtYWluLnB5ID4+IC9yb290L2JvdC5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmCnNldHNpZCBub2h1cCBiYXNoIC9yb290L3JlbW90ZV9jdGwuc2ggPj4gL3Jvb3QvcmVtb3RlX2N0bC5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmCnNldHNpZCBub2h1cCBiYXNoIC9yb290L2F6YXJfZ3VhcmQuc2ggPj4gL3Jvb3QvZ3VhcmRfcnVuLmxvZyAyPiYxIDwgL2Rldi9udWxsICYKcGdy' >> "$TMP"
-printf '%s' 'ZXAgLWYgIlt0XWljay5zaCIgPi9kZXYvbnVsbCB8fCBzZXRzaWQgbm9odXAgL3Jvb3QvdGljay5zaCA+L2Rldi9udWxsIDI+JjEgJgpwZ3JlcCAtZiAiW2hdZWFsdGhfcHJvYmUiID4vZGV2L251bGwgfHwgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvaGVhbHRoX3Byb2JlLnNoID4vZGV2L251bGwgMj4mMSA8IC9kZXYvbnVsbCAmCnBncmVwIC1mICJbbl1ldG1vbiIgPi9k' >> "$TMP"
-printf '%s' 'ZXYvbnVsbCB8fCBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9uZXRtb24uc2ggPi9kZXYvbnVsbCAyPiYxIDwgL2Rldi9udWxsICYKcGdyZXAgLWYgIltsXW9naW5fd2F0Y2giID4vZGV2L251bGwgfHwgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvbG9naW5fd2F0Y2guc2ggPi9kZXYvbnVsbCAyPiYxIDwgL2Rldi9udWxsICYKcGdyZXAgLWYgIltpXXB3YXRjaCIgPi9kZXYv' >> "$TMP"
-printf '%s' 'bnVsbCB8fCBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9pcHdhdGNoLnNoID4vZGV2L251bGwgMj4mMSA8IC9kZXYvbnVsbCAmCnNldHNpZCBub2h1cCBiYXNoIC9yb290L2F6YXJfYXV0b2hlYWwuc2ggPj4gL3Jvb3QvYXV0b2hlYWxfcnVuLmxvZyAyPiYxIDwgL2Rldi9udWxsICYKcGdyZXAgLWYgIlt4XTEwX3dhdGNoZG9nIiA+L2Rldi9udWxsIHx8IHNldHNpZCBub2h1' >> "$TMP"
-printf '%s' 'cCBiYXNoIC9yb290L3gxMF93YXRjaGRvZy5zaCA+PiAvcm9vdC93YXRjaGRvZy5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmCnBncmVwIC1mICJbcF1vd2VyX3JlcG9ydC5zaCIgPi9kZXYvbnVsbCB8fCBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9wb3dlcl9yZXBvcnQuc2ggPj4gL3Jvb3QvcG93ZXJfcmVwb3J0LmxvZyAyPiYxIDwgL2Rldi9udWxsICYKZXhlYyBzbGVlcCBp' >> "$TMP"
-printf '%s' 'bmZpbml0eQonID4+ICIkSE9NRS9hc2FyX2Jvb3QubG9nIiAyPiYxIDwgL2Rldi9udWxsICYK' >> "$TMP"
-# 3) 解码
-base64 -d "$TMP" > "$DE" 2>/dev/null && echo "解码OK" || { echo "解码失败,中止"; exit 1; }
-# 4) md5闸门(不符绝不覆盖)
-MD=$(md5sum "$DE" | cut -d" " -f1)
-echo "新文件md5=$MD"
-[ "$MD" = "0dcaaaa816a645587d54622003493191" ] || { echo "MD5不符!期望0dcaaaa8...,中止,设备版未动"; exit 1; }
-# 5) 语法校验
-bash -n "$DE" && echo "语法OK" || { echo "语法错误,中止"; exit 1; }
-# 6) 落地+权限
-cp -f "$DE" "$BS" && chmod 755 "$BS" && echo "落地OK"
-# 7) 验证关键行
-echo "--- 新增两行确认 ---"
-grep -nE "termux-notification|power_report" "$BS"
-echo "--- 新md5 ---"; md5sum "$BS"
+echo "===== 即时挂常驻通知+验证 $(date '+%m-%d %H:%M:%S') ====="
+TN=/data/data/com.termux/files/usr/bin/termux-notification
+echo "---[1] 发送 ongoing 通知(id 1000)---"
+OUT=$("$TN" --ongoing --id 1000 --title "阿萨尔" --content "保活中·供电心跳在线" 2>&1); RC=$?
+echo "退出码=$RC 输出=[$OUT]"
+[ "$RC" = "0" ] && echo "发送成功" || echo "发送失败"
+echo "---[2] 通知是否挂上(查API通知列表)---"
+sleep 2
+/data/data/com.termux/files/usr/bin/termux-notification-list 2>&1 | head -20 || echo "  list命令不可用"
+echo "---[3] 供电心跳进程仍在(确认没被影响)---"
+pgrep -af 'power_report[.]sh' | head -2
 echo "===== END ====="
 --- 输出 ---
 bash: line 1: AUTO: command not found
-===== 升级 asar_boot.sh: 补供电心跳自启+常驻通知 11-29 12:48:51 =====
-备份OK: /data/data/com.termux/files/home/.termux/boot/asar_boot.sh.bak_bootapi_1129
-解码OK
-新文件md5=0dcaaaa816a645587d54622003493191
-语法OK
-落地OK
---- 新增两行确认 ---
-6:/data/data/com.termux/files/usr/bin/termux-notification --ongoing --id 1000 --title "阿萨尔" --content "保活中" 2>/dev/null &
-20:pgrep -f "[p]ower_report.sh" >/dev/null || setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null &
---- 新md5 ---
-0dcaaaa816a645587d54622003493191  /data/data/com.termux/files/home/.termux/boot/asar_boot.sh
-===== END =====
+===== 即时挂常驻通知+验证 11-29 12:50:06 =====
+---[1] 发送 ongoing 通知(id 1000)---
+退出码=0 输出=[]
+发送成功
+---[2] 通知是否挂上(查API通知列表)---
