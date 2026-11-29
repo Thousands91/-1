@@ -1,31 +1,66 @@
-<<<task_287895.txt>>>
-===== 任务287895 11-29 11:14:45 =====
+<<<task_287896.txt>>>
+===== 任务287896 11-29 11:28:44 =====
 --- 命令 ---
-echo "=== 确认API调用身份问题 $(date '+%m-%d %H:%M:%S') ==="
-HB=/data/data/com.termux/files/usr/libexec/termux-api-broadcast
-echo "--- [1] helper源码/内容(看它怎么发广播) ---"
-head -c 600 "$HB" 2>/dev/null | strings | head -20
-echo "--- [2] 直调helper的完整stdout+stderr+退出码 ---"
-OUT=$(timeout 15 "$HB" BatteryStatus 2>&1); RC=$?
-echo "退出码=$RC 输出=[$OUT]"
-echo "--- [3] 用run-as/su切到termux uid试 ---"
-/system/bin/run-as com.termux id 2>&1 | head -2
-echo "--- [4] termux app的uid ---"
-/system/bin/dumpsys package com.termux 2>/dev/null | grep -iE 'userId=' | head -2
-echo "--- [5] 关键: logcat抓broadcast失败详情(实时5秒) ---"
-(timeout 6 /system/bin/logcat -v time 2>/dev/null | grep -iE 'termux|BatteryStatus|broadcast|Permission' | head -10) &
-timeout 6 "$HB" BatteryStatus >/dev/null 2>&1
-wait
+echo "=== 按搜索解法: termux-api-start后读电量 $(date '+%m-%d %H:%M:%S') ==="
+PFX=/data/data/com.termux/files
+TBS=$PFX/usr/bin/termux-battery-status
+echo "--- [1] termux-api-start是否存在 ---"
+ls -l "$PFX/usr/bin/termux-api-start" 2>&1
+echo "--- [2] 启动前先读一次(基线) ---"
+timeout 12 "$TBS" 2>&1 | head -c 200; echo " [退出码基线]"
+echo "--- [3] 运行termux-api-start ---"
+timeout 20 "$PFX/usr/bin/termux-api-start" 2>&1 | head -c 300
+echo
+echo "--- [4] 等服务起来(3秒)后再读 ---"
+sleep 3
+timeout 20 "$TBS" 2>&1 | head -c 500
+echo
+echo "--- [5] logcat确认KeepAliveService ---"
+timeout 6 /system/bin/logcat -d -v time 2>/dev/null | grep -iE 'KeepAlive|termux.api|service_api' | tail -8
 echo "=== DONE ==="
 --- 输出 ---
-=== 确认API调用身份问题 11-29 11:14:45 ===
---- [1] helper源码/内容(看它怎么发广播) ---
---- [2] 直调helper的完整stdout+stderr+退出码 ---
-退出码=124 输出=[]
---- [3] 用run-as/su切到termux uid试 ---
-bash: line 9: /system/bin/run-as: Permission denied
---- [4] termux app的uid ---
---- [5] 关键: logcat抓broadcast失败详情(实时5秒) ---
-11-29 11:01:49.864 E/com.termux.api(15491): LoadAppImageStartupCache enabled : 1
-11-29 11:01:49.864 E/com.termux.api(15491): Unknown bits set in runtime_flags: 0x8000
+=== 按搜索解法: termux-api-start后读电量 11-29 11:28:44 ===
+--- [1] termux-api-start是否存在 ---
+-rwxr-xr-x 1 root root 93 Sep 17 06:30 /data/data/com.termux/files/usr/bin/termux-api-start
+--- [2] 启动前先读一次(基线) ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 27.0,
+  "voltage": 4090,
+  "current": -321000,
+  "percentage": [退出码基线]
+--- [3] 运行termux-api-start ---
+Starting service: Intent { cmp=com.termux.api/.KeepAliveService }
+Security exception: Permission Denial: service from com.android.shell asks to run as user -2 but is calling from uid u0a643; this requires android.permission.INTERACT_ACROSS_USERS_FULL or android.permission.INTERACT_ACROSS_USERS
+
+java
+--- [4] 等服务起来(3秒)后再读 ---
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 27.0,
+  "voltage": 4090,
+  "current": -323000,
+  "percentage": 81,
+  "level": 81,
+  "scale": 100,
+  "charge_counter": 718000
+}
+
+--- [5] logcat确认KeepAliveService ---
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.doWork(TermuxApiReceiver.java:91)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.onReceive(TermuxApiReceiver.java:65)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 	at com.termux.api.util.ResultReturner.lambda$returnData$0(ResultReturner.java:250)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 	at com.termux.api.util.ResultReturner$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.util.ResultReturner.returnData(ResultReturner.java:239)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.apis.BatteryStatusAPI.onReceive(BatteryStatusAPI.java:29)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.doWork(TermuxApiReceiver.java:91)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.onReceive(TermuxApiReceiver.java:65)
 === DONE ===
