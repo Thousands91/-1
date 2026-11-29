@@ -1,12 +1,14 @@
-287915
+287916
 AUTO
-echo "===== 确认回传是否已全API化 $(date '+%m-%d %H:%M:%S') ====="
-echo "---[1] remote_ctl.sh 第30~60行(回传函数体)---"
-sed -n '30,60p' /root/remote_ctl.sh
-echo "---[2] 第108~125行(调用点)---"
-sed -n '108,125p' /root/remote_ctl.sh
-echo "---[3] 全文是否还有 git push/pull 上报---"
-grep -nE 'git push|git pull|git_report' /root/remote_ctl.sh || echo "  >>> 全文无 git push/pull,已全API化"
-echo "---[4] 日志最近10条report---"
-grep 'report:' /root/remote_ctl.log 2>/dev/null | tail -10
+echo "===== 看门狗现状只读核实 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 容器内 x10_watchdog 进程:"
+ps aux | grep '[x]10_watchdog' | head -5
+echo "[2] 容器内 watchdog 脚本:"
+ls -l /root/x10_watchdog.sh 2>/dev/null; md5sum /root/x10_watchdog.sh 2>/dev/null
+echo "[3] Termux 侧 watchdog2.sh:"
+ls -l /data/data/com.termux/files/home/watchdog2.sh 2>/dev/null || ls -l ~/watchdog2.sh 2>/dev/null
+echo "[4] Termux 侧 watchdog2 进程(从容器内可能看不到):"
+ps aux | grep '[w]atchdog2' | head -5
+echo "[5] remote_ctl 进程:"
+ps aux | grep '[r]emote_ctl' | head -3
 echo "===== END ====="
