@@ -1,15 +1,19 @@
-287907
-echo "=== 尝试远程设置电池优化白名单 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- [1] appops 当前状态 ---"
-timeout 10 /system/bin/appops get com.termux.api 2>&1 | head -15
-echo "--- [2] 尝试cmd appops set RUN_ANY_IN_BACKGROUND ---"
-timeout 10 /system/bin/cmd appops set com.termux.api RUN_ANY_IN_BACKGROUND allow 2>&1 | head -3
-echo "--- [3] 尝试pm set standby-bucket ACTIVE(避免冻结) ---"
-timeout 10 /system/bin/cmd usage put-standby-bucket com.termux.api active 2>&1 | head -3
-echo "--- [4] 验证设置结果 ---"
-timeout 10 /system/bin/appops get com.termux.api 2>&1 | grep -iE 'RUN_ANY|RUN_IN_BG' | head -5
-echo "--- [5] 设完立即读电量试 ---"
+287908
+echo "===== 电量链路只读诊断 $(date '+%m-%d %H:%M:%S') ====="
 TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
-J=$(timeout 25 "$TBS" 2>/dev/null); echo "J长度=${#J}"
-echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1
-echo "=== DONE ==="
+TSTART=/data/data/com.termux/files/usr/bin/termux-api-start
+echo "---[1] 命令是否存在/可执行---"
+ls -l "$TBS" "$TSTART" 2>&1
+echo "---[2] 单次直调(30s上限,看真实输出与耗时)---"
+S=$(date +%s); OUT=$(timeout 30 "$TBS" 2>&1); RC=$?; E=$(date +%s)
+echo "耗时=$((E-S))s 退出码=$RC"
+echo "输出=[$OUT]"
+echo "---[3] 缓存文件状态---"
+ls -l /root/.batt_json.tmp 2>&1; echo "内容:"; cat /root/.batt_json.tmp 2>/dev/null
+echo "---[4] app进程是否在(主动查一次)---"
+CMD=$(ls /proc/[0-9]*/cmdline 2>/dev/null | while read f; do tr '\0' ' ' < "$f" 2>/dev/null | grep -qi 'com.termux.api' && echo "  $f: $(tr '\0' ' ' < "$f")"; done | head -5)
+[ -n "$CMD" ] && echo "$CMD" || echo "  未见 com.termux.api 进程"
+echo "---[5] power_report进程与日志尾---"
+pgrep -af 'power_report[.]sh' 2>/dev/null || echo "  无power_report进程"
+tail -12 /root/power_report.log 2>/dev/null
+echo "===== END ====="
