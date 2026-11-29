@@ -1,0 +1,12 @@
+287935
+AUTO
+echo "===== 大脑最终状态确认 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 真大脑进程:"
+pgrep -af '^/root/bot/venv/bin/python main[.]py$'
+echo "[2] 8080监听:"
+netstat -tlnp 2>/dev/null | grep 8080 || echo "  无"
+echo "[3] /root/bot.log 尾部8行:"
+tail -8 /root/bot.log
+echo "[4] NapCat/QQ进程:"
+pgrep -fc '^/root/Napcat/opt/QQ/[q]q'
+echo "===== END ====="
