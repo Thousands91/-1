@@ -1,58 +1,78 @@
-<<<task_287909.txt>>>
-===== 任务287909 11-29 12:39:47 =====
+<<<task_287910.txt>>>
+===== 任务287910 11-29 12:43:51 =====
 --- 命令 ---
-echo "===== Boot/API 解锁能力只读盘点 $(date '+%m-%d %H:%M:%S') ====="
+echo "===== Boot/API 二次核实 $(date '+%m-%d %H:%M:%S') ====="
+BS=/data/data/com.termux/files/home/.termux/boot/asar_boot.sh
 TD=/data/data/com.termux/files/usr/bin
-echo "---[1] Termux:Boot 自启链---"
-ls -la /data/data/com.termux/files/home/.termux/boot/ 2>&1
-echo "asar_boot.sh md5:"; md5sum /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>&1
-echo "关键行(wake-lock/notification/-components):"
-grep -nE 'wake-lock|notification|remote_ctl|NapCat|main.py|watchdog|power_report' /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>&1 | head -30
-echo "---[2] API CLI 命令清单(哪些存在)---"
-for c in termux-notification termux-wake-lock termux-toast termux-vibrate termux-tts-speak termux-battery-status; do
-  [ -x "$TD/$c" ] && echo "  [有] $c" || echo "  [无] $c"
-done
-echo "---[3] wake-lock 当前系统锁状态(只读)---"
-echo "dumpsys power wakefulness:"; dumpsys power 2>/dev/null | grep -iE 'wakefulness|Wake Locks|PARTIAL_WAKE_LOCK' | head -12 || echo "  dumpsys不可用"
-echo "/sys/power/wake_lock:"; cat /sys/power/wake_lock 2>&1 | head -3
-echo "---[4] 当前是否已有 termux ongoing 通知(只读看进程/命令)---"
-ps -A 2>/dev/null | grep -iE 'termux.api' | grep -v grep | head -3
-echo "---[5] 当前全家桶进程---"
-for k in remote_ctl main.py NapCat x10_watchdog power_report; do
-  echo -n "  $k: "; pgrep -af "$k" 2>/dev/null | head -1 || echo "无"
-done
+echo "---[1] asar_boot.sh 全文(带行号)---"
+cat -n "$BS" 2>&1
+echo "---[2] power_report 自启行是否存在(精确)---"
+grep -n 'power_report' "$BS" 2>&1 || echo "  >>> 全文无 power_report 字样"
+echo "---[3] Boot 插件是否真装上---"
+pm list packages 2>/dev/null | grep -iE 'termux.boot|termux.api' || echo "  pm不可用或都没装"
+echo "---[4] termux-notification 用法(前25行)---"
+timeout 10 "$TD/termux-notification" --help 2>&1 | head -25
+echo "---[5] 当前 ongoing 通知是否已存在(读API状态)---"
+ls -la /data/data/com.termux/files/home/.termux/ 2>/dev/null | head -20
 echo "===== END ====="
 --- 输出 ---
-===== Boot/API 解锁能力只读盘点 11-29 12:39:47 =====
----[1] Termux:Boot 自启链---
+===== Boot/API 二次核实 11-29 12:43:51 =====
+---[1] asar_boot.sh 全文(带行号)---
+     1	#!/data/data/com.termux/files/usr/bin/bash
+     2	# asar_boot.sh — X10 开机自启唯一入口（2026-11-23 补齐，坑180）
+     3	# 用法：Termux:Boot 插件开机自动触发本脚本；手动跑 bash ~/.termux/boot/asar_boot.sh = 等效自启
+     4	sleep 25
+     5	/data/data/com.termux/files/usr/bin/termux-wake-lock
+     6	echo "boot自启已触发 $(date)" >> "$HOME/asar_boot.log"
+     7	setsid nohup proot-distro login ubuntu -- bash -c '
+     8	cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null &
+     9	cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
+    10	setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null &
+    11	setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null &
+    12	pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 &
+    13	pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null &
+    14	pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null &
+    15	pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null &
+    16	pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null &
+    17	setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null &
+    18	pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null &
+    19	exec sleep infinity
+    20	' >> "$HOME/asar_boot.log" 2>&1 < /dev/null &
+---[2] power_report 自启行是否存在(精确)---
+  >>> 全文无 power_report 字样
+---[3] Boot 插件是否真装上---
+package:com.termux.api
+package:com.termux.boot
+---[4] termux-notification 用法(前25行)---
+Usage: termux-notification [options]
+Display a system notification. Content text is specified using -c/--content or read from stdin.
+Please read --help-actions for help with action arguments.
+  --action action          action to execute when pressing the notification
+  --alert-once             do not alert when the notification is edited
+  --button1 text           text to show on the first notification button
+  --button1-action action  action to execute on the first notification button
+  --button2 text           text to show on the second notification button
+  --button2-action action  action to execute on the second notification button
+  --button3 text           text to show on the third notification button
+  --button3-action action  action to execute on the third notification button
+  -c/--content content     content to show in the notification. Will take
+                           precedence over stdin. If content is not passed as
+                           an argument or with stdin, then there will be a 3s delay.
+  --channel channel-id     Specifies the notification channel id this notification should be send on.
+                           On Android versions lower than 8.0 this is a no-op.
+                           Create custom channels with termux-notification-channel.
+                           If the channel id is invalid, the notification will not be send.
+  --group group            notification group (notifications with the same
+                           group are shown together)
+  -h/--help                show this help
+  --help-actions           show the help for actions
+  -i/--id id               notification id (will overwrite any previous notification
+                           with the same id)
+  --icon icon-name         set the icon that shows up in the status bar. View
+---[5] 当前 ongoing 通知是否已存在(读API状态)---
 total 0
-drwxr-xr-x 2 root root 3488 Nov 28 14:41 .
-drwx------ 3 root root 3488 Nov 23 19:47 ..
--rwxr-xr-x 1 root root 1684 Nov 28 14:41 asar_boot.sh
--rwxr-xr-x 1 root root 1563 Nov 28 14:41 asar_boot.sh.bak_opta2_1128
-asar_boot.sh md5:
-bb66aacf952966666eea71f2375c1d7c  /data/data/com.termux/files/home/.termux/boot/asar_boot.sh
-关键行(wake-lock/notification/-components):
-5:/data/data/com.termux/files/usr/bin/termux-wake-lock
-9:cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
-10:setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null &
-18:pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null &
----[2] API CLI 命令清单(哪些存在)---
-  [有] termux-notification
-  [有] termux-wake-lock
-  [有] termux-toast
-  [有] termux-vibrate
-  [有] termux-tts-speak
-  [有] termux-battery-status
----[3] wake-lock 当前系统锁状态(只读)---
-dumpsys power wakefulness:
-/sys/power/wake_lock:
-cat: /sys/power/wake_lock: Permission denied
----[4] 当前是否已有 termux ongoing 通知(只读看进程/命令)---
-15491 ?        00:00:08 com.termux.api
----[5] 当前全家桶进程---
-  remote_ctl: 18732 bash /root/remote_ctl.sh
-  main.py: 23654 /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=. --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/shm:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/storage --bind=/storage/emulated/0:/sdcard --bind=/storage/emulated/0:/mnt/sdcard --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/system/product --bind=/system --bind=/vendor --bind=/data/data/com.termux/files/usr /bin/bash -c bash -c ' cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 & pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & exec sleep infinity '
-  NapCat:   x10_watchdog: 23654 /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=. --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/shm:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/storage --bind=/storage/emulated/0:/sdcard --bind=/storage/emulated/0:/mnt/sdcard --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/system/product --bind=/system --bind=/vendor --bind=/data/data/com.termux/files/usr /bin/bash -c bash -c ' cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 & pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & exec sleep infinity '
-  power_report: 32491 bash /root/power_report.sh
+drwx------ 3 root root 3488 Nov 23 19:47 .
+drwx------ 7 root root 3488 Nov 29 05:59 ..
+drwxr-xr-x 2 root root 3488 Nov 28 14:41 boot
+-rw------- 1 root root 6037 Nov 11 20:14 termux.properties
 ===== END =====
