@@ -1,0 +1,10 @@
+287938
+AUTO
+echo "===== guard全文+remote_ctl双进程核查(只读) $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] remote_ctl两进程父子与启动时间:"
+ps -o pid,ppid,lstart,cmd -p 18732,23664 2>/dev/null
+echo "--- 它们的父进程是谁 ---"
+for p in 18732 23664; do PP=$(ps -o ppid= -p $p 2>/dev/null | tr -d ' '); echo "PID $p PPID=$PP: $(ps -o cmd= -p $PP 2>/dev/null | cut -c1-60)"; done
+echo "[2] azar_guard.sh 全文:"
+cat -n /root/azar_guard.sh
+echo "===== END ====="
