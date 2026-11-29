@@ -1,0 +1,8 @@
+287902
+echo "=== 抓BatteryStatusAPI异常完整堆栈 $(date '+%m-%d %H:%M:%S') ==="
+TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
+echo "--- [1] 触发一次电量读取 ---"
+timeout 25 "$TBS" >/dev/null 2>&1
+echo "--- [2] logcat里BatteryStatusAPI/ResultReturner异常(完整) ---"
+timeout 8 /system/bin/logcat -d -v time 2>/dev/null | grep -A8 -B2 -iE 'BatteryStatusAPI|ResultReturner|Connection refused|NullPointer' | tail -60
+echo "=== DONE ==="
