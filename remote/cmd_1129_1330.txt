@@ -1,20 +1,14 @@
-287918
+287919
 AUTO
-echo "===== 扩网第4轮独立实证 $(date '+%m-%d %H:%M:%S') ====="
-echo "### [1] API优先回传(1300行标未动):remote_ctl.sh 有无 git push、是否API PUT"
-RC=/root/remote_ctl.sh
-echo "remote_ctl md5=$(md5sum $RC 2>/dev/null | cut -d' ' -f1)"
-echo "git_push数=$(grep -c 'git push' $RC 2>/dev/null) api_put数=$(grep -c 'api.github.com/repos.*/contents' $RC 2>/dev/null)"
-echo "### [2] 表情识别层(1691行标从未上车):ai_chat.py 有无 _image_sticker_name"
-AI=$(find /root/bot -name ai_chat.py 2>/dev/null | head -1)
-echo "ai_chat路径=$AI md5=$(md5sum "$AI" 2>/dev/null | cut -d' ' -f1)"
-echo "_image_sticker_name数=$(grep -c '_image_sticker_name' "$AI" 2>/dev/null)"
-echo "### [3] 坑196架构v3(4346/4365标未上车):main.py 架构与md5"
-MN=$(find /root/bot -name main.py 2>/dev/null | head -1)
-echo "main路径=$MN md5=$(md5sum "$MN" 2>/dev/null | cut -d' ' -f1)"
-echo "### [4] 短回复「？」(4346):ai_chat 有无 AI_SHORT_ACTIVE_SEC / e4e5短回复逻辑"
-echo "AI_SHORT_ACTIVE_SEC数=$(grep -c 'AI_SHORT_ACTIVE_SEC' "$AI" 2>/dev/null)"
-grep -nE '短回复|接话式|？.*短' "$AI" 2>/dev/null | head -5
-echo "### [5] 最近bot.log有无「？」短回复实测痕迹"
-grep -hE 'AI_SHORT|短回复' /root/bot.log 2>/dev/null | tail -3
+echo "===== 坑196 v3架构真标志核实 $(date '+%m-%d %H:%M:%S') ====="
+AI=/root/bot/bot/plugins/ai_chat.py
+echo "ai_chat md5=$(md5sum $AI 2>/dev/null | cut -d' ' -f1)"
+echo "[v3核心标志]"
+echo "SHORT_FOLLOWUP_SYSTEM数=$(grep -c 'SHORT_FOLLOWUP_SYSTEM' $AI 2>/dev/null)"
+echo "system_override数=$(grep -c 'system_override' $AI 2>/dev/null)"
+echo "_forced_q数=$(grep -c '_forced_q' $AI 2>/dev/null)"
+echo "[AI_SHORT_ACTIVE_SEC定义位置(是环境变量还是旧版)]"
+grep -n 'AI_SHORT_ACTIVE_SEC' $AI 2>/dev/null | head -3
+echo "[沙箱侧:被禁用的v3补丁还在不在]"
+grep -c 'SHORT_FOLLOWUP_SYSTEM' /root/bot/bot/plugins/ai_chat.py.bak_1125_opt 2>/dev/null || echo "无该备份"
 echo "===== END ====="
