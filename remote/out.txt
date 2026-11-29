@@ -1,43 +1,76 @@
-<<<task_287907.txt>>>
-===== 任务287907 11-29 12:12:23 =====
+<<<task_287908.txt>>>
+===== 任务287908 11-29 12:33:12 =====
 --- 命令 ---
-echo "=== 尝试远程设置电池优化白名单 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- [1] appops 当前状态 ---"
-timeout 10 /system/bin/appops get com.termux.api 2>&1 | head -15
-echo "--- [2] 尝试cmd appops set RUN_ANY_IN_BACKGROUND ---"
-timeout 10 /system/bin/cmd appops set com.termux.api RUN_ANY_IN_BACKGROUND allow 2>&1 | head -3
-echo "--- [3] 尝试pm set standby-bucket ACTIVE(避免冻结) ---"
-timeout 10 /system/bin/cmd usage put-standby-bucket com.termux.api active 2>&1 | head -3
-echo "--- [4] 验证设置结果 ---"
-timeout 10 /system/bin/appops get com.termux.api 2>&1 | grep -iE 'RUN_ANY|RUN_IN_BG' | head -5
-echo "--- [5] 设完立即读电量试 ---"
+echo "===== 电量链路只读诊断 $(date '+%m-%d %H:%M:%S') ====="
 TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
-J=$(timeout 25 "$TBS" 2>/dev/null); echo "J长度=${#J}"
-echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1
-echo "=== DONE ==="
+TSTART=/data/data/com.termux/files/usr/bin/termux-api-start
+echo "---[1] 命令是否存在/可执行---"
+ls -l "$TBS" "$TSTART" 2>&1
+echo "---[2] 单次直调(30s上限,看真实输出与耗时)---"
+S=$(date +%s); OUT=$(timeout 30 "$TBS" 2>&1); RC=$?; E=$(date +%s)
+echo "耗时=$((E-S))s 退出码=$RC"
+echo "输出=[$OUT]"
+echo "---[3] 缓存文件状态---"
+ls -l /root/.batt_json.tmp 2>&1; echo "内容:"; cat /root/.batt_json.tmp 2>/dev/null
+echo "---[4] app进程是否在(主动查一次)---"
+CMD=$(ls /proc/[0-9]*/cmdline 2>/dev/null | while read f; do tr '\0' ' ' < "$f" 2>/dev/null | grep -qi 'com.termux.api' && echo "  $f: $(tr '\0' ' ' < "$f")"; done | head -5)
+[ -n "$CMD" ] && echo "$CMD" || echo "  未见 com.termux.api 进程"
+echo "---[5] power_report进程与日志尾---"
+pgrep -af 'power_report[.]sh' 2>/dev/null || echo "  无power_report进程"
+tail -12 /root/power_report.log 2>/dev/null
+echo "===== END ====="
 --- 输出 ---
-=== 尝试远程设置电池优化白名单 11-29 12:12:23 ===
---- [1] appops 当前状态 ---
-Security exception: Permission Denial: getCurrentUser() from pid=7301, uid=10643 requires android.permission.INTERACT_ACROSS_USERS
-
-java.lang.SecurityException: Permission Denial: getCurrentUser() from pid=7301, uid=10643 requires android.permission.INTERACT_ACROSS_USERS
-	at com.android.server.am.UserController.getCurrentUser(libmapleservices.so:7506380)
-	at android.app.ActivityManager.getCurrentUser(libmapleframework.so:5821492)
-	at com.android.server.appop.AppOpsService$Shell.parseUserPackageOp(libmapleservices.so:14042372)
-	at com.android.server.appop.AppOpsService.onShellCommand(libmapleservices.so:15600304)
-	at android.os.ShellCommand.exec(libmapleframework.so:2621916)
-	at com.android.server.appop.AppOpsService.onShellCommand(libmapleservices.so:18281396)
-	at android.os.Binder.onTransact(libmapleframework.so:3618592)
-	at com.android.internal.app.IAppOpsService$Stub.onTransact(libmapleframework.so:5519224)
-	at android.os.Binder.execTransactInternal(libmapleframework.so:6274772)
-	at android.os.Binder.execTransact(libmapleframework.so:6276568)
---- [2] 尝试cmd appops set RUN_ANY_IN_BACKGROUND ---
-Security exception: Permission Denial: getCurrentUser() from pid=7308, uid=10643 requires android.permission.INTERACT_ACROSS_USERS
-
-java.lang.SecurityException: Permission Denial: getCurrentUser() from pid=7308, uid=10643 requires android.permission.INTERACT_ACROSS_USERS
---- [3] 尝试pm set standby-bucket ACTIVE(避免冻结) ---
-cmd: Can't find service: usage
---- [4] 验证设置结果 ---
---- [5] 设完立即读电量试 ---
-J长度=0
-=== DONE ===
+===== 电量链路只读诊断 11-29 12:33:12 =====
+---[1] 命令是否存在/可执行---
+-rwxr-xr-x 1 root root  93 Sep 17 06:30 /data/data/com.termux/files/usr/bin/termux-api-start
+-rwxr-xr-x 1 root root 504 Sep 17 06:30 /data/data/com.termux/files/usr/bin/termux-battery-status
+---[2] 单次直调(30s上限,看真实输出与耗时)---
+耗时=0s 退出码=0
+输出=[{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 29.0,
+  "voltage": 4001,
+  "current": -261000,
+  "percentage": 77,
+  "level": 77,
+  "scale": 100,
+  "charge_counter": 868000
+}]
+---[3] 缓存文件状态---
+-rw-r--r-- 1 root root 264 Nov 29 12:32 /root/.batt_json.tmp
+内容:
+{
+  "present": true,
+  "technology": "Li-poly",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 29.0,
+  "voltage": 4001,
+  "current": -237000,
+  "percentage": 77,
+  "level": 77,
+  "scale": 100,
+  "charge_counter": 863000
+}---[4] app进程是否在(主动查一次)---
+bash: line 13: /proc/17952/cmdline: No such file or directory
+  /proc/15491/cmdline: com.termux.api                                                               
+---[5] power_report进程与日志尾---
+32491 bash /root/power_report.sh
+[11-29 11:55:05] batt=NA% chg=NA boot=11-29 05:31:25 rc=23664
+[11-29 11:55:05] push ok
+[11-29 12:03:29] batt=NA% chg=NA boot=11-29 05:31:25 rc=23664
+[11-29 12:03:29] push ok
+[11-29 12:11:48] batt=NA% chg=NA boot=11-29 05:31:25 rc=23664
+[11-29 12:11:48] push ok
+[11-29 12:20:07] batt=NA% chg=NA boot=11-29 05:31:25 rc=23664
+[11-29 12:20:07] push ok
+[11-29 12:26:58] batt=NA% chg=DISCHARGING boot=11-29 05:31:25 rc=23664
+[11-29 12:26:58] push ok
+[11-29 12:32:08] batt=77% chg=DISCHARGING boot=11-29 05:31:25 rc=23664
+[11-29 12:32:08] push ok
+===== END =====
