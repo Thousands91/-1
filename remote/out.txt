@@ -1,60 +1,175 @@
-<<<task_287924.txt>>>
-===== 任务287924 11-29 14:21:01 =====
+<<<task_287925.txt>>>
+===== 任务287925 11-29 14:25:52 =====
 --- 命令 ---
 AUTO
-echo "===== 密码回退装前必查·拉起路径-q链路 $(date '+%m-%d %H:%M:%S') ====="
-for f in /root/.termux/boot/asar_boot.sh /root/start_nap.sh /root/azar_guard.sh /root/azar_autoheal.sh /root/morning.sh; do
-  if [ -f "$f" ]; then
-    echo "--- $f (md5 $(md5sum "$f" | cut -c1-8)) ---"
-    grep -nE '\-q |quick| napcat|NapCat|QQ' "$f" | grep -viE '^\s*#' | head -12
-  else
-    echo "--- $f 不存在 ---"
-  fi
-done
-echo "[附] 当前 NapCat 进程/启动方式:"
-pgrep -af 'napcat|QQ' 2>/dev/null | head -5 || echo "  无napcat进程"
-echo "[附] 当前启动脚本里 env 注入点候选(echo export 行附近):"
-grep -nE 'export |NAPCAT_' /root/start_nap.sh /root/.termux/boot/asar_boot.sh 2>/dev/null | head -15
+echo "===== 拉取两启动脚本全文 $(date '+%m-%d %H:%M:%S') ====="
+echo "=====FILE1 azar_autoheal.sh md5=$(md5sum /root/azar_autoheal.sh | cut -d' ' -f1)====="
+cat /root/azar_autoheal.sh
+echo "=====ENDFILE1====="
+echo "=====FILE2 asar_boot.sh md5=$(md5sum /data/data/com.termux/files/home/.termux/boot/asar_boot.sh | cut -d' ' -f1)====="
+cat /data/data/com.termux/files/home/.termux/boot/asar_boot.sh
+echo "=====ENDFILE2====="
 echo "===== END ====="
 --- 输出 ---
 bash: line 1: AUTO: command not found
-===== 密码回退装前必查·拉起路径-q链路 11-29 14:21:01 =====
---- /root/.termux/boot/asar_boot.sh 不存在 ---
---- /root/start_nap.sh (md5 b637365a) ---
-2:pkill -f "opt/QQ/[q]q"; sleep 2; cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & sleep 25; cp /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png "/sdcard/DCIM/Camera/asar_qr.png" && echo 码已放进相册,去QQ扫 || echo 码未生成,稍后再拷
---- /root/azar_guard.sh (md5 bf24c596) ---
-7:# 规则1: QQ进程死了且无近期二维码 -> 自动拉起(崩溃恢复,保留)
-8:# 规则2: WS断开+未被踢标记 -> 尝试重启NapCat免扫码恢复(登录态可能还在,保留)
-12:QR=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-19:  cd /root && nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 &
-44:  QQ_N=$(pgrep -fc "opt/QQ/[q]q" 2>/dev/null)
-45:  if [ "$QQ_N" = "0" ] || [ -z "$QQ_N" ]; then
-50:        echo "$(date '+%m-%d %H:%M:%S') QQ进程消失,自动拉起" >> "$STATE"
-56:  # QQ活着但WS不在connected态
-74:    echo "$(date '+%m-%d %H:%M:%S') WS断开,尝试重启NapCat免扫码恢复" >> "$STATE"
-75:    pkill -f "opt/QQ/qq" 2>/dev/null
---- /root/azar_autoheal.sh (md5 592a0bfc) ---
-6:#   ① 进程存活守护：大脑/QQ 进程死了就拉起
-8:# 边界：QQ 被服务端踢下线后协议层无法免扫码恢复（手册坑69源码级定案），
-11:#       从 napcat.log 取最后一条 发送->/接收<- 的时间戳算间隔，长期积累数据验证猜想。
-23:  if [ -n "$LP" ] && kill -0 "$LP" 2>/dev/null && tr -d '\0' < "/proc/$LP/cmdline" 2>/dev/null | grep -q autoheal; then
-52:      "$ALERT_URL" 2>/dev/null | grep -q '"content"'; then
-70:  # ① 进程存活守护（掉线后的 NapCat 重启由 worker 的 restart_napcat 负责，这里只保"进程在"）
-76:  pgrep -f 'opt/QQ/[q]q' >/dev/null || {
-77:    say "QQ进程不在,拉起(-q快速登录)"
-78:    send_alert "QQ进程异常退出,已自动拉起"
-79:    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
---- /root/morning.sh (md5 0e4fc4d8) ---
-11:echo "② NapCat 进程:"
-12:if pgrep -f 'opt/QQ/qq' >/dev/null; then echo "   ✅ 在跑"
-16:  cd /root/Napcat && nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 &
-18:  pgrep -f 'opt/QQ/qq' >/dev/null && echo "   ✅ 已重启" || echo "   ✗ 重启失败，把 napcat.log 发我"
-57:echo 'cp /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png "/sdcard/Pictures/NapCat-$(date +%H%M%S).png"'
-[附] 当前 NapCat 进程/启动方式:
-18734 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox
-18764 /root/Napcat/opt/QQ/qq --no-sandbox
-18773 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-18775 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
-18813 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-[附] 当前启动脚本里 env 注入点候选(echo export 行附近):
+===== 拉取两启动脚本全文 11-29 14:25:52 =====
+=====FILE1 azar_autoheal.sh md5=592a0bfc485d1212794c63980a2e7c00=====
+#!/bin/bash
+# azar_autoheal.sh v1.2 — 掉线自动愈合（独立进程，与 worker 解耦）
+# 背景：v6.6 的看护寄生在 remote_ctl_v6.sh 主循环里，worker 一旦卡在回传/被冻结，
+#       看护停摆 + 告警发不出去 = 掉线9小时没人知道（11-19 事故）。
+# 职责（只做两件安全的事，不反复 pkill 触发风控）：
+#   ① 进程存活守护：大脑/QQ 进程死了就拉起
+#   ② 掉线即时告警：走独立 GitHub API 通道，worker 卡住也能发出去
+# 边界：QQ 被服务端踢下线后协议层无法免扫码恢复（手册坑69源码级定案），
+#       本脚本不承诺免扫码登录，只保证"掉线第一时间报警 + 进程自愈"，把介入成本降到最低。
+# v1.1（2026-11-19 用户掉线相关性猜想）：掉线告警自带"距最后发送/最后收信秒数"，
+#       从 napcat.log 取最后一条 发送->/接收<- 的时间戳算间隔，长期积累数据验证猜想。
+# v1.2（2026-11-20）：① 掉线告警再加"本次在线X分"（会话寿命记账，验证"越扫越短"假设）；
+#       ② 每轮循环续持 termux-wake-lock——息屏不深睡、worker 回传不再断（用户不用一直亮屏）。
+# v1.2.2（2026-11-20 12:05）：冻结苏醒记账修复——设备息屏被doze冻结时看护自己也停摆，
+#       苏醒后第一轮循环会把冻结期错算成"在线X分"（12:00实测错报575分）。加 _LAST_LOOP
+#       时间戳：循环间隔>300秒=冻过，在线时长从苏醒时刻重算，告警另标"含冻结X分"。
+
+LD=/root/.autoheal.lock
+if mkdir "$LD" 2>/dev/null; then
+  echo $$ > "$LD/pid"
+else
+  LP=$(cat "$LD/pid" 2>/dev/null)
+  if [ -n "$LP" ] && kill -0 "$LP" 2>/dev/null && tr -d '\0' < "/proc/$LP/cmdline" 2>/dev/null | grep -q autoheal; then
+    exit 0
+  fi
+  rm -rf "$LD"; mkdir "$LD"; echo $$ > "$LD/pid"
+fi
+trap 'rm -rf "$LD" 2>/dev/null' EXIT
+
+LOG=/root/autoheal.log
+OBS_ENABLE=1   # 可观测性改造总开关,出问题改0即关
+PBOX=/root/.remote_pending
+mkdir -p "$PBOX"
+say() { echo "[$(date '+%m-%d %H:%M:%S')] $*" >> "$LOG"; }
+
+get_tok() { printf 'protocol=https\nhost=github.com\n\n' | timeout 10 git credential fill 2>/dev/null | sed -n 's/^password=//p' | head -1; }
+TOK=$(get_tok)
+[ -n "$TOK" ] || TOK=$(grep -oE 'ghp_[A-Za-z0-9]+' /root/.git-credentials 2>/dev/null | head -1)
+
+ALERT_URL="https://api.github.com/repos/Thousands91/-1/contents/remote/alert.txt"
+
+# 告警双通道：① 独立 API 直推 GitHub（绕开卡住的 worker 的 git bundle）；② 留一份进 PBOX 兜底
+send_alert() {
+  local msg="$(date '+%F %T') $1"
+  say "ALERT: $1"
+  echo "$msg" > "$PBOX/ALERT.txt" 2>/dev/null
+  [ -n "$TOK" ] || { say "告警:无token,仅留PBOX"; return 1; }
+  local sha=$(timeout 20 curl -s -H "Authorization: token $TOK" "$ALERT_URL?cb=$(date +%s)" | tr -d ' ' | grep -o '"sha":"[^"]*"' | head -1 | cut -d'"' -f4)
+  local b64=$(printf '%s\n' "$msg" | base64 -w0)
+  if timeout 30 curl -s -X PUT -H "Authorization: token $TOK" \
+      -d "{\"message\":\"掉线告警 $(date '+%m-%d %H:%M')\",\"content\":\"$b64\"${sha:+,\"sha\":\"$sha\"}}" \
+      "$ALERT_URL" 2>/dev/null | grep -q '"content"'; then
+    say "告警:已推送GitHub"
+  else
+    say "告警:推送失败,留PBOX待worker回传"
+  fi
+}
+
+say "===== autoheal v1.2 启动 $(date '+%F %T') ====="
+PREV=""
+ON_TS=""   # 本次在线的起始时刻（v1.2 会话寿命记账用）
+_LAST_LOOP=$(date +%s)   # v1.2.2: 上一轮循环时刻，检测冻结跳变
+while true; do
+  # ⓪ 息屏保活：续持 termux-wake-lock（每60秒刷一次；proot内可直调；失败静默不影响主职）
+  _WL=/data/data/com.termux/files/usr/bin/termux-wake-lock
+  [ -x "$_WL" ] && "$_WL" 2>/dev/null
+  # v1.2.2: 冻结检测——本轮与上轮间隔>300秒=期间被doze冻结过
+  _NOW=$(date +%s); _FROZEN=$(( _NOW - _LAST_LOOP )); _LAST_LOOP=$_NOW
+  [ "$_FROZEN" -gt 300 ] && _FRZ_NOTE="含冻结$(( (_FROZEN + 30) / 60 ))分" || _FRZ_NOTE=""
+  # ① 进程存活守护（掉线后的 NapCat 重启由 worker 的 restart_napcat 负责，这里只保"进程在"）
+  pgrep -f '/root/bot/venv/bin/python main.py' >/dev/null || {
+    say "大脑进程不在,拉起"
+    send_alert "大脑进程异常退出,已自动拉起"
+    ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
+  }
+  pgrep -f 'opt/QQ/[q]q' >/dev/null || {
+    say "QQ进程不在,拉起(-q快速登录)"
+    send_alert "QQ进程异常退出,已自动拉起"
+    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
+  }
+
+  # 可观测性改造1: 每轮记录WebUI完整状态
+  [ "$OBS_ENABLE" = 1 ] && timeout 15 bash /root/webui_state_watch.sh >/dev/null 2>&1
+  # ② 登录态监测（权威判定走 logincheck）
+  ST=$(timeout 20 bash /root/logincheck.sh 2>/dev/null | grep -oE '\[在线\]|\[掉线\]|\[未登录\]' | head -1)
+  [ -z "$ST" ] && ST="[未知]"
+  if [ "$ST" != "$PREV" ]; then
+    say "登录态: ${PREV:-初始} -> $ST"
+    case "$ST" in
+      *未登录*|*掉线*)
+        # 可观测性改造2: 掉线瞬间全量快照
+        [ "$OBS_ENABLE" = 1 ] && timeout 60 bash /root/offline_snapshot.sh "$ST" >/dev/null 2>&1
+        # v1.2.2：冻结期不算在线——若刚从冻结苏醒，在线时长起点重置为苏醒时刻
+        if [ -n "$_FRZ_NOTE" ] && [ -n "$ON_TS" ]; then
+          ON_TS=$_NOW
+        fi
+        # v1.2：本次在线时长（优先本进程记账；进程重启丢了就查 login_state.log 最后一次上线时刻）
+        _ON=""
+        if [ -n "$ON_TS" ]; then
+          _ON=$(( ( $(date +%s) - ON_TS + 30 ) / 60 ))
+        else
+          # fallback：看台账最后一条状态变化——只有它恰好是"-> 在线"才说明会话还活着可计时；
+          # 若已是"-> 未登录"（会话早结束了，如本例22:47掉线），不许把掉线期也算进在线时长（v1.2.1 修账bug）
+          _LT=$(grep "状态变化" /root/login_state.log 2>/dev/null | tail -1)
+          case "$_LT" in
+            *"-> [在线]")
+              _OT=$(echo "$_LT" | grep -oE "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}")
+              if [ -n "$_OT" ]; then
+                _OB=$(date -d "$_OT" +%s 2>/dev/null) && _ON=$(( ( $(date +%s) - _OB + 30 ) / 60 ))
+              fi ;;
+          esac
+        fi
+        # v1.1：掉线告警带"距最后发送/最后收信秒数"，积累掉线-交互相关性数据
+        _LT=$(grep "发送 ->" /root/napcat.log 2>/dev/null | grep -oE "11-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}" | tail -1)
+        _LR=$(grep "接收 <-" /root/napcat.log 2>/dev/null | grep -oE "11-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}" | tail -1)
+        _G=""
+        if [ -n "$_LT" ]; then
+          _B=$(date -d "$(date +%Y)-${_LT}" +%s 2>/dev/null)
+          [ -n "$_B" ] && _G="距最后发送$(( $(date +%s) - _B ))秒"
+        fi
+        if [ -n "$_LR" ]; then
+          _B2=$(date -d "$(date +%Y)-${_LR}" +%s 2>/dev/null)
+          [ -n "$_B2" ] && _G="${_G}/距最后收信$(( $(date +%s) - _B2 ))秒"
+        fi
+        send_alert "阿萨尔掉线($ST)! 本次在线${_ON:-?}分${_FRZ_NOTE:+,$_FRZ_NOTE}/${_G:-间隔未知};已自愈,5分钟不恢复需本人扫码" ;;
+      *在线*)
+        ON_TS=$(date +%s)
+        [ -n "$PREV" ] && send_alert "阿萨尔已恢复在线" ;;
+    esac
+    PREV="$ST"
+  fi
+  sleep 60
+done
+=====ENDFILE1=====
+=====FILE2 asar_boot.sh md5=0dcaaaa816a645587d54622003493191=====
+#!/data/data/com.termux/files/usr/bin/bash
+# asar_boot.sh — X10 开机自启唯一入口（2026-11-23 补齐，坑180）
+# 用法：Termux:Boot 插件开机自动触发本脚本；手动跑 bash ~/.termux/boot/asar_boot.sh = 等效自启
+sleep 25
+/data/data/com.termux/files/usr/bin/termux-wake-lock
+/data/data/com.termux/files/usr/bin/termux-notification --ongoing --id 1000 --title "阿萨尔" --content "保活中" 2>/dev/null &
+echo "boot自启已触发 $(date)" >> "$HOME/asar_boot.log"
+setsid nohup proot-distro login ubuntu -- bash -c '
+cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null &
+cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
+setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null &
+setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null &
+pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 &
+pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null &
+pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null &
+pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null &
+pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null &
+setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null &
+pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null &
+pgrep -f "[p]ower_report.sh" >/dev/null || setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null &
+exec sleep infinity
+' >> "$HOME/asar_boot.log" 2>&1 < /dev/null &
+=====ENDFILE2=====
 ===== END =====
