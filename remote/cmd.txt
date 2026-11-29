@@ -1,30 +1,16 @@
-287923
+287924
 AUTO
-echo "===== 待办收尾·只读体检 $(date '+%m-%d %H:%M:%S') ====="
-echo "[A] 记忆/上下文健康体检 (2302行待查:有无.corrupt/JSON能否解析):"
-MD=/root/bot/bot/data/memory
-CD=/root/bot/bot/data/context
-for d in "$MD" "$CD"; do
-  echo "  目录 $d: 文件数=$(ls -1 "$d" 2>/dev/null | wc -l)"
-  echo "    .corrupt/.bad 文件数=$(find "$d" -maxdepth 1 \( -name '*.corrupt' -o -name '*.bad' \) 2>/dev/null | wc -l)"
-  echo "    非空json数=$(find "$d" -maxdepth 1 -name '*.json' -size +0c 2>/dev/null | wc -l)"
+echo "===== 密码回退装前必查·拉起路径-q链路 $(date '+%m-%d %H:%M:%S') ====="
+for f in /root/.termux/boot/asar_boot.sh /root/start_nap.sh /root/azar_guard.sh /root/azar_autoheal.sh /root/morning.sh; do
+  if [ -f "$f" ]; then
+    echo "--- $f (md5 $(md5sum "$f" | cut -c1-8)) ---"
+    grep -nE '\-q |quick| napcat|NapCat|QQ' "$f" | grep -viE '^\s*#' | head -12
+  else
+    echo "--- $f 不存在 ---"
+  fi
 done
-V=/root/bot/venv/bin/python
-"$V" - <<'PY' 2>&1
-import json,glob,os
-bad=[];ok=0
-for d in ['/root/bot/bot/data/memory','/root/bot/bot/data/context']:
-    for f in glob.glob(d+'/*.json'):
-        try:
-            json.load(open(f,encoding='utf-8'));ok+=1
-        except Exception as e:
-            bad.append(os.path.basename(f)+':'+str(e)[:40])
-print('  JSON解析: OK='+str(ok)+' 损坏='+str(len(bad)))
-for b in bad[:8]: print('    BAD '+b)
-PY
-echo "[B] 掉线原因码取证器完整性 (ErrCode5待查·v3.1是否完整):"
-echo "  link_probe.py 关键标志:"
-grep -nE 'KickedOffLine|ErrCode|status20|静默离线|原因码|errcode' /root/bot/bot/plugins/link_probe.py 2>/dev/null | head -15
-echo "  offline_watch_v3.sh 大小/md5:"
-ls -l /root/offline_watch_v3.sh 2>/dev/null; md5sum /root/offline_watch_v3.sh 2>/dev/null
+echo "[附] 当前 NapCat 进程/启动方式:"
+pgrep -af 'napcat|QQ' 2>/dev/null | head -5 || echo "  无napcat进程"
+echo "[附] 当前启动脚本里 env 注入点候选(echo export 行附近):"
+grep -nE 'export |NAPCAT_' /root/start_nap.sh /root/.termux/boot/asar_boot.sh 2>/dev/null | head -15
 echo "===== END ====="
