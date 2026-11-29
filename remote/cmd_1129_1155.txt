@@ -1,0 +1,18 @@
+287904
+echo "=== 查后台脚本为何读不到电量 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] 缓存文件 ---"
+ls -l /root/.batt_json.tmp 2>&1
+echo "内容:"; cat /root/.batt_json.tmp 2>&1 | head -c 300; echo
+echo "--- [2] power_report.log 尾 ---"
+tail -12 /root/power_report.log 2>&1
+echo "--- [3] 用脚本同款后台方式前台跑一次get_batt_json ---"
+TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
+echo "env: PATH=$PATH"
+echo "前台直读:"; timeout 30 "$TBS" 2>&1 | head -c 200; echo
+echo "--- [4] 脚本进程 ---"
+pgrep -af '[p]ower_report' | head -3
+echo "--- [5] 手动source函数(不启动循环,截取函数定义) ---"
+sed -n '24,52p' /root/power_report.sh > /tmp/fn.sh
+bash -c "source /tmp/fn.sh; get_batt_json | head -c 200" 2>&1
+echo
+echo "=== DONE ==="
