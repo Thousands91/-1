@@ -1,0 +1,19 @@
+287908
+echo "===== 电量链路只读诊断 $(date '+%m-%d %H:%M:%S') ====="
+TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
+TSTART=/data/data/com.termux/files/usr/bin/termux-api-start
+echo "---[1] 命令是否存在/可执行---"
+ls -l "$TBS" "$TSTART" 2>&1
+echo "---[2] 单次直调(30s上限,看真实输出与耗时)---"
+S=$(date +%s); OUT=$(timeout 30 "$TBS" 2>&1); RC=$?; E=$(date +%s)
+echo "耗时=$((E-S))s 退出码=$RC"
+echo "输出=[$OUT]"
+echo "---[3] 缓存文件状态---"
+ls -l /root/.batt_json.tmp 2>&1; echo "内容:"; cat /root/.batt_json.tmp 2>/dev/null
+echo "---[4] app进程是否在(主动查一次)---"
+CMD=$(ls /proc/[0-9]*/cmdline 2>/dev/null | while read f; do tr '\0' ' ' < "$f" 2>/dev/null | grep -qi 'com.termux.api' && echo "  $f: $(tr '\0' ' ' < "$f")"; done | head -5)
+[ -n "$CMD" ] && echo "$CMD" || echo "  未见 com.termux.api 进程"
+echo "---[5] power_report进程与日志尾---"
+pgrep -af 'power_report[.]sh' 2>/dev/null || echo "  无power_report进程"
+tail -12 /root/power_report.log 2>/dev/null
+echo "===== END ====="
