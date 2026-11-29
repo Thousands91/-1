@@ -1,9 +1,9 @@
-287929
+287930
 AUTO
-echo "===== 拉取掷骰函数全文 $(date '+%m-%d %H:%M:%S') ====="
+echo "===== 拉取 games.py 全文 $(date '+%m-%d %H:%M:%S') ====="
 G=/root/bot/bot/plugins/games.py
-echo "md5=$(md5sum $G | cut -d' ' -f1)"
-echo "=====DICE_FN====="
-sed -n '40,100p' "$G"
-echo "=====ENDFN====="
+echo "md5=$(md5sum $G | cut -d' ' -f1) 行数=$(wc -l < $G)"
+echo "=====GAMES_FULL====="
+cat "$G"
+echo "=====ENDFULL====="
 echo "===== END ====="
