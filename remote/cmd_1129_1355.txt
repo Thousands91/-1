@@ -1,0 +1,16 @@
+287921
+AUTO
+echo "===== 第4轮独立审计发现:L462死代码是否真修·只读实证 $(date '+%m-%d %H:%M:%S') ====="
+SR=$(find /root/bot /data/data/com.termux/files/home -name 'song_request.py' 2>/dev/null | head -1)
+echo "[1] song_request.py 路径: $SR"
+[ -n "$SR" ] || { echo "未找到,中止"; exit 0; }
+echo "[2] md5:"; md5sum "$SR"
+echo "[3] 坑140/audio成功路径/deliver/vip_original 标志行:"
+grep -nE '坑140|坑137|坑139|audio成功|成功路径|deliver|vip_original|if not audio|死代码' "$SR" | head -40
+echo "[4] L455~470 附近代码(原L462疑点区):"
+sed -n '455,470p' "$SR"
+echo "[5] L520~535 附近(旧deliver是否被移出死块):"
+sed -n '520,535p' "$SR"
+echo "[6] audio变量赋值与if块配对:"
+grep -nE 'audio *=|if (not )?audio|^ *deliver|deliver *\(' "$SR" | head -30
+echo "===== END ====="
