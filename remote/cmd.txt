@@ -1,15 +1,16 @@
-287920
+287921
 AUTO
-echo "===== 第5轮:快速登录env注入 + Boot/API历史快照核实 $(date '+%m-%d %H:%M:%S') ====="
-echo "### [1] 快速登录密码env是否注入(start_nap/asar_boot/环境)"
-grep -rl 'NAPCAT_QUICK_PASSWORD_MD5' /root/*.sh /root/.termux* /data/data/com.termux/files/home/.termux/boot/*.sh 2>/dev/null | head -10
-echo "asar_boot里变量名计数=$(grep -c 'NAPCAT_QUICK' /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>/dev/null)"
-echo "start_nap里变量名计数=$(grep -c 'NAPCAT_QUICK' /root/start_nap.sh 2>/dev/null)"
-echo "### [2] 当前QQ登录态(快速登录实际生效没)"
-grep -hE '快速登录|密码回退|NAPCAT_QUICK' /root/napcat.log 2>/dev/null | tail -5
-grep -h '登录:' /root/status.txt 2>/dev/null | tail -1
-echo "### [3] Boot/API历史快照核实(1530/1549/2738/3759行标的'未装')"
-echo "Boot包=$(pm list packages 2>/dev/null | grep -c 'com.termux.boot') API包=$(pm list packages 2>/dev/null | grep -c 'com.termux.api')"
-echo "termux-notification=$(command -v termux-notification 2>/dev/null | wc -l)"
-echo "boot目录=$(ls -d /data/data/com.termux/files/home/.termux/boot 2>/dev/null | wc -l)"
+echo "===== 第4轮独立审计发现:L462死代码是否真修·只读实证 $(date '+%m-%d %H:%M:%S') ====="
+SR=$(find /root/bot /data/data/com.termux/files/home -name 'song_request.py' 2>/dev/null | head -1)
+echo "[1] song_request.py 路径: $SR"
+[ -n "$SR" ] || { echo "未找到,中止"; exit 0; }
+echo "[2] md5:"; md5sum "$SR"
+echo "[3] 坑140/audio成功路径/deliver/vip_original 标志行:"
+grep -nE '坑140|坑137|坑139|audio成功|成功路径|deliver|vip_original|if not audio|死代码' "$SR" | head -40
+echo "[4] L455~470 附近代码(原L462疑点区):"
+sed -n '455,470p' "$SR"
+echo "[5] L520~535 附近(旧deliver是否被移出死块):"
+sed -n '520,535p' "$SR"
+echo "[6] audio变量赋值与if块配对:"
+grep -nE 'audio *=|if (not )?audio|^ *deliver|deliver *\(' "$SR" | head -30
 echo "===== END ====="
