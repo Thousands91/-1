@@ -1,12 +1,16 @@
-287892
-echo "=== 核实Termux:API是否真装上 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- [1] pm list ---"
-/system/bin/pm list packages 2>/dev/null | grep -i 'termux' || echo "(无termux包)"
-echo "--- [2] logcat里com.termux.api进程 ---"
-timeout 8 /system/bin/logcat -d -v time 2>/dev/null | grep -i 'com.termux.api' | tail -5
-echo "--- [3] 直读电量 ---"
-timeout 12 /data/data/com.termux/files/usr/bin/termux-battery-status 2>&1 | head -c 400
+287893
+echo "=== 诊断API调用为何返回空 $(date '+%m-%d %H:%M:%S') ==="
+TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
+HB=/data/data/com.termux/files/usr/libexec/termux-api-broadcast
+echo "--- [1] 文件与helper ---"
+ls -l "$TBS" "$HB" 2>&1
+echo "--- [2] 用sh直接跑(带stderr) ---"
+timeout 15 /data/data/com.termux/files/usr/bin/sh -x "$TBS" 2>&1 | tail -12
+echo "--- [3] helper直调BatteryStatus ---"
+timeout 15 "$HB" BatteryStatus 2>&1 | head -c 300
 echo
-echo "--- [4] power.txt.local最新 ---"
-tail -3 /root/power.txt.local 2>/dev/null
+echo "--- [4] logcat最近的termux api/battery错误 ---"
+timeout 8 /system/bin/logcat -d -v time 2>/dev/null | grep -iE 'termux|battery|Broadcast' | tail -12
+echo "--- [5] app版本 ---"
+/system/bin/dumpsys package com.termux.api 2>/dev/null | grep -iE 'versionName|versionCode' | head -2
 echo "=== DONE ==="
