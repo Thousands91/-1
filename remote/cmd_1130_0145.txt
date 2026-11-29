@@ -1,0 +1,25 @@
+287951
+echo "=== 扫码前体检 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- 1.大脑进程/版本 ---"
+echo "bot PID: $(pgrep -f 'python main[.]py' | head -1)"
+md5sum /root/bot/bot/plugins/ai_chat.py
+grep -c "_CRISIS_RE\|_calc_math" /root/bot/bot/plugins/ai_chat.py
+echo "--- 2.bot.log 启动后报错扫描 ---"
+grep -n -iE "Traceback|ERROR|ModuleNotFound|ImportError|AttributeError|SyntaxError" /root/bot/bot/bot.log 2>/dev/null | tail -10
+echo "--- 3.插件加载情况 ---"
+grep -n -iE "Succeeded to load|failed to load|nonebot_plugin|ai_chat" /root/bot/bot/bot.log 2>/dev/null | tail -10
+echo "--- 4.log最后5行 ---"
+tail -5 /root/bot/bot/bot.log 2>/dev/null | head -c 800
+echo ""
+echo "--- 5.NapCat进程/端口 ---"
+echo "napcat PID: $(pgrep -f '[o]pt/QQ/qq' | head -1)"
+netstat -tlnp 2>/dev/null | grep -E "8080|8081|3000|3001" | head -5
+echo "--- 6.磁盘/内存 ---"
+df -h /root | tail -1; free -m | head -2
+echo "--- 7.napcat日志报错(最近) ---"
+NL=$(find /root/Napcat /opt/QQ -maxdepth 4 -name "*.log" -mmin -60 2>/dev/null | head -2)
+echo "log文件: ${NL:-无}"
+for f in $NL; do tail -4 "$f" 2>/dev/null | head -c 400; echo ""; done
+echo "--- 8.ws连接配置(nonebot连napcat) ---"
+grep -n -E "8081|ws|port" /root/bot/bot/.env* 2>/dev/null | head -8
+echo "=== done ==="
