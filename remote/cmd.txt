@@ -1,36 +1,10 @@
-287953
-echo "=== NapCat正规化+QR刷新循环 $(date '+%H:%M:%S') ==="
-echo "--- 1.杀净旧napcat ---"
-pkill -f 'xvfb-run' 2>/dev/null
-pkill -f 'opt/QQ/qq' 2>/dev/null
-sleep 4
-echo "残留: $(pgrep -f 'opt/QQ/qq' | wc -l)"
-echo "--- 2.按boot正牌命令拉起 ---"
-cd /root/Napcat
-setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null &
-echo "已拉起，等45秒出码"
-sleep 45
-echo "napcat PID: $(pgrep -f 'opt/QQ/qq' | head -1)"
-echo "napcat cmdline: $(tr '\0' ' ' < /proc/$(pgrep -f 'opt/QQ/qq' | head -1)/cmdline 2>/dev/null | head -c 200)"
-echo "--- 3.QR刷新循环(后台30分钟,每90秒把最新码盖到相册) ---"
-cat > /root/qr_refresh.sh <<'INNER'
-#!/bin/bash
-for i in $(seq 1 20); do
-  Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-  if [ -f "$Q" ]; then
-    cp "$Q" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
-  fi
-  sleep 90
-done
-echo "$(date '+%m-%d %H:%M') QR刷新循环结束" >> /root/qr_refresh.log
-INNER
-chmod +x /root/qr_refresh.sh
-setsid nohup bash /root/qr_refresh.sh >/dev/null 2>&1 < /dev/null &
-echo "刷新循环PID: $(pgrep -f qr_refresh | head -1)"
-sleep 3
-ls -la /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
-echo "--- 4.验证大脑无恙 ---"
+287954
+echo "=== 快速终验 $(date '+%H:%M:%S') ==="
+echo "napcat实例数: $(pgrep -f 'opt/QQ/qq' | wc -l)  PID: $(pgrep -f 'opt/QQ/qq' | tr '\n' ' ')"
 echo "bot PID: $(pgrep -f 'python main[.]py' | head -1)"
-tail -3 /root/bot/bot/bot.log 2>/dev/null | head -c 300
-echo ""
-echo "=== done $(date '+%H:%M:%S') ==="
+echo "qr循环: $(pgrep -f qr_refresh | head -1)"
+echo "相册码时间: $(stat -c %y /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null | cut -c1-19) (现在 $(date '+%H:%M:%S'))"
+echo "码文件与cache一致: $(cmp -s /sdcard/DCIM/Camera/asar_qr.png /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null && echo 一致 || echo 不一致或cache未生成)"
+echo "napcat.log尾: $(tail -3 /root/napcat.log 2>/dev/null | head -c 400)"
+echo "bot.log尾: $(tail -2 /root/bot/bot/bot.log 2>/dev/null | head -c 200)"
+echo "=== done ==="
