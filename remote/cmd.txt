@@ -1,37 +1,36 @@
-287952
-echo "=== 扫码前隐患处理 $(date '+%H:%M:%S') ==="
-echo "--- 1.防冻结wake-lock ---"
-termux-wake-lock 2>&1; echo "wake-lock已拉起: $?"
-echo "--- 2.watchdog/定时任务排查 ---"
-crontab -l 2>/dev/null | head -8 || echo "无crontab"
-ls -la /root/*.sh 2>/dev/null | awk '{print $NF}' | head -15
-pgrep -af "watchdog|keepalive|asar_watch" 2>/dev/null | head -3 || echo "无watchdog进程"
-echo "--- 3.磁盘92%清理 ---"
-du -sh /root/bot/bot/bot.log* /root/napcat-restart.log 2>/dev/null
-find /root -maxdepth 2 -name "*.log" -size +20M 2>/dev/null | head -5
-ls /sdcard/DCIM/Camera/asar_qr*.png 2>/dev/null
-echo "--- 4.新鲜二维码 ---"
-pkill -f '[o]pt/QQ/qq' 2>/dev/null; sleep 3
-cd /root/Napcat 2>/dev/null || cd /root
-nohup /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox >> /root/napcat-restart.log 2>&1 &
-echo "napcat拉起，等50秒出码"
-sleep 50
-echo "napcat PID: $(pgrep -f '[o]pt/QQ/qq' | head -1)"
-rm -f /sdcard/DCIM/Camera/asar_qr.png
-QR=$(find /root/Napcat /root -maxdepth 8 \( -iname "*qr*.png" -o -iname "qrcode*" \) -mmin -3 -type f 2>/dev/null | head -3)
-echo "QR: ${QR:-仍无}"
-Q1=$(echo "$QR" | head -1)
-if [ -n "$Q1" ]; then
-  cp "$Q1" /sdcard/DCIM/Camera/asar_qr.png && echo "✅新鲜码已入相册"
-  TOK=$(grep -oE 'ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
-  B=$(base64 -w0 "$Q1")
-  SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/asar_qr_b64.txt?cb=$(date +%s%N)" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
-  P=$(python3 -c "import json,sys;print(json.dumps({'message':'qr-fresh','content':sys.argv[1],**({'sha':sys.argv[2]} if len(sys.argv)>2 and sys.argv[2] else {}),'branch':'main'}))" "$B" "$SHA")
-  curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/asar_qr_b64.txt" -d "$P" -o /dev/null -w "QR PUT:%{http_code}\n"
-else
-  echo "--- 出码失败，napcat日志尾 ---"
-  tail -10 /root/napcat-restart.log | head -c 600
-fi
-echo "--- 5.确认bot大脑没被殃及 ---"
+287953
+echo "=== NapCat正规化+QR刷新循环 $(date '+%H:%M:%S') ==="
+echo "--- 1.杀净旧napcat ---"
+pkill -f 'xvfb-run' 2>/dev/null
+pkill -f 'opt/QQ/qq' 2>/dev/null
+sleep 4
+echo "残留: $(pgrep -f 'opt/QQ/qq' | wc -l)"
+echo "--- 2.按boot正牌命令拉起 ---"
+cd /root/Napcat
+setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null &
+echo "已拉起，等45秒出码"
+sleep 45
+echo "napcat PID: $(pgrep -f 'opt/QQ/qq' | head -1)"
+echo "napcat cmdline: $(tr '\0' ' ' < /proc/$(pgrep -f 'opt/QQ/qq' | head -1)/cmdline 2>/dev/null | head -c 200)"
+echo "--- 3.QR刷新循环(后台30分钟,每90秒把最新码盖到相册) ---"
+cat > /root/qr_refresh.sh <<'INNER'
+#!/bin/bash
+for i in $(seq 1 20); do
+  Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+  if [ -f "$Q" ]; then
+    cp "$Q" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
+  fi
+  sleep 90
+done
+echo "$(date '+%m-%d %H:%M') QR刷新循环结束" >> /root/qr_refresh.log
+INNER
+chmod +x /root/qr_refresh.sh
+setsid nohup bash /root/qr_refresh.sh >/dev/null 2>&1 < /dev/null &
+echo "刷新循环PID: $(pgrep -f qr_refresh | head -1)"
+sleep 3
+ls -la /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
+echo "--- 4.验证大脑无恙 ---"
 echo "bot PID: $(pgrep -f 'python main[.]py' | head -1)"
+tail -3 /root/bot/bot/bot.log 2>/dev/null | head -c 300
+echo ""
 echo "=== done $(date '+%H:%M:%S') ==="
