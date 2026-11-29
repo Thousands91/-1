@@ -1,13 +1,2 @@
-<<<task_287942.txt>>>
-===== 任务287942 11-29 17:01:05 =====
---- 命令 ---
-echo "=== 设备ai_chat.py md5现场复核 $(date '+%F %T') ==="
-for p in /root/bot/bot/plugins/ai_chat.py /root/bot/plugins/ai_chat.py /root/bot/bot/plugins/ai_chat.py; do
-  [ -f "$p" ] && echo "PATH=$p MD5=$(md5sum "$p" | cut -d' ' -f1)"
-done
-echo "=== 复核完毕(只读) ==="
---- 输出 ---
-=== 设备ai_chat.py md5现场复核 2026-11-29 17:01:05 ===
-PATH=/root/bot/bot/plugins/ai_chat.py MD5=437cd23a183ea169f7d604432f8990f4
-PATH=/root/bot/bot/plugins/ai_chat.py MD5=437cd23a183ea169f7d604432f8990f4
-=== 复核完毕(只读) ===
+<<<ALERT.txt>>>
+2026-11-29 17:06:28 阿萨尔掉线([未登录])! 本次在线2679分/距最后发送77860秒/距最后收信77878秒;已自愈,5分钟不恢复需本人扫码
