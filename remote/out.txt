@@ -1,43 +1,75 @@
-<<<task_287901.txt>>>
-===== 任务287901 11-29 11:43:00 =====
+<<<task_287902.txt>>>
+===== 任务287902 11-29 11:48:10 =====
 --- 命令 ---
-echo "=== 测试唤醒KeepAliveService的正确方式 $(date '+%m-%d %H:%M:%S') ==="
+echo "=== 抓BatteryStatusAPI异常完整堆栈 $(date '+%m-%d %H:%M:%S') ==="
 TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
-TSTART=/data/data/com.termux/files/usr/bin/termux-api-start
-echo "--- [1] 当前app进程状态 ---"
-timeout 6 /system/bin/logcat -d -v time 2>/dev/null | grep -i 'com.termux.api' | tail -3
-echo "--- [2] termux-api-start输出 ---"
-timeout 15 "$TSTART" 2>&1 | head -c 300
-echo
-echo "--- [3] 唤醒后等2秒读 ---"
-sleep 2
-J=$(timeout 30 "$TBS" 2>/dev/null); echo "J长度=${#J}"
-echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1
-echo "--- [4] am broadcast直接唤醒(带user 0) ---"
-timeout 10 /system/bin/am broadcast -a com.termux.api.KeepAliveService --user 0 2>&1 | head -c 200
-echo
-echo "--- [5] appops电池优化状态 ---"
-timeout 10 /system/bin/cmd appops get com.termux.api RUN_ANY_IN_BACKGROUND 2>&1 | head -3
+echo "--- [1] 触发一次电量读取 ---"
+timeout 25 "$TBS" >/dev/null 2>&1
+echo "--- [2] logcat里BatteryStatusAPI/ResultReturner异常(完整) ---"
+timeout 8 /system/bin/logcat -d -v time 2>/dev/null | grep -A8 -B2 -iE 'BatteryStatusAPI|ResultReturner|Connection refused|NullPointer' | tail -60
 echo "=== DONE ==="
 --- 输出 ---
-=== 测试唤醒KeepAliveService的正确方式 11-29 11:43:00 ===
---- [1] 当前app进程状态 ---
+=== 抓BatteryStatusAPI异常完整堆栈 11-29 11:48:10 ===
+--- [1] 触发一次电量读取 ---
+--- [2] logcat里BatteryStatusAPI/ResultReturner异常(完整) ---
+11-29 11:28:38.252 E/TermuxAPI.ResultReturner(15491): 		at android.app.ActivityThread.access$2900(ActivityThread.java:259)
+11-29 11:28:38.252 E/TermuxAPI.ResultReturner(15491): 		at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2470)
+11-29 11:28:38.252 E/TermuxAPI.ResultReturner(15491): 		at android.os.Handler.dispatchMessage(Handler.java:110)
+11-29 11:28:38.252 E/TermuxAPI.ResultReturner(15491): 		at android.os.Looper.loop(Looper.java:219)
+11-29 11:28:38.252 E/TermuxAPI.ResultReturner(15491): 		at android.app.ActivityThread.main(ActivityThread.java:8673)
+11-29 11:28:38.252 E/TermuxAPI.ResultReturner(15491): 		at java.lang.reflect.Method.invoke(Native Method)
+11-29 11:28:38.252 E/TermuxAPI.ResultReturner(15491): 		at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:513)
+11-29 11:28:38.252 E/TermuxAPI.ResultReturner(15491): 		at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1109)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): Error in ResultReturner:
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): java.io.IOException: Connection refused
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 	at android.net.LocalSocketImpl.connectLocal(Native Method)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 	at android.net.LocalSocketImpl.connect(LocalSocketImpl.java:304)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 	at android.net.LocalSocket.connect(LocalSocket.java:147)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 	at com.termux.api.util.ResultReturner.lambda$returnData$0(ResultReturner.java:250)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 	at com.termux.api.util.ResultReturner$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 	at java.lang.Thread.run(Thread.java:929)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 	Suppressed: java.lang.Exception: Called by:
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.util.ResultReturner.returnData(ResultReturner.java:239)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.apis.BatteryStatusAPI.onReceive(BatteryStatusAPI.java:29)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.doWork(TermuxApiReceiver.java:91)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.onReceive(TermuxApiReceiver.java:65)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at android.app.ActivityThread.handleReceiver(ActivityThread.java:4642)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at android.app.ActivityThread.access$2900(ActivityThread.java:259)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2470)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at android.os.Handler.dispatchMessage(Handler.java:110)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at android.os.Looper.loop(Looper.java:219)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at android.app.ActivityThread.main(ActivityThread.java:8673)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at java.lang.reflect.Method.invoke(Native Method)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:513)
+11-29 11:28:38.309 E/TermuxAPI.ResultReturner(15491): 		at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1109)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): Error in ResultReturner:
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): java.io.IOException: Connection refused
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 	at android.net.LocalSocketImpl.connectLocal(Native Method)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 	at android.net.LocalSocketImpl.connect(LocalSocketImpl.java:304)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 	at android.net.LocalSocket.connect(LocalSocket.java:147)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 	at com.termux.api.util.ResultReturner.lambda$returnData$0(ResultReturner.java:250)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 	at com.termux.api.util.ResultReturner$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 	at java.lang.Thread.run(Thread.java:929)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 	Suppressed: java.lang.Exception: Called by:
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.util.ResultReturner.returnData(ResultReturner.java:239)
 11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.apis.BatteryStatusAPI.onReceive(BatteryStatusAPI.java:29)
 11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.doWork(TermuxApiReceiver.java:91)
 11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.onReceive(TermuxApiReceiver.java:65)
---- [2] termux-api-start输出 ---
-Starting service: Intent { cmp=com.termux.api/.KeepAliveService }
-Security exception: Permission Denial: service from com.android.shell asks to run as user -2 but is calling from uid u0a643; this requires android.permission.INTERACT_ACROSS_USERS_FULL or android.permission.INTERACT_ACROSS_USERS
-
-java
---- [3] 唤醒后等2秒读 ---
-J长度=0
---- [4] am broadcast直接唤醒(带user 0) ---
-Broadcasting: Intent { act=com.termux.api.KeepAliveService flg=0x400000 }
-Broadcast completed: result=0
-
---- [5] appops电池优化状态 ---
-Security exception: Permission Denial: getCurrentUser() from pid=30475, uid=10643 requires android.permission.INTERACT_ACROSS_USERS
-
-java.lang.SecurityException: Permission Denial: getCurrentUser() from pid=30475, uid=10643 requires android.permission.INTERACT_ACROSS_USERS
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at android.app.ActivityThread.handleReceiver(ActivityThread.java:4642)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at android.app.ActivityThread.access$2900(ActivityThread.java:259)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2470)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at android.os.Handler.dispatchMessage(Handler.java:110)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at android.os.Looper.loop(Looper.java:219)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at android.app.ActivityThread.main(ActivityThread.java:8673)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at java.lang.reflect.Method.invoke(Native Method)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:513)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1109)
+11-29 11:28:40.544 E/RtgSchedManager(15491): endActivityTransaction: margin state not match
+11-29 11:28:40.559 E/RtgSchedManager(15491): endActivityTransaction: margin state not match
+11-29 11:28:40.727 E/HwViewGroupImpl(13110): parse speed value length error
+11-29 11:28:44.998 E/cmd     (25290): open() failed for /dev/cgroup_info/cgroup.rc: No such file or directory
+11-29 11:28:45.002 E/libprocessgroup(25290): CgroupMap::LoadRcFile called for [25290] failed
+11-29 11:28:45.002 E/libprocessgroup(25290): Failed to read task profiles from /etc/task_profiles.json
+11-29 11:28:45.003 E/libprocessgroup(25290): Loading /etc/task_profiles.json for [25290] failed
+11-29 11:29:02.158 E/cmd     (25612): open() failed for /dev/cgroup_info/cgroup.rc: No such file or directory
 === DONE ===
