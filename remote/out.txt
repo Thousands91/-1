@@ -1,26 +1,29 @@
-<<<task_287905.txt>>>
-===== 任务287905 11-29 12:00:56 =====
+<<<task_287906.txt>>>
+===== 任务287906 11-29 12:08:20 =====
 --- 命令 ---
-echo "=== 连续调用实验:第几次能读到电量 $(date '+%m-%d %H:%M:%S') ==="
-TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
-TSTART=/data/data/com.termux/files/usr/bin/termux-api-start
-echo "--- 先强制停app进程(冷启动) ---"
-/system/bin/am force-stop com.termux.api 2>&1 | head -2
-echo "--- 连续10次,记录每次成败(每次timeout20) ---"
-for i in 1 2 3 4 5 6 7 8 9 10; do
-  J=$(timeout 20 "$TBS" 2>/dev/null)
-  P=$(echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | grep -oE '[0-9]+$' | head -1)
-  echo "第$i次: len=${#J} pct=${P:-空}"
-  [ -n "$P" ] && break
-done
+echo "=== 重验dumpsys battery等系统电量源 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] dumpsys battery ---"
+timeout 12 /system/bin/dumpsys battery 2>&1 | head -20
+echo "--- [2] dumpsys battery properties ---"
+timeout 12 /system/bin/dumpsys batteryproperties 2>&1 | head -20
+echo "--- [3] cmd battery ---"
+timeout 10 /system/bin/cmd battery 2>&1 | head -10
+echo "--- [4] sysfs各类路径(重新列) ---"
+ls -la /sys/class/power_supply/ 2>&1 | head -15
+echo "--- [5] termux-api app进程存活? ---"
+timeout 8 /system/bin/logcat -d -v time 2>/dev/null | grep -i 'com.termux.api' | tail -3
 echo "=== DONE ==="
 --- 输出 ---
-=== 连续调用实验:第几次能读到电量 11-29 12:00:56 ===
---- 先强制停app进程(冷启动) ---
-Security exception: Permission Denial: forceStopPackage() from pid=4254, uid=10643 requires android.permission.FORCE_STOP_PACKAGES
-
---- 连续10次,记录每次成败(每次timeout20) ---
-第1次: len=0 pct=空
-第2次: len=0 pct=空
-第3次: len=0 pct=空
-第4次: len=0 pct=空
+=== 重验dumpsys battery等系统电量源 11-29 12:08:20 ===
+--- [1] dumpsys battery ---
+Can't find service: battery
+--- [2] dumpsys battery properties ---
+--- [3] cmd battery ---
+cmd: Can't find service: battery
+--- [4] sysfs各类路径(重新列) ---
+ls: cannot open directory '/sys/class/power_supply/': Permission denied
+--- [5] termux-api app进程存活? ---
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.apis.BatteryStatusAPI.onReceive(BatteryStatusAPI.java:29)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.doWork(TermuxApiReceiver.java:91)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.onReceive(TermuxApiReceiver.java:65)
+=== DONE ===
