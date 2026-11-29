@@ -1,29 +1,70 @@
-<<<task_287948.txt>>>
-===== 任务287948 11-30 01:24:42 =====
+<<<task_287949.txt>>>
+===== 任务287949 11-30 01:26:15 =====
 --- 命令 ---
-echo "=== 出码找QR $(date '+%H:%M:%S') ==="
-QR=$(find /root /opt/QQ /data/data/com.termux/files/home -maxdepth 7 \( -iname "*qr*.png" -o -iname "qrcode*" \) -mmin -180 -type f 2>/dev/null | head -5)
-echo "QR候选: ${QR:-无}"
+echo "=== 重启NapCat出新码 $(date '+%H:%M:%S') ==="
+ls /root/*.sh 2>/dev/null
+echo "--- boot脚本napcat相关行 ---"
+grep -n -iE "napcat|qq|8081" /root/.termux/boot/asar_boot.sh 2>/dev/null | head -8
+echo "--- napcat-restart.log尾 ---"
+tail -4 /root/napcat-restart.log 2>/dev/null
+if [ -f /root/napcat_restart.sh ]; then echo "执行 napcat_restart.sh"; bash /root/napcat_restart.sh >>/root/napcat-restart.log 2>&1;
+elif [ -f /root/napcat-restart.sh ]; then echo "执行 napcat-restart.sh"; bash /root/napcat-restart.sh >>/root/napcat-restart.log 2>&1;
+else
+  NP=$(pgrep -f "[o]pt/QQ/qq" | head -1)
+  echo "napcat cmdline: $(tr '\0' ' ' < /proc/$NP/cmdline 2>/dev/null | head -c 300)"
+fi
+sleep 30
+QR=$(find /root /opt/QQ -maxdepth 7 \( -iname "*qr*.png" -o -iname "qrcode*" \) -mmin -3 -type f 2>/dev/null | head -3)
+echo "QR: ${QR:-仍无}"
 Q1=$(echo "$QR" | head -1)
 if [ -n "$Q1" ]; then
-  mkdir -p /sdcard/DCIM/Camera 2>/dev/null
-  cp "$Q1" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null && echo "✅已入相册: /sdcard/DCIM/Camera/asar_qr.png ($(date '+%H:%M' 刚生成))"
-  ls -la /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
+  cp "$Q1" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null && echo "✅已入相册 DCIM/Camera/asar_qr.png"
   TOK=$(grep -oE 'ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
   B=$(base64 -w0 "$Q1")
   SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/asar_qr_b64.txt?cb=$(date +%s%N)" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
   P=$(python3 -c "import json,sys;print(json.dumps({'message':'qr','content':sys.argv[1],**({'sha':sys.argv[2]} if len(sys.argv)>2 and sys.argv[2] else {}),'branch':'main'}))" "$B" "$SHA")
   curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/asar_qr_b64.txt" -d "$P" -o /dev/null -w "QR PUT:%{http_code}\n"
-else
-  echo "180分钟内没找到QR文件——NapCat可能没在出新码，需查napcat日志"
-  tail -5 /opt/QQ/napcat.log 2>/dev/null || find /opt/QQ /root -maxdepth 3 -name "*.log" -mmin -30 2>/dev/null | head -3
 fi
 echo "=== done ==="
 --- 输出 ---
-=== 出码找QR 01:24:43 ===
-QR候选: 无
-180分钟内没找到QR文件——NapCat可能没在出新码，需查napcat日志
-/root/bot/bot/bot.log
-/root/remote_ctl.log
-/root/napcat-restart.log
+=== 重启NapCat出新码 01:26:15 ===
+/root/azar_autoheal.sh
+/root/azar_guard.sh
+/root/azar_login.sh
+/root/azar_session_heal.sh
+/root/check.sh
+/root/health_probe.sh
+/root/ipwatch.sh
+/root/login_watch.sh
+/root/logincheck.sh
+/root/morning.sh
+/root/napcat.sh
+/root/netmon.sh
+/root/offline_snapshot.sh
+/root/offline_watch.sh
+/root/offline_watch_v2.sh
+/root/offline_watch_v3.sh
+/root/p.sh
+/root/power_report.sh
+/root/remote_ctl.sh
+/root/remote_ctl_v5.sh
+/root/remote_ctl_v6.sh
+/root/restart_bot.sh
+/root/selfcheck.sh
+/root/setup.sh
+/root/st.sh
+/root/start_all.sh
+/root/start_nap.sh
+/root/tick.sh
+/root/watcher.sh
+/root/webui_state_watch.sh
+/root/x10_watchdog.sh
+--- boot脚本napcat相关行 ---
+--- napcat-restart.log尾 ---
+617679a5b46cc07ab730d23c672d272cac47d10db5ed7ed456a4668684495cf1
+05a7c1a399738c93f79b95a9cea0aa0fefacd192782d03502b206c8333e17020
+cdf728d34c7545678797f37d7e7075a1b06a5052607be5a4fb216e00b9dc5658
+891f9b3dc2afcc2569a1c3fca0f1c01230719a411f688e5457192172daf0c4fa
+napcat cmdline: /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox 
+QR: 仍无
 === done ===
