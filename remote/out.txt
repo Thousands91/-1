@@ -1,2 +1,58 @@
-<<<ALERT.txt>>>
-2026-11-29 15:31:16 阿萨尔掉线([未登录])! 本次在线2584分/距最后发送72148秒/距最后收信72166秒;已自愈,5分钟不恢复需本人扫码
+<<<task_287936.txt>>>
+===== 任务287936 11-29 15:36:46 =====
+--- 命令 ---
+AUTO
+echo "===== 扫码后运行风险终检 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 真QQ进程完整cmdline(逐参数):"
+QP=$(pgrep -f '/root/Napcat/opt/QQ' | head -1)
+[ -n "$QP" ] && tr '\0' '\n' < /proc/$QP/cmdline | head -8 || echo "  QQ进程不在!"
+echo "[2] autoheal现行QQ检测模式能否命中真QQ:"
+pgrep -f '^/root/Napcat/opt/QQ/[q]q$' >/dev/null && echo "  整行锚定$: 命中" || echo "  整行锚定$: 不命中!"
+pgrep -f '^/root/Napcat/opt/QQ/[q]q' >/dev/null && echo "  仅行首锚定^: 命中" || echo "  仅行首锚定^: 不命中!"
+echo "[3] 真大脑cmdline与autoheal检测比对:"
+BP=$(pgrep -f '^/root/bot/venv/bin/python main' | head -1)
+[ -n "$BP" ] && tr '\0' '\n' < /proc/$BP/cmdline | head -4
+pgrep -f '^/root/bot/venv/bin/python main[.]py$' >/dev/null && echo "  大脑整行锚定: 命中" || echo "  大脑整行锚定: 不命中!"
+echo "[4] remote_ctl/watchdog/power_report/autoheal存活:"
+for n in 'remote_ctl[.]sh' 'x10_watchdog[.]sh' 'power_report' 'azar_autoheal[.]sh'; do
+  pgrep -af "$n" | head -1 || echo "  $n 不在!"
+done
+echo "[5] x10_watchdog检测remote_ctl是否会被asar_boot壳欺骗:"
+grep -n 'pgrep' /root/x10_watchdog.sh | head -5
+pgrep -af '^bash /root/remote_ctl[.]sh' | head -1
+echo "[6] bot.log 15:22以来有无ERROR/Traceback:"
+tail -200 /root/bot.log | grep -E 'ERROR|Traceback|Failed' | tail -6 || echo "  无错误"
+echo "[7] 三心跳最新值:"
+grep '^remote' /root/remote_status.py 2>/dev/null | head -0
+tail -2 /root/hb_status.log 2>/dev/null
+echo "status_last: $(tail -1 /root/status_last_push.txt 2>/dev/null)"
+echo "===== END ====="
+--- 输出 ---
+bash: line 1: AUTO: command not found
+===== 扫码后运行风险终检 11-29 15:36:46 =====
+[1] 真QQ进程完整cmdline(逐参数):
+/bin/sh
+/usr/bin/xvfb-run
+-a
+/root/Napcat/opt/QQ/qq
+--no-sandbox
+[2] autoheal现行QQ检测模式能否命中真QQ:
+  整行锚定$: 不命中!
+  仅行首锚定^: 命中
+[3] 真大脑cmdline与autoheal检测比对:
+/root/bot/venv/bin/python
+main.py
+  大脑整行锚定: 命中
+[4] remote_ctl/watchdog/power_report/autoheal存活:
+18732 bash /root/remote_ctl.sh
+23654 /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=. --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/shm:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/storage --bind=/storage/emulated/0:/sdcard --bind=/storage/emulated/0:/mnt/sdcard --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/system/product --bind=/system --bind=/vendor --bind=/data/data/com.termux/files/usr /bin/bash -c bash -c ' cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 & pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & exec sleep infinity '
+32491 bash /root/power_report.sh
+1455 bash /root/azar_autoheal.sh
+[5] x10_watchdog检测remote_ctl是否会被asar_boot壳欺骗:
+3:# 11-28 重写：①去掉嵌套proot(容器内直接可见remote_ctl,原版从没跑通过);②裸pgrep自匹配→方括号隔离(坑158/60b);③开机先等90s避全家桶竞态防双开
+6:  pgrep -f 'remote_ctl[.]sh' >/dev/null 2>&1 || {
+18732 bash /root/remote_ctl.sh
+[6] bot.log 15:22以来有无ERROR/Traceback:
+[7] 三心跳最新值:
+status_last: 
+===== END =====
