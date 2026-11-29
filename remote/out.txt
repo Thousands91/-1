@@ -1,19 +1,2 @@
-<<<task_287927.txt>>>
-===== 任务287927 11-29 14:34:20 =====
---- 命令 ---
-AUTO
-echo "===== env生效复验(进程应已过get_tok) $(date '+%m-%d %H:%M:%S') ====="
-NP=$(cat /root/.autoheal.lock/pid 2>/dev/null)
-echo "autoheal PID=$NP  存活=$(kill -0 "$NP" 2>/dev/null && echo yes || echo no)"
-tr '\0' '\n' < /proc/$NP/environ 2>/dev/null | grep NAPCAT_QUICK
-echo "--- 启动日志 ---"
-tail -2 /root/autoheal.log
-echo "===== END ====="
---- 输出 ---
-bash: line 1: AUTO: command not found
-===== env生效复验(进程应已过get_tok) 11-29 14:34:20 =====
-autoheal PID=20314  存活=yes
---- 启动日志 ---
-[11-29 14:31:09] ALERT: 阿萨尔掉线([未登录])! 本次在线2524分/距最后发送68541秒/距最后收信68559秒;已自愈,5分钟不恢复需本人扫码
-[11-29 14:31:19] 告警:已推送GitHub
-===== END =====
+<<<ALERT.txt>>>
+2026-11-29 14:36:48 阿萨尔掉线([未登录])! 本次在线2530分/距最后发送68880秒/距最后收信68898秒;已自愈,5分钟不恢复需本人扫码
