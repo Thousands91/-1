@@ -1,21 +1,19 @@
-287900
-echo "=== 调试脚本电量函数 $(date '+%m-%d %H:%M:%S') ==="
+287901
+echo "=== 测试唤醒KeepAliveService的正确方式 $(date '+%m-%d %H:%M:%S') ==="
 TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
-echo "--- [1] 直接跑命令(30秒) ---"
-timeout 30 "$TBS" 2>&1 | head -c 300
+TSTART=/data/data/com.termux/files/usr/bin/termux-api-start
+echo "--- [1] 当前app进程状态 ---"
+timeout 6 /system/bin/logcat -d -v time 2>/dev/null | grep -i 'com.termux.api' | tail -3
+echo "--- [2] termux-api-start输出 ---"
+timeout 15 "$TSTART" 2>&1 | head -c 300
 echo
-echo "--- [2] grep版本/正则测试 ---"
-echo '{"percentage": 81, "status": "DISCHARGING"}' | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1 || echo "grep正则失败"
-echo "--- [3] 缓存文件现状 ---"
-ls -l /root/.batt_json.tmp 2>&1; echo "内容:"; cat /root/.batt_json.tmp 2>&1 | head -c 200; echo
-echo "--- [4] source脚本只调detect_batt ---"
-source /root/power_report.sh 2>/dev/null &
-SPID=$!
-sleep 1
-kill $SPID 2>/dev/null
-echo "(source会启动死循环,已kill)"
-echo "--- [5] 手动模拟get_batt_json逻辑 ---"
-J=$(timeout 30 "$TBS" 2>/dev/null)
-echo "J长度=${#J}"
-echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | grep -oE '[0-9]+$' | head -1
+echo "--- [3] 唤醒后等2秒读 ---"
+sleep 2
+J=$(timeout 30 "$TBS" 2>/dev/null); echo "J长度=${#J}"
+echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1
+echo "--- [4] am broadcast直接唤醒(带user 0) ---"
+timeout 10 /system/bin/am broadcast -a com.termux.api.KeepAliveService --user 0 2>&1 | head -c 200
+echo
+echo "--- [5] appops电池优化状态 ---"
+timeout 10 /system/bin/cmd appops get com.termux.api RUN_ANY_IN_BACKGROUND 2>&1 | head -3
 echo "=== DONE ==="
