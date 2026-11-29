@@ -1,22 +1,20 @@
-287917
+287918
 AUTO
-echo "===== 独立实证:3处被改标注的真实状态 $(date '+%m-%d %H:%M:%S') ====="
-echo "### A. audio死代码(坑140):song_request.py 里 deliver 是否已移出 if not audio 死块"
-SR=$(find /root/bot -name song_request.py 2>/dev/null | head -1)
-echo "song_request路径=$SR md5=$(md5sum "$SR" 2>/dev/null | cut -d' ' -f1)"
-grep -n "坑140\|140修复\|audio.*成功\|deliver" "$SR" 2>/dev/null | tail -15
-echo "### A2. 坑140修复特征码计数"
-echo "vip_original特判:$(grep -c 'vip_original\|VIP原曲' "$SR" 2>/dev/null)"
-echo "### B. autoheal告警:azar_autoheal.sh 是否有告警/记账逻辑"
-AH=/root/azar_autoheal.sh
-echo "autoheal md5=$(md5sum "$AH" 2>/dev/null | cut -d' ' -f1)"
-grep -nE "ON_TS|在线时长|alert|告警|本次|分钟" "$AH" 2>/dev/null | head -12
-echo "### B2. autoheal 进程"
-ps aux | grep '[a]zar_autoheal' | head -2
-echo "### C. 网易云官方卡:music_sign.py / bot 里官方卡逻辑"
-MS=$(find /root -name 'music_sign.py' 2>/dev/null | head -1)
-echo "music_sign路径=$MS md5=$(md5sum "$MS" 2>/dev/null | cut -d' ' -f1)"
-grep -nE "163|try_official_card|music\(" "$SR" 2>/dev/null | head -10
-echo "### C2. 发卡日志里有无网易云官方卡成功记录"
-grep -hE "163官方卡 OK|custom卡.*tag|网易云" /root/bot.log 2>/dev/null | tail -5
+echo "===== 扩网第4轮独立实证 $(date '+%m-%d %H:%M:%S') ====="
+echo "### [1] API优先回传(1300行标未动):remote_ctl.sh 有无 git push、是否API PUT"
+RC=/root/remote_ctl.sh
+echo "remote_ctl md5=$(md5sum $RC 2>/dev/null | cut -d' ' -f1)"
+echo "git_push数=$(grep -c 'git push' $RC 2>/dev/null) api_put数=$(grep -c 'api.github.com/repos.*/contents' $RC 2>/dev/null)"
+echo "### [2] 表情识别层(1691行标从未上车):ai_chat.py 有无 _image_sticker_name"
+AI=$(find /root/bot -name ai_chat.py 2>/dev/null | head -1)
+echo "ai_chat路径=$AI md5=$(md5sum "$AI" 2>/dev/null | cut -d' ' -f1)"
+echo "_image_sticker_name数=$(grep -c '_image_sticker_name' "$AI" 2>/dev/null)"
+echo "### [3] 坑196架构v3(4346/4365标未上车):main.py 架构与md5"
+MN=$(find /root/bot -name main.py 2>/dev/null | head -1)
+echo "main路径=$MN md5=$(md5sum "$MN" 2>/dev/null | cut -d' ' -f1)"
+echo "### [4] 短回复「？」(4346):ai_chat 有无 AI_SHORT_ACTIVE_SEC / e4e5短回复逻辑"
+echo "AI_SHORT_ACTIVE_SEC数=$(grep -c 'AI_SHORT_ACTIVE_SEC' "$AI" 2>/dev/null)"
+grep -nE '短回复|接话式|？.*短' "$AI" 2>/dev/null | head -5
+echo "### [5] 最近bot.log有无「？」短回复实测痕迹"
+grep -hE 'AI_SHORT|短回复' /root/bot.log 2>/dev/null | tail -3
 echo "===== END ====="
