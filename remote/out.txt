@@ -1,2 +1,40 @@
-<<<ALERT.txt>>>
-2026-11-29 10:03:07 阿萨尔掉线([未登录])! 本次在线2256分/距最后发送52458秒/距最后收信52476秒;已自愈,5分钟不恢复需本人扫码
+<<<task_287891.txt>>>
+===== 任务287891 11-29 11:02:53 =====
+--- 命令 ---
+echo "=== logcat可用性探测 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] logcat原始输出(不grep,看读到几行) ---"
+timeout 12 /system/bin/logcat -d -v time 2>&1 | tail -15
+echo "行数=$(timeout 8 /system/bin/logcat -d 2>/dev/null | wc -l)"
+echo "--- [2] 权限/环境 ---"
+id
+ls -l /system/bin/logcat 2>&1 | head -1
+echo "--- [3] 用shell uid能装吗(试dry,看错误类型) ---"
+/system/bin/pm install --help 2>&1 | head -3
+echo "=== DONE ==="
+--- 输出 ---
+=== logcat可用性探测 11-29 11:02:54 ===
+--- [1] logcat原始输出(不grep,看读到几行) ---
+11-29 11:01:30.739 E/cmd     (14786): open() failed for /dev/cgroup_info/cgroup.rc: No such file or directory
+11-29 11:01:30.740 E/libprocessgroup(14786): CgroupMap::LoadRcFile called for [14786] failed
+11-29 11:01:30.741 E/libprocessgroup(14786): Failed to read task profiles from /etc/task_profiles.json
+11-29 11:01:30.741 E/libprocessgroup(14786): Loading /etc/task_profiles.json for [14786] failed
+11-29 11:01:49.864 E/libc    (15491): Access denied finding property "persist.device_config.runtime_native.use_app_image_startup_cache"
+11-29 11:01:49.864 E/com.termux.api(15491): LoadAppImageStartupCache enabled : 1
+11-29 11:01:49.864 E/com.termux.api(15491): Unknown bits set in runtime_flags: 0x8000
+11-29 11:01:50.249 E/AwareLog(15491): AtomicFileUtils: readFileLines file not exist: android.util.AtomicFile@8dbfafc
+11-29 11:01:54.676 E/RtgSchedManager(15491): endActivityTransaction: margin state not match
+11-29 11:01:54.681 E/RtgSchedManager(15491): endActivityTransaction: margin state not match
+11-29 11:01:54.716 E/RtgSchedManager(15491): endActivityTransaction: margin state not match
+11-29 11:02:35.218 E/cmd     (16150): open() failed for /dev/cgroup_info/cgroup.rc: No such file or directory
+11-29 11:02:35.220 E/libprocessgroup(16150): CgroupMap::LoadRcFile called for [16150] failed
+11-29 11:02:35.221 E/libprocessgroup(16150): Failed to read task profiles from /etc/task_profiles.json
+11-29 11:02:35.221 E/libprocessgroup(16150): Loading /etc/task_profiles.json for [16150] failed
+行数=477
+--- [2] 权限/环境 ---
+uid=0(root) gid=0(root) groups=0(root),3003(aid_inet),9997(aid_everybody),20643(aid_u0_a643_cache),50643(aid_all_a643)
+-rwxr-xr-x 1 root 2000 139216 Aug  8  2018 /system/bin/logcat
+--- [3] 用shell uid能装吗(试dry,看错误类型) ---
+
+Exception occurred while executing:
+java.lang.IllegalArgumentException: Unknown option --help
+=== DONE ===
