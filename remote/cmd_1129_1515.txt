@@ -1,0 +1,23 @@
+287933
+AUTO
+echo "===== 大脑急救 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] autoheal活否: PID=$(cat /root/.autoheal.lock/pid 2>/dev/null) $(kill -0 $(cat /root/.autoheal.lock/pid 2>/dev/null) 2>/dev/null && echo 活 || echo 死)"
+echo "[2] 真大脑进程(完整argv匹配):"
+pgrep -af 'venv/bin/python main' | head -3 || echo "  无"
+echo "[3] 8080端口监听:"
+netstat -tlnp 2>/dev/null | grep 8080 || echo "  无监听=大脑确实没在"
+echo "[4] 两日志最新3行:"
+echo "-- /root/bot.log:"; tail -3 /root/bot.log
+echo "-- /root/bot/bot/bot.log:"; tail -3 /root/bot/bot/bot.log
+echo "[5] 若无进程则强制拉起(与autoheal同款重定向):"
+pgrep -f 'venv/bin/python main' >/dev/null || {
+  ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
+  echo "  已发拉起,等15秒..."
+  sleep 15
+}
+echo "[6] 拉起后复查:"
+pgrep -af 'venv/bin/python main' | head -2
+echo "-- bot.log 最新5行:"; tail -5 /root/bot/bot/bot.log
+echo "-- games插件加载:"
+grep 'Succeeded to load plugin "games"' /root/bot/bot/bot.log | tail -1
+echo "===== END ====="
