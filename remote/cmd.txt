@@ -1,80 +1,9 @@
-287926
+287927
 AUTO
-echo "===== 密码回退env部署: autoheal v1.3 + asar_boot v2 $(date '+%m-%d %H:%M:%S') ====="
-echo "--- 部署AH: /root/azar_autoheal.sh ---"
-cp -f "/root/azar_autoheal.sh" "/root/azar_autoheal.sh.bak_pwdenv_1129" && echo "备份OK:AH"
-TMP=/root/.AH.new.b64; DE=/root/.AH.new; rm -f "$TMP"
-printf '%s' 'IyEvYmluL2Jhc2gKIyBhemFyX2F1dG9oZWFsLnNoIHYxLjIg4oCUIOaOiee6v+iHquWKqOaEiOWQiO+8iOeLrOeri+i/m+eoi++8jOS4jiB3b3JrZXIg6Kej6ICm77yJCiMg6IOM5pmv77yadjYuNiDnmoTnnIvmiqTlr4TnlJ/lnKggcmVtb3RlX2N0bF92Ni5zaCDkuLvlvqrnjq/ph4zvvIx3b3JrZXIg5LiA5pem5Y2h5Zyo5Zue5LygL+iiq+WGu+e7k++8jAojICAgICAg' > "$TMP"
-printf '%s' 'IOeci+aKpOWBnOaRhiArIOWRiuitpuWPkeS4jeWHuuWOuyA9IOaOiee6vznlsI/ml7bmsqHkurrnn6XpgZPvvIgxMS0xOSDkuovmlYXvvInjgIIKIyDogYzotKPvvIjlj6rlgZrkuKTku7blronlhajnmoTkuovvvIzkuI3lj43lpI0gcGtpbGwg6Kem5Y+R6aOO5o6n77yJ77yaCiMgICDikaAg6L+b56iL5a2Y5rS75a6I5oqk77ya5aSn6ISRL1FRIOi/m+eoi+atu+S6huWw' >> "$TMP"
-printf '%s' 'seaLiei1twojICAg4pGhIOaOiee6v+WNs+aXtuWRiuitpu+8mui1sOeLrOeriyBHaXRIdWIgQVBJIOmAmumBk++8jHdvcmtlciDljaHkvY/kuZ/og73lj5Hlh7rljrsKIyDovrnnlYzvvJpRUSDooqvmnI3liqHnq6/ouKLkuIvnur/lkI7ljY/orq7lsYLml6Dms5XlhY3miavnoIHmgaLlpI3vvIjmiYvlhozlnZE2Oea6kOeggee6p+WumuahiO+8ie+8jAojICAgICAgIOac' >> "$TMP"
-printf '%s' 'rOiEmuacrOS4jeaJv+ivuuWFjeaJq+eggeeZu+W9le+8jOWPquS/neivgSLmjonnur/nrKzkuIDml7bpl7TmiqXoraYgKyDov5vnqIvoh6rmhIgi77yM5oqK5LuL5YWl5oiQ5pys6ZmN5Yiw5pyA5L2O44CCCiMgdjEuMe+8iDIwMjYtMTEtMTkg55So5oi35o6J57q/55u45YWz5oCn54yc5oOz77yJ77ya5o6J57q/5ZGK6K2m6Ieq5bimIui3neacgOWQjuWPkemAgS/mnIDl' >> "$TMP"
-printf '%s' 'kI7mlLbkv6Hnp5LmlbAi77yMCiMgICAgICAg5LuOIG5hcGNhdC5sb2cg5Y+W5pyA5ZCO5LiA5p2hIOWPkemAgS0+L+aOpeaUtjwtIOeahOaXtumXtOaIs+eul+mXtOmalO+8jOmVv+acn+enr+e0r+aVsOaNrumqjOivgeeMnOaDs+OAggojIHYxLjLvvIgyMDI2LTExLTIw77yJ77ya4pGgIOaOiee6v+WRiuitpuWGjeWKoCLmnKzmrKHlnKjnur9Y5YiGIu+8iOS8muivneWv' >> "$TMP"
-printf '%s' 'v+WRveiusOi0pu+8jOmqjOivgSLotormiavotornn60i5YGH6K6+77yJ77ybCiMgICAgICAg4pGhIOavj+i9ruW+queOr+e7reaMgSB0ZXJtdXgtd2FrZS1sb2Nr4oCU4oCU5oGv5bGP5LiN5rex552h44CBd29ya2VyIOWbnuS8oOS4jeWGjeaWre+8iOeUqOaIt+S4jeeUqOS4gOebtOS6ruWxj++8ieOAggojIHYxLjIuMu+8iDIwMjYtMTEtMjAgMTI6MDXvvInvvJrlhrvn' >> "$TMP"
-printf '%s' 'u5Poi4/phpLorrDotKbkv67lpI3igJTigJTorr7lpIfmga/lsY/ooqtkb3pl5Ya757uT5pe255yL5oqk6Ieq5bex5Lmf5YGc5pGG77yMCiMgICAgICAg6IuP6YaS5ZCO56ys5LiA6L2u5b6q546v5Lya5oqK5Ya757uT5pyf6ZSZ566X5oiQIuWcqOe6v1jliIYi77yIMTI6MDDlrp7mtYvplJnmiqU1NzXliIbvvInjgILliqAgX0xBU1RfTE9PUAojICAgICAgIOaXtumXtOaI' >> "$TMP"
-printf '%s' 's++8muW+queOr+mXtOmalD4zMDDnp5I95Ya76L+H77yM5Zyo57q/5pe26ZW/5LuO6IuP6YaS5pe25Yi76YeN566X77yM5ZGK6K2m5Y+m5qCHIuWQq+WGu+e7k1jliIYi44CCCgpMRD0vcm9vdC8uYXV0b2hlYWwubG9jawppZiBta2RpciAiJExEIiAyPi9kZXYvbnVsbDsgdGhlbgogIGVjaG8gJCQgPiAiJExEL3BpZCIKZWxzZQogIExQPSQoY2F0ICIkTEQvcGlkIiAyPi9k' >> "$TMP"
-printf '%s' 'ZXYvbnVsbCkKICBpZiBbIC1uICIkTFAiIF0gJiYga2lsbCAtMCAiJExQIiAyPi9kZXYvbnVsbCAmJiB0ciAtZCAnXDAnIDwgIi9wcm9jLyRMUC9jbWRsaW5lIiAyPi9kZXYvbnVsbCB8IGdyZXAgLXEgYXV0b2hlYWw7IHRoZW4KICAgIGV4aXQgMAogIGZpCiAgcm0gLXJmICIkTEQiOyBta2RpciAiJExEIjsgZWNobyAkJCA+ICIkTEQvcGlkIgpmaQp0cmFwICdybSAtcmYg' >> "$TMP"
-printf '%s' 'IiRMRCIgMj4vZGV2L251bGwnIEVYSVQKCkxPRz0vcm9vdC9hdXRvaGVhbC5sb2cKT0JTX0VOQUJMRT0xICAgIyDlj6/op4LmtYvmgKfmlLnpgKDmgLvlvIDlhbMs5Ye66Zeu6aKY5pS5MOWNs+WFswpQQk9YPS9yb290Ly5yZW1vdGVfcGVuZGluZwpta2RpciAtcCAiJFBCT1giCnNheSgpIHsgZWNobyAiWyQoZGF0ZSAnKyVtLSVkICVIOiVNOiVTJyldICQqIiA+PiAiJExP' >> "$TMP"
-printf '%s' 'RyI7IH0KCmdldF90b2soKSB7IHByaW50ZiAncHJvdG9jb2w9aHR0cHNcbmhvc3Q9Z2l0aHViLmNvbVxuXG4nIHwgdGltZW91dCAxMCBnaXQgY3JlZGVudGlhbCBmaWxsIDI+L2Rldi9udWxsIHwgc2VkIC1uICdzL15wYXNzd29yZD0vL3AnIHwgaGVhZCAtMTsgfQpUT0s9JChnZXRfdG9rKQpbIC1uICIkVE9LIiBdIHx8IFRPSz0kKGdyZXAgLW9FICdnaHBfW0EtWmEtejAt' >> "$TMP"
-printf '%s' 'OV0rJyAvcm9vdC8uZ2l0LWNyZWRlbnRpYWxzIDI+L2Rldi9udWxsIHwgaGVhZCAtMSkKCkFMRVJUX1VSTD0iaHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy9UaG91c2FuZHM5MS8tMS9jb250ZW50cy9yZW1vdGUvYWxlcnQudHh0IgoKIyB2MS4z77yIMjAyNi0xMS0yOSDnlKjmiLfmjojmnYPpg6jnvbLvvInvvJrlv6vpgJ/nmbvlvZXotKblr4blm57pgIAgZW5277yI' >> "$TMP"
-printf '%s' '5LuFIE1ENSDpnZ7mmI7mlofvvInigJTigJTmnKzov5vnqIvluKYgLXEg5ouJ6LW3IFFRIOaXtu+8jAojIOW/q+mAn+eZu+W9leWksei0peiHquWKqOWbnumAgOi0puWvhu+8jOWGjeWksei0pemAgOS6jOe7tOegge+8iE5hcENhdCDmupDnoIHlrprmoYjpk77ot6/vvInjgILph43lkK/mnKzov5vnqIvlkI7nlJ/mlYjjgIIKZXhwb3J0IE5BUENBVF9RVUlDS19BQ0NPVU5U' >> "$TMP"
-printf '%s' 'PTM0Mjc5NDMxODcKZXhwb3J0IE5BUENBVF9RVUlDS19QQVNTV09SRF9NRDU9M2NhYzI1Y2FlY2Y1YzdjMTZhYzBmNjRhZmVlYTc4ZDIKCiMg5ZGK6K2m5Y+M6YCa6YGT77ya4pGgIOeLrOeriyBBUEkg55u05o6oIEdpdEh1Yu+8iOe7leW8gOWNoeS9j+eahCB3b3JrZXIg55qEIGdpdCBidW5kbGXvvInvvJvikaEg55WZ5LiA5Lu96L+bIFBCT1gg5YWc5bqVCnNlbmRfYWxl' >> "$TMP"
-printf '%s' 'cnQoKSB7CiAgbG9jYWwgbXNnPSIkKGRhdGUgJyslRiAlVCcpICQxIgogIHNheSAiQUxFUlQ6ICQxIgogIGVjaG8gIiRtc2ciID4gIiRQQk9YL0FMRVJULnR4dCIgMj4vZGV2L251bGwKICBbIC1uICIkVE9LIiBdIHx8IHsgc2F5ICLlkYroraY65pegdG9rZW4s5LuF55WZUEJPWCI7IHJldHVybiAxOyB9CiAgbG9jYWwgc2hhPSQodGltZW91dCAyMCBjdXJsIC1zIC1IICJB' >> "$TMP"
-printf '%s' 'dXRob3JpemF0aW9uOiB0b2tlbiAkVE9LIiAiJEFMRVJUX1VSTD9jYj0kKGRhdGUgKyVzKSIgfCB0ciAtZCAnICcgfCBncmVwIC1vICcic2hhIjoiW14iXSoiJyB8IGhlYWQgLTEgfCBjdXQgLWQnIicgLWY0KQogIGxvY2FsIGI2ND0kKHByaW50ZiAnJXNcbicgIiRtc2ciIHwgYmFzZTY0IC13MCkKICBpZiB0aW1lb3V0IDMwIGN1cmwgLXMgLVggUFVUIC1IICJBdXRob3Jp' >> "$TMP"
-printf '%s' 'emF0aW9uOiB0b2tlbiAkVE9LIiBcCiAgICAgIC1kICJ7XCJtZXNzYWdlXCI6XCLmjonnur/lkYroraYgJChkYXRlICcrJW0tJWQgJUg6JU0nKVwiLFwiY29udGVudFwiOlwiJGI2NFwiJHtzaGE6KyxcInNoYVwiOlwiJHNoYVwifX0iIFwKICAgICAgIiRBTEVSVF9VUkwiIDI+L2Rldi9udWxsIHwgZ3JlcCAtcSAnImNvbnRlbnQiJzsgdGhlbgogICAgc2F5ICLlkYroraY6' >> "$TMP"
-printf '%s' '5bey5o6o6YCBR2l0SHViIgogIGVsc2UKICAgIHNheSAi5ZGK6K2mOuaOqOmAgeWksei0pSznlZlQQk9Y5b6Fd29ya2Vy5Zue5LygIgogIGZpCn0KCnNheSAiPT09PT0gYXV0b2hlYWwgdjEuMiDlkK/liqggJChkYXRlICcrJUYgJVQnKSA9PT09PSIKUFJFVj0iIgpPTl9UUz0iIiAgICMg5pys5qyh5Zyo57q/55qE6LW35aeL5pe25Yi777yIdjEuMiDkvJror53lr7/lkb3o' >> "$TMP"
-printf '%s' 'rrDotKbnlKjvvIkKX0xBU1RfTE9PUD0kKGRhdGUgKyVzKSAgICMgdjEuMi4yOiDkuIrkuIDova7lvqrnjq/ml7bliLvvvIzmo4DmtYvlhrvnu5Pot7Plj5gKd2hpbGUgdHJ1ZTsgZG8KICAjIOKTqiDmga/lsY/kv53mtLvvvJrnu63mjIEgdGVybXV4LXdha2UtbG9ja++8iOavjzYw56eS5Yi35LiA5qyh77ybcHJvb3TlhoXlj6/nm7TosIPvvJvlpLHotKXpnZnpu5jkuI3l' >> "$TMP"
-printf '%s' 'vbHlk43kuLvogYzvvIkKICBfV0w9L2RhdGEvZGF0YS9jb20udGVybXV4L2ZpbGVzL3Vzci9iaW4vdGVybXV4LXdha2UtbG9jawogIFsgLXggIiRfV0wiIF0gJiYgIiRfV0wiIDI+L2Rldi9udWxsCiAgIyB2MS4yLjI6IOWGu+e7k+ajgOa1i+KAlOKAlOacrOi9ruS4juS4iui9rumXtOmalD4zMDDnp5I95pyf6Ze06KKrZG96ZeWGu+e7k+i/hwogIF9OT1c9JChkYXRlICsl' >> "$TMP"
-printf '%s' 'cyk7IF9GUk9aRU49JCgoIF9OT1cgLSBfTEFTVF9MT09QICkpOyBfTEFTVF9MT09QPSRfTk9XCiAgWyAiJF9GUk9aRU4iIC1ndCAzMDAgXSAmJiBfRlJaX05PVEU9IuWQq+WGu+e7kyQoKCAoX0ZST1pFTiArIDMwKSAvIDYwICkp5YiGIiB8fCBfRlJaX05PVEU9IiIKICAjIOKRoCDov5vnqIvlrZjmtLvlrojmiqTvvIjmjonnur/lkI7nmoQgTmFwQ2F0IOmHjeWQr+eUsSB3' >> "$TMP"
-printf '%s' 'b3JrZXIg55qEIHJlc3RhcnRfbmFwY2F0IOi0n+i0o++8jOi/memHjOWPquS/nSLov5vnqIvlnKgi77yJCiAgcGdyZXAgLWYgJy9yb290L2JvdC92ZW52L2Jpbi9weXRob24gbWFpbi5weScgPi9kZXYvbnVsbCB8fCB7CiAgICBzYXkgIuWkp+iEkei/m+eoi+S4jeWcqCzmi4notbciCiAgICBzZW5kX2FsZXJ0ICLlpKfohJHov5vnqIvlvILluLjpgIDlh7os5bey6Ieq5Yqo' >> "$TMP"
-printf '%s' '5ouJ6LW3IgogICAgKCBjZCAvcm9vdC9ib3QvYm90ICYmIHNldHNpZCBub2h1cCAvcm9vdC9ib3QvdmVudi9iaW4vcHl0aG9uIG1haW4ucHkgPj4gL3Jvb3QvYm90L2JvdC9ib3QubG9nIDI+JjEgPCAvZGV2L251bGwgJiApCiAgfQogIHBncmVwIC1mICdvcHQvUVEvW3FdcScgPi9kZXYvbnVsbCB8fCB7CiAgICBzYXkgIlFR6L+b56iL5LiN5ZyoLOaLiei1tygtceW/q+mA' >> "$TMP"
-printf '%s' 'n+eZu+W9lSkiCiAgICBzZW5kX2FsZXJ0ICJRUei/m+eoi+W8guW4uOmAgOWHuizlt7Loh6rliqjmi4notbciCiAgICAoIGNkIC9yb290L05hcGNhdCAmJiBzZXRzaWQgbm9odXAgeHZmYi1ydW4gLWEgL3Jvb3QvTmFwY2F0L29wdC9RUS9xcSAtcSAzNDI3OTQzMTg3IC0tbm8tc2FuZGJveCAtLWRpc2FibGUtZ3B1IC0tZGlzYWJsZS1zb2Z0d2FyZS1yYXN0ZXJpemVyIC0t' >> "$TMP"
-printf '%s' 'ZGlzYWJsZS1kZXYtc2htLXVzYWdlIC0tanMtZmxhZ3M9LS1tYXgtb2xkLXNwYWNlLXNpemU9NTEyID4+IC9yb290L25hcGNhdC1yZXN0YXJ0LmxvZyAyPiYxIDwgL2Rldi9udWxsICYgKQogIH0KCiAgIyDlj6/op4LmtYvmgKfmlLnpgKAxOiDmr4/ova7orrDlvZVXZWJVSeWujOaVtOeKtuaAgQogIFsgIiRPQlNfRU5BQkxFIiA9IDEgXSAmJiB0aW1lb3V0IDE1IGJhc2gg' >> "$TMP"
-printf '%s' 'L3Jvb3Qvd2VidWlfc3RhdGVfd2F0Y2guc2ggPi9kZXYvbnVsbCAyPiYxCiAgIyDikaEg55m75b2V5oCB55uR5rWL77yI5p2D5aiB5Yik5a6a6LWwIGxvZ2luY2hlY2vvvIkKICBTVD0kKHRpbWVvdXQgMjAgYmFzaCAvcm9vdC9sb2dpbmNoZWNrLnNoIDI+L2Rldi9udWxsIHwgZ3JlcCAtb0UgJ1xb5Zyo57q/XF18XFvmjonnur9cXXxcW+acqueZu+W9lVxdJyB8IGhlYWQg' >> "$TMP"
-printf '%s' 'LTEpCiAgWyAteiAiJFNUIiBdICYmIFNUPSJb5pyq55+lXSIKICBpZiBbICIkU1QiICE9ICIkUFJFViIgXTsgdGhlbgogICAgc2F5ICLnmbvlvZXmgIE6ICR7UFJFVjot5Yid5aeLfSAtPiAkU1QiCiAgICBjYXNlICIkU1QiIGluCiAgICAgICrmnKrnmbvlvZUqfCrmjonnur8qKQogICAgICAgICMg5Y+v6KeC5rWL5oCn5pS56YCgMjog5o6J57q/556s6Ze05YWo6YeP5b+r' >> "$TMP"
-printf '%s' '54WnCiAgICAgICAgWyAiJE9CU19FTkFCTEUiID0gMSBdICYmIHRpbWVvdXQgNjAgYmFzaCAvcm9vdC9vZmZsaW5lX3NuYXBzaG90LnNoICIkU1QiID4vZGV2L251bGwgMj4mMQogICAgICAgICMgdjEuMi4y77ya5Ya757uT5pyf5LiN566X5Zyo57q/4oCU4oCU6Iul5Yia5LuO5Ya757uT6IuP6YaS77yM5Zyo57q/5pe26ZW/6LW354K56YeN572u5Li66IuP6YaS5pe25Yi7' >> "$TMP"
-printf '%s' 'CiAgICAgICAgaWYgWyAtbiAiJF9GUlpfTk9URSIgXSAmJiBbIC1uICIkT05fVFMiIF07IHRoZW4KICAgICAgICAgIE9OX1RTPSRfTk9XCiAgICAgICAgZmkKICAgICAgICAjIHYxLjLvvJrmnKzmrKHlnKjnur/ml7bplb/vvIjkvJjlhYjmnKzov5vnqIvorrDotKbvvJvov5vnqIvph43lkK/kuKLkuoblsLHmn6UgbG9naW5fc3RhdGUubG9nIOacgOWQjuS4gOasoeS4iue6' >> "$TMP"
-printf '%s' 'v+aXtuWIu++8iQogICAgICAgIF9PTj0iIgogICAgICAgIGlmIFsgLW4gIiRPTl9UUyIgXTsgdGhlbgogICAgICAgICAgX09OPSQoKCAoICQoZGF0ZSArJXMpIC0gT05fVFMgKyAzMCApIC8gNjAgKSkKICAgICAgICBlbHNlCiAgICAgICAgICAjIGZhbGxiYWNr77ya55yL5Y+w6LSm5pyA5ZCO5LiA5p2h54q25oCB5Y+Y5YyW4oCU4oCU5Y+q5pyJ5a6D5oGw5aW95pivIi0+' >> "$TMP"
-printf '%s' 'IOWcqOe6vyLmiY3or7TmmI7kvJror53ov5jmtLvnnYDlj6/orqHml7bvvJsKICAgICAgICAgICMg6Iul5bey5pivIi0+IOacqueZu+W9lSLvvIjkvJror53ml6nnu5PmnZ/kuobvvIzlpoLmnKzkvosyMjo0N+aOiee6v++8ie+8jOS4jeiuuOaKiuaOiee6v+acn+S5n+eul+i/m+WcqOe6v+aXtumVv++8iHYxLjIuMSDkv67otKZidWfvvIkKICAgICAgICAgIF9MVD0kKGdy' >> "$TMP"
-printf '%s' 'ZXAgIueKtuaAgeWPmOWMliIgL3Jvb3QvbG9naW5fc3RhdGUubG9nIDI+L2Rldi9udWxsIHwgdGFpbCAtMSkKICAgICAgICAgIGNhc2UgIiRfTFQiIGluCiAgICAgICAgICAgICoiLT4gW+WcqOe6v10iKQogICAgICAgICAgICAgIF9PVD0kKGVjaG8gIiRfTFQiIHwgZ3JlcCAtb0UgIl5bMC05XXs0fS1bMC05XXsyfS1bMC05XXsyfSBbMC05XXsyfTpbMC05XXsyfTpbMC05' >> "$TMP"
-printf '%s' 'XXsyfSIpCiAgICAgICAgICAgICAgaWYgWyAtbiAiJF9PVCIgXTsgdGhlbgogICAgICAgICAgICAgICAgX09CPSQoZGF0ZSAtZCAiJF9PVCIgKyVzIDI+L2Rldi9udWxsKSAmJiBfT049JCgoICggJChkYXRlICslcykgLSBfT0IgKyAzMCApIC8gNjAgKSkKICAgICAgICAgICAgICBmaSA7OwogICAgICAgICAgZXNhYwogICAgICAgIGZpCiAgICAgICAgIyB2MS4x77ya5o6J' >> "$TMP"
-printf '%s' '57q/5ZGK6K2m5bimIui3neacgOWQjuWPkemAgS/mnIDlkI7mlLbkv6Hnp5LmlbAi77yM56ev57Sv5o6J57q/LeS6pOS6kuebuOWFs+aAp+aVsOaNrgogICAgICAgIF9MVD0kKGdyZXAgIuWPkemAgSAtPiIgL3Jvb3QvbmFwY2F0LmxvZyAyPi9kZXYvbnVsbCB8IGdyZXAgLW9FICIxMS1bMC05XXsyfSBbMC05XXsyfTpbMC05XXsyfTpbMC05XXsyfSIgfCB0YWlsIC0xKQog' >> "$TMP"
-printf '%s' 'ICAgICAgIF9MUj0kKGdyZXAgIuaOpeaUtiA8LSIgL3Jvb3QvbmFwY2F0LmxvZyAyPi9kZXYvbnVsbCB8IGdyZXAgLW9FICIxMS1bMC05XXsyfSBbMC05XXsyfTpbMC05XXsyfTpbMC05XXsyfSIgfCB0YWlsIC0xKQogICAgICAgIF9HPSIiCiAgICAgICAgaWYgWyAtbiAiJF9MVCIgXTsgdGhlbgogICAgICAgICAgX0I9JChkYXRlIC1kICIkKGRhdGUgKyVZKS0ke19MVH0i' >> "$TMP"
-printf '%s' 'ICslcyAyPi9kZXYvbnVsbCkKICAgICAgICAgIFsgLW4gIiRfQiIgXSAmJiBfRz0i6Led5pyA5ZCO5Y+R6YCBJCgoICQoZGF0ZSArJXMpIC0gX0IgKSnnp5IiCiAgICAgICAgZmkKICAgICAgICBpZiBbIC1uICIkX0xSIiBdOyB0aGVuCiAgICAgICAgICBfQjI9JChkYXRlIC1kICIkKGRhdGUgKyVZKS0ke19MUn0iICslcyAyPi9kZXYvbnVsbCkKICAgICAgICAgIFsgLW4g' >> "$TMP"
-printf '%s' 'IiRfQjIiIF0gJiYgX0c9IiR7X0d9L+i3neacgOWQjuaUtuS/oSQoKCAkKGRhdGUgKyVzKSAtIF9CMiApKeenkiIKICAgICAgICBmaQogICAgICAgIHNlbmRfYWxlcnQgIumYv+iQqOWwlOaOiee6vygkU1QpISDmnKzmrKHlnKjnur8ke19PTjotP33liIYke19GUlpfTk9URTorLCRfRlJaX05PVEV9LyR7X0c6LemXtOmalOacquefpX075bey6Ieq5oSILDXliIbpkp/kuI3m' >> "$TMP"
-printf '%s' 'gaLlpI3pnIDmnKzkurrmiavnoIEiIDs7CiAgICAgICrlnKjnur8qKQogICAgICAgIE9OX1RTPSQoZGF0ZSArJXMpCiAgICAgICAgWyAtbiAiJFBSRVYiIF0gJiYgc2VuZF9hbGVydCAi6Zi/6JCo5bCU5bey5oGi5aSN5Zyo57q/IiA7OwogICAgZXNhYwogICAgUFJFVj0iJFNUIgogIGZpCiAgc2xlZXAgNjAKZG9uZQo=' >> "$TMP"
-base64 -d "$TMP" > "$DE" 2>/dev/null && echo "解码OK" || { echo "解码失败,中止"; exit 1; }
-MD=$(md5sum "$DE" | cut -d" " -f1); echo "AH新md5=$MD"
-[ "$MD" = "0f4b9c6048e7c60515252c4dd1544588" ] || { echo "MD5不符!期望0f4b9c6048e7c60515252c4dd1544588,中止,设备未动"; exit 1; }
-bash -n "$DE" && echo "语法OK" || { echo "语法错误,中止"; exit 1; }
-cp -f "$DE" "/root/azar_autoheal.sh" && echo "落地OK:AH"
-grep -c "NAPCAT_QUICK_PASSWORD_MD5" "/root/azar_autoheal.sh"
-echo "--- 部署BT: /data/data/com.termux/files/home/.termux/boot/asar_boot.sh ---"
-cp -f "/data/data/com.termux/files/home/.termux/boot/asar_boot.sh" "/data/data/com.termux/files/home/.termux/boot/asar_boot.sh.bak_pwdenv_1129" && echo "备份OK:BT"
-TMP=/root/.BT.new.b64; DE=/root/.BT.new; rm -f "$TMP"
-printf '%s' 'IyEvZGF0YS9kYXRhL2NvbS50ZXJtdXgvZmlsZXMvdXNyL2Jpbi9iYXNoCiMgYXNhcl9ib290LnNoIOKAlCBYMTAg5byA5py66Ieq5ZCv5ZSv5LiA5YWl5Y+j77yIMjAyNi0xMS0yMyDooaXpvZDvvIzlnZExODDvvIkKIyDnlKjms5XvvJpUZXJtdXg6Qm9vdCDmj5Lku7blvIDmnLroh6rliqjop6blj5HmnKzohJrmnKzvvJvmiYvliqjot5EgYmFzaCB+Ly50ZXJtdXgvYm9v' > "$TMP"
-printf '%s' 'dC9hc2FyX2Jvb3Quc2ggPSDnrYnmlYjoh6rlkK8KIyB2Mu+8iDExLTI5IDE0OjI2IOeUqOaIt+aOiOadg++8ie+8muWuueWZqOWGheazqOWFpeW/q+mAn+eZu+W9lei0puWvhuWbnumAgCBlbnbvvIhNRDUg6Z2e5piO5paH77yJ4oCU4oCU6aaW5ZCv5b+r6YCf55m75b2V5aSx6LSl6Ieq5Yqo5Zue6YCA6LSm5a+G77yM5YaN6YCA5LqM57u056CBCnNsZWVwIDI1Ci9kYXRh' >> "$TMP"
-printf '%s' 'L2RhdGEvY29tLnRlcm11eC9maWxlcy91c3IvYmluL3Rlcm11eC13YWtlLWxvY2sKL2RhdGEvZGF0YS9jb20udGVybXV4L2ZpbGVzL3Vzci9iaW4vdGVybXV4LW5vdGlmaWNhdGlvbiAtLW9uZ29pbmcgLS1pZCAxMDAwIC0tdGl0bGUgIumYv+iQqOWwlCIgLS1jb250ZW50ICLkv53mtLvkuK0iIDI+L2Rldi9udWxsICYKZWNobyAiYm9vdOiHquWQr+W3suinpuWPkSAkKGRh' >> "$TMP"
-printf '%s' 'dGUpIiA+PiAiJEhPTUUvYXNhcl9ib290LmxvZyIKc2V0c2lkIG5vaHVwIHByb290LWRpc3RybyBsb2dpbiB1YnVudHUgLS0gYmFzaCAtYyAnCmV4cG9ydCBOQVBDQVRfUVVJQ0tfQUNDT1VOVD0zNDI3OTQzMTg3CmV4cG9ydCBOQVBDQVRfUVVJQ0tfUEFTU1dPUkRfTUQ1PTNjYWMyNWNhZWNmNWM3YzE2YWMwZjY0YWZlZWE3OGQyCmNkIC9yb290L05hcGNhdCAmJiBzZXRz' >> "$TMP"
-printf '%s' 'aWQgbm9odXAgeHZmYi1ydW4gLWEgL3Jvb3QvTmFwY2F0L29wdC9RUS9xcSAtcSAzNDI3OTQzMTg3IC0tbm8tc2FuZGJveCAtLWRpc2FibGUtZ3B1IC0tZGlzYWJsZS1zb2Z0d2FyZS1yYXN0ZXJpemVyIC0tZGlzYWJsZS1kZXYtc2htLXVzYWdlIC0tanMtZmxhZ3M9LS1tYXgtb2xkLXNwYWNlLXNpemU9NTEyID4+IC9yb290L25hcGNhdC5sb2cgMj4mMSA8IC9kZXYvbnVs' >> "$TMP"
-printf '%s' 'bCAmCmNkIC9yb290L2JvdC9ib3QgJiYgc2V0c2lkIG5vaHVwIC9yb290L2JvdC92ZW52L2Jpbi9weXRob24gbWFpbi5weSA+PiAvcm9vdC9ib3QubG9nIDI+JjEgPCAvZGV2L251bGwgJgpzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9yZW1vdGVfY3RsLnNoID4+IC9yb290L3JlbW90ZV9jdGwubG9nIDI+JjEgPCAvZGV2L251bGwgJgpzZXRzaWQgbm9odXAgYmFzaCAvcm9v' >> "$TMP"
-printf '%s' 'dC9hemFyX2d1YXJkLnNoID4+IC9yb290L2d1YXJkX3J1bi5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmCnBncmVwIC1mICJbdF1pY2suc2giID4vZGV2L251bGwgfHwgc2V0c2lkIG5vaHVwIC9yb290L3RpY2suc2ggPi9kZXYvbnVsbCAyPiYxICYKcGdyZXAgLWYgIltoXWVhbHRoX3Byb2JlIiA+L2Rldi9udWxsIHx8IHNldHNpZCBub2h1cCBiYXNoIC9yb290L2hlYWx0aF9w' >> "$TMP"
-printf '%s' 'cm9iZS5zaCA+L2Rldi9udWxsIDI+JjEgPCAvZGV2L251bGwgJgpwZ3JlcCAtZiAiW25dZXRtb24iID4vZGV2L251bGwgfHwgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvbmV0bW9uLnNoID4vZGV2L251bGwgMj4mMSA8IC9kZXYvbnVsbCAmCnBncmVwIC1mICJbbF1vZ2luX3dhdGNoIiA+L2Rldi9udWxsIHx8IHNldHNpZCBub2h1cCBiYXNoIC9yb290L2xvZ2luX3dhdGNo' >> "$TMP"
-printf '%s' 'LnNoID4vZGV2L251bGwgMj4mMSA8IC9kZXYvbnVsbCAmCnBncmVwIC1mICJbaV1wd2F0Y2giID4vZGV2L251bGwgfHwgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvaXB3YXRjaC5zaCA+L2Rldi9udWxsIDI+JjEgPCAvZGV2L251bGwgJgpzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9hemFyX2F1dG9oZWFsLnNoID4+IC9yb290L2F1dG9oZWFsX3J1bi5sb2cgMj4mMSA8IC9k' >> "$TMP"
-printf '%s' 'ZXYvbnVsbCAmCnBncmVwIC1mICJbeF0xMF93YXRjaGRvZyIgPi9kZXYvbnVsbCB8fCBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC94MTBfd2F0Y2hkb2cuc2ggPj4gL3Jvb3Qvd2F0Y2hkb2cubG9nIDI+JjEgPCAvZGV2L251bGwgJgpwZ3JlcCAtZiAiW3Bdb3dlcl9yZXBvcnQuc2giID4vZGV2L251bGwgfHwgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvcG93ZXJfcmVwb3J0' >> "$TMP"
-printf '%s' 'LnNoID4+IC9yb290L3Bvd2VyX3JlcG9ydC5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmCmV4ZWMgc2xlZXAgaW5maW5pdHkKJyA+PiAiJEhPTUUvYXNhcl9ib290LmxvZyIgMj4mMSA8IC9kZXYvbnVsbCAmCg==' >> "$TMP"
-base64 -d "$TMP" > "$DE" 2>/dev/null && echo "解码OK" || { echo "解码失败,中止"; exit 1; }
-MD=$(md5sum "$DE" | cut -d" " -f1); echo "BT新md5=$MD"
-[ "$MD" = "75d9b55c17bd3790c16318ffd955a4b0" ] || { echo "MD5不符!期望75d9b55c17bd3790c16318ffd955a4b0,中止,设备未动"; exit 1; }
-bash -n "$DE" && echo "语法OK" || { echo "语法错误,中止"; exit 1; }
-cp -f "$DE" "/data/data/com.termux/files/home/.termux/boot/asar_boot.sh" && echo "落地OK:BT"
-grep -c "NAPCAT_QUICK_PASSWORD_MD5" "/data/data/com.termux/files/home/.termux/boot/asar_boot.sh"
-# 重启autoheal使env生效
-pkill -f "/root/azar_autoheal[.]sh" 2>/dev/null; sleep 2
-rm -rf /root/.autoheal.lock
-cd /root && setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null &
-sleep 4
+echo "===== env生效复验(进程应已过get_tok) $(date '+%m-%d %H:%M:%S') ====="
 NP=$(cat /root/.autoheal.lock/pid 2>/dev/null)
-echo "新autoheal PID=$NP"
-[ -n "$NP" ] && tr '\0' '\n' < /proc/$NP/environ 2>/dev/null | grep NAPCAT_QUICK || echo "env未在进程环境中!"
-tail -3 /root/autoheal.log
+echo "autoheal PID=$NP  存活=$(kill -0 "$NP" 2>/dev/null && echo yes || echo no)"
+tr '\0' '\n' < /proc/$NP/environ 2>/dev/null | grep NAPCAT_QUICK
+echo "--- 启动日志 ---"
+tail -2 /root/autoheal.log
 echo "===== END ====="
