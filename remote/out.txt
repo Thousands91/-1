@@ -1,50 +1,25 @@
-<<<ALERT.txt>>>
-2026-11-30 01:53:55 QQ进程异常退出,已自动拉起
-<<<task_287953.txt>>>
-===== 任务287953 11-30 01:53:51 =====
+<<<task_287954.txt>>>
+===== 任务287954 11-30 01:57:53 =====
 --- 命令 ---
-echo "=== NapCat正规化+QR刷新循环 $(date '+%H:%M:%S') ==="
-echo "--- 1.杀净旧napcat ---"
-pkill -f 'xvfb-run' 2>/dev/null
-pkill -f 'opt/QQ/qq' 2>/dev/null
-sleep 4
-echo "残留: $(pgrep -f 'opt/QQ/qq' | wc -l)"
-echo "--- 2.按boot正牌命令拉起 ---"
-cd /root/Napcat
-setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null &
-echo "已拉起，等45秒出码"
-sleep 45
-echo "napcat PID: $(pgrep -f 'opt/QQ/qq' | head -1)"
-echo "napcat cmdline: $(tr '\0' ' ' < /proc/$(pgrep -f 'opt/QQ/qq' | head -1)/cmdline 2>/dev/null | head -c 200)"
-echo "--- 3.QR刷新循环(后台30分钟,每90秒把最新码盖到相册) ---"
-cat > /root/qr_refresh.sh <<'INNER'
-#!/bin/bash
-for i in $(seq 1 20); do
-  Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-  if [ -f "$Q" ]; then
-    cp "$Q" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
-  fi
-  sleep 90
-done
-echo "$(date '+%m-%d %H:%M') QR刷新循环结束" >> /root/qr_refresh.log
-INNER
-chmod +x /root/qr_refresh.sh
-setsid nohup bash /root/qr_refresh.sh >/dev/null 2>&1 < /dev/null &
-echo "刷新循环PID: $(pgrep -f qr_refresh | head -1)"
-sleep 3
-ls -la /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
-echo "--- 4.验证大脑无恙 ---"
+echo "=== 快速终验 $(date '+%H:%M:%S') ==="
+echo "napcat实例数: $(pgrep -f 'opt/QQ/qq' | wc -l)  PID: $(pgrep -f 'opt/QQ/qq' | tr '\n' ' ')"
 echo "bot PID: $(pgrep -f 'python main[.]py' | head -1)"
-tail -3 /root/bot/bot/bot.log 2>/dev/null | head -c 300
-echo ""
-echo "=== done $(date '+%H:%M:%S') ==="
+echo "qr循环: $(pgrep -f qr_refresh | head -1)"
+echo "相册码时间: $(stat -c %y /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null | cut -c1-19) (现在 $(date '+%H:%M:%S'))"
+echo "码文件与cache一致: $(cmp -s /sdcard/DCIM/Camera/asar_qr.png /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null && echo 一致 || echo 不一致或cache未生成)"
+echo "napcat.log尾: $(tail -3 /root/napcat.log 2>/dev/null | head -c 400)"
+echo "bot.log尾: $(tail -2 /root/bot/bot/bot.log 2>/dev/null | head -c 200)"
+echo "=== done ==="
 --- 输出 ---
-=== NapCat正规化+QR刷新循环 01:53:51 ===
---- 1.杀净旧napcat ---
-残留: 1
---- 2.按boot正牌命令拉起 ---
-已拉起，等45秒出码
-napcat PID: 2045
-napcat cmdline: /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 
---- 3.QR刷新循环(后台30分钟,每90秒把最新码盖到相册) ---
-刷新循环PID: 2832
+=== 快速终验 01:57:53 ===
+napcat实例数: 11  PID: 2045 2067 2075 2077 2093 2232 2262 2266 2294 2339 23654 
+bot PID: 22939
+qr循环: 2832
+相册码时间: 2026-11-30 01:56:26 (现在 01:57:53)
+码文件与cache一致: 一致
+napcat.log尾: c4af715c7861a65b643d75dd4a54c9d263fff2af64c00f52d3639e0311ab4ad7
+5dcf262744735df4598475defbabb50a422e3ca05cbd845a41c35176c60618a3
+7510ba3940366b9b2957582fd097482b1ef3b3856fa902531ea9d1f6ba309624
+bot.log尾: 11-30 01:16:08 [INFO] uvicorn | Application startup complete.
+11-30 01:16:08 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+=== done ===
