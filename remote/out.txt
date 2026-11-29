@@ -1,72 +1,40 @@
-<<<task_287917.txt>>>
-===== 任务287917 11-29 13:28:34 =====
+<<<task_287918.txt>>>
+===== 任务287918 11-29 13:32:00 =====
 --- 命令 ---
 AUTO
-echo "===== 独立实证:3处被改标注的真实状态 $(date '+%m-%d %H:%M:%S') ====="
-echo "### A. audio死代码(坑140):song_request.py 里 deliver 是否已移出 if not audio 死块"
-SR=$(find /root/bot -name song_request.py 2>/dev/null | head -1)
-echo "song_request路径=$SR md5=$(md5sum "$SR" 2>/dev/null | cut -d' ' -f1)"
-grep -n "坑140\|140修复\|audio.*成功\|deliver" "$SR" 2>/dev/null | tail -15
-echo "### A2. 坑140修复特征码计数"
-echo "vip_original特判:$(grep -c 'vip_original\|VIP原曲' "$SR" 2>/dev/null)"
-echo "### B. autoheal告警:azar_autoheal.sh 是否有告警/记账逻辑"
-AH=/root/azar_autoheal.sh
-echo "autoheal md5=$(md5sum "$AH" 2>/dev/null | cut -d' ' -f1)"
-grep -nE "ON_TS|在线时长|alert|告警|本次|分钟" "$AH" 2>/dev/null | head -12
-echo "### B2. autoheal 进程"
-ps aux | grep '[a]zar_autoheal' | head -2
-echo "### C. 网易云官方卡:music_sign.py / bot 里官方卡逻辑"
-MS=$(find /root -name 'music_sign.py' 2>/dev/null | head -1)
-echo "music_sign路径=$MS md5=$(md5sum "$MS" 2>/dev/null | cut -d' ' -f1)"
-grep -nE "163|try_official_card|music\(" "$SR" 2>/dev/null | head -10
-echo "### C2. 发卡日志里有无网易云官方卡成功记录"
-grep -hE "163官方卡 OK|custom卡.*tag|网易云" /root/bot.log 2>/dev/null | tail -5
+echo "===== 扩网第4轮独立实证 $(date '+%m-%d %H:%M:%S') ====="
+echo "### [1] API优先回传(1300行标未动):remote_ctl.sh 有无 git push、是否API PUT"
+RC=/root/remote_ctl.sh
+echo "remote_ctl md5=$(md5sum $RC 2>/dev/null | cut -d' ' -f1)"
+echo "git_push数=$(grep -c 'git push' $RC 2>/dev/null) api_put数=$(grep -c 'api.github.com/repos.*/contents' $RC 2>/dev/null)"
+echo "### [2] 表情识别层(1691行标从未上车):ai_chat.py 有无 _image_sticker_name"
+AI=$(find /root/bot -name ai_chat.py 2>/dev/null | head -1)
+echo "ai_chat路径=$AI md5=$(md5sum "$AI" 2>/dev/null | cut -d' ' -f1)"
+echo "_image_sticker_name数=$(grep -c '_image_sticker_name' "$AI" 2>/dev/null)"
+echo "### [3] 坑196架构v3(4346/4365标未上车):main.py 架构与md5"
+MN=$(find /root/bot -name main.py 2>/dev/null | head -1)
+echo "main路径=$MN md5=$(md5sum "$MN" 2>/dev/null | cut -d' ' -f1)"
+echo "### [4] 短回复「？」(4346):ai_chat 有无 AI_SHORT_ACTIVE_SEC / e4e5短回复逻辑"
+echo "AI_SHORT_ACTIVE_SEC数=$(grep -c 'AI_SHORT_ACTIVE_SEC' "$AI" 2>/dev/null)"
+grep -nE '短回复|接话式|？.*短' "$AI" 2>/dev/null | head -5
+echo "### [5] 最近bot.log有无「？」短回复实测痕迹"
+grep -hE 'AI_SHORT|短回复' /root/bot.log 2>/dev/null | tail -3
 echo "===== END ====="
 --- 输出 ---
 bash: line 1: AUTO: command not found
-===== 独立实证:3处被改标注的真实状态 11-29 13:28:34 =====
-### A. audio死代码(坑140):song_request.py 里 deliver 是否已移出 if not audio 死块
-song_request路径=/root/bot/bot/plugins/song_request.py md5=127613dd5afd9e02d5c5592151a1507c
-207:async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEvent,
-404:    坑140：谁点歌谁回序号（按人隔离）——这是用户明确认同的设计，不改。"""
-440:    # 坑140（2026-11-19 实锤）：audio 成功时原本什么都不发——发送代码
-441:    # deliver 缩进错在 `if not audio:` 块内（且块末尾已 finish），导致
-443:    # 这里把成功路径补上：拿到音频直接发卡+语音（复用 deliver，传 audio
-446:        await deliver(pick_cmd, bot, event, kw, [s], force_file, audio=audio, sec=sec)
-483:            await deliver(pick_cmd, bot, event, kw, [alt], force_file, audio=a2, sec=s2, orig=s)
-528:        # 坑140：原来这里还有一行 `await deliver(...)`，缩进在 if not audio 块内
-530:        # audio 成功的发送路径已移到本函数开头 390 行附近的 `if audio:` 分支。
-912:    # 由下游 deliver 发完卡+语音后追加一句试听说明。
-### A2. 坑140修复特征码计数
-vip_original特判:0
-### B. autoheal告警:azar_autoheal.sh 是否有告警/记账逻辑
-autoheal md5=592a0bfc485d1212794c63980a2e7c00
-4:#       看护停摆 + 告警发不出去 = 掉线9小时没人知道（11-19 事故）。
-7:#   ② 掉线即时告警：走独立 GitHub API 通道，worker 卡住也能发出去
-10:# v1.1（2026-11-19 用户掉线相关性猜想）：掉线告警自带"距最后发送/最后收信秒数"，
-12:# v1.2（2026-11-20）：① 掉线告警再加"本次在线X分"（会话寿命记账，验证"越扫越短"假设）；
-16:#       时间戳：循环间隔>300秒=冻过，在线时长从苏醒时刻重算，告警另标"含冻结X分"。
-40:ALERT_URL="https://api.github.com/repos/Thousands91/-1/contents/remote/alert.txt"
-42:# 告警双通道：① 独立 API 直推 GitHub（绕开卡住的 worker 的 git bundle）；② 留一份进 PBOX 兜底
-43:send_alert() {
-47:  [ -n "$TOK" ] || { say "告警:无token,仅留PBOX"; return 1; }
-51:      -d "{\"message\":\"掉线告警 $(date '+%m-%d %H:%M')\",\"content\":\"$b64\"${sha:+,\"sha\":\"$sha\"}}" \
-53:    say "告警:已推送GitHub"
-55:    say "告警:推送失败,留PBOX待worker回传"
-### B2. autoheal 进程
-aid_u0_+ 23654  0.0  0.0  27920  3932 ?        R<s   2023 415:04 /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAMIC Fri, 10 Oct 2025 00:00:00 +0000\aarch64\localdomain\-1\ -L --change-id=0:0 --rootfs=. --cwd=/root --bind=/dev --bind=/proc --bind=/sys --bind=/dev/urandom:/dev/random --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sys_empty:/sys/fs/selinux --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/loadavg:/proc/loadavg --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/stat:/proc/stat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/uptime:/proc/uptime --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/version:/proc/version --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/vmstat:/proc/vmstat --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_entry_cap_last_cap:/proc/sys/kernel/cap_last_cap --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_inotify_max_user_watches:/proc/sys/fs/inotify/max_user_watches --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowuid:/proc/sys/kernel/overflowuid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/sysdata/sysctl_kernel_overflowgid:/proc/sys/kernel/overflowgid --bind=/data/data/com.termux/files/usr/var/lib/proot-distro/containers/ubuntu/shm:/dev/shm --bind=/data/app --bind=/data/dalvik-cache --bind=/storage --bind=/storage/emulated/0:/sdcard --bind=/storage/emulated/0:/mnt/sdcard --bind=/data/data/com.termux/cache --bind=/data/data/com.termux/files/home --bind=/apex --bind=/odm --bind=/system/product --bind=/system --bind=/vendor --bind=/data/data/com.termux/files/usr /bin/bash -c bash -c ' cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 & pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & exec sleep infinity '
-aid_u0_+ 23671  0.0  0.0   4020  2700 ?        S<s   2023   0:04 bash /root/azar_autoheal.sh
-### C. 网易云官方卡:music_sign.py / bot 里官方卡逻辑
-music_sign路径=/root/music_sign.py md5=db736a0679203cd73c0ef1b5b125b70d
-45:SEARCH = "https://music.163.com/api/search/get"
-86:    # 签名代理 v4 收到 music("kugou"/"migu", 歌名) 后用 OIAPI 出对应标真卡。
-164:    送达**——15:57 兔斯基实测：163卡报 Timeout 但用户手机收到了，代码误判
-171:async def try_official_card(matcher, s: dict) -> bool:
-172:    """发官方模板卡（163/qq/kuwo/kugou/migu）。卡片只是一张跳转链接，
-178:    100243533）——kuwo 分支不再放弃，改发 music("kuwo", id)。
-183:            await matcher.send(MessageSegment.music("qq", s["id"]))
-186:            await matcher.send(MessageSegment.music("kuwo", str(s["id"])))
-190:            await matcher.send(MessageSegment.music(src, str(s["id"])))
-193:            await matcher.send(MessageSegment.music("163", str(s["id"])))
-### C2. 发卡日志里有无网易云官方卡成功记录
+===== 扩网第4轮独立实证 11-29 13:32:01 =====
+### [1] API优先回传(1300行标未动):remote_ctl.sh 有无 git push、是否API PUT
+remote_ctl md5=42a11a0726721f692258c08b1e5e089e
+git_push数=0 api_put数=1
+### [2] 表情识别层(1691行标从未上车):ai_chat.py 有无 _image_sticker_name
+ai_chat路径=/root/bot/bot/plugins/ai_chat.py md5=437cd23a183ea169f7d604432f8990f4
+_image_sticker_name数=4
+### [3] 坑196架构v3(4346/4365标未上车):main.py 架构与md5
+main路径=/root/bot/bot/main.py md5=2ce3f1afeafe29cc2d9e596df1f58e9c
+### [4] 短回复「？」(4346):ai_chat 有无 AI_SHORT_ACTIVE_SEC / e4e5短回复逻辑
+AI_SHORT_ACTIVE_SEC数=1
+76:# 坑196（2026-11-25 用户补充）：极短语气词分流窗口。「额/？/嗯」孤立发出=测在线→短应声；
+2034:    # 坑196（2026-11-25，用户截图实锤）：「额」「？」「嗯」这类极短语气/标点消息，
+3045:    拿到没语义的「？」「嗯」会从这些示例里抓一个来答（e5事故实锤）。短句只该
+### [5] 最近bot.log有无「？」短回复实测痕迹
 ===== END =====
