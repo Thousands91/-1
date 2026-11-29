@@ -1,0 +1,17 @@
+287932
+AUTO
+echo "===== 大脑重启二次验证 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] main.py 进程明细(启动时间应为刚刚):"
+ps -eo pid,lstart,cmd | grep '[m]ain.py' | grep -v grep
+echo "[2] 新进程 stdout 指向:"
+for P in $(pgrep -f '[m]ain.py'); do ls -l /proc/$P/fd/1 2>/dev/null; done
+echo "[3] NapCat 未被误动:"
+pgrep -fc 'opt/QQ/[q]q' 2>/dev/null
+echo "[4] 最新日志文件定位:"
+ls -lt /root/bot/bot/bot.log /root/bot.log /root/bot/bot/log/*.log 2>/dev/null | head -4
+echo "[5] 新启动日志(横幅/插件加载/报错):"
+NEW=$(ls -t /root/bot/bot/bot.log /root/bot.log 2>/dev/null | head -1)
+tail -15 "$NEW" | grep -E 'Succeeded|Failed|ERROR|启动|15:1' | tail -10
+echo "[6] games 插件加载确认:"
+grep -E 'games' "$NEW" | tail -3
+echo "===== END ====="
