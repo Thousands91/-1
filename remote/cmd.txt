@@ -1,37 +1,10 @@
-287937
+287938
 AUTO
-echo "===== 守护脚本pgrep全量盘点+x10_watchdog盲区修复 $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] 各守护脚本全部pgrep模式(带行号):"
-for f in /root/x10_watchdog.sh /root/azar_guard.sh /root/tick.sh /root/health_probe.sh /root/netmon.sh /root/login_watch.sh /root/ipwatch.sh /root/azar_autoheal.sh; do
-  echo "--- $f ---"
-  grep -n 'pgrep' "$f" 2>/dev/null | head -8 || echo "  文件不在"
-done
-echo "[2] 关键真进程cmdline首段(锚定比对基准):"
-for pat in 'bash /root/remote_ctl.sh' 'bash /root/azar_guard.sh' 'bash /root/azar_autoheal.sh' 'bash /root/x10_watchdog.sh'; do
-  pgrep -af "^$pat" | head -1 || echo "  [$pat] 无行首匹配"
-done
-echo "[3] 修x10_watchdog: remote_ctl检测加行首锚定(防asar_boot壳欺骗):"
-cp -f /root/x10_watchdog.sh /root/x10_watchdog.sh.bak_anchor_1129 && echo "备份OK"
-python3 - <<'PYR'
-p='/root/x10_watchdog.sh'
-s=open(p,encoding='utf-8').read()
-o="pgrep -f 'remote_ctl[.]sh' >/dev/null 2>&1 || {"
-n="pgrep -f '^bash /root/remote_ctl[.]sh( |$)' >/dev/null 2>&1 || {"
-c=s.count(o)
-assert c==1, f'锚点命中{c}次(应为1),中止'
-s=s.replace(o,n)
-open(p+'.new','w',encoding='utf-8').write(s)
-print('替换OK')
-PYR
-[ $? -ne 0 ] && { echo "替换失败,中止"; exit 1; }
-bash -n /root/x10_watchdog.sh.new && echo "语法OK" || { echo "语法错,中止"; exit 1; }
-cp -f /root/x10_watchdog.sh.new /root/x10_watchdog.sh && rm -f /root/x10_watchdog.sh.new && echo "落地OK"
-echo "[4] 新模式命中验证(应命中真remote_ctl,不命中壳):"
-pgrep -af '^bash /root/remote_ctl[.]sh( |$)' | head -2
-echo "[5] 重启x10_watchdog使新模式生效:"
-pkill -f 'bash /root/x10_watchdog[.]sh' 2>/dev/null; sleep 2
-( setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & )
-sleep 3
-pgrep -af '^bash /root/x10_watchdog[.]sh' | head -1 || echo "watchdog未起!"
-tail -2 /root/watchdog.log
+echo "===== guard全文+remote_ctl双进程核查(只读) $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] remote_ctl两进程父子与启动时间:"
+ps -o pid,ppid,lstart,cmd -p 18732,23664 2>/dev/null
+echo "--- 它们的父进程是谁 ---"
+for p in 18732 23664; do PP=$(ps -o ppid= -p $p 2>/dev/null | tr -d ' '); echo "PID $p PPID=$PP: $(ps -o cmd= -p $PP 2>/dev/null | cut -c1-60)"; done
+echo "[2] azar_guard.sh 全文:"
+cat -n /root/azar_guard.sh
 echo "===== END ====="
