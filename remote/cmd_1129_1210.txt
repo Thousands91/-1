@@ -1,0 +1,15 @@
+287907
+echo "=== 尝试远程设置电池优化白名单 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] appops 当前状态 ---"
+timeout 10 /system/bin/appops get com.termux.api 2>&1 | head -15
+echo "--- [2] 尝试cmd appops set RUN_ANY_IN_BACKGROUND ---"
+timeout 10 /system/bin/cmd appops set com.termux.api RUN_ANY_IN_BACKGROUND allow 2>&1 | head -3
+echo "--- [3] 尝试pm set standby-bucket ACTIVE(避免冻结) ---"
+timeout 10 /system/bin/cmd usage put-standby-bucket com.termux.api active 2>&1 | head -3
+echo "--- [4] 验证设置结果 ---"
+timeout 10 /system/bin/appops get com.termux.api 2>&1 | grep -iE 'RUN_ANY|RUN_IN_BG' | head -5
+echo "--- [5] 设完立即读电量试 ---"
+TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
+J=$(timeout 25 "$TBS" 2>/dev/null); echo "J长度=${#J}"
+echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1
+echo "=== DONE ==="
