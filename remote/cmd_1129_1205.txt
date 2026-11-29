@@ -1,0 +1,13 @@
+287906
+echo "=== 重验dumpsys battery等系统电量源 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] dumpsys battery ---"
+timeout 12 /system/bin/dumpsys battery 2>&1 | head -20
+echo "--- [2] dumpsys battery properties ---"
+timeout 12 /system/bin/dumpsys batteryproperties 2>&1 | head -20
+echo "--- [3] cmd battery ---"
+timeout 10 /system/bin/cmd battery 2>&1 | head -10
+echo "--- [4] sysfs各类路径(重新列) ---"
+ls -la /sys/class/power_supply/ 2>&1 | head -15
+echo "--- [5] termux-api app进程存活? ---"
+timeout 8 /system/bin/logcat -d -v time 2>/dev/null | grep -i 'com.termux.api' | tail -3
+echo "=== DONE ==="
