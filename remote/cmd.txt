@@ -1,21 +1,11 @@
-287890
-echo "=== 对比能装的Boot与装失败的API $(date '+%m-%d %H:%M:%S') ==="
-echo "--- [1] 两apk基础属性 ---"
-for f in /sdcard/Download/termux-boot-v0.8.1.apk /sdcard/Download/termux-api-v0.53.0.apk; do
-  echo "== $(basename $f) =="
-  stat -c 'size=%s perms=%A owner=%U:%G' "$f" 2>&1
-  md5sum "$f" 2>&1
-  file "$f" 2>&1 | head -1
-done
-echo "--- [2] Boot版本(已装成功) ---"
-/system/bin/dumpsys package com.termux.boot 2>/dev/null | grep -iE 'versionName|versionCode' | head -2 || echo "(dumpsys无)"
-echo "--- [3] API包当前状态 ---"
-/system/bin/pm list packages 2>/dev/null | grep -i 'termux.api' || echo "(com.termux.api未安装,确认失败)"
-echo "--- [4] 签名方案(v1/v2/v3)对比: 找APK Sig Block magic ---"
-for f in /sdcard/Download/termux-boot-v0.8.1.apk /sdcard/Download/termux-api-v0.53.0.apk; do
-  python3 -c "
-d=open('$f','rb').read()
-print('$(basename $f):', 'v2sig' if b'APK Sig Block 42' in d[-70000:] else 'nov2', '| zipCentralDir', d.rfind(b'PK\x01\x02'))
-" 2>&1
-done
+287891
+echo "=== logcat可用性探测 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] logcat原始输出(不grep,看读到几行) ---"
+timeout 12 /system/bin/logcat -d -v time 2>&1 | tail -15
+echo "行数=$(timeout 8 /system/bin/logcat -d 2>/dev/null | wc -l)"
+echo "--- [2] 权限/环境 ---"
+id
+ls -l /system/bin/logcat 2>&1 | head -1
+echo "--- [3] 用shell uid能装吗(试dry,看错误类型) ---"
+/system/bin/pm install --help 2>&1 | head -3
 echo "=== DONE ==="
