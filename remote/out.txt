@@ -1,40 +1,29 @@
-<<<task_287918.txt>>>
-===== 任务287918 11-29 13:32:00 =====
+<<<task_287919.txt>>>
+===== 任务287919 11-29 13:37:03 =====
 --- 命令 ---
 AUTO
-echo "===== 扩网第4轮独立实证 $(date '+%m-%d %H:%M:%S') ====="
-echo "### [1] API优先回传(1300行标未动):remote_ctl.sh 有无 git push、是否API PUT"
-RC=/root/remote_ctl.sh
-echo "remote_ctl md5=$(md5sum $RC 2>/dev/null | cut -d' ' -f1)"
-echo "git_push数=$(grep -c 'git push' $RC 2>/dev/null) api_put数=$(grep -c 'api.github.com/repos.*/contents' $RC 2>/dev/null)"
-echo "### [2] 表情识别层(1691行标从未上车):ai_chat.py 有无 _image_sticker_name"
-AI=$(find /root/bot -name ai_chat.py 2>/dev/null | head -1)
-echo "ai_chat路径=$AI md5=$(md5sum "$AI" 2>/dev/null | cut -d' ' -f1)"
-echo "_image_sticker_name数=$(grep -c '_image_sticker_name' "$AI" 2>/dev/null)"
-echo "### [3] 坑196架构v3(4346/4365标未上车):main.py 架构与md5"
-MN=$(find /root/bot -name main.py 2>/dev/null | head -1)
-echo "main路径=$MN md5=$(md5sum "$MN" 2>/dev/null | cut -d' ' -f1)"
-echo "### [4] 短回复「？」(4346):ai_chat 有无 AI_SHORT_ACTIVE_SEC / e4e5短回复逻辑"
-echo "AI_SHORT_ACTIVE_SEC数=$(grep -c 'AI_SHORT_ACTIVE_SEC' "$AI" 2>/dev/null)"
-grep -nE '短回复|接话式|？.*短' "$AI" 2>/dev/null | head -5
-echo "### [5] 最近bot.log有无「？」短回复实测痕迹"
-grep -hE 'AI_SHORT|短回复' /root/bot.log 2>/dev/null | tail -3
+echo "===== 坑196 v3架构真标志核实 $(date '+%m-%d %H:%M:%S') ====="
+AI=/root/bot/bot/plugins/ai_chat.py
+echo "ai_chat md5=$(md5sum $AI 2>/dev/null | cut -d' ' -f1)"
+echo "[v3核心标志]"
+echo "SHORT_FOLLOWUP_SYSTEM数=$(grep -c 'SHORT_FOLLOWUP_SYSTEM' $AI 2>/dev/null)"
+echo "system_override数=$(grep -c 'system_override' $AI 2>/dev/null)"
+echo "_forced_q数=$(grep -c '_forced_q' $AI 2>/dev/null)"
+echo "[AI_SHORT_ACTIVE_SEC定义位置(是环境变量还是旧版)]"
+grep -n 'AI_SHORT_ACTIVE_SEC' $AI 2>/dev/null | head -3
+echo "[沙箱侧:被禁用的v3补丁还在不在]"
+grep -c 'SHORT_FOLLOWUP_SYSTEM' /root/bot/bot/plugins/ai_chat.py.bak_1125_opt 2>/dev/null || echo "无该备份"
 echo "===== END ====="
 --- 输出 ---
 bash: line 1: AUTO: command not found
-===== 扩网第4轮独立实证 11-29 13:32:01 =====
-### [1] API优先回传(1300行标未动):remote_ctl.sh 有无 git push、是否API PUT
-remote_ctl md5=42a11a0726721f692258c08b1e5e089e
-git_push数=0 api_put数=1
-### [2] 表情识别层(1691行标从未上车):ai_chat.py 有无 _image_sticker_name
-ai_chat路径=/root/bot/bot/plugins/ai_chat.py md5=437cd23a183ea169f7d604432f8990f4
-_image_sticker_name数=4
-### [3] 坑196架构v3(4346/4365标未上车):main.py 架构与md5
-main路径=/root/bot/bot/main.py md5=2ce3f1afeafe29cc2d9e596df1f58e9c
-### [4] 短回复「？」(4346):ai_chat 有无 AI_SHORT_ACTIVE_SEC / e4e5短回复逻辑
-AI_SHORT_ACTIVE_SEC数=1
-76:# 坑196（2026-11-25 用户补充）：极短语气词分流窗口。「额/？/嗯」孤立发出=测在线→短应声；
-2034:    # 坑196（2026-11-25，用户截图实锤）：「额」「？」「嗯」这类极短语气/标点消息，
-3045:    拿到没语义的「？」「嗯」会从这些示例里抓一个来答（e5事故实锤）。短句只该
-### [5] 最近bot.log有无「？」短回复实测痕迹
+===== 坑196 v3架构真标志核实 11-29 13:37:03 =====
+ai_chat md5=437cd23a183ea169f7d604432f8990f4
+[v3核心标志]
+SHORT_FOLLOWUP_SYSTEM数=3
+system_override数=5
+_forced_q数=9
+[AI_SHORT_ACTIVE_SEC定义位置(是环境变量还是旧版)]
+81:SHORT_ACTIVE_SEC = int(os.getenv("AI_SHORT_ACTIVE_SEC", str(SEGMENT_GAP_SEC)))
+[沙箱侧:被禁用的v3补丁还在不在]
+无该备份
 ===== END =====
