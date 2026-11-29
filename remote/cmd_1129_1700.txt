@@ -1,0 +1,6 @@
+287942
+echo "=== 设备ai_chat.py md5现场复核 $(date '+%F %T') ==="
+for p in /root/bot/bot/plugins/ai_chat.py /root/bot/plugins/ai_chat.py /root/bot/bot/plugins/ai_chat.py; do
+  [ -f "$p" ] && echo "PATH=$p MD5=$(md5sum "$p" | cut -d' ' -f1)"
+done
+echo "=== 复核完毕(只读) ==="
