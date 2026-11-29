@@ -1,16 +1,18 @@
-287893
-echo "=== 诊断API调用为何返回空 $(date '+%m-%d %H:%M:%S') ==="
-TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
-HB=/data/data/com.termux/files/usr/libexec/termux-api-broadcast
-echo "--- [1] 文件与helper ---"
-ls -l "$TBS" "$HB" 2>&1
-echo "--- [2] 用sh直接跑(带stderr) ---"
-timeout 15 /data/data/com.termux/files/usr/bin/sh -x "$TBS" 2>&1 | tail -12
-echo "--- [3] helper直调BatteryStatus ---"
-timeout 15 "$HB" BatteryStatus 2>&1 | head -c 300
+287894
+echo "=== 修termux-api权限并实测 $(date '+%m-%d %H:%M:%S') ==="
+PFX=/data/data/com.termux/files
+echo "--- [1] 修前权限 ---"
+ls -ld "$PFX/usr/bin" "$PFX/usr/libexec" 2>&1
+ls -l "$PFX/usr/bin/termux-battery-status" "$PFX/usr/libexec/termux-api-broadcast" 2>&1
+echo "--- [2] chmod 755 目录+脚本+helper ---"
+chmod 755 "$PFX/usr/bin" "$PFX/usr/libexec" 2>&1
+chmod 755 "$PFX/usr/bin"/termux-* "$PFX/usr/libexec"/termux-* 2>&1
+chmod 755 "$PFX/usr/lib"/libtermux-api.so 2>&1
+echo "--- [3] 修后权限 ---"
+ls -l "$PFX/usr/bin/termux-battery-status" "$PFX/usr/libexec/termux-api-broadcast" 2>&1
+echo "--- [4] 实测电量(等broadcast返回) ---"
+timeout 18 "$PFX/usr/bin/termux-battery-status" 2>&1 | head -c 400
 echo
-echo "--- [4] logcat最近的termux api/battery错误 ---"
-timeout 8 /system/bin/logcat -d -v time 2>/dev/null | grep -iE 'termux|battery|Broadcast' | tail -12
-echo "--- [5] app版本 ---"
-/system/bin/dumpsys package com.termux.api 2>/dev/null | grep -iE 'versionName|versionCode' | head -2
+echo "--- [5] logcat新错误 ---"
+timeout 6 /system/bin/logcat -d -v time 2>/dev/null | grep -iE 'termux.api|BatteryStatus|Permission' | tail -8
 echo "=== DONE ==="
