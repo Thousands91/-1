@@ -1,22 +1,15 @@
-287909
-echo "===== Boot/API 解锁能力只读盘点 $(date '+%m-%d %H:%M:%S') ====="
+287910
+echo "===== Boot/API 二次核实 $(date '+%m-%d %H:%M:%S') ====="
+BS=/data/data/com.termux/files/home/.termux/boot/asar_boot.sh
 TD=/data/data/com.termux/files/usr/bin
-echo "---[1] Termux:Boot 自启链---"
-ls -la /data/data/com.termux/files/home/.termux/boot/ 2>&1
-echo "asar_boot.sh md5:"; md5sum /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>&1
-echo "关键行(wake-lock/notification/-components):"
-grep -nE 'wake-lock|notification|remote_ctl|NapCat|main.py|watchdog|power_report' /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>&1 | head -30
-echo "---[2] API CLI 命令清单(哪些存在)---"
-for c in termux-notification termux-wake-lock termux-toast termux-vibrate termux-tts-speak termux-battery-status; do
-  [ -x "$TD/$c" ] && echo "  [有] $c" || echo "  [无] $c"
-done
-echo "---[3] wake-lock 当前系统锁状态(只读)---"
-echo "dumpsys power wakefulness:"; dumpsys power 2>/dev/null | grep -iE 'wakefulness|Wake Locks|PARTIAL_WAKE_LOCK' | head -12 || echo "  dumpsys不可用"
-echo "/sys/power/wake_lock:"; cat /sys/power/wake_lock 2>&1 | head -3
-echo "---[4] 当前是否已有 termux ongoing 通知(只读看进程/命令)---"
-ps -A 2>/dev/null | grep -iE 'termux.api' | grep -v grep | head -3
-echo "---[5] 当前全家桶进程---"
-for k in remote_ctl main.py NapCat x10_watchdog power_report; do
-  echo -n "  $k: "; pgrep -af "$k" 2>/dev/null | head -1 || echo "无"
-done
+echo "---[1] asar_boot.sh 全文(带行号)---"
+cat -n "$BS" 2>&1
+echo "---[2] power_report 自启行是否存在(精确)---"
+grep -n 'power_report' "$BS" 2>&1 || echo "  >>> 全文无 power_report 字样"
+echo "---[3] Boot 插件是否真装上---"
+pm list packages 2>/dev/null | grep -iE 'termux.boot|termux.api' || echo "  pm不可用或都没装"
+echo "---[4] termux-notification 用法(前25行)---"
+timeout 10 "$TD/termux-notification" --help 2>&1 | head -25
+echo "---[5] 当前 ongoing 通知是否已存在(读API状态)---"
+ls -la /data/data/com.termux/files/home/.termux/ 2>/dev/null | head -20
 echo "===== END ====="
