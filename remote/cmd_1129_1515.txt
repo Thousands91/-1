@@ -1,23 +1,41 @@
-287933
+287934
 AUTO
-echo "===== 大脑急救 $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] autoheal活否: PID=$(cat /root/.autoheal.lock/pid 2>/dev/null) $(kill -0 $(cat /root/.autoheal.lock/pid 2>/dev/null) 2>/dev/null && echo 活 || echo 死)"
-echo "[2] 真大脑进程(完整argv匹配):"
-pgrep -af 'venv/bin/python main' | head -3 || echo "  无"
-echo "[3] 8080端口监听:"
-netstat -tlnp 2>/dev/null | grep 8080 || echo "  无监听=大脑确实没在"
-echo "[4] 两日志最新3行:"
-echo "-- /root/bot.log:"; tail -3 /root/bot.log
-echo "-- /root/bot/bot/bot.log:"; tail -3 /root/bot/bot/bot.log
-echo "[5] 若无进程则强制拉起(与autoheal同款重定向):"
-pgrep -f 'venv/bin/python main' >/dev/null || {
-  ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
-  echo "  已发拉起,等15秒..."
-  sleep 15
-}
-echo "[6] 拉起后复查:"
-pgrep -af 'venv/bin/python main' | head -2
-echo "-- bot.log 最新5行:"; tail -5 /root/bot/bot/bot.log
-echo "-- games插件加载:"
-grep 'Succeeded to load plugin "games"' /root/bot/bot/bot.log | tail -1
+echo "===== 大脑强制拉起 + autoheal 监控盲区修复 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 锚定模式查真大脑(壳的cmdline不以python开头,不被骗):"
+pgrep -af "^/root/bot/venv/bin/python main[.]py$" || echo "  真大脑确认不在"
+echo "[2] 无条件拉起(重定向与开机一致走/root/bot.log):"
+( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & )
+echo "  已发拉起,等20秒..."
+sleep 20
+echo "[3] 8080监听:"
+netstat -tlnp 2>/dev/null | grep 8080 || echo "  仍无监听!"
+echo "[4] 新启动横幅与插件加载:"
+tail -30 /root/bot.log | grep -E "15:1[6-9]|Succeeded|Failed|ERROR" | tail -8
+echo "[5] 修autoheal盲区(两处pgrep加行首行尾锚定):"
+cp -f /root/azar_autoheal.sh /root/azar_autoheal.sh.bak_guarmd_1129 && echo "备份OK"
+python3 - <<'PYR'
+p='/root/azar_autoheal.sh'
+s=open(p,encoding='utf-8').read()
+o1="pgrep -f '/root/bot/venv/bin/python main.py' >/dev/null || {"
+n1="pgrep -f '^/root/bot/venv/bin/python main[.]py$' >/dev/null || {"
+o2="pgrep -f 'opt/QQ/[q]q' >/dev/null || {"
+n2="pgrep -f '^/root/Napcat/opt/QQ/[q]q' >/dev/null || {"
+for i,(o,n) in enumerate([(o1,n1),(o2,n2)],1):
+    c=s.count(o)
+    assert c==1, f'锚点{i}命中{c}次,中止'
+    s=s.replace(o,n)
+open(p+'.new','w',encoding='utf-8').write(s)
+print('锚定修复完成')
+PYR
+[ $? -ne 0 ] && { echo "替换失败,中止"; exit 1; }
+bash -n /root/azar_autoheal.sh.new && echo "语法OK" || { echo "语法错,中止"; exit 1; }
+cp -f /root/azar_autoheal.sh.new /root/azar_autoheal.sh && rm -f /root/azar_autoheal.sh.new && echo "落地OK"
+grep -n "pgrep -f" /root/azar_autoheal.sh | head -3
+echo "[6] 重启autoheal:"
+pkill -f "/root/azar_autoheal[.]sh" 2>/dev/null; sleep 2
+rm -rf /root/.autoheal.lock
+cd /root && setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null &
+sleep 3
+echo "新PID=$(cat /root/.autoheal.lock/pid 2>/dev/null)"
+tail -1 /root/autoheal.log
 echo "===== END ====="
