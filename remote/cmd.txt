@@ -1,15 +1,35 @@
-287910
-echo "===== Boot/API 二次核实 $(date '+%m-%d %H:%M:%S') ====="
+287911
+AUTO
+echo "===== 升级 asar_boot.sh: 补供电心跳自启+常驻通知 $(date '+%m-%d %H:%M:%S') ====="
 BS=/data/data/com.termux/files/home/.termux/boot/asar_boot.sh
-TD=/data/data/com.termux/files/usr/bin
-echo "---[1] asar_boot.sh 全文(带行号)---"
-cat -n "$BS" 2>&1
-echo "---[2] power_report 自启行是否存在(精确)---"
-grep -n 'power_report' "$BS" 2>&1 || echo "  >>> 全文无 power_report 字样"
-echo "---[3] Boot 插件是否真装上---"
-pm list packages 2>/dev/null | grep -iE 'termux.boot|termux.api' || echo "  pm不可用或都没装"
-echo "---[4] termux-notification 用法(前25行)---"
-timeout 10 "$TD/termux-notification" --help 2>&1 | head -25
-echo "---[5] 当前 ongoing 通知是否已存在(读API状态)---"
-ls -la /data/data/com.termux/files/home/.termux/ 2>/dev/null | head -20
+TMP=/root/.asar_boot.new.b64
+DE=/root/.asar_boot.new
+# 1) 备份设备当前版(带回滚点)
+cp -f "$BS" "$BS.bak_bootapi_1129" && echo "备份OK: $BS.bak_bootapi_1129"
+# 2) 分段写base64
+rm -f "$TMP"
+printf '%s' 'IyEvZGF0YS9kYXRhL2NvbS50ZXJtdXgvZmlsZXMvdXNyL2Jpbi9iYXNoCiMgYXNhcl9ib290LnNoIOKAlCBYMTAg5byA5py66Ieq5ZCv5ZSv5LiA5YWl5Y+j77yIMjAyNi0xMS0yMyDooaXpvZDvvIzlnZExODDvvIkKIyDnlKjms5XvvJpUZXJtdXg6Qm9vdCDmj5Lku7blvIDmnLroh6rliqjop6blj5HmnKzohJrmnKzvvJvmiYvliqjot5EgYmFzaCB+Ly50ZXJtdXgvYm9v' > "$TMP"
+printf '%s' 'dC9hc2FyX2Jvb3Quc2ggPSDnrYnmlYjoh6rlkK8Kc2xlZXAgMjUKL2RhdGEvZGF0YS9jb20udGVybXV4L2ZpbGVzL3Vzci9iaW4vdGVybXV4LXdha2UtbG9jawovZGF0YS9kYXRhL2NvbS50ZXJtdXgvZmlsZXMvdXNyL2Jpbi90ZXJtdXgtbm90aWZpY2F0aW9uIC0tb25nb2luZyAtLWlkIDEwMDAgLS10aXRsZSAi6Zi/6JCo5bCUIiAtLWNvbnRlbnQgIuS/nea0u+S4rSIg' >> "$TMP"
+printf '%s' 'Mj4vZGV2L251bGwgJgplY2hvICJib2906Ieq5ZCv5bey6Kem5Y+RICQoZGF0ZSkiID4+ICIkSE9NRS9hc2FyX2Jvb3QubG9nIgpzZXRzaWQgbm9odXAgcHJvb3QtZGlzdHJvIGxvZ2luIHVidW50dSAtLSBiYXNoIC1jICcKY2QgL3Jvb3QvTmFwY2F0ICYmIHNldHNpZCBub2h1cCB4dmZiLXJ1biAtYSAvcm9vdC9OYXBjYXQvb3B0L1FRL3FxIC1xIDM0Mjc5NDMxODcgLS1u' >> "$TMP"
+printf '%s' 'by1zYW5kYm94IC0tZGlzYWJsZS1ncHUgLS1kaXNhYmxlLXNvZnR3YXJlLXJhc3Rlcml6ZXIgLS1kaXNhYmxlLWRldi1zaG0tdXNhZ2UgLS1qcy1mbGFncz0tLW1heC1vbGQtc3BhY2Utc2l6ZT01MTIgPj4gL3Jvb3QvbmFwY2F0LmxvZyAyPiYxIDwgL2Rldi9udWxsICYKY2QgL3Jvb3QvYm90L2JvdCAmJiBzZXRzaWQgbm9odXAgL3Jvb3QvYm90L3ZlbnYvYmluL3B5dGhv' >> "$TMP"
+printf '%s' 'biBtYWluLnB5ID4+IC9yb290L2JvdC5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmCnNldHNpZCBub2h1cCBiYXNoIC9yb290L3JlbW90ZV9jdGwuc2ggPj4gL3Jvb3QvcmVtb3RlX2N0bC5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmCnNldHNpZCBub2h1cCBiYXNoIC9yb290L2F6YXJfZ3VhcmQuc2ggPj4gL3Jvb3QvZ3VhcmRfcnVuLmxvZyAyPiYxIDwgL2Rldi9udWxsICYKcGdy' >> "$TMP"
+printf '%s' 'ZXAgLWYgIlt0XWljay5zaCIgPi9kZXYvbnVsbCB8fCBzZXRzaWQgbm9odXAgL3Jvb3QvdGljay5zaCA+L2Rldi9udWxsIDI+JjEgJgpwZ3JlcCAtZiAiW2hdZWFsdGhfcHJvYmUiID4vZGV2L251bGwgfHwgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvaGVhbHRoX3Byb2JlLnNoID4vZGV2L251bGwgMj4mMSA8IC9kZXYvbnVsbCAmCnBncmVwIC1mICJbbl1ldG1vbiIgPi9k' >> "$TMP"
+printf '%s' 'ZXYvbnVsbCB8fCBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9uZXRtb24uc2ggPi9kZXYvbnVsbCAyPiYxIDwgL2Rldi9udWxsICYKcGdyZXAgLWYgIltsXW9naW5fd2F0Y2giID4vZGV2L251bGwgfHwgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvbG9naW5fd2F0Y2guc2ggPi9kZXYvbnVsbCAyPiYxIDwgL2Rldi9udWxsICYKcGdyZXAgLWYgIltpXXB3YXRjaCIgPi9kZXYv' >> "$TMP"
+printf '%s' 'bnVsbCB8fCBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9pcHdhdGNoLnNoID4vZGV2L251bGwgMj4mMSA8IC9kZXYvbnVsbCAmCnNldHNpZCBub2h1cCBiYXNoIC9yb290L2F6YXJfYXV0b2hlYWwuc2ggPj4gL3Jvb3QvYXV0b2hlYWxfcnVuLmxvZyAyPiYxIDwgL2Rldi9udWxsICYKcGdyZXAgLWYgIlt4XTEwX3dhdGNoZG9nIiA+L2Rldi9udWxsIHx8IHNldHNpZCBub2h1' >> "$TMP"
+printf '%s' 'cCBiYXNoIC9yb290L3gxMF93YXRjaGRvZy5zaCA+PiAvcm9vdC93YXRjaGRvZy5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmCnBncmVwIC1mICJbcF1vd2VyX3JlcG9ydC5zaCIgPi9kZXYvbnVsbCB8fCBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9wb3dlcl9yZXBvcnQuc2ggPj4gL3Jvb3QvcG93ZXJfcmVwb3J0LmxvZyAyPiYxIDwgL2Rldi9udWxsICYKZXhlYyBzbGVlcCBp' >> "$TMP"
+printf '%s' 'bmZpbml0eQonID4+ICIkSE9NRS9hc2FyX2Jvb3QubG9nIiAyPiYxIDwgL2Rldi9udWxsICYK' >> "$TMP"
+# 3) 解码
+base64 -d "$TMP" > "$DE" 2>/dev/null && echo "解码OK" || { echo "解码失败,中止"; exit 1; }
+# 4) md5闸门(不符绝不覆盖)
+MD=$(md5sum "$DE" | cut -d" " -f1)
+echo "新文件md5=$MD"
+[ "$MD" = "0dcaaaa816a645587d54622003493191" ] || { echo "MD5不符!期望0dcaaaa8...,中止,设备版未动"; exit 1; }
+# 5) 语法校验
+bash -n "$DE" && echo "语法OK" || { echo "语法错误,中止"; exit 1; }
+# 6) 落地+权限
+cp -f "$DE" "$BS" && chmod 755 "$BS" && echo "落地OK"
+# 7) 验证关键行
+echo "--- 新增两行确认 ---"
+grep -nE "termux-notification|power_report" "$BS"
+echo "--- 新md5 ---"; md5sum "$BS"
 echo "===== END ====="
