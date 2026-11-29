@@ -1,0 +1,18 @@
+287896
+echo "=== 按搜索解法: termux-api-start后读电量 $(date '+%m-%d %H:%M:%S') ==="
+PFX=/data/data/com.termux/files
+TBS=$PFX/usr/bin/termux-battery-status
+echo "--- [1] termux-api-start是否存在 ---"
+ls -l "$PFX/usr/bin/termux-api-start" 2>&1
+echo "--- [2] 启动前先读一次(基线) ---"
+timeout 12 "$TBS" 2>&1 | head -c 200; echo " [退出码基线]"
+echo "--- [3] 运行termux-api-start ---"
+timeout 20 "$PFX/usr/bin/termux-api-start" 2>&1 | head -c 300
+echo
+echo "--- [4] 等服务起来(3秒)后再读 ---"
+sleep 3
+timeout 20 "$TBS" 2>&1 | head -c 500
+echo
+echo "--- [5] logcat确认KeepAliveService ---"
+timeout 6 /system/bin/logcat -d -v time 2>/dev/null | grep -iE 'KeepAlive|termux.api|service_api' | tail -8
+echo "=== DONE ==="
