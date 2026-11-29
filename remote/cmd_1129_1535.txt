@@ -1,27 +1,37 @@
-287936
+287937
 AUTO
-echo "===== 扫码后运行风险终检 $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] 真QQ进程完整cmdline(逐参数):"
-QP=$(pgrep -f '/root/Napcat/opt/QQ' | head -1)
-[ -n "$QP" ] && tr '\0' '\n' < /proc/$QP/cmdline | head -8 || echo "  QQ进程不在!"
-echo "[2] autoheal现行QQ检测模式能否命中真QQ:"
-pgrep -f '^/root/Napcat/opt/QQ/[q]q$' >/dev/null && echo "  整行锚定$: 命中" || echo "  整行锚定$: 不命中!"
-pgrep -f '^/root/Napcat/opt/QQ/[q]q' >/dev/null && echo "  仅行首锚定^: 命中" || echo "  仅行首锚定^: 不命中!"
-echo "[3] 真大脑cmdline与autoheal检测比对:"
-BP=$(pgrep -f '^/root/bot/venv/bin/python main' | head -1)
-[ -n "$BP" ] && tr '\0' '\n' < /proc/$BP/cmdline | head -4
-pgrep -f '^/root/bot/venv/bin/python main[.]py$' >/dev/null && echo "  大脑整行锚定: 命中" || echo "  大脑整行锚定: 不命中!"
-echo "[4] remote_ctl/watchdog/power_report/autoheal存活:"
-for n in 'remote_ctl[.]sh' 'x10_watchdog[.]sh' 'power_report' 'azar_autoheal[.]sh'; do
-  pgrep -af "$n" | head -1 || echo "  $n 不在!"
+echo "===== 守护脚本pgrep全量盘点+x10_watchdog盲区修复 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 各守护脚本全部pgrep模式(带行号):"
+for f in /root/x10_watchdog.sh /root/azar_guard.sh /root/tick.sh /root/health_probe.sh /root/netmon.sh /root/login_watch.sh /root/ipwatch.sh /root/azar_autoheal.sh; do
+  echo "--- $f ---"
+  grep -n 'pgrep' "$f" 2>/dev/null | head -8 || echo "  文件不在"
 done
-echo "[5] x10_watchdog检测remote_ctl是否会被asar_boot壳欺骗:"
-grep -n 'pgrep' /root/x10_watchdog.sh | head -5
-pgrep -af '^bash /root/remote_ctl[.]sh' | head -1
-echo "[6] bot.log 15:22以来有无ERROR/Traceback:"
-tail -200 /root/bot.log | grep -E 'ERROR|Traceback|Failed' | tail -6 || echo "  无错误"
-echo "[7] 三心跳最新值:"
-grep '^remote' /root/remote_status.py 2>/dev/null | head -0
-tail -2 /root/hb_status.log 2>/dev/null
-echo "status_last: $(tail -1 /root/status_last_push.txt 2>/dev/null)"
+echo "[2] 关键真进程cmdline首段(锚定比对基准):"
+for pat in 'bash /root/remote_ctl.sh' 'bash /root/azar_guard.sh' 'bash /root/azar_autoheal.sh' 'bash /root/x10_watchdog.sh'; do
+  pgrep -af "^$pat" | head -1 || echo "  [$pat] 无行首匹配"
+done
+echo "[3] 修x10_watchdog: remote_ctl检测加行首锚定(防asar_boot壳欺骗):"
+cp -f /root/x10_watchdog.sh /root/x10_watchdog.sh.bak_anchor_1129 && echo "备份OK"
+python3 - <<'PYR'
+p='/root/x10_watchdog.sh'
+s=open(p,encoding='utf-8').read()
+o="pgrep -f 'remote_ctl[.]sh' >/dev/null 2>&1 || {"
+n="pgrep -f '^bash /root/remote_ctl[.]sh( |$)' >/dev/null 2>&1 || {"
+c=s.count(o)
+assert c==1, f'锚点命中{c}次(应为1),中止'
+s=s.replace(o,n)
+open(p+'.new','w',encoding='utf-8').write(s)
+print('替换OK')
+PYR
+[ $? -ne 0 ] && { echo "替换失败,中止"; exit 1; }
+bash -n /root/x10_watchdog.sh.new && echo "语法OK" || { echo "语法错,中止"; exit 1; }
+cp -f /root/x10_watchdog.sh.new /root/x10_watchdog.sh && rm -f /root/x10_watchdog.sh.new && echo "落地OK"
+echo "[4] 新模式命中验证(应命中真remote_ctl,不命中壳):"
+pgrep -af '^bash /root/remote_ctl[.]sh( |$)' | head -2
+echo "[5] 重启x10_watchdog使新模式生效:"
+pkill -f 'bash /root/x10_watchdog[.]sh' 2>/dev/null; sleep 2
+( setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & )
+sleep 3
+pgrep -af '^bash /root/x10_watchdog[.]sh' | head -1 || echo "watchdog未起!"
+tail -2 /root/watchdog.log
 echo "===== END ====="
