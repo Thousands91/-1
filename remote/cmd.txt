@@ -1,19 +1,8 @@
-287901
-echo "=== 测试唤醒KeepAliveService的正确方式 $(date '+%m-%d %H:%M:%S') ==="
+287902
+echo "=== 抓BatteryStatusAPI异常完整堆栈 $(date '+%m-%d %H:%M:%S') ==="
 TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
-TSTART=/data/data/com.termux/files/usr/bin/termux-api-start
-echo "--- [1] 当前app进程状态 ---"
-timeout 6 /system/bin/logcat -d -v time 2>/dev/null | grep -i 'com.termux.api' | tail -3
-echo "--- [2] termux-api-start输出 ---"
-timeout 15 "$TSTART" 2>&1 | head -c 300
-echo
-echo "--- [3] 唤醒后等2秒读 ---"
-sleep 2
-J=$(timeout 30 "$TBS" 2>/dev/null); echo "J长度=${#J}"
-echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1
-echo "--- [4] am broadcast直接唤醒(带user 0) ---"
-timeout 10 /system/bin/am broadcast -a com.termux.api.KeepAliveService --user 0 2>&1 | head -c 200
-echo
-echo "--- [5] appops电池优化状态 ---"
-timeout 10 /system/bin/cmd appops get com.termux.api RUN_ANY_IN_BACKGROUND 2>&1 | head -3
+echo "--- [1] 触发一次电量读取 ---"
+timeout 25 "$TBS" >/dev/null 2>&1
+echo "--- [2] logcat里BatteryStatusAPI/ResultReturner异常(完整) ---"
+timeout 8 /system/bin/logcat -d -v time 2>/dev/null | grep -A8 -B2 -iE 'BatteryStatusAPI|ResultReturner|Connection refused|NullPointer' | tail -60
 echo "=== DONE ==="
