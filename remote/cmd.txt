@@ -1,14 +1,18 @@
-287912
+287913
 AUTO
-echo "===== 即时挂常驻通知+验证 $(date '+%m-%d %H:%M:%S') ====="
-TN=/data/data/com.termux/files/usr/bin/termux-notification
-echo "---[1] 发送 ongoing 通知(id 1000)---"
-OUT=$("$TN" --ongoing --id 1000 --title "阿萨尔" --content "保活中·供电心跳在线" 2>&1); RC=$?
-echo "退出码=$RC 输出=[$OUT]"
-[ "$RC" = "0" ] && echo "发送成功" || echo "发送失败"
-echo "---[2] 通知是否挂上(查API通知列表)---"
-sleep 2
-/data/data/com.termux/files/usr/bin/termux-notification-list 2>&1 | head -20 || echo "  list命令不可用"
-echo "---[3] 供电心跳进程仍在(确认没被影响)---"
-pgrep -af 'power_report[.]sh' | head -2
+echo "===== API 解锁能力终核 $(date '+%m-%d %H:%M:%S') ====="
+TD=/data/data/com.termux/files/usr/bin
+echo "---[1] wake-lock 真锁状态(经API app)---"
+echo "cmd存在: $([ -x $TD/termux-wake-lock ] && echo 是 || echo 否)"
+echo "测试重持锁(exit码):"; timeout 15 "$TD/termux-wake-lock" 2>&1; echo "  exit=$?"
+echo "dumpsys power 唤醒锁(只读):"; dumpsys power 2>/dev/null | grep -iE 'wake.*lock|wakefulness|Display Power' | head -15 || echo "  dumpsys无权限/无输出"
+echo "---[2] ongoing通知是否真挂住(用notification-remove反证id存在)---"
+echo "notification-remove命令存在: $([ -x $TD/termux-notification-remove ] && echo 是 || echo 否)"
+echo "  (不做remove,仅确认命令在)"
+echo "---[3] 其余API能力的实际可用性(各发一次无害命令看exit)---"
+echo -n "toast: "; timeout 15 "$TD/termux-toast" "阿萨尔API自检" 2>&1; echo "exit=$?"
+echo -n "vibrate: "; timeout 15 "$TD/termux-vibrate" -d 100 2>&1; echo "exit=$?"
+echo -n "battery: "; timeout 15 "$TD/termux-battery-status" 2>&1 | head -3; echo "exit=${PIPESTATUS[0]}"
+echo "---[4] 待机桶/doze 现状(只读,需权限则跳过)---"
+cmd usage 2>/dev/null | head -3 || echo "  cmd不可用(预期)"
 echo "===== END ====="
