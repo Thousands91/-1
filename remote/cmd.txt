@@ -1,18 +1,17 @@
-287894
-echo "=== 修termux-api权限并实测 $(date '+%m-%d %H:%M:%S') ==="
-PFX=/data/data/com.termux/files
-echo "--- [1] 修前权限 ---"
-ls -ld "$PFX/usr/bin" "$PFX/usr/libexec" 2>&1
-ls -l "$PFX/usr/bin/termux-battery-status" "$PFX/usr/libexec/termux-api-broadcast" 2>&1
-echo "--- [2] chmod 755 目录+脚本+helper ---"
-chmod 755 "$PFX/usr/bin" "$PFX/usr/libexec" 2>&1
-chmod 755 "$PFX/usr/bin"/termux-* "$PFX/usr/libexec"/termux-* 2>&1
-chmod 755 "$PFX/usr/lib"/libtermux-api.so 2>&1
-echo "--- [3] 修后权限 ---"
-ls -l "$PFX/usr/bin/termux-battery-status" "$PFX/usr/libexec/termux-api-broadcast" 2>&1
-echo "--- [4] 实测电量(等broadcast返回) ---"
-timeout 18 "$PFX/usr/bin/termux-battery-status" 2>&1 | head -c 400
-echo
-echo "--- [5] logcat新错误 ---"
-timeout 6 /system/bin/logcat -d -v time 2>/dev/null | grep -iE 'termux.api|BatteryStatus|Permission' | tail -8
+287895
+echo "=== 确认API调用身份问题 $(date '+%m-%d %H:%M:%S') ==="
+HB=/data/data/com.termux/files/usr/libexec/termux-api-broadcast
+echo "--- [1] helper源码/内容(看它怎么发广播) ---"
+head -c 600 "$HB" 2>/dev/null | strings | head -20
+echo "--- [2] 直调helper的完整stdout+stderr+退出码 ---"
+OUT=$(timeout 15 "$HB" BatteryStatus 2>&1); RC=$?
+echo "退出码=$RC 输出=[$OUT]"
+echo "--- [3] 用run-as/su切到termux uid试 ---"
+/system/bin/run-as com.termux id 2>&1 | head -2
+echo "--- [4] termux app的uid ---"
+/system/bin/dumpsys package com.termux 2>/dev/null | grep -iE 'userId=' | head -2
+echo "--- [5] 关键: logcat抓broadcast失败详情(实时5秒) ---"
+(timeout 6 /system/bin/logcat -v time 2>/dev/null | grep -iE 'termux|BatteryStatus|broadcast|Permission' | head -10) &
+timeout 6 "$HB" BatteryStatus >/dev/null 2>&1
+wait
 echo "=== DONE ==="
