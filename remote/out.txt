@@ -1,25 +1,2 @@
-<<<task_287954.txt>>>
-===== 任务287954 11-30 01:57:53 =====
---- 命令 ---
-echo "=== 快速终验 $(date '+%H:%M:%S') ==="
-echo "napcat实例数: $(pgrep -f 'opt/QQ/qq' | wc -l)  PID: $(pgrep -f 'opt/QQ/qq' | tr '\n' ' ')"
-echo "bot PID: $(pgrep -f 'python main[.]py' | head -1)"
-echo "qr循环: $(pgrep -f qr_refresh | head -1)"
-echo "相册码时间: $(stat -c %y /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null | cut -c1-19) (现在 $(date '+%H:%M:%S'))"
-echo "码文件与cache一致: $(cmp -s /sdcard/DCIM/Camera/asar_qr.png /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null && echo 一致 || echo 不一致或cache未生成)"
-echo "napcat.log尾: $(tail -3 /root/napcat.log 2>/dev/null | head -c 400)"
-echo "bot.log尾: $(tail -2 /root/bot/bot/bot.log 2>/dev/null | head -c 200)"
-echo "=== done ==="
---- 输出 ---
-=== 快速终验 01:57:53 ===
-napcat实例数: 11  PID: 2045 2067 2075 2077 2093 2232 2262 2266 2294 2339 23654 
-bot PID: 22939
-qr循环: 2832
-相册码时间: 2026-11-30 01:56:26 (现在 01:57:53)
-码文件与cache一致: 一致
-napcat.log尾: c4af715c7861a65b643d75dd4a54c9d263fff2af64c00f52d3639e0311ab4ad7
-5dcf262744735df4598475defbabb50a422e3ca05cbd845a41c35176c60618a3
-7510ba3940366b9b2957582fd097482b1ef3b3856fa902531ea9d1f6ba309624
-bot.log尾: 11-30 01:16:08 [INFO] uvicorn | Application startup complete.
-11-30 01:16:08 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-=== done ===
+<<<ALERT.txt>>>
+2026-11-30 01:58:46 阿萨尔掉线([未登录])! 本次在线3212分/距最后发送109798秒/距最后收信109816秒;已自愈,5分钟不恢复需本人扫码
