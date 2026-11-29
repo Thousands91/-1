@@ -1,0 +1,22 @@
+287917
+AUTO
+echo "===== 独立实证:3处被改标注的真实状态 $(date '+%m-%d %H:%M:%S') ====="
+echo "### A. audio死代码(坑140):song_request.py 里 deliver 是否已移出 if not audio 死块"
+SR=$(find /root/bot -name song_request.py 2>/dev/null | head -1)
+echo "song_request路径=$SR md5=$(md5sum "$SR" 2>/dev/null | cut -d' ' -f1)"
+grep -n "坑140\|140修复\|audio.*成功\|deliver" "$SR" 2>/dev/null | tail -15
+echo "### A2. 坑140修复特征码计数"
+echo "vip_original特判:$(grep -c 'vip_original\|VIP原曲' "$SR" 2>/dev/null)"
+echo "### B. autoheal告警:azar_autoheal.sh 是否有告警/记账逻辑"
+AH=/root/azar_autoheal.sh
+echo "autoheal md5=$(md5sum "$AH" 2>/dev/null | cut -d' ' -f1)"
+grep -nE "ON_TS|在线时长|alert|告警|本次|分钟" "$AH" 2>/dev/null | head -12
+echo "### B2. autoheal 进程"
+ps aux | grep '[a]zar_autoheal' | head -2
+echo "### C. 网易云官方卡:music_sign.py / bot 里官方卡逻辑"
+MS=$(find /root -name 'music_sign.py' 2>/dev/null | head -1)
+echo "music_sign路径=$MS md5=$(md5sum "$MS" 2>/dev/null | cut -d' ' -f1)"
+grep -nE "163|try_official_card|music\(" "$SR" 2>/dev/null | head -10
+echo "### C2. 发卡日志里有无网易云官方卡成功记录"
+grep -hE "163官方卡 OK|custom卡.*tag|网易云" /root/bot.log 2>/dev/null | tail -5
+echo "===== END ====="
