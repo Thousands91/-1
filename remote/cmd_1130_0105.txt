@@ -1,0 +1,13 @@
+287946
+echo "===部署ai_chat b2778667 开始 $(date '+%m-%d %H:%M:%S')==="
+echo "before: $(md5sum /root/bot/bot/plugins/ai_chat.py 2>&1)"
+cd /root/asar-sync || { echo "repo不存在"; exit 1; }
+if bash asar_sync.sh pull 2>&1 | tail -3; then echo "pull步骤OK"; else echo "pull步骤失败"; fi
+echo "after: $(md5sum /root/bot/bot/plugins/ai_chat.py 2>&1)"
+python3 -c "import py_compile; py_compile.compile('/root/bot/bot/plugins/ai_chat.py'); print('语法OK')" 2>&1
+pkill -f 'python main[.]py' 2>/dev/null; sleep 2
+cd /root/bot/bot && nohup python main.py > /root/bot/bot/bot.log 2>&1 &
+sleep 10
+echo "bot进程PID: $(pgrep -f 'python main[.]py' | head -1)"
+echo "log尾: $(tail -2 /root/bot/bot/bot.log 2>&1 | head -c 300)"
+echo "===部署完成 $(date '+%m-%d %H:%M:%S')==="
