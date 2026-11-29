@@ -1,0 +1,14 @@
+287905
+echo "=== 连续调用实验:第几次能读到电量 $(date '+%m-%d %H:%M:%S') ==="
+TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
+TSTART=/data/data/com.termux/files/usr/bin/termux-api-start
+echo "--- 先强制停app进程(冷启动) ---"
+/system/bin/am force-stop com.termux.api 2>&1 | head -2
+echo "--- 连续10次,记录每次成败(每次timeout20) ---"
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  J=$(timeout 20 "$TBS" 2>/dev/null)
+  P=$(echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | grep -oE '[0-9]+$' | head -1)
+  echo "第$i次: len=${#J} pct=${P:-空}"
+  [ -n "$P" ] && break
+done
+echo "=== DONE ==="
