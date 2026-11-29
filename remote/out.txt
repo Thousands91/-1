@@ -1,85 +1,41 @@
-<<<task_287921.txt>>>
-===== 任务287921 11-29 13:56:16 =====
+<<<task_287922.txt>>>
+===== 任务287922 11-29 14:06:37 =====
 --- 命令 ---
 AUTO
-echo "===== 第4轮独立审计发现:L462死代码是否真修·只读实证 $(date '+%m-%d %H:%M:%S') ====="
-SR=$(find /root/bot /data/data/com.termux/files/home -name 'song_request.py' 2>/dev/null | head -1)
-echo "[1] song_request.py 路径: $SR"
-[ -n "$SR" ] || { echo "未找到,中止"; exit 0; }
-echo "[2] md5:"; md5sum "$SR"
-echo "[3] 坑140/audio成功路径/deliver/vip_original 标志行:"
-grep -nE '坑140|坑137|坑139|audio成功|成功路径|deliver|vip_original|if not audio|死代码' "$SR" | head -40
-echo "[4] L455~470 附近代码(原L462疑点区):"
-sed -n '455,470p' "$SR"
-echo "[5] L520~535 附近(旧deliver是否被移出死块):"
-sed -n '520,535p' "$SR"
-echo "[6] audio变量赋值与if块配对:"
-grep -nE 'audio *=|if (not )?audio|^ *deliver|deliver *\(' "$SR" | head -30
+echo "===== 未完成事项·设备实证盘点 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 联网搜索依赖 requests/bs4 (坑101是否真修):"
+V=/root/bot/venv/bin/python
+"$V" -c "import requests; print('  requests OK', requests.__version__)" 2>&1
+"$V" -c "import bs4; print('  bs4 OK')" 2>&1 || echo "  bs4 无(手册说已无人用,不补)"
+echo "[2] 快速登录密码env是否注入 (asar_boot/start_nap):"
+for f in /root/.termux/boot/asar_boot.sh /root/start_nap.sh /root/start_napcat.sh; do
+  [ -f "$f" ] && echo "  $f: NAPCAT_QUICK计数=$(grep -c NAPCAT_QUICK "$f" 2>/dev/null)"
+done
+echo "[3] 掉线原因码取证 v3.1 是否在 (KickedOffLine/status记录):"
+for f in /root/bot/bot/plugins/*.py /root/*.sh; do
+  grep -lE 'KickedOffLine|ErrCode|掉线原因|离线原因' "$f" 2>/dev/null
+done | head -10
+echo "[4] 内存持久化相关 (是否有重启恢复上下文的代码):"
+ls -la /root/bot/bot/data/ 2>/dev/null | grep -iE 'memory|context|session|chat' | head -10
+echo "[5] 当前在线状态:"
+bash /workspace/rc.sh why 2>&1 | grep -E 'status.txt|power.txt' | head -2
 echo "===== END ====="
 --- 输出 ---
 bash: line 1: AUTO: command not found
-===== 第4轮独立审计发现:L462死代码是否真修·只读实证 11-29 13:56:16 =====
-[1] song_request.py 路径: /root/bot/bot/plugins/song_request.py
-[2] md5:
-127613dd5afd9e02d5c5592151a1507c  /root/bot/bot/plugins/song_request.py
-[3] 坑140/audio成功路径/deliver/vip_original 标志行:
-150:    # 坑137：用户点歌后不回序号，_PENDING 条目永久驻留（只在 365 行 pop），
-207:async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEvent,
-229:            if not audio:
-404:    坑140：谁点歌谁回序号（按人隔离）——这是用户明确认同的设计，不改。"""
-440:    # 坑140（2026-11-19 实锤）：audio 成功时原本什么都不发——发送代码
-441:    # deliver 缩进错在 `if not audio:` 块内（且块末尾已 finish），导致
-443:    # 这里把成功路径补上：拿到音频直接发卡+语音（复用 deliver，传 audio
-446:        await deliver(pick_cmd, bot, event, kw, [s], force_file, audio=audio, sec=sec)
-448:    if not audio:
-483:            await deliver(pick_cmd, bot, event, kw, [alt], force_file, audio=a2, sec=s2, orig=s)
-528:        # 坑140：原来这里还有一行 `await deliver(...)`，缩进在 if not audio 块内
-529:        # 且上面已 finish（抛异常结束），是永不执行的死代码，已删除。
-912:    # 由下游 deliver 发完卡+语音后追加一句试听说明。
-[4] L455~470 附近代码(原L462疑点区):
-            if await try_official_card(pick_cmd, s):
-                label = "酷狗音乐" if s["src"] == "kugou" else "咪咕音乐"
-                await pick_cmd.finish(
-                    f"点上面这张「{label}」卡片，去{label}听「{s['name']}」——"
-                    f"卡片是跳转链接，用对应 App 打开就能放。")
-        # 网络类错误先如实说：不是歌的问题，重试可能就好，不浪费找补
-        if "HTTP" in err or "Error" in err or "Timeout" in err:
-            await pick_cmd.finish(
-                f"取「{s['name']}」的音频时网络出了岔子（{err}），不是曲子的问题——"
-                f"您再回一次这个序号试试。")
-        # ① 同曲跨平台音频找补（能直接听的优先——不用跳别的平台）
-        alt, a2, s2 = await same_song_elsewhere(s)
-        if alt and a2:
-            # 坑118续（2026-11-17 用户实测"列表选歌无卡片"）：酷我条目天生
-            # 不带封面字段，custom 卡无图会被 NapCat 拒 → 每次都落文字卡。
-            # 把原曲封面带过去：搜索条目自带的 pic 优先，网易云条目再退
-[5] L520~535 附近(旧deliver是否被移出死块):
-                await pick_cmd.finish(
-                    Message(f"{build_card(s)}\n\n这首是「{s['artists']}」的原曲，"
-                            f"两边平台都要 VIP，柜上拿不来整首的音频"
-                            f"——点上面的链接去听吧。"))
-        # ③ 最后如实告知，绝不含糊
-        await pick_cmd.finish(
-            f"您选的「{s['name']}」这首，{_why_no_audio(s, err)}，"
-            f"柜上真放不了。想听别首就再回个序号，或重新点歌。")
-        # 坑140：原来这里还有一行 `await deliver(...)`，缩进在 if not audio 块内
-        # 且上面已 finish（抛异常结束），是永不执行的死代码，已删除。
-        # audio 成功的发送路径已移到本函数开头 390 行附近的 `if audio:` 分支。
-
-
-LOG = Path(__file__).resolve().parent.parent / "data" / "voice_probe.log"
-
-
-[6] audio变量赋值与if块配对:
-207:async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEvent,
-226:        if audio is None:
-229:            if not audio:
-441:    # deliver 缩进错在 `if not audio:` 块内（且块末尾已 finish），导致
-445:    if audio:
-446:        await deliver(pick_cmd, bot, event, kw, [s], force_file, audio=audio, sec=sec)
-448:    if not audio:
-483:            await deliver(pick_cmd, bot, event, kw, [alt], force_file, audio=a2, sec=s2, orig=s)
-528:        # 坑140：原来这里还有一行 `await deliver(...)`，缩进在 if not audio 块内
-530:        # audio 成功的发送路径已移到本函数开头 390 行附近的 `if audio:` 分支。
-621:            audio=audio_url,
+===== 未完成事项·设备实证盘点 11-29 14:06:37 =====
+[1] 联网搜索依赖 requests/bs4 (坑101是否真修):
+  requests OK 2.34.2
+  bs4 OK
+[2] 快速登录密码env是否注入 (asar_boot/start_nap):
+  /root/start_nap.sh: NAPCAT_QUICK计数=0
+[3] 掉线原因码取证 v3.1 是否在 (KickedOffLine/status记录):
+/root/bot/bot/plugins/link_probe.py
+/root/azar_session_heal.sh
+/root/offline_watch.sh
+/root/offline_watch_v2.sh
+/root/offline_watch_v3.sh
+[4] 内存持久化相关 (是否有重启恢复上下文的代码):
+drwxr-xr-x 2 root root  3488 Nov 28 19:28 context
+drwxr-xr-x 2 root root  3488 Nov 28 19:28 memory
+[5] 当前在线状态:
 ===== END =====
