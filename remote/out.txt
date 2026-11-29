@@ -1,47 +1,26 @@
-<<<task_287904.txt>>>
-===== 任务287904 11-29 11:57:42 =====
+<<<task_287905.txt>>>
+===== 任务287905 11-29 12:00:56 =====
 --- 命令 ---
-echo "=== 查后台脚本为何读不到电量 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- [1] 缓存文件 ---"
-ls -l /root/.batt_json.tmp 2>&1
-echo "内容:"; cat /root/.batt_json.tmp 2>&1 | head -c 300; echo
-echo "--- [2] power_report.log 尾 ---"
-tail -12 /root/power_report.log 2>&1
-echo "--- [3] 用脚本同款后台方式前台跑一次get_batt_json ---"
+echo "=== 连续调用实验:第几次能读到电量 $(date '+%m-%d %H:%M:%S') ==="
 TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
-echo "env: PATH=$PATH"
-echo "前台直读:"; timeout 30 "$TBS" 2>&1 | head -c 200; echo
-echo "--- [4] 脚本进程 ---"
-pgrep -af '[p]ower_report' | head -3
-echo "--- [5] 手动source函数(不启动循环,截取函数定义) ---"
-sed -n '24,52p' /root/power_report.sh > /tmp/fn.sh
-bash -c "source /tmp/fn.sh; get_batt_json | head -c 200" 2>&1
-echo
+TSTART=/data/data/com.termux/files/usr/bin/termux-api-start
+echo "--- 先强制停app进程(冷启动) ---"
+/system/bin/am force-stop com.termux.api 2>&1 | head -2
+echo "--- 连续10次,记录每次成败(每次timeout20) ---"
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  J=$(timeout 20 "$TBS" 2>/dev/null)
+  P=$(echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | grep -oE '[0-9]+$' | head -1)
+  echo "第$i次: len=${#J} pct=${P:-空}"
+  [ -n "$P" ] && break
+done
 echo "=== DONE ==="
 --- 输出 ---
-=== 查后台脚本为何读不到电量 11-29 11:57:42 ===
---- [1] 缓存文件 ---
-ls: cannot access '/root/.batt_json.tmp': No such file or directory
-内容:
-cat: /root/.batt_json.tmp: No such file or directory
+=== 连续调用实验:第几次能读到电量 11-29 12:00:56 ===
+--- 先强制停app进程(冷启动) ---
+Security exception: Permission Denial: forceStopPackage() from pid=4254, uid=10643 requires android.permission.FORCE_STOP_PACKAGES
 
---- [2] power_report.log 尾 ---
-[11-29 11:35:37] batt=NA% chg=NA boot=11-29 05:31:25 rc=23664
-[11-29 11:35:37] push ok
-[11-29 11:37:05] power_report 启动 pid=28712
-[11-29 11:38:09] batt=NA% chg=NA boot=11-29 05:31:25 rc=23664
-[11-29 11:38:09] push ok
-[11-29 11:44:20] batt=NA% chg=NA boot=11-29 05:31:25 rc=23664
-[11-29 11:44:20] push ok
-[11-29 11:50:39] batt=NA% chg=NA boot=11-29 05:31:25 rc=23664
-[11-29 11:50:39] push ok
-[11-29 11:51:50] power_report 启动 pid=32491
-[11-29 11:55:05] batt=NA% chg=NA boot=11-29 05:31:25 rc=23664
-[11-29 11:55:05] push ok
---- [3] 用脚本同款后台方式前台跑一次get_batt_json ---
-env: PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/games:/usr/games:/system/bin:/system/xbin:/data/data/com.termux/files/usr/bin
-前台直读:
-
---- [4] 脚本进程 ---
-32491 bash /root/power_report.sh
---- [5] 手动source函数(不启动循环,截取函数定义) ---
+--- 连续10次,记录每次成败(每次timeout20) ---
+第1次: len=0 pct=空
+第2次: len=0 pct=空
+第3次: len=0 pct=空
+第4次: len=0 pct=空
