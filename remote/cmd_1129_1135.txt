@@ -1,0 +1,18 @@
+287899
+echo "=== v3收尾:落地+重启 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- 确认已解码文件md5 ---"
+md5sum /tmp/power_report_v3.sh 2>&1
+[ "$(md5sum /tmp/power_report_v3.sh 2>/dev/null | cut -d' ' -f1)" = 'c895431b04a27253ddc7d50145957e68' ] || { echo 'md5不符,终止'; exit 1; }
+bash -n /tmp/power_report_v3.sh || { echo '语法错,终止'; exit 1; }
+cp /root/power_report.sh /root/power_report.sh.bak_v2_1129 2>/dev/null
+cp /tmp/power_report_v3.sh /root/power_report.sh && chmod +x /root/power_report.sh
+OLD=$(cat /root/.power_report_pid 2>/dev/null)
+[ -n "$OLD" ] && kill "$OLD" 2>/dev/null && echo "停旧pid $OLD"
+rm -f /root/.batt_json.tmp
+sleep 2
+setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null &
+echo "新pid=$!"
+sleep 40
+echo "--- local心跳(应见真实电量) ---"
+tail -3 /root/power.txt.local 2>/dev/null
+echo "=== DONE ==="
