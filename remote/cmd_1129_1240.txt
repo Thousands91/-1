@@ -1,0 +1,15 @@
+287910
+echo "===== Boot/API 二次核实 $(date '+%m-%d %H:%M:%S') ====="
+BS=/data/data/com.termux/files/home/.termux/boot/asar_boot.sh
+TD=/data/data/com.termux/files/usr/bin
+echo "---[1] asar_boot.sh 全文(带行号)---"
+cat -n "$BS" 2>&1
+echo "---[2] power_report 自启行是否存在(精确)---"
+grep -n 'power_report' "$BS" 2>&1 || echo "  >>> 全文无 power_report 字样"
+echo "---[3] Boot 插件是否真装上---"
+pm list packages 2>/dev/null | grep -iE 'termux.boot|termux.api' || echo "  pm不可用或都没装"
+echo "---[4] termux-notification 用法(前25行)---"
+timeout 10 "$TD/termux-notification" --help 2>&1 | head -25
+echo "---[5] 当前 ongoing 通知是否已存在(读API状态)---"
+ls -la /data/data/com.termux/files/home/.termux/ 2>/dev/null | head -20
+echo "===== END ====="
