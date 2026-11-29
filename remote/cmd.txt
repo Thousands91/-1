@@ -1,17 +1,18 @@
-287895
-echo "=== 确认API调用身份问题 $(date '+%m-%d %H:%M:%S') ==="
-HB=/data/data/com.termux/files/usr/libexec/termux-api-broadcast
-echo "--- [1] helper源码/内容(看它怎么发广播) ---"
-head -c 600 "$HB" 2>/dev/null | strings | head -20
-echo "--- [2] 直调helper的完整stdout+stderr+退出码 ---"
-OUT=$(timeout 15 "$HB" BatteryStatus 2>&1); RC=$?
-echo "退出码=$RC 输出=[$OUT]"
-echo "--- [3] 用run-as/su切到termux uid试 ---"
-/system/bin/run-as com.termux id 2>&1 | head -2
-echo "--- [4] termux app的uid ---"
-/system/bin/dumpsys package com.termux 2>/dev/null | grep -iE 'userId=' | head -2
-echo "--- [5] 关键: logcat抓broadcast失败详情(实时5秒) ---"
-(timeout 6 /system/bin/logcat -v time 2>/dev/null | grep -iE 'termux|BatteryStatus|broadcast|Permission' | head -10) &
-timeout 6 "$HB" BatteryStatus >/dev/null 2>&1
-wait
+287896
+echo "=== 按搜索解法: termux-api-start后读电量 $(date '+%m-%d %H:%M:%S') ==="
+PFX=/data/data/com.termux/files
+TBS=$PFX/usr/bin/termux-battery-status
+echo "--- [1] termux-api-start是否存在 ---"
+ls -l "$PFX/usr/bin/termux-api-start" 2>&1
+echo "--- [2] 启动前先读一次(基线) ---"
+timeout 12 "$TBS" 2>&1 | head -c 200; echo " [退出码基线]"
+echo "--- [3] 运行termux-api-start ---"
+timeout 20 "$PFX/usr/bin/termux-api-start" 2>&1 | head -c 300
+echo
+echo "--- [4] 等服务起来(3秒)后再读 ---"
+sleep 3
+timeout 20 "$TBS" 2>&1 | head -c 500
+echo
+echo "--- [5] logcat确认KeepAliveService ---"
+timeout 6 /system/bin/logcat -d -v time 2>/dev/null | grep -iE 'KeepAlive|termux.api|service_api' | tail -8
 echo "=== DONE ==="
