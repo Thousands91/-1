@@ -1,78 +1,42 @@
-<<<task_287931.txt>>>
-===== 任务287931 11-29 15:12:11 =====
+<<<task_287932.txt>>>
+===== 任务287932 11-29 15:14:24 =====
 --- 命令 ---
 AUTO
-echo "===== 掷骰输出明细化: 谁掷的+每颗点数写全 $(date '+%m-%d %H:%M:%S') ====="
-G=/root/bot/bot/plugins/games.py
-cp -f "$G" "$G.bak_dice_1129" && echo "备份OK"
-echo "原md5=$(md5sum $G | cut -d' ' -f1)"
-python3 - <<'PYR'
-p='/root/bot/bot/plugins/games.py'
-s=open(p,encoding='utf-8').read()
-o1=r'''    def roll3() -> int:
-        return random.randint(1, 6) + random.randint(1, 6) + random.randint(1, 6)'''
-n1=r'''    def roll3():
-        d = (random.randint(1, 6), random.randint(1, 6), random.randint(1, 6))
-        return d, sum(d)'''
-o2=r'''        target = ats[0]
-        a, b = roll3(), roll3()
-        # 坑144：决斗用 QQ 原生 @ 标出双方，谁掷的一目了然（不需额外 API，必定显示昵称）
-        duel = (MessageSegment.at(event.user_id) + f" 你 {a} 点 ⚔ "
-                + MessageSegment.at(target) + f" {b} 点——")'''
-n2=r'''        target = ats[0]
-        (da, a), (db, b) = roll3(), roll3()
-        # 坑144：决斗用 QQ 原生 @ 标出双方；11-29 用户方案：三颗明细也写全，
-        # 归属+每颗点数直接在消息文本里，AI/引用者一眼看到谁掷了什么
-        duel = (MessageSegment.at(event.user_id) + f" 掷出 {da[0]}+{da[1]}+{da[2]}={a} 点 ⚔ "
-                + MessageSegment.at(target) + f" 掷出 {db[0]}+{db[1]}+{db[2]}={b} 点——")'''
-o3=r'''    # 没点 @别人（只 @了阿萨尔），就是自己掷一把图个彩头
-    a = roll3()
-    await dice_cmd.finish(f"🎲 三颗骰子求和，共 {a} 点。\n{random.choice(DICE_FLAVOR_WIN)}")'''
-n3=r'''    # 没点 @别人（只 @了阿萨尔），就是自己掷一把图个彩头
-    # 11-29 用户方案：带 @ 发起人 + 三颗明细——谁掷的、各几点直接写在消息里
-    d, a = roll3()
-    await dice_cmd.finish(Message(
-        MessageSegment.at(event.user_id) + f" 掷出 🎲 {d[0]}+{d[1]}+{d[2]} = 共 {a} 点。\n{random.choice(DICE_FLAVOR_WIN)}"
-    ))'''
-for i,(o,n) in enumerate([(o1,n1),(o2,n2),(o3,n3)],1):
-    c=s.count(o)
-    assert c==1, f'锚点{i}命中{c}次(应为1),中止,设备未动'
-    s=s.replace(o,n)
-open(p+'.new','w',encoding='utf-8').write(s)
-print('三锚点替换完成')
-PYR
-[ $? -ne 0 ] && { echo "替换失败,中止"; exit 1; }
-echo "--- py_compile 语法校验 ---"
-/root/bot/venv/bin/python -m py_compile "$G.new" && echo "语法OK" || { echo "语法错误,中止,设备未动"; exit 1; }
-echo "新md5=$(md5sum $G.new | cut -d' ' -f1)"
-cp -f "$G.new" "$G" && rm -f "$G.new" && echo "落地OK"
-echo "--- 重启大脑(变量拼接防pkill自伤,只杀main.py不动NapCat) ---"
-PYB=/root/bot/venv/bin/python
-MN=main
-pkill -f "$PYB $MN.py" 2>/dev/null; sleep 3
-pgrep -f "$PYB $MN.py" >/dev/null || ( cd /root/bot/bot && setsid nohup "$PYB" "$MN.py" >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
-sleep 10
-pgrep -f "$PYB $MN.py" >/dev/null && echo "大脑进程在" || echo "大脑未起!"
-echo "--- bot.log 尾部(查import错/启动横幅) ---"
-tail -6 /root/bot/bot/bot.log
+echo "===== 大脑重启二次验证 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] main.py 进程明细(启动时间应为刚刚):"
+ps -eo pid,lstart,cmd | grep '[m]ain.py' | grep -v grep
+echo "[2] 新进程 stdout 指向:"
+for P in $(pgrep -f '[m]ain.py'); do ls -l /proc/$P/fd/1 2>/dev/null; done
+echo "[3] NapCat 未被误动:"
+pgrep -fc 'opt/QQ/[q]q' 2>/dev/null
+echo "[4] 最新日志文件定位:"
+ls -lt /root/bot/bot/bot.log /root/bot.log /root/bot/bot/log/*.log 2>/dev/null | head -4
+echo "[5] 新启动日志(横幅/插件加载/报错):"
+NEW=$(ls -t /root/bot/bot/bot.log /root/bot.log 2>/dev/null | head -1)
+tail -15 "$NEW" | grep -E 'Succeeded|Failed|ERROR|启动|15:1' | tail -10
+echo "[6] games 插件加载确认:"
+grep -E 'games' "$NEW" | tail -3
 echo "===== END ====="
 --- 输出 ---
 bash: line 1: AUTO: command not found
-===== 掷骰输出明细化: 谁掷的+每颗点数写全 11-29 15:12:11 =====
-备份OK
-原md5=6cfa365e8e38a1dcb41b48bfa99c51f3
-三锚点替换完成
---- py_compile 语法校验 ---
-语法OK
-新md5=a312dfcc8e1445dcafa12a9b6499cdda
-落地OK
---- 重启大脑(变量拼接防pkill自伤,只杀main.py不动NapCat) ---
-大脑进程在
---- bot.log 尾部(查import错/启动横幅) ---
-11-22 10:20:32 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
-11-22 10:20:32 [INFO] __main__ | ==================================================
-11-22 10:20:32 [INFO] uvicorn | Application startup complete.
-11-22 10:20:32 [ERROR] uvicorn | [Errno 98] error while attempting to bind on address ('0.0.0.0', 8080): address already in use
-11-22 10:20:32 [INFO] uvicorn | Waiting for application shutdown.
-11-22 10:20:32 [INFO] uvicorn | Application shutdown complete.
+===== 大脑重启二次验证 11-29 15:14:24 =====
+[1] main.py 进程明细(启动时间应为刚刚):
+[2] 新进程 stdout 指向:
+l-wx------ 1 root root 64 Nov 29 15:14 /proc/23654/fd/1 -> /data/data/com.termux/files/home/asar_boot.log
+[3] NapCat 未被误动:
+6
+[4] 最新日志文件定位:
+-rw-r--r-- 1 root root 6973221 Nov 29 15:12 /root/bot.log
+-rw-r--r-- 1 root root 4185567 Nov 22 10:20 /root/bot/bot/bot.log
+[5] 新启动日志(横幅/插件加载/报错):
+11-29 05:25:13 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
+11-29 05:25:13 [INFO] __main__ | QQ 群机器人启动成功 ✅
+11-29 15:12:12 [INFO] uvicorn | Shutting down
+11-29 15:12:12 [INFO] uvicorn | Waiting for application shutdown.
+11-29 15:12:12 [INFO] uvicorn | Application shutdown complete.
+11-29 15:12:12 [INFO] uvicorn | Finished server process [23682]
+[6] games 插件加载确认:
+11-28 19:28:30 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=103) running complete
+11-28 19:28:30 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=199) running complete
+11-29 05:25:12 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
 ===== END =====
