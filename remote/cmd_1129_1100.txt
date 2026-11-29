@@ -1,11 +1,12 @@
-287891
-echo "=== logcat可用性探测 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- [1] logcat原始输出(不grep,看读到几行) ---"
-timeout 12 /system/bin/logcat -d -v time 2>&1 | tail -15
-echo "行数=$(timeout 8 /system/bin/logcat -d 2>/dev/null | wc -l)"
-echo "--- [2] 权限/环境 ---"
-id
-ls -l /system/bin/logcat 2>&1 | head -1
-echo "--- [3] 用shell uid能装吗(试dry,看错误类型) ---"
-/system/bin/pm install --help 2>&1 | head -3
+287892
+echo "=== 核实Termux:API是否真装上 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- [1] pm list ---"
+/system/bin/pm list packages 2>/dev/null | grep -i 'termux' || echo "(无termux包)"
+echo "--- [2] logcat里com.termux.api进程 ---"
+timeout 8 /system/bin/logcat -d -v time 2>/dev/null | grep -i 'com.termux.api' | tail -5
+echo "--- [3] 直读电量 ---"
+timeout 12 /data/data/com.termux/files/usr/bin/termux-battery-status 2>&1 | head -c 400
+echo
+echo "--- [4] power.txt.local最新 ---"
+tail -3 /root/power.txt.local 2>/dev/null
 echo "=== DONE ==="
