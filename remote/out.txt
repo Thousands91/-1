@@ -1,28 +1,33 @@
-<<<task_287946.txt>>>
-===== 任务287946 11-30 01:10:33 =====
+<<<task_287947.txt>>>
+===== 任务287947 11-30 01:15:57 =====
 --- 命令 ---
-echo "===部署ai_chat b2778667 开始 $(date '+%m-%d %H:%M:%S')==="
-echo "before: $(md5sum /root/bot/bot/plugins/ai_chat.py 2>&1)"
-cd /root/asar-sync || { echo "repo不存在"; exit 1; }
-if bash asar_sync.sh pull 2>&1 | tail -3; then echo "pull步骤OK"; else echo "pull步骤失败"; fi
-echo "after: $(md5sum /root/bot/bot/plugins/ai_chat.py 2>&1)"
-python3 -c "import py_compile; py_compile.compile('/root/bot/bot/plugins/ai_chat.py'); print('语法OK')" 2>&1
-pkill -f 'python main[.]py' 2>/dev/null; sleep 2
-cd /root/bot/bot && nohup python main.py > /root/bot/bot/bot.log 2>&1 &
-sleep 10
-echo "bot进程PID: $(pgrep -f 'python main[.]py' | head -1)"
-echo "log尾: $(tail -2 /root/bot/bot/bot.log 2>&1 | head -c 300)"
-echo "===部署完成 $(date '+%m-%d %H:%M:%S')==="
+echo "=== 修复重启大脑 $(date '+%H:%M:%S') ==="
+echo "--- boot脚本里的启动行 ---"
+grep -n "main.py" /root/.termux/boot/asar_boot.sh 2>/dev/null | head -5
+echo "--- venv候选 ---"
+ls -d /root/bot/venv /root/bot/bot/venv /root/.venv /opt/venv 2>/dev/null
+pkill -f 'python main[.]py' 2>/dev/null; sleep 1
+cd /root/bot/bot || exit 1
+PYBIN=""
+for P in /root/bot/venv/bin/python /root/bot/bot/venv/bin/python /root/.venv/bin/python /opt/venv/bin/python; do
+  if [ -x "$P" ]; then PYBIN=$P; break; fi
+done
+[ -z "$PYBIN" ] && PYBIN=$(command -v python3)
+echo "用 $PYBIN 重启"
+nohup $PYBIN main.py > /root/bot/bot/bot.log 2>&1 &
+sleep 15
+echo "PID: $(pgrep -f 'python main[.]py' | head -1)"
+echo "log尾: $(tail -4 /root/bot/bot/bot.log | head -c 500)"
+echo "=== done $(date '+%H:%M:%S') ==="
 --- 输出 ---
-===部署ai_chat b2778667 开始 11-30 01:10:42===
-before: 437cd23a183ea169f7d604432f8990f4  /root/bot/bot/plugins/ai_chat.py
- create mode 100644 "\351\230\277\350\220\250\345\260\224\350\277\220\347\273\264\346\241\243\346\241\210-\350\277\207\347\250\213\350\256\260\345\275\225\345\275\222\346\241\243-20261123.md"
-✅ 代码已更新到 /root/bot/bot（data/ 未动）
-如需生效请重启大脑：pkill -f 'python main.py'; cd /root/bot/bot && nohup python main.py > /root/bot/bot/bot.log 2>&1 &
-pull步骤OK
-after: b2778667a933a8bb2e4f12ec71580f0e  /root/bot/bot/plugins/ai_chat.py
-语法OK
-bot进程PID: 23654
-log尾:     from nonebot import get_driver, init, load_plugins
-ModuleNotFoundError: No module named 'nonebot'
-===部署完成 11-30 01:11:46===
+=== 修复重启大脑 01:15:57 ===
+--- boot脚本里的启动行 ---
+--- venv候选 ---
+/root/bot/venv
+用 /root/bot/venv/bin/python 重启
+PID: 22939
+log尾: 11-30 01:16:08 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+11-30 01:16:08 [INFO] __main__ | ==================================================
+11-30 01:16:08 [INFO] uvicorn | Application startup complete.
+11-30 01:16:08 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+=== done 01:16:13 ===
