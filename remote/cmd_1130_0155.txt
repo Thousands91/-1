@@ -1,0 +1,10 @@
+287954
+echo "=== 快速终验 $(date '+%H:%M:%S') ==="
+echo "napcat实例数: $(pgrep -f 'opt/QQ/qq' | wc -l)  PID: $(pgrep -f 'opt/QQ/qq' | tr '\n' ' ')"
+echo "bot PID: $(pgrep -f 'python main[.]py' | head -1)"
+echo "qr循环: $(pgrep -f qr_refresh | head -1)"
+echo "相册码时间: $(stat -c %y /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null | cut -c1-19) (现在 $(date '+%H:%M:%S'))"
+echo "码文件与cache一致: $(cmp -s /sdcard/DCIM/Camera/asar_qr.png /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null && echo 一致 || echo 不一致或cache未生成)"
+echo "napcat.log尾: $(tail -3 /root/napcat.log 2>/dev/null | head -c 400)"
+echo "bot.log尾: $(tail -2 /root/bot/bot/bot.log 2>/dev/null | head -c 200)"
+echo "=== done ==="
