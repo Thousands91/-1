@@ -1,38 +1,43 @@
-<<<task_287900.txt>>>
-===== 任务287900 11-29 11:40:01 =====
+<<<task_287901.txt>>>
+===== 任务287901 11-29 11:43:00 =====
 --- 命令 ---
-echo "=== 调试脚本电量函数 $(date '+%m-%d %H:%M:%S') ==="
+echo "=== 测试唤醒KeepAliveService的正确方式 $(date '+%m-%d %H:%M:%S') ==="
 TBS=/data/data/com.termux/files/usr/bin/termux-battery-status
-echo "--- [1] 直接跑命令(30秒) ---"
-timeout 30 "$TBS" 2>&1 | head -c 300
+TSTART=/data/data/com.termux/files/usr/bin/termux-api-start
+echo "--- [1] 当前app进程状态 ---"
+timeout 6 /system/bin/logcat -d -v time 2>/dev/null | grep -i 'com.termux.api' | tail -3
+echo "--- [2] termux-api-start输出 ---"
+timeout 15 "$TSTART" 2>&1 | head -c 300
 echo
-echo "--- [2] grep版本/正则测试 ---"
-echo '{"percentage": 81, "status": "DISCHARGING"}' | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1 || echo "grep正则失败"
-echo "--- [3] 缓存文件现状 ---"
-ls -l /root/.batt_json.tmp 2>&1; echo "内容:"; cat /root/.batt_json.tmp 2>&1 | head -c 200; echo
-echo "--- [4] source脚本只调detect_batt ---"
-source /root/power_report.sh 2>/dev/null &
-SPID=$!
-sleep 1
-kill $SPID 2>/dev/null
-echo "(source会启动死循环,已kill)"
-echo "--- [5] 手动模拟get_batt_json逻辑 ---"
-J=$(timeout 30 "$TBS" 2>/dev/null)
-echo "J长度=${#J}"
-echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | grep -oE '[0-9]+$' | head -1
+echo "--- [3] 唤醒后等2秒读 ---"
+sleep 2
+J=$(timeout 30 "$TBS" 2>/dev/null); echo "J长度=${#J}"
+echo "$J" | grep -oE '"percentage"[[:space:]]*:[[:space:]]*[0-9]+' | head -1
+echo "--- [4] am broadcast直接唤醒(带user 0) ---"
+timeout 10 /system/bin/am broadcast -a com.termux.api.KeepAliveService --user 0 2>&1 | head -c 200
+echo
+echo "--- [5] appops电池优化状态 ---"
+timeout 10 /system/bin/cmd appops get com.termux.api RUN_ANY_IN_BACKGROUND 2>&1 | head -3
 echo "=== DONE ==="
 --- 输出 ---
-=== 调试脚本电量函数 11-29 11:40:01 ===
---- [1] 直接跑命令(30秒) ---
+=== 测试唤醒KeepAliveService的正确方式 11-29 11:43:00 ===
+--- [1] 当前app进程状态 ---
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.apis.BatteryStatusAPI.onReceive(BatteryStatusAPI.java:29)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.doWork(TermuxApiReceiver.java:91)
+11-29 11:28:38.354 E/TermuxAPI.ResultReturner(15491): 		at com.termux.api.TermuxApiReceiver.onReceive(TermuxApiReceiver.java:65)
+--- [2] termux-api-start输出 ---
+Starting service: Intent { cmp=com.termux.api/.KeepAliveService }
+Security exception: Permission Denial: service from com.android.shell asks to run as user -2 but is calling from uid u0a643; this requires android.permission.INTERACT_ACROSS_USERS_FULL or android.permission.INTERACT_ACROSS_USERS
 
---- [2] grep版本/正则测试 ---
-"percentage": 81
---- [3] 缓存文件现状 ---
--rw-r--r-- 1 root root 0 Nov 29 11:38 /root/.batt_json.tmp
-内容:
-
---- [4] source脚本只调detect_batt ---
-(source会启动死循环,已kill)
---- [5] 手动模拟get_batt_json逻辑 ---
+java
+--- [3] 唤醒后等2秒读 ---
 J长度=0
+--- [4] am broadcast直接唤醒(带user 0) ---
+Broadcasting: Intent { act=com.termux.api.KeepAliveService flg=0x400000 }
+Broadcast completed: result=0
+
+--- [5] appops电池优化状态 ---
+Security exception: Permission Denial: getCurrentUser() from pid=30475, uid=10643 requires android.permission.INTERACT_ACROSS_USERS
+
+java.lang.SecurityException: Permission Denial: getCurrentUser() from pid=30475, uid=10643 requires android.permission.INTERACT_ACROSS_USERS
 === DONE ===
