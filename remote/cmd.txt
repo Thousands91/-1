@@ -1,19 +1,16 @@
-287956
-echo "=== 双实例收敛 $(date '+%H:%M:%S') ==="
-pkill -f 'xvfb-run' 2>/dev/null
-pkill -9 -f 'opt/QQ/qq' 2>/dev/null
-sleep 5
-echo "杀后残留: $(pgrep -f 'opt/QQ/qq' | wc -l)"
-cd /root/Napcat
-setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null &
-echo "单实例已拉起，等50秒"
-sleep 50
-QQMAIN=$(pgrep -f '^/root/Napcat/opt/QQ/qq -q' | head -1)
-XV=$(pgrep -f '^/bin/sh /usr/bin/xvfb-run' | wc -l)
-echo "xvfb-run包装数: $XV  QQ主进程PID: $QQMAIN"
-echo "cmdline: $(tr '\0' ' ' < /proc/$QQMAIN/cmdline 2>/dev/null | head -c 160)"
-Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-echo "QR cache存在: $([ -f "$Q" ] && echo 是 || echo 否)  mtime: $(stat -c %y "$Q" 2>/dev/null | cut -c12-19)"
-cp "$Q" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null && echo "✅相册码已同步"
-echo "bot PID: $(pgrep -f 'python main[.]py' | head -1)"
-echo "=== done $(date '+%H:%M:%S') ==="
+287957
+echo "===== rc.sh diag 回传静默四查 $(date '+%F %T') ====="
+echo "---[1]循环日志尾(循环死活+失败原文)---"
+tail -15 /root/remote_ctl.log
+echo "---[2]小包PUT手测(一锤定音通道好坏)---"
+TOK=$(grep -oE 'ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
+curl -s -o /dev/null -w "api.github.com HTTP:%{http_code} 耗时:%{time_total}s\n" --max-time 15 https://api.github.com
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" https://api.github.com/repos/Thousands91/-1/contents/remote/diag_probe.txt | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
+curl -s -o /dev/null -w "PUT diag_probe.txt HTTP:%{http_code} 耗时:%{time_total}s\n" --max-time 30 -X PUT -H "Authorization: token $TOK" https://api.github.com/repos/Thousands91/-1/contents/remote/diag_probe.txt -d "{\"message\":\"diag probe\",\"content\":\"ZGlhZ19wcm9iZQ==\",\"sha\":\"$SHA\",\"branch\":\"main\"}"
+echo "---[3]git push手测(non-fast-forward=仓库不同步)---"
+cd /root/asar-sync && git push origin main 2>&1 | tail -3
+echo "---[4]水位(任务被谁消费)---"
+cat /root/.remote_last 2>/dev/null; echo
+echo "---[判据]tick.log心跳(60s连续=CPU没冻)---"
+tail -3 /root/tick.log 2>/dev/null
+echo "=====四查完毕,拿到结果前不许说冻结====="
