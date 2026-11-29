@@ -1,13 +1,14 @@
-287944
-echo "===部署ai_chat b2778667 开始 $(date '+%m-%d %H:%M:%S')==="
-echo "before: $(md5sum /root/bot/bot/plugins/ai_chat.py 2>&1)"
-cd /root/asar-sync || { echo "repo不存在"; exit 1; }
-if bash asar_sync.sh pull 2>&1 | tail -3; then echo "pull步骤OK"; else echo "pull步骤失败"; fi
-echo "after: $(md5sum /root/bot/bot/plugins/ai_chat.py 2>&1)"
-python3 -c "import py_compile; py_compile.compile('/root/bot/bot/plugins/ai_chat.py'); print('语法OK')" 2>&1
-pkill -f 'python main[.]py' 2>/dev/null; sleep 2
-cd /root/bot/bot && nohup python main.py > /root/bot/bot/bot.log 2>&1 &
-sleep 10
-echo "bot进程PID: $(pgrep -f 'python main[.]py' | head -1)"
-echo "log尾: $(tail -2 /root/bot/bot/bot.log 2>&1 | head -c 300)"
-echo "===部署完成 $(date '+%m-%d %H:%M:%S')==="
+287945
+TOK=$(grep -oE 'ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
+IPW=$(pgrep -f "[i]pwatch" | head -1)
+CTL=$(pgrep -f "[r]emote_ctl" | head -1)
+BOT=$(pgrep -f "[m]ain.py" | head -1)
+QQP=$(pgrep -f "[o]pt/QQ/qq" | head -1)
+IPL=$(tail -1 /root/ip.log 2>/dev/null)
+BMD5=$(md5sum /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>/dev/null | cut -d' ' -f1)
+NOW=$(date '+%m-%d %H:%M:%S')
+R="time=$NOW | remote_ctl=$CTL | bot=$BOT | napcat=$QQP | ipwatch=$IPW | ip.log末=$IPL | boot_md5=$BMD5"
+B=$(echo -n "$R" | base64 -w0)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/hb_verify.txt?cb=$(date +%s%N)" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
+if [ -n "$SHA" ]; then PAYLOAD="{\"message\":\"probe\",\"content\":\"$B\",\"sha\":\"$SHA\",\"branch\":\"main\"}"; else PAYLOAD="{\"message\":\"probe\",\"content\":\"$B\",\"branch\":\"main\"}"; fi
+curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/hb_verify.txt" -d "$PAYLOAD" -o /dev/null -w "PUT:%{http_code}\n"
