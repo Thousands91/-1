@@ -1,0 +1,19 @@
+287939
+AUTO
+echo "===== guard取证:WS日志真身+被踢标记 $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 两个日志里 WebSocket for Bot 行(各取最后2条):"
+echo "--- /root/napcat.log ---"
+grep -h "WebSocket for Bot 3427943187" /root/napcat.log 2>/dev/null | tail -2 || echo "  无"
+echo "--- /root/bot.log ---"
+grep -h "WebSocket for Bot 3427943187" /root/bot.log 2>/dev/null | tail -2 || echo "  无"
+echo "--- /root/bot/bot/bot.log(guard现行配置,应已死) ---"
+grep -h "WebSocket for Bot 3427943187" /root/bot/bot/bot.log 2>/dev/null | tail -2 || echo "  无"
+echo "[2] 三日志mtime:"
+stat -c '%n %y' /root/napcat.log /root/bot.log /root/bot/bot/bot.log 2>/dev/null | cut -c1-80
+echo "[3] 被踢标记与guard状态:"
+ls -la /root/.guard_kicked 2>/dev/null && cat /root/.guard_kicked || echo "  无被踢标记"
+tail -8 /root/guard_status.txt 2>/dev/null
+echo "[4] 锚定QQ进程计数(修后基准):"
+pgrep -fc '^/root/Napcat/opt/QQ/[q]q( |$)' 2>/dev/null
+pgrep -af '^/root/Napcat/opt/QQ/[q]q( |$)' | head -3
+echo "===== END ====="
