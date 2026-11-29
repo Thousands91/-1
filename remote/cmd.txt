@@ -1,20 +1,30 @@
-287922
+287923
 AUTO
-echo "===== 未完成事项·设备实证盘点 $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] 联网搜索依赖 requests/bs4 (坑101是否真修):"
-V=/root/bot/venv/bin/python
-"$V" -c "import requests; print('  requests OK', requests.__version__)" 2>&1
-"$V" -c "import bs4; print('  bs4 OK')" 2>&1 || echo "  bs4 无(手册说已无人用,不补)"
-echo "[2] 快速登录密码env是否注入 (asar_boot/start_nap):"
-for f in /root/.termux/boot/asar_boot.sh /root/start_nap.sh /root/start_napcat.sh; do
-  [ -f "$f" ] && echo "  $f: NAPCAT_QUICK计数=$(grep -c NAPCAT_QUICK "$f" 2>/dev/null)"
+echo "===== 待办收尾·只读体检 $(date '+%m-%d %H:%M:%S') ====="
+echo "[A] 记忆/上下文健康体检 (2302行待查:有无.corrupt/JSON能否解析):"
+MD=/root/bot/bot/data/memory
+CD=/root/bot/bot/data/context
+for d in "$MD" "$CD"; do
+  echo "  目录 $d: 文件数=$(ls -1 "$d" 2>/dev/null | wc -l)"
+  echo "    .corrupt/.bad 文件数=$(find "$d" -maxdepth 1 \( -name '*.corrupt' -o -name '*.bad' \) 2>/dev/null | wc -l)"
+  echo "    非空json数=$(find "$d" -maxdepth 1 -name '*.json' -size +0c 2>/dev/null | wc -l)"
 done
-echo "[3] 掉线原因码取证 v3.1 是否在 (KickedOffLine/status记录):"
-for f in /root/bot/bot/plugins/*.py /root/*.sh; do
-  grep -lE 'KickedOffLine|ErrCode|掉线原因|离线原因' "$f" 2>/dev/null
-done | head -10
-echo "[4] 内存持久化相关 (是否有重启恢复上下文的代码):"
-ls -la /root/bot/bot/data/ 2>/dev/null | grep -iE 'memory|context|session|chat' | head -10
-echo "[5] 当前在线状态:"
-bash /workspace/rc.sh why 2>&1 | grep -E 'status.txt|power.txt' | head -2
+V=/root/bot/venv/bin/python
+"$V" - <<'PY' 2>&1
+import json,glob,os
+bad=[];ok=0
+for d in ['/root/bot/bot/data/memory','/root/bot/bot/data/context']:
+    for f in glob.glob(d+'/*.json'):
+        try:
+            json.load(open(f,encoding='utf-8'));ok+=1
+        except Exception as e:
+            bad.append(os.path.basename(f)+':'+str(e)[:40])
+print('  JSON解析: OK='+str(ok)+' 损坏='+str(len(bad)))
+for b in bad[:8]: print('    BAD '+b)
+PY
+echo "[B] 掉线原因码取证器完整性 (ErrCode5待查·v3.1是否完整):"
+echo "  link_probe.py 关键标志:"
+grep -nE 'KickedOffLine|ErrCode|status20|静默离线|原因码|errcode' /root/bot/bot/plugins/link_probe.py 2>/dev/null | head -15
+echo "  offline_watch_v3.sh 大小/md5:"
+ls -l /root/offline_watch_v3.sh 2>/dev/null; md5sum /root/offline_watch_v3.sh 2>/dev/null
 echo "===== END ====="
