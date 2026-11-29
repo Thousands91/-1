@@ -1,0 +1,9 @@
+287927
+AUTO
+echo "===== env生效复验(进程应已过get_tok) $(date '+%m-%d %H:%M:%S') ====="
+NP=$(cat /root/.autoheal.lock/pid 2>/dev/null)
+echo "autoheal PID=$NP  存活=$(kill -0 "$NP" 2>/dev/null && echo yes || echo no)"
+tr '\0' '\n' < /proc/$NP/environ 2>/dev/null | grep NAPCAT_QUICK
+echo "--- 启动日志 ---"
+tail -2 /root/autoheal.log
+echo "===== END ====="
