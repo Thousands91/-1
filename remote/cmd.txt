@@ -1,10 +1,19 @@
-287955
-echo "=== 23654身份与双实例排查 $(date '+%H:%M:%S') ==="
-for P in $(pgrep -f 'opt/QQ/qq'); do
-  echo "$P: $(tr '\0' ' ' < /proc/$P/cmdline 2>/dev/null | head -c 130)"
-done | grep -vE "curl|sleep" | head -15
-echo "--- 真正的QQ主进程数(electron) ---"
-pgrep -f 'napcat' | wc -l
-echo "--- 端口占用 ---"
-netstat -tlnp 2>/dev/null | grep -E "6099|8080|8081" | head -6
-echo "=== done ==="
+287956
+echo "=== 双实例收敛 $(date '+%H:%M:%S') ==="
+pkill -f 'xvfb-run' 2>/dev/null
+pkill -9 -f 'opt/QQ/qq' 2>/dev/null
+sleep 5
+echo "杀后残留: $(pgrep -f 'opt/QQ/qq' | wc -l)"
+cd /root/Napcat
+setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null &
+echo "单实例已拉起，等50秒"
+sleep 50
+QQMAIN=$(pgrep -f '^/root/Napcat/opt/QQ/qq -q' | head -1)
+XV=$(pgrep -f '^/bin/sh /usr/bin/xvfb-run' | wc -l)
+echo "xvfb-run包装数: $XV  QQ主进程PID: $QQMAIN"
+echo "cmdline: $(tr '\0' ' ' < /proc/$QQMAIN/cmdline 2>/dev/null | head -c 160)"
+Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+echo "QR cache存在: $([ -f "$Q" ] && echo 是 || echo 否)  mtime: $(stat -c %y "$Q" 2>/dev/null | cut -c12-19)"
+cp "$Q" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null && echo "✅相册码已同步"
+echo "bot PID: $(pgrep -f 'python main[.]py' | head -1)"
+echo "=== done $(date '+%H:%M:%S') ==="
