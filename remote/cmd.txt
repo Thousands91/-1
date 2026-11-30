@@ -1,20 +1,22 @@
-287994
+287995
 {
-echo "===== CLEAN RESIDUAL $(date '+%m-%d %H:%M:%S') ====="
-echo "[0] 清理前:容器与关键服务"
-echo "container=$(ps -eo pid,args|grep '[p]root.*--rootfs'|awk '{print $1}') worker=$(ps -eo pid,args|grep 'root/remote_ctl.sh'|grep -v grep|awk '{print $1}') bot=$(ps -eo pid,args|grep 'venv/bin/python main.py'|grep -v grep|awk '{print $1}')"
-echo "[1] 精确kill残留孤儿autoheal 13148(PPID=1,不属于正规套)"
-if kill -0 13148 2>/dev/null; then kill 13148 2>/dev/null && echo "killed 13148 OK" || echo "kill 13148 FAIL"; else echo "13148已不在"; fi
+echo "===== CLEAN QQ $(date '+%m-%d %H:%M:%S') ====="
+echo "[0] kill残留QQ链(13149=xvfb-run,13167=Xvfb,13177=qq主)——全部131xx残留,不碰12827/13036正规QQ"
+for p in 13177 13167 13149; do
+  if kill -0 $p 2>/dev/null; then kill $p 2>/dev/null && echo "killed $p OK" || echo "kill $p FAIL"; else echo "$p 已不在"; fi
+done
 sleep 3
-echo "[2] 残留QQ链是否随之消失"
-for p in 13148 13149 13177 13167; do kill -0 $p 2>/dev/null && echo "$p 仍在" || echo "$p 已消失"; done
-echo "[3] 正规套是否完好(应都在)"
-for p in 12825 12823 12836 12843 12894 12827 13036; do kill -0 $p 2>/dev/null && echo "$p 在" || echo "$p 没了!!"; done
-echo "[4] 清理后QQ真主进程数"
-ps -eo pid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print $1}'
-echo "===== CR DONE ====="
-} > /root/clean_residual.txt 2>&1
+echo "[1] 残留链应全消失"
+for p in 13148 13149 13167 13177; do kill -0 $p 2>/dev/null && echo "$p 仍在" || echo "$p 已消失"; done
+echo "[2] 正规QQ链应完好(12827→13036)"
+for p in 12827 13036; do kill -0 $p 2>/dev/null && echo "$p 在" || echo "$p 没了!!"; done
+echo "[3] worker/bot/guard/正规autoheal"
+for p in 12836 12823 12843 12894; do kill -0 $p 2>/dev/null && echo "$p 在" || echo "$p 没了!!"; done
+echo "[4] 最终QQ主进程清单"
+ps -eo pid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print "QQ主",$1}'
+echo "===== CQ DONE ====="
+} > /root/clean_qq.txt 2>&1
 TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/clean_residual.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/clean_residual.txt)
-curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/clean_residual.txt" -d "{\"message\":\"cr\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/clean_qq.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/clean_qq.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/clean_qq.txt" -d "{\"message\":\"cq\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
