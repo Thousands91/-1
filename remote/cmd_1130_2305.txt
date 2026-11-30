@@ -1,10 +1,10 @@
-287998
-echo "KILLQQ9 $(date '+%m-%d %H:%M:%S')"
-kill -9 13177 13149 2>/dev/null
-echo "kill发的信号已发"
-sleep 2
-echo "[1] 残留应消失"
-ps -eo pid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print "QQ主",$1}'
-echo "[2] 正规套完好"
-ps -eo pid,args | grep -E 'root/remote_ctl.sh|venv/bin/python main.py|root/azar_guard.sh' | grep -v grep | awk '{print $1,substr($0,index($0,$3),40)}'
-echo "KQ9DONE"
+287999
+{
+echo "QQFINAL $(date '+%m-%d %H:%M:%S')"
+ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print "QQ主",$1,"父",$2}'
+echo "worker=$(ps -eo pid,args|grep 'root/remote_ctl.sh'|grep -v grep|awk '{print $1}')"
+} > /root/qqfinal.txt 2>&1
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/qqfinal.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/qqfinal.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/qqfinal.txt" -d "{\"message\":\"qf\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
