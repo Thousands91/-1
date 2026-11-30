@@ -1,0 +1,16 @@
+===== FINAL VERIFY 11-30 22:53:30 =====
+[1] QQ真主进程(PID PPID)
+12827 12825
+13036 12827
+13149 13148
+13177 13149
+[2] worker/bot/guard/autoheal 精确PID
+worker 12836
+bot 12823
+guard 12843
+autoheal 12894
+autoheal 13148
+[3] 仪器log再确认(隔10秒应还在写)
+tick: 2026-11-30 22:52:42
+tick+10s: 2026-11-30 22:52:42
+===== FV DONE =====
