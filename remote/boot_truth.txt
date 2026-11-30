@@ -1,0 +1,29 @@
+===== BOOT TRUTH 11-30 22:21:26 =====
+[1] boot脚本所有候选路径+md5+首行
+PATH=/data/data/com.termux/files/home/.termux/boot/asar_boot.sh
+beb6b5e2d618c9e84e8fe1787de1eb1d  /data/data/com.termux/files/home/.termux/boot/asar_boot.sh
+行数=10
+#!/data/data/com.termux/files/usr/bin/bash
+# asar_boot.sh — X10 开机自启唯一入口（坑180/208/209）
+# 2026-11-30 改造：容器内启动逻辑统一收敛到 /root/recover_inner.sh（幂等、防双开、带账密回退env）。
+# 本脚本只做 Termux 层的事：等网络→唤醒锁→常驻通知→调用幂等入口。
+# 严禁在线时手动跑（会与现有服务抢启动）；只在开机由 Termux:Boot 自动触发。
+sleep 25
+/data/data/com.termux/files/usr/bin/termux-wake-lock
+/data/data/com.termux/files/usr/bin/termux-notification --ongoing --id 1000 --title "阿萨尔" --content "保活中" 2>/dev/null &
+echo "boot自启已触发 $(date)" >> "$HOME/asar_boot.log"
+setsid nohup proot-distro login ubuntu -- bash /root/recover_inner.sh >> "$HOME/asar_boot.log" 2>&1 < /dev/null &
+[2] boot目录全部文件
+total 0
+drwxr-xr-x 2 root root 3488 Nov 30 12:56 .
+drwx------ 3 root root 3488 Nov 23 19:47 ..
+-rwxr-xr-x 1 root root  813 Nov 30 12:56 asar_boot.sh
+-rwxr-xr-x 1 root root 1684 Nov 29 12:48 asar_boot.sh.bak_bootapi_1129
+-rwxr-xr-x 1 root root 1563 Nov 28 14:41 asar_boot.sh.bak_opta2_1128
+-rwxr-xr-x 1 root root 2215 Nov 30 12:56 asar_boot.sh.bak_premerge_1130
+-rwxr-xr-x 1 root root 1944 Nov 29 14:30 asar_boot.sh.bak_pwdenv_1129
+[3] proot容器进程数
+5
+[4] 沙箱版recover_inner md5对照
+20d61dd742b84d30589a8975bd11e607  /root/recover_inner.sh
+===== BT DONE =====
