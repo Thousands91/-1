@@ -1,38 +1,26 @@
-<<<task_287971.txt>>>
-===== 任务287971 11-30 12:52:25 =====
+<<<task_287972.txt>>>
+===== 任务287972 11-30 12:56:13 =====
 --- 命令 ---
-echo "=== 自启失效点补充排查 $(date '+%H:%M:%S') ==="
+echo "=== 合并开机自启为幂等入口 $(date +%H:%M:%S) ==="
 BD=/data/data/com.termux/files/home/.termux/boot
-echo "--- 1.正确属主是谁(看Termux home本身) ---"
-ls -ld /data/data/com.termux/files/home /data/data/com.termux/files/usr/bin
-id -u; echo "容器内当前用户 uid=$(id -u) name=$(id -un)"
-echo "--- 2.asar_boot.log真实位置 ---"
-find /data/data/com.termux/files/home /sdcard -maxdepth 3 -name "asar_boot.log" 2>/dev/null | head -5
-for f in /data/data/com.termux/files/home/asar_boot.log $HOME/asar_boot.log; do [ -f "$f" ] && { echo "--- $f 尾部 ---"; tail -6 "$f"; }; done
-echo "--- 3.包名与接收器 ---"
-pm list packages 2>/dev/null | grep -i termux
-echo "--- 4.chmod/chown可行性测试(在boot目录建测试文件) ---"
-touch "$BD/.own_test" 2>/dev/null && echo "可写" || echo "不可写"
-chown 1000:1000 "$BD/.own_test" 2>/dev/null && echo "chown成功: $(ls -l "$BD/.own_test")" || echo "chown失败"
-rm -f "$BD/.own_test"
-echo "=== done ==="
+cp "$BD/asar_boot.sh" "$BD/asar_boot.sh.bak_premerge_1130" 2>/dev/null && echo "boot原版已备份 md5=$(md5sum "$BD/asar_boot.sh.bak_premerge_1130"|cut -c1-8)"
+cp /root/recover_inner.sh /root/recover_inner.sh.bak_premerge_1130 2>/dev/null && echo "inner原版已备份"
+echo "IyEvZGF0YS9kYXRhL2NvbS50ZXJtdXgvZmlsZXMvdXNyL2Jpbi9iYXNoCiMgYXNhcl9ib290LnNoIOKAlCBYMTAg5byA5py66Ieq5ZCv5ZSv5LiA5YWl5Y+j77yI5Z2RMTgwLzIwOC8yMDnvvIkKIyAyMDI2LTExLTMwIOaUuemAoO+8muWuueWZqOWGheWQr+WKqOmAu+i+kee7n+S4gOaUtuaVm+WIsCAvcm9vdC9yZWNvdmVyX2lubmVyLnNo77yI5bmC562J44CB6Ziy5Y+M5byA44CB5bim6LSm5a+G5Zue6YCAZW5277yJ44CCCiMg5pys6ISa5pys5Y+q5YGaIFRlcm11eCDlsYLnmoTkuovvvJrnrYnnvZHnu5zihpLllKTphpLplIHihpLluLjpqbvpgJrnn6XihpLosIPnlKjluYLnrYnlhaXlj6PjgIIKIyDkuKXnpoHlnKjnur/ml7bmiYvliqjot5HvvIjkvJrkuI7njrDmnInmnI3liqHmiqLlkK/liqjvvInvvJvlj6rlnKjlvIDmnLrnlLEgVGVybXV4OkJvb3Qg6Ieq5Yqo6Kem5Y+R44CCCnNsZWVwIDI1Ci9kYXRhL2RhdGEvY29tLnRlcm11eC9maWxlcy91c3IvYmluL3Rlcm11eC13YWtlLWxvY2sKL2RhdGEvZGF0YS9jb20udGVybXV4L2ZpbGVzL3Vzci9iaW4vdGVybXV4LW5vdGlmaWNhdGlvbiAtLW9uZ29pbmcgLS1pZCAxMDAwIC0tdGl0bGUgIumYv+iQqOWwlCIgLS1jb250ZW50ICLkv53mtLvkuK0iIDI+L2Rldi9udWxsICYKZWNobyAiYm9vdOiHquWQr+W3suinpuWPkSAkKGRhdGUpIiA+PiAiJEhPTUUvYXNhcl9ib290LmxvZyIKc2V0c2lkIG5vaHVwIHByb290LWRpc3RybyBsb2dpbiB1YnVudHUgLS0gYmFzaCAvcm9vdC9yZWNvdmVyX2lubmVyLnNoID4+ICIkSE9NRS9hc2FyX2Jvb3QubG9nIiAyPiYxIDwgL2Rldi9udWxsICYK" | base64 -d > "$BD/asar_boot.sh"
+echo "IyEvYmluL2Jhc2gKIyByZWNvdmVyX2lubmVyLnNoIOKAlCDlrrnlmajlhoXllK/kuIDluYLnrYnlkK/liqjlhaXlj6PvvIjlvIDmnLroh6rlkK8gYXNhcl9ib290LnNoICsg5omL5YqoIGFzYXJfcmVjb3Zlci5zaCDlhbHnlKjvvIkKIyDlnZEyMDjpk4HlvovvvJrluYLnrYnkuI3ph43lpI1mb3Jr44CB5Y2V5a6e5L6L44CB6LSm5pys5Y6LMjjnur/jgIFzbGVlcCBpbmZpbml0eSDpkonkvY/kvJror50KIyDlnZE0MjA577ya6LSm5a+G5Zue6YCAIGVudu+8iOW/q+mAn+eZu+W9leWksei0peiHquWKqOWbnumAgOi0puWvhu+8jOWGjemAgOS6jOe7tOegge+8ieKAlOKAlOWOnyBib290IOiEmuacrOWGheW1jO+8jDIwMjYtMTEtMzAg5ZCI5bm26L+B5YWlCmV4cG9ydCBOQVBDQVRfUVVJQ0tfQUNDT1VOVD0zNDI3OTQzMTg3CmV4cG9ydCBOQVBDQVRfUVVJQ0tfUEFTU1dPUkRfTUQ1PTNjYWMyNWNhZWNmNWM3YzE2YWMwZjY0YWZlZWE3OGQyCkxPRz0vcm9vdC9hc2FyX3JlY292ZXJfaW5uZXIubG9nCmVjaG8gIi0tLSDlrrnlmajmgaLlpI0gJChkYXRlICcrJUYgJVQnKSAtLS0iID4+ICRMT0cKIyDlpKfohJHvvIh2ZW52IOi3r+W+hO+8jOaWueaLrOWPt+mYsuiHquWMuemFje+8iQppZiBwZ3JlcCAtZiAidmVudi9iaW4vW3BdeXRob24gbWFpbi5weSIgPi9kZXYvbnVsbDsgdGhlbiBlY2hvICLlpKfohJEg5bey5Zyo6LeRIiA+PiAkTE9HOyBlbHNlICggY2QgL3Jvb3QvYm90L2JvdCAmJiBzZXRzaWQgbm9odXAgL3Jvb3QvYm90L3ZlbnYvYmluL3B5dGhvbiBtYWluLnB5ID4+IC9yb290L2JvdC5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmICk7IGVjaG8gIuWkp+iEkSDlt7Lmi4notbciID4+ICRMT0c7IGZpCiMgTmFwQ2F077yI5q2j54mMIC1x77yM5Y2V5a6e5L6L77yM5pa55ous5Y+36Ziy6Ieq5Yy56YWN77yJCmlmIHBncmVwIC1mICIvcm9vdC9OYXBjYXQvb3B0L1FRL3FxIC1bcV0iID4vZGV2L251bGw7IHRoZW4gZWNobyAiTmFwQ2F0IOW3suWcqOi3kSIgPj4gJExPRzsgZWxzZSAoIGNkIC9yb290L05hcGNhdCAmJiBzZXRzaWQgbm9odXAgeHZmYi1ydW4gLWEgL3Jvb3QvTmFwY2F0L29wdC9RUS9xcSAtcSAzNDI3OTQzMTg3IC0tbm8tc2FuZGJveCAtLWRpc2FibGUtZ3B1IC0tZGlzYWJsZS1zb2Z0d2FyZS1yYXN0ZXJpemVyIC0tZGlzYWJsZS1kZXYtc2htLXVzYWdlIC0tanMtZmxhZ3M9LS1tYXgtb2xkLXNwYWNlLXNpemU9NTEyID4+IC9yb290L25hcGNhdC5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmICk7IGVjaG8gIk5hcENhdCDlt7Lmi4notbciID4+ICRMT0c7IGZpCiMg6YGl5o6nIHdvcmtlcu+8iOaWsHRva2Vu5bey5Zyo5Yet5o2u5paH5Lu277yJCmlmIHBncmVwIC1mICJbcl1lbW90ZV9jdGwiID4vZGV2L251bGw7IHRoZW4gZWNobyAid29ya2VyIOW3suWcqOi3kSIgPj4gJExPRzsgZWxzZSAoIGNkIC9yb290ICYmIHNldHNpZCBub2h1cCBiYXNoIC9yb290L3JlbW90ZV9jdGwuc2ggPj4gL3Jvb3QvcmVtb3RlX2N0bC5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmICk7IGVjaG8gIndvcmtlciDlt7Lmi4notbciID4+ICRMT0c7IGZpCiMg55yL5oqk5LiO5Luq5Zmo77yI5YWo6YOo5bmC562J77yJCnBncmVwIC1mICJbYV16YXJfZ3VhcmQiID4vZGV2L251bGwgfHwgKCBjZCAvcm9vdCAmJiBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9hemFyX2d1YXJkLnNoID4+IC9yb290L2d1YXJkX3J1bi5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmICkKcGdyZXAgLWYgIlt0XWljay5zaCIgPi9kZXYvbnVsbCB8fCAoIGNkIC9yb290ICYmIHNldHNpZCBub2h1cCAvcm9vdC90aWNrLnNoID4vZGV2L251bGwgMj4mMSA8IC9kZXYvbnVsbCAmICkKcGdyZXAgLWYgIltoXWVhbHRoX3Byb2JlIiA+L2Rldi9udWxsIHx8ICggY2QgL3Jvb3QgJiYgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvaGVhbHRoX3Byb2JlLnNoID4vZGV2L251bGwgMj4mMSA8IC9kZXYvbnVsbCAmICkKcGdyZXAgLWYgIltuXWV0bW9uIiA+L2Rldi9udWxsIHx8ICggY2QgL3Jvb3QgJiYgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvbmV0bW9uLnNoID4vZGV2L251bGwgMj4mMSA8IC9kZXYvbnVsbCAmICkKcGdyZXAgLWYgIltsXW9naW5fd2F0Y2giID4vZGV2L251bGwgfHwgKCBjZCAvcm9vdCAmJiBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9sb2dpbl93YXRjaC5zaCA+L2Rldi9udWxsIDI+JjEgPCAvZGV2L251bGwgJiApCnBncmVwIC1mICJbYV16YXJfYXV0b2hlYWwiID4vZGV2L251bGwgfHwgKCBjZCAvcm9vdCAmJiBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9hemFyX2F1dG9oZWFsLnNoID4+IC9yb290L2F1dG9oZWFsX3J1bi5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmICkKcGdyZXAgLWYgIltwXW93ZXJfcmVwb3J0IiA+L2Rldi9udWxsIHx8ICggY2QgL3Jvb3QgJiYgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvcG93ZXJfcmVwb3J0LnNoID4+IC9yb290L3Bvd2VyX3JlcG9ydC5sb2cgMj4mMSA8IC9kZXYvbnVsbCAmICkKZWNobyAiWzNdIOetieW+hTIw56eS6K6p6L+b56iL56uZ5L2PLi4uIiA+PiAkTE9HCnNsZWVwIDIwClRPVEFMPSQocHMgLWUgfCB3YyAtbCkKZWNobyAiWzRdIOiHquajgDog5a655Zmo5oC76L+b56iLPSRUT1RBTO+8iOWIpOaNru+8mui3keWJjei3keWQjui0puacrOW6lOS4gOiHtO+8jOaatOa2qOaJjeaYr+mHjeWkjWZvcmvvvIkiID4+ICRMT0cKZWNobyAiICAgIHdvcmtlcj0kKHBncmVwIC1mYyAnW3JdZW1vdGVfY3RsJykgYm90PSQocGdyZXAgLWZjICd2ZW52L2Jpbi9bcF15dGhvbiBtYWluLnB5JykgcXE9JChwZ3JlcCAtZmMgJ29wdC9RUS9xcScpIiA+PiAkTE9HClE9L3Jvb3QvTmFwY2F0L29wdC9RUS9yZXNvdXJjZXMvYXBwL2FwcF9sYXVuY2hlci9uYXBjYXQvY2FjaGUvcXJjb2RlLnBuZwppZiBbIC1mICIkUSIgXTsgdGhlbiBjcCAiJFEiIC9zZGNhcmQvRENJTS9DYW1lcmEvYXNhcl9xci5wbmcgMj4vZGV2L251bGwgJiYgZWNobyAiWzVdIOaWsOmynOS6jOe7tOeggeW3suWFpeebuOWGjCAkKHN0YXQgLWMgJXkgIiRRInxjdXQgLWMxMi0xOSkiID4+ICRMT0c7IGVsc2UgZWNobyAiWzVdIOS6jOe7tOeggeacqueUn+aIkO+8jOetiU5hcENhdOWHuueggSIgPj4gJExPRzsgZmkKIyDlm57kvKDor4rmlq3liLBHaXRIdWLvvIjorr7lpIfmlrB0b2tlbu+8iQpUT0s9JChncmVwIC1vRSAnZ2l0aHViX3BhdF9bQS1aYS16MC05X10rJyAvcm9vdC8uZ2l0LWNyZWRlbnRpYWxzIDI+L2Rldi9udWxsIHwgaGVhZCAtMSkKaWYgWyAtbiAiJFRPSyIgXTsgdGhlbgogIFNIQT0kKGN1cmwgLXMgLS1tYXgtdGltZSAxNSAtSCAiQXV0aG9yaXphdGlvbjogdG9rZW4gJFRPSyIgImh0dHBzOi8vYXBpLmdpdGh1Yi5jb20vcmVwb3MvVGhvdXNhbmRzOTEvLTEvY29udGVudHMvcmVtb3RlL3JlY292ZXJfcmVwb3J0LnR4dCIgfCBncmVwIC1vICcic2hhIjogIlteIl0qIicgfCBoZWFkIC0xIHwgc2VkICdzLy4qOiAiLy87cy8iLy8nKQogIEI9JChwcmludGYgJ3JlY292ZXIgJXMgdG90YWw9JXMgd29ya2VyPSVzIGJvdD0lcyBxcT0lcycgIiQoZGF0ZSAnKyVtLSVkICVIOiVNJykiICIkVE9UQUwiICIkKHBncmVwIC1mYyAnW3JdZW1vdGVfY3RsJykiICIkKHBncmVwIC1mYyAndmVudi9iaW4vW3BdeXRob24gbWFpbi5weScpIiAiJChwZ3JlcCAtZmMgJ29wdC9RUS9xcScpIiB8IGJhc2U2NCAtdzApCiAgUD0kKHB5dGhvbjMgLWMgImltcG9ydCBqc29uLHN5cztwcmludChqc29uLmR1bXBzKHsnbWVzc2FnZSc6J3JlY292ZXInLCdjb250ZW50JzpzeXMuYXJndlsxXSwqKih7J3NoYSc6c3lzLmFyZ3ZbMl19IGlmIGxlbihzeXMuYXJndik+MiBhbmQgc3lzLmFyZ3ZbMl0gZWxzZSB7fSksJ2JyYW5jaCc6J21haW4nfSkpIiAiJEIiICIkU0hBIikKICBjdXJsIC1zIC0tbWF4LXRpbWUgMjAgLVggUFVUIC1IICJBdXRob3JpemF0aW9uOiB0b2tlbiAkVE9LIiAiaHR0cHM6Ly9hcGkuZ2l0aHViLmNvbS9yZXBvcy9UaG91c2FuZHM5MS8tMS9jb250ZW50cy9yZW1vdGUvcmVjb3Zlcl9yZXBvcnQudHh0IiAtZCAiJFAiIC1vIC9kZXYvbnVsbCAtdyAi5oql5ZGKUFVUOiV7aHR0cF9jb2RlfVxuIiA+PiAkTE9HCmZpCmVjaG8gIls2XSDlrozmiJDvvIzkvJror53kv53mjIHvvIhzbGVlcCBpbmZpbml0eSDkv53mtLvplJrvvInvvIzmjIlIb21l5YiH6LWwIiA+PiAkTE9HCmV4ZWMgc2xlZXAgaW5maW5pdHkK" | base64 -d > /root/recover_inner.sh
+chmod +x "$BD/asar_boot.sh" /root/recover_inner.sh
+echo "--- 写入后校验 ---"
+echo "boot: $(wc -c <"$BD/asar_boot.sh")字节 md5=$(md5sum "$BD/asar_boot.sh"|cut -c1-8) 语法=$(bash -n "$BD/asar_boot.sh" 2>&1 && echo OK)"
+echo "inner: $(wc -c </root/recover_inner.sh)字节 md5=$(md5sum /root/recover_inner.sh|cut -c1-8) 语法=$(bash -n /root/recover_inner.sh 2>&1 && echo OK)"
+echo "boot非幂等残留: $(grep -cE "xvfb-run|venv/bin/python main.py" "$BD/asar_boot.sh")处(应0)  账密env: $(grep -c NAPCAT_QUICK /root/recover_inner.sh)处(应2)"
+echo "boot调用入口: $(grep -c recover_inner "$BD/asar_boot.sh")处"
+echo "=== done（只写文件未执行，避免在线双开）==="
 --- 输出 ---
-=== 自启失效点补充排查 12:52:25 ===
---- 1.正确属主是谁(看Termux home本身) ---
-drwx------ 7 root root  3488 Nov 30 12:30 /data/data/com.termux/files/home
-drwxr-xr-x 2 root root 53248 Sep 17 06:30 /data/data/com.termux/files/usr/bin
-0
-容器内当前用户 uid=0 name=root
---- 2.asar_boot.log真实位置 ---
-/data/data/com.termux/files/home/asar_boot.log
---- /data/data/com.termux/files/home/asar_boot.log 尾部 ---
-boot自启已触发 Sun Nov 29 05:25:06 CST 2026
-boot自启已触发 Mon Nov 30 11:42:57 CST 2026
---- 3.包名与接收器 ---
-package:com.termux.api
-package:com.termux.boot
-package:com.termux
---- 4.chmod/chown可行性测试(在boot目录建测试文件) ---
-可写
-chown成功: -rw-r--r-- 1 root root 0 Nov 30 12:52 /data/data/com.termux/files/home/.termux/boot/.own_test
-=== done ===
+=== 合并开机自启为幂等入口 12:56:13 ===
+boot原版已备份 md5=75d9b55c
+inner原版已备份
+--- 写入后校验 ---
+boot: 813字节 md5=beb6b5e2 语法=OK
+inner: 4164字节 md5=9aaed584 语法=OK
+boot非幂等残留: 0处(应0)  账密env: 2处(应2)
+boot调用入口: 2处
+=== done（只写文件未执行，避免在线双开）===
