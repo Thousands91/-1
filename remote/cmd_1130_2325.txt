@@ -1,0 +1,7 @@
+288005
+echo "AHKEY $(date '+%m-%d %H:%M:%S')"
+echo "[版本头]"; head -3 /root/azar_autoheal.sh
+echo "[md5]"; md5sum /root/azar_autoheal.sh
+echo "[拉QQ段:grep前后3行]"; grep -n -A2 -B2 'QQ进程不在\|opt/QQ/\[q\]q' /root/azar_autoheal.sh
+echo "[recover_inner的QQ/autoheal行]"; grep -nE 'QQ/qq|autoheal' /root/recover_inner.sh
+echo "AHKEYDONE"
