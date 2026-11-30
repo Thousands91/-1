@@ -1,0 +1,20 @@
+287989
+{
+echo "===== KILL CONTAINERS $(date '+%m-%d %H:%M:%S') ====="
+echo "[0] 保留容器13153(worker命根子),精确杀其余4个proot主"
+for cp in 13146 13147 13148 13154; do
+  if kill -0 "$cp" 2>/dev/null; then kill "$cp" 2>/dev/null && echo "killed proot $cp OK" || echo "kill $cp FAIL"; else echo "$cp 已不在"; fi
+done
+sleep 4
+echo "[1] 杀后剩余proot容器主"
+ps -eo pid,args | grep '[p]root.*--rootfs' | awk '{print $1}'
+echo "[2] 杀后QQ真进程"
+ps -eo pid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print $1}'
+echo "[3] worker还在?"
+ps -eo pid,args | grep -c '^bash /root/remote_ctl.sh$'
+echo "===== KILL DONE ====="
+} > /root/kill_containers.txt 2>&1
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/kill_containers.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/kill_containers.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/kill_containers.txt" -d "{\"message\":\"kc\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
