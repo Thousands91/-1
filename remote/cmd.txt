@@ -1,15 +1,8 @@
-288006
-echo "FIXRACE $(date '+%m-%d %H:%M:%S')"
+288007
+echo "VFIX $(date '+%m-%d %H:%M:%S')"
 F=/root/azar_autoheal.sh
-echo "[1] 改前md5+版本"; md5sum "$F"; head -2 "$F" | tail -1
-echo "[2] 改前目标行"; grep -n "pgrep -f.*opt/QQ" "$F"
-echo "[3] 备份"; cp "$F" "$F.bak_racefix_1130" && echo "备份OK"
-echo "[4] 精确替换(去^锚定,与recover_inner统一)"
-sed -i "s|\^/root/Napcat/opt/QQ/\[q\]q|/root/Napcat/opt/QQ/qq -\[q\]|" "$F"
-echo "[5] 改后目标行"; grep -n "pgrep -f.*opt/QQ" "$F"
-echo "[6] 语法校验"; bash -n "$F" && echo "语法OK" || echo "语法FAIL!!!"
-echo "[7] 改后md5"; md5sum "$F"
-echo "[8] 确认只改1行: diff行数"
-diff "$F.bak_racefix_1130" "$F" | grep -c '^<' | xargs echo "  删除行数(应=1):"
-diff "$F.bak_racefix_1130" "$F" | grep -c '^>' | xargs echo "  新增行数(应=1):"
-echo "FIXRACEDONE"
+echo "[目标行]"; grep -n "pgrep -f.*opt/QQ" "$F"
+echo "[md5]"; md5sum "$F"
+echo "[语法]"; bash -n "$F" && echo OK || echo FAIL
+echo "[备份在]"; ls -l "$F.bak_racefix_1130" 2>/dev/null | awk '{print $5,$9}'
+echo "VFIXDONE"
