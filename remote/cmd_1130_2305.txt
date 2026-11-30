@@ -1,0 +1,11 @@
+287997
+echo "WHYQQ $(date '+%m-%d %H:%M:%S')"
+echo "[1] 4个QQ主进程当前PID PPID"
+ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print $1,$2}'
+echo "[2] 残留13149/13177的父链"
+for p in 13149 13177; do echo "PID $p:"; ps -eo pid,ppid,args | awk -v p=$p '$1==p {print "  自己",$1,"父",$2,substr($0,index($0,$3),60)}'; pp=$(ps -eo pid,ppid,args | awk -v p=$p '$1==p {print $2}'); ps -eo pid,ppid,args | awk -v p="$pp" '$1==p {print "  父",$1,"祖父",$2,substr($0,index($0,$3),60)}'; done
+echo "[3] autoheal进程及其子进程"
+ps -eo pid,ppid,args | grep 'root/azar_autoheal.sh' | grep -v grep | awk '{print "autoheal",$1,"父",$2}'
+echo "[4] 所有xvfb-run QQ启动串(PID PPID)"
+ps -eo pid,ppid,args | grep '[x]vfb-run -a /root/Napcat/opt/QQ/qq' | awk '{print $1,$2}'
+echo "WHYDONE"
