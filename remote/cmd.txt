@@ -1,12 +1,10 @@
-287975
-echo "===== VERIFY INSTRUMENTS $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] 进程账(各仪器/worker/bot/qq/watchdog)"
-echo "tick=$(pgrep -fc '[t]ick.sh') health=$(pgrep -fc '[h]ealth_probe') netmon=$(pgrep -fc '[n]etmon') login=$(pgrep -fc '[l]ogin_watch') ipwatch=$(pgrep -fc '[i]pwatch') watchdog=$(pgrep -fc '[x]10_watchdog')"
-echo "worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq') total=$(ps -e|wc -l)"
-echo "[2] 各日志末行(应出现11-30新时刻)"
-for f in tick.log health.log netmon.log login_state.log ip.log watchdog.log; do echo -n "$f: "; tail -1 "/root/$f" 2>/dev/null | cut -c1-90; done
-echo "[3] watchdog.log尾(看有无反复拉QQ迹象)"
-tail -8 /root/watchdog.log 2>/dev/null
-echo "[4] recover_inner.md5"
-md5sum /root/recover_inner.sh
-echo "===== VERIFY DONE ====="
+287976
+echo "===== DIAG FROZEN $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 各仪器进程 etime/启动时刻/状态(判断是否11-28老进程挂起)"
+for pat in '[t]ick.sh' '[h]ealth_probe' '[n]etmon' '[l]ogin_watch' '[i]pwatch' '[x]10_watchdog' '[r]emote_ctl'; do
+  for p in $(pgrep -f "$pat"); do ps -o pid,etime,lstart,stat,cmd -p $p | tail -1; done
+done
+echo "[2] 设备当前时间"; date '+%F %T'
+echo "[3] tick.sh全文"; cat /root/tick.sh 2>/dev/null
+echo "[4] fork能力实测(能否起子shell)"; ( echo "子shell活 pid=$$" ) 2>&1
+echo "===== DIAG DONE ====="
