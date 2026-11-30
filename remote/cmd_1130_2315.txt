@@ -1,23 +1,32 @@
-288001
+288002
 {
-echo "===== WHO PULLS QQ $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] autoheal.log 最后50行(看'QQ进程不在,拉起'记录与频率)"
-tail -50 /root/autoheal.log 2>/dev/null
-echo "[2] napcat-restart.log 最后20行(QQ被拉起时写这里)"
-tail -20 /root/napcat-restart.log 2>/dev/null
-echo "[3] guard.log 最后20行"
-tail -20 /root/guard.log 2>/dev/null
-echo "[4] 当前所有QQ相关进程(PID 父 STAT etime 命令行)"
-ps -eo pid,ppid,stat,etime,args | grep '[o]pt/QQ/qq' | cut -c1-120
-echo "[5] autoheal/guard进程"
-ps -eo pid,ppid,stat,etime,args | grep -E 'azar_autoheal|azar_guard' | grep -v grep | cut -c1-120
-echo "[6] autoheal的pgrep判断此刻看到几个QQ(关键)"
-pgrep -f 'opt/QQ/[q]q' | tr '\n' ' '; echo
-echo "[7] 设备上autoheal.sh md5(对沙箱3822版)"
-md5sum /root/azar_autoheal.sh 2>/dev/null
-echo "===== WPQ DONE ====="
-} > /root/who_pulls_qq.txt 2>&1
+echo "===== KILL ORPHAN QQ $(date '+%m-%d %H:%M:%S') ====="
+echo "[0] 清理前xvfb-run QQ(PID 父 启动时刻 etime)"
+ps -eo pid,ppid,lstart,etime,args | grep '[x]vfb-run -a /root/Napcat/opt/QQ/qq' | cut -c1-150
+echo "[1] 动态定位孤儿套(父=1的xvfb-run)及其实QQ主子进程"
+ORPH=$(ps -eo pid,ppid,args | awk '$2==1 && /xvfb-run -a \/root\/Napcat\/opt\/QQ\/qq/ {print $1}')
+echo "孤儿xvfb-run PID=[$ORPH]"
+ALLKILL=""
+for op in $ORPH; do
+  ALLKILL="$ALLKILL $op"
+  cq=$(ps -eo pid,ppid,args | awk -v p=$op '$2==p && /\/opt\/QQ\/qq -q/ {print $1}')
+  echo "  孤儿$op -> QQ主[$cq]"
+  ALLKILL="$ALLKILL $cq"
+done
+echo "[2] 执行kill(仅孤儿套;绝不碰父=12825的正规套12827/13036)"
+for p in $ALLKILL; do
+  if [ -n "$p" ]; then kill -9 "$p" 2>/dev/null && echo "  kill -9 $p OK" || echo "  kill $p 已不在"; fi
+done
+sleep 5
+echo "[3] 清理后xvfb-run QQ(期望只剩父=12825那套)"
+ps -eo pid,ppid,etime,args | grep '[x]vfb-run -a /root/Napcat/opt/QQ/qq' | cut -c1-120
+echo "[4] QQ主进程数(期望=1)"
+ps -eo pid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print "  QQ主",$1}'
+echo "[5] 核心服务完好(12825/12823/12836/12843/12894)"
+for p in 12825 12823 12836 12843 12894; do kill -0 $p 2>/dev/null && echo "  $p 在" || echo "  $p 没了!!"; done
+echo "===== KO DONE ====="
+} > /root/kill_orphan.txt 2>&1
 TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/who_pulls_qq.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/who_pulls_qq.txt)
-curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/who_pulls_qq.txt" -d "{\"message\":\"wpq\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/kill_orphan.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/kill_orphan.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/kill_orphan.txt" -d "{\"message\":\"ko\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
