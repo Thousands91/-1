@@ -1,0 +1,12 @@
+287966
+echo "=== 读现有脚本 $(date '+%H:%M:%S') ==="
+for f in /data/data/com.termux/files/home/x10_run_asar.sh /data/data/com.termux/files/home/asar_keepalive.sh /root/start_all.sh /root/morning.sh; do
+  echo "--- $f ($(wc -l <$f 2>/dev/null)行) ---"
+  head -25 "$f" 2>/dev/null
+done
+echo "--- boot脚本全文 ---"
+cat /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>/dev/null | head -45
+echo "--- Boot插件真实路径探查 ---"
+pm list packages 2>/dev/null | grep -i boot | head -5
+ls -d /data/data/com.termux* 2>/dev/null | head -10
+echo "=== done ==="
