@@ -1,32 +1,14 @@
-<<<task_287997.txt>>>
-===== 任务287997 11-30 23:05:29 =====
+<<<task_287999.txt>>>
+===== 任务287999 11-30 23:09:03 =====
 --- 命令 ---
-echo "WHYQQ $(date '+%m-%d %H:%M:%S')"
-echo "[1] 4个QQ主进程当前PID PPID"
-ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print $1,$2}'
-echo "[2] 残留13149/13177的父链"
-for p in 13149 13177; do echo "PID $p:"; ps -eo pid,ppid,args | awk -v p=$p '$1==p {print "  自己",$1,"父",$2,substr($0,index($0,$3),60)}'; pp=$(ps -eo pid,ppid,args | awk -v p=$p '$1==p {print $2}'); ps -eo pid,ppid,args | awk -v p="$pp" '$1==p {print "  父",$1,"祖父",$2,substr($0,index($0,$3),60)}'; done
-echo "[3] autoheal进程及其子进程"
-ps -eo pid,ppid,args | grep 'root/azar_autoheal.sh' | grep -v grep | awk '{print "autoheal",$1,"父",$2}'
-echo "[4] 所有xvfb-run QQ启动串(PID PPID)"
-ps -eo pid,ppid,args | grep '[x]vfb-run -a /root/Napcat/opt/QQ/qq' | awk '{print $1,$2}'
-echo "WHYDONE"
+{
+echo "QQFINAL $(date '+%m-%d %H:%M:%S')"
+ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print "QQ主",$1,"父",$2}'
+echo "worker=$(ps -eo pid,args|grep 'root/remote_ctl.sh'|grep -v grep|awk '{print $1}')"
+} > /root/qqfinal.txt 2>&1
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/qqfinal.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/qqfinal.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/qqfinal.txt" -d "{\"message\":\"qf\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
 --- 输出 ---
-WHYQQ 11-30 23:05:29
-[1] 4个QQ主进程当前PID PPID
-12827 12825
-13036 12827
-13149 1
-13177 13149
-[2] 残留13149/13177的父链
-PID 13149:
-  自己 13149 父 1 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 34279
-PID 13177:
-  自己 13177 父 13149 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-
-  父 13149 祖父 1 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 34279
-[3] autoheal进程及其子进程
-autoheal 12894 父 12892
-[4] 所有xvfb-run QQ启动串(PID PPID)
-12827 12825
-13149 1
-WHYDONE
+PUT:201
