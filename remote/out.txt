@@ -1,10 +1,34 @@
-<<<task_287969.txt>>>
-===== 任务287969 11-30 12:35:09 =====
+<<<task_287970.txt>>>
+===== 任务287970 11-30 12:50:47 =====
 --- 命令 ---
-echo "IyEvYmluL2Jhc2gKIyByZWNvdmVyX2lubmVyLnNoIOKAlCDlrrnlmajlhoXkuLvpgLvovpHvvIjnlLEgYXNhcl9yZWNvdmVyLnNoIOiwg+eUqO+8iQojIOWdkTIwOOmTgeW+i++8muW5guetieS4jemHjeWkjWZvcmvjgIHljZXlrp7kvovjgIHotKbmnKzljosyOOe6v+OAgXNsZWVwIGluZmluaXR5IOmSieS9j+S8muivnQpMT0c9L3Jvb3QvYXNhcl9yZWNvdmVyX2lubmVyLmxvZwplY2hvICItLS0g5a655Zmo5oGi5aSNICQoZGF0ZSAnKyVGICVUJykgLS0tIiA+PiAkTE9HCiMg5aSn6ISR77yIdmVudiDot6/lvoTvvIzmlrnmi6zlj7fpmLLoh6rljLnphY3vvIkKaWYgcGdyZXAgLWYgInZlbnYvYmluL1twXXl0aG9uIG1haW4ucHkiID4vZGV2L251bGw7IHRoZW4gZWNobyAi5aSn6ISRIOW3suWcqOi3kSIgPj4gJExPRzsgZWxzZSAoIGNkIC9yb290L2JvdC9ib3QgJiYgc2V0c2lkIG5vaHVwIC9yb290L2JvdC92ZW52L2Jpbi9weXRob24gbWFpbi5weSA+PiAvcm9vdC9ib3QubG9nIDI+JjEgPCAvZGV2L251bGwgJiApOyBlY2hvICLlpKfohJEg5bey5ouJ6LW3IiA+PiAkTE9HOyBmaQojIE5hcENhdO+8iOato+eJjCAtce+8jOWNleWunuS+i++8jOaWueaLrOWPt+mYsuiHquWMuemFje+8iQppZiBwZ3JlcCAtZiAiL3Jvb3QvTmFwY2F0L29wdC9RUS9xcSAtW3FdIiA+L2Rldi9udWxsOyB0aGVuIGVjaG8gIk5hcENhdCDlt7LlnKjot5EiID4+ICRMT0c7IGVsc2UgKCBjZCAvcm9vdC9OYXBjYXQgJiYgc2V0c2lkIG5vaHVwIHh2ZmItcnVuIC1hIC9yb290L05hcGNhdC9vcHQvUVEvcXEgLXEgMzQyNzk0MzE4NyAtLW5vLXNhbmRib3ggLS1kaXNhYmxlLWdwdSAtLWRpc2FibGUtc29mdHdhcmUtcmFzdGVyaXplciAtLWRpc2FibGUtZGV2LXNobS11c2FnZSAtLWpzLWZsYWdzPS0tbWF4LW9sZC1zcGFjZS1zaXplPTUxMiA+PiAvcm9vdC9uYXBjYXQubG9nIDI+JjEgPCAvZGV2L251bGwgJiApOyBlY2hvICJOYXBDYXQg5bey5ouJ6LW3IiA+PiAkTE9HOyBmaQojIOmBpeaOpyB3b3JrZXLvvIjmlrB0b2tlbuW3suWcqOWHreaNruaWh+S7tu+8iQppZiBwZ3JlcCAtZiAiW3JdZW1vdGVfY3RsIiA+L2Rldi9udWxsOyB0aGVuIGVjaG8gIndvcmtlciDlt7LlnKjot5EiID4+ICRMT0c7IGVsc2UgKCBjZCAvcm9vdCAmJiBzZXRzaWQgbm9odXAgYmFzaCAvcm9vdC9yZW1vdGVfY3RsLnNoID4+IC9yb290L3JlbW90ZV9jdGwubG9nIDI+JjEgPCAvZGV2L251bGwgJiApOyBlY2hvICJ3b3JrZXIg5bey5ouJ6LW3IiA+PiAkTE9HOyBmaQojIOeci+aKpOS4juS7quWZqO+8iOWFqOmDqOW5guetie+8iQpwZ3JlcCAtZiAiW2FdemFyX2d1YXJkIiA+L2Rldi9udWxsIHx8ICggY2QgL3Jvb3QgJiYgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvYXphcl9ndWFyZC5zaCA+PiAvcm9vdC9ndWFyZF9ydW4ubG9nIDI+JjEgPCAvZGV2L251bGwgJiApCnBncmVwIC1mICJbdF1pY2suc2giID4vZGV2L251bGwgfHwgKCBjZCAvcm9vdCAmJiBzZXRzaWQgbm9odXAgL3Jvb3QvdGljay5zaCA+L2Rldi9udWxsIDI+JjEgPCAvZGV2L251bGwgJiApCnBncmVwIC1mICJbaF1lYWx0aF9wcm9iZSIgPi9kZXYvbnVsbCB8fCAoIGNkIC9yb290ICYmIHNldHNpZCBub2h1cCBiYXNoIC9yb290L2hlYWx0aF9wcm9iZS5zaCA+L2Rldi9udWxsIDI+JjEgPCAvZGV2L251bGwgJiApCnBncmVwIC1mICJbbl1ldG1vbiIgPi9kZXYvbnVsbCB8fCAoIGNkIC9yb290ICYmIHNldHNpZCBub2h1cCBiYXNoIC9yb290L25ldG1vbi5zaCA+L2Rldi9udWxsIDI+JjEgPCAvZGV2L251bGwgJiApCnBncmVwIC1mICJbbF1vZ2luX3dhdGNoIiA+L2Rldi9udWxsIHx8ICggY2QgL3Jvb3QgJiYgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvbG9naW5fd2F0Y2guc2ggPi9kZXYvbnVsbCAyPiYxIDwgL2Rldi9udWxsICYgKQpwZ3JlcCAtZiAiW2FdemFyX2F1dG9oZWFsIiA+L2Rldi9udWxsIHx8ICggY2QgL3Jvb3QgJiYgc2V0c2lkIG5vaHVwIGJhc2ggL3Jvb3QvYXphcl9hdXRvaGVhbC5zaCA+PiAvcm9vdC9hdXRvaGVhbF9ydW4ubG9nIDI+JjEgPCAvZGV2L251bGwgJiApCnBncmVwIC1mICJbcF1vd2VyX3JlcG9ydCIgPi9kZXYvbnVsbCB8fCAoIGNkIC9yb290ICYmIHNldHNpZCBub2h1cCBiYXNoIC9yb290L3Bvd2VyX3JlcG9ydC5zaCA+PiAvcm9vdC9wb3dlcl9yZXBvcnQubG9nIDI+JjEgPCAvZGV2L251bGwgJiApCmVjaG8gIlszXSDnrYnlvoUyMOenkuiuqei/m+eoi+ermeS9jy4uLiIgPj4gJExPRwpzbGVlcCAyMApUT1RBTD0kKHBzIC1lIHwgd2MgLWwpCmVjaG8gIls0XSDoh6rmo4A6IOWuueWZqOaAu+i/m+eoiz0kVE9UQUzvvIjliKTmja7vvJrot5HliY3ot5HlkI7otKbmnKzlupTkuIDoh7TvvIzmmrTmtqjmiY3mmK/ph43lpI1mb3Jr77yJIiA+PiAkTE9HCmVjaG8gIiAgICB3b3JrZXI9JChwZ3JlcCAtZmMgJ1tyXWVtb3RlX2N0bCcpIGJvdD0kKHBncmVwIC1mYyAndmVudi9iaW4vW3BdeXRob24gbWFpbi5weScpIHFxPSQocGdyZXAgLWZjICdvcHQvUVEvcXEnKSIgPj4gJExPRwpRPS9yb290L05hcGNhdC9vcHQvUVEvcmVzb3VyY2VzL2FwcC9hcHBfbGF1bmNoZXIvbmFwY2F0L2NhY2hlL3FyY29kZS5wbmcKaWYgWyAtZiAiJFEiIF07IHRoZW4gY3AgIiRRIiAvc2RjYXJkL0RDSU0vQ2FtZXJhL2FzYXJfcXIucG5nIDI+L2Rldi9udWxsICYmIGVjaG8gIls1XSDmlrDpspzkuoznu7TnoIHlt7LlhaXnm7jlhowgJChzdGF0IC1jICV5ICIkUSJ8Y3V0IC1jMTItMTkpIiA+PiAkTE9HOyBlbHNlIGVjaG8gIls1XSDkuoznu7TnoIHmnKrnlJ/miJDvvIznrYlOYXBDYXTlh7rnoIEiID4+ICRMT0c7IGZpCiMg5Zue5Lyg6K+K5pat5YiwR2l0SHVi77yI6K6+5aSH5pawdG9rZW7vvIkKVE9LPSQoZ3JlcCAtb0UgJ2dpdGh1Yl9wYXRfW0EtWmEtejAtOV9dKycgL3Jvb3QvLmdpdC1jcmVkZW50aWFscyAyPi9kZXYvbnVsbCB8IGhlYWQgLTEpCmlmIFsgLW4gIiRUT0siIF07IHRoZW4KICBTSEE9JChjdXJsIC1zIC0tbWF4LXRpbWUgMTUgLUggIkF1dGhvcml6YXRpb246IHRva2VuICRUT0siICJodHRwczovL2FwaS5naXRodWIuY29tL3JlcG9zL1Rob3VzYW5kczkxLy0xL2NvbnRlbnRzL3JlbW90ZS9yZWNvdmVyX3JlcG9ydC50eHQiIHwgZ3JlcCAtbyAnInNoYSI6ICJbXiJdKiInIHwgaGVhZCAtMSB8IHNlZCAncy8uKjogIi8vO3MvIi8vJykKICBCPSQocHJpbnRmICdyZWNvdmVyICVzIHRvdGFsPSVzIHdvcmtlcj0lcyBib3Q9JXMgcXE9JXMnICIkKGRhdGUgJyslbS0lZCAlSDolTScpIiAiJFRPVEFMIiAiJChwZ3JlcCAtZmMgJ1tyXWVtb3RlX2N0bCcpIiAiJChwZ3JlcCAtZmMgJ3ZlbnYvYmluL1twXXl0aG9uIG1haW4ucHknKSIgIiQocGdyZXAgLWZjICdvcHQvUVEvcXEnKSIgfCBiYXNlNjQgLXcwKQogIFA9JChweXRob24zIC1jICJpbXBvcnQganNvbixzeXM7cHJpbnQoanNvbi5kdW1wcyh7J21lc3NhZ2UnOidyZWNvdmVyJywnY29udGVudCc6c3lzLmFyZ3ZbMV0sKiooeydzaGEnOnN5cy5hcmd2WzJdfSBpZiBsZW4oc3lzLmFyZ3YpPjIgYW5kIHN5cy5hcmd2WzJdIGVsc2Uge30pLCdicmFuY2gnOidtYWluJ30pKSIgIiRCIiAiJFNIQSIpCiAgY3VybCAtcyAtLW1heC10aW1lIDIwIC1YIFBVVCAtSCAiQXV0aG9yaXphdGlvbjogdG9rZW4gJFRPSyIgImh0dHBzOi8vYXBpLmdpdGh1Yi5jb20vcmVwb3MvVGhvdXNhbmRzOTEvLTEvY29udGVudHMvcmVtb3RlL3JlY292ZXJfcmVwb3J0LnR4dCIgLWQgIiRQIiAtbyAvZGV2L251bGwgLXcgIuaKpeWRilBVVDole2h0dHBfY29kZX1cbiIgPj4gJExPRwpmaQplY2hvICJbNl0g5a6M5oiQ77yM5Lya6K+d5L+d5oyB77yIc2xlZXAgaW5maW5pdHkg5L+d5rS76ZSa77yJ77yM5oyJSG9tZeWIh+i1sCIgPj4gJExPRwpleGVjIHNsZWVwIGluZmluaXR5Cg==" | base64 -d > /root/recover_inner.sh
-chmod +x /root/recover_inner.sh
-echo "inner重部署: $(wc -c </root/recover_inner.sh)字节 md5=$(md5sum /root/recover_inner.sh|cut -c1-8) 语法=$(bash -n /root/recover_inner.sh 2>&1 && echo OK)"
-echo "自检文案: $(grep 自检 /root/recover_inner.sh | head -c 90)"
+echo "=== 开机自启失效点排查 $(date '+%m-%d %H:%M:%S') ==="
+BD=/data/data/com.termux/files/home/.termux/boot
+echo "--- 1.boot目录权限/属主(搜索:必须700且Termux用户拥有) ---"
+ls -ld "$BD"
+echo "--- 2.脚本属性(必须.sh结尾/+x/无CRLF) ---"
+ls -la "$BD"/
+echo "CRLF检查: $(grep -lc $'\r' "$BD"/*.sh 2>/dev/null | wc -l)个文件含\\r"
+echo "--- 3.Termux:Boot接收器是否注册(搜索:装完必须点开图标一次) ---"
+cmd package dump com.termux.boot 2>/dev/null | grep -iE "enabled|BOOT_COMPLETED|Receiver" | head -8 || dumpsys package com.termux.boot 2>/dev/null | grep -iE "enabled=|BOOT_COMPLETED" | head -8
+echo "--- 4.asar_boot.log历史(看最近一次真自启) ---"
+tail -8 "$HOME/asar_boot.log" 2>/dev/null
+echo "--- 5.自启动权限/电池优化(搜索:荣耀需手动开) ---"
+dumpsys deviceidle whitelist 2>/dev/null | grep -i termux | head -5 || echo "(dumpsys不可用)"
+echo "=== done ==="
 --- 输出 ---
-inner重部署: 3871字节 md5=9d5e0eb2 语法=OK
-自检文案: echo "[4] 自检: 容器总进程=$TOTAL（判据：跑前跑后账本应一致，暴涨�
+=== 开机自启失效点排查 11-30 12:50:47 ===
+--- 1.boot目录权限/属主(搜索:必须700且Termux用户拥有) ---
+drwxr-xr-x 2 root root 3488 Nov 29 14:30 /data/data/com.termux/files/home/.termux/boot
+--- 2.脚本属性(必须.sh结尾/+x/无CRLF) ---
+total 0
+drwxr-xr-x 2 root root 3488 Nov 29 14:30 .
+drwx------ 3 root root 3488 Nov 23 19:47 ..
+-rwxr-xr-x 1 root root 2215 Nov 29 14:30 asar_boot.sh
+-rwxr-xr-x 1 root root 1684 Nov 29 12:48 asar_boot.sh.bak_bootapi_1129
+-rwxr-xr-x 1 root root 1563 Nov 28 14:41 asar_boot.sh.bak_opta2_1128
+-rwxr-xr-x 1 root root 1944 Nov 29 14:30 asar_boot.sh.bak_pwdenv_1129
+CRLF检查: 0个文件含\r
+--- 3.Termux:Boot接收器是否注册(搜索:装完必须点开图标一次) ---
+--- 4.asar_boot.log历史(看最近一次真自启) ---
+--- 5.自启动权限/电池优化(搜索:荣耀需手动开) ---
+=== done ===
