@@ -1,11 +1,11 @@
-288008
-{
-echo "CHKFIX $(date '+%m-%d %H:%M:%S')"
-grep -n 'pgrep -f' /root/azar_autoheal.sh > /root/chkfix.txt 2>&1
-md5sum /root/azar_autoheal.sh >> /root/chkfix.txt 2>&1
-echo "CHKFIXDONE" >> /root/chkfix.txt
-} >/dev/null 2>&1
-TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/chkfix.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/chkfix.txt)
-curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/chkfix.txt" -d "{\"message\":\"cf\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+288009
+cp /root/azar_autoheal.sh /root/azar_autoheal.sh.bak_racefix_1130
+sed -i "s|\^/root/Napcat/opt/QQ/\[q\]q|/root/Napcat/opt/QQ/qq -\[q\]|" /root/azar_autoheal.sh
+grep -n 'pgrep -f' /root/azar_autoheal.sh > /root/fixrace_result.txt
+md5sum /root/azar_autoheal.sh >> /root/fixrace_result.txt
+bash -n /root/azar_autoheal.sh >> /root/fixrace_result.txt 2>&1
+echo "SYNTAX_RC=$?" >> /root/fixrace_result.txt
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/fixrace_result.txt" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/fixrace_result.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/fixrace_result.txt" -d "{\"message\":\"fr\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
