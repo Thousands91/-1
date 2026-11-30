@@ -1,0 +1,22 @@
+===== KILL ORPHAN QQ 11-30 23:19:59 =====
+[0] 清理前xvfb-run QQ(PID 父 启动时刻 etime)
+12827 12825 Wed Mar 29 00:29:24 2023       00:16 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disabl
+13149     1 Wed Mar 29 00:29:30 2023       00:10 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disabl
+[1] 动态定位孤儿套(父=1的xvfb-run)及其实QQ主子进程
+孤儿xvfb-run PID=[13149]
+  孤儿13149 -> QQ主[13177]
+[2] 执行kill(仅孤儿套;绝不碰父=12825的正规套12827/13036)
+  kill -9 13149 OK
+  kill -9 13177 OK
+[3] 清理后xvfb-run QQ(期望只剩父=12825那套)
+12827 12825       00:16 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --d
+[4] QQ主进程数(期望=1)
+  QQ主 12827
+  QQ主 13036
+[5] 核心服务完好(12825/12823/12836/12843/12894)
+  12825 在
+  12823 在
+  12836 在
+  12843 在
+  12894 在
+===== KO DONE =====
