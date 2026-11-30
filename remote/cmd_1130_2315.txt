@@ -1,0 +1,23 @@
+288001
+{
+echo "===== WHO PULLS QQ $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] autoheal.log 最后50行(看'QQ进程不在,拉起'记录与频率)"
+tail -50 /root/autoheal.log 2>/dev/null
+echo "[2] napcat-restart.log 最后20行(QQ被拉起时写这里)"
+tail -20 /root/napcat-restart.log 2>/dev/null
+echo "[3] guard.log 最后20行"
+tail -20 /root/guard.log 2>/dev/null
+echo "[4] 当前所有QQ相关进程(PID 父 STAT etime 命令行)"
+ps -eo pid,ppid,stat,etime,args | grep '[o]pt/QQ/qq' | cut -c1-120
+echo "[5] autoheal/guard进程"
+ps -eo pid,ppid,stat,etime,args | grep -E 'azar_autoheal|azar_guard' | grep -v grep | cut -c1-120
+echo "[6] autoheal的pgrep判断此刻看到几个QQ(关键)"
+pgrep -f 'opt/QQ/[q]q' | tr '\n' ' '; echo
+echo "[7] 设备上autoheal.sh md5(对沙箱3822版)"
+md5sum /root/azar_autoheal.sh 2>/dev/null
+echo "===== WPQ DONE ====="
+} > /root/who_pulls_qq.txt 2>&1
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/who_pulls_qq.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/who_pulls_qq.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/who_pulls_qq.txt" -d "{\"message\":\"wpq\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
