@@ -1,17 +1,24 @@
-287980
-echo "===== PROC TRUTH $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] 各脚本真实PID清单(ps精确匹配,不用pgrep -c)"
-for pat in 'tick\.sh' 'health_probe' 'netmon\.sh' 'login_watch' 'ipwatch\.sh' 'azar_autoheal' 'x10_watchdog' 'power_report' 'azar_guard' 'remote_ctl'; do
-  echo "--- $pat ---"
-  ps -eo pid,etime,args | grep -E "$pat" | grep -v grep | head -20
+287981
+echo "===== CLEANUP $(date '+%m-%d %H:%M:%S') ====="
+echo "[0] 清理前账本: total=$(ps -e|wc -l)"
+# 【PID精确kill,不用pkill -f,防自杀】只留最小PID(最早),其余全杀
+for name in azar_autoheal azar_guard; do
+  PIDS=$(ps -eo pid,args | grep "bash /root/$name.sh" | grep -v grep | awk '{print $1}' | sort -n)
+  KEEP=$(echo "$PIDS" | head -1)
+  echo "[$name] 保留PID=$KEEP 全部=$(echo $PIDS|tr '\n' ' ')"
+  for p in $PIDS; do
+    [ "$p" = "$KEEP" ] && continue
+    kill "$p" 2>/dev/null && echo "  kill $p OK" || echo "  kill $p FAIL"
+  done
 done
-echo "[2] 容器内总进程数(去掉pgrep自身)"
-echo "ps总行=$(ps -e|wc -l) 其中bash=$(ps -e|grep -c bash)"
-echo "[3] 真在干活的证据: 等70秒后看tick.log是否长新行"
-B1=$(wc -l < /root/tick.log 2>/dev/null)
-sleep 70
-B2=$(wc -l < /root/tick.log 2>/dev/null)
-echo "tick.log行数: 前=$B1 后=$B2 变化=$((B2-B1))"
-echo -n "tick.log末行: "; tail -1 /root/tick.log 2>/dev/null | cut -c1-90
-echo -n "watchdog.log末行: "; tail -1 /root/watchdog.log 2>/dev/null | cut -c1-90
-echo "===== TRUTH DONE ====="
+sleep 3
+echo "[1] 清理后: autoheal=$(ps -eo args|grep -c 'bash /root/azar_autoheal.sh') guard=$(ps -eo args|grep -c 'bash /root/azar_guard.sh') total=$(ps -e|wc -l)"
+# 【补齐缺失仪器】tick/health/netmon/login_watch/ipwatch,逐个幂等
+pgrep -f "[t]ick.sh" >/dev/null || ( cd /root && setsid nohup /root/tick.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[h]ealth_probe" >/dev/null || ( cd /root && setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[n]etmon" >/dev/null || ( cd /root && setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[l]ogin_watch" >/dev/null || ( cd /root && setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[i]pwatch" >/dev/null || ( cd /root && setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & )
+echo "[2] 补齐后仪器数: tick=$(pgrep -fc '[t]ick.sh') health=$(pgrep -fc '[h]ealth_probe') netmon=$(pgrep -fc '[n]etmon') login=$(pgrep -fc '[l]ogin_watch') ipwatch=$(pgrep -fc '[i]pwatch')"
+echo "[3] 最终账本: total=$(ps -e|wc -l) worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq')"
+echo "===== CLEANUP DONE ====="
