@@ -1,0 +1,27 @@
+288012
+{
+echo "===== FULL AUDIT $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 容器(proot主,期望1)"
+ps -eo pid,ppid,args | grep '[p]root.*--rootfs' | awk '{print $1,$2}'
+echo "[2] QQ真主(期望1套=xvfb壳+qq主)"
+ps -eo pid,ppid,etime,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | cut -c1-100
+echo "[3] 核心服务PID(worker/bot/guard/autoheal)"
+ps -eo pid,ppid,etime,args | grep -E 'remote_ctl.sh|venv/bin/python main.py|azar_guard.sh|azar_autoheal.sh' | grep -v grep | cut -c1-105
+echo "[4] 大脑md5(期望b2778667)"
+md5sum /root/bot/bot/plugins/ai_chat.py
+echo "[5] autoheal修复行(期望无^锚定)"
+grep -n 'pgrep -f.*opt/QQ' /root/azar_autoheal.sh
+echo "[6] boot目录"
+ls -1 /data/data/com.termux/files/home/.termux/boot/
+echo "[7] 各仪器log末行时间"
+for f in tick.log health.log netmon.log login_state.log ip.log; do echo "$f:$(tail -1 /root/$f 2>/dev/null | cut -c1-55)"; done
+echo "[8] fork实测"
+( echo "  subshell_alive pid=$$" )
+echo "[9] 当前时间"
+date '+%F %T'
+echo "===== AUDIT DONE ====="
+} > /root/full_audit.txt 2>&1
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/full_audit.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/full_audit.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/full_audit.txt" -d "{\"message\":\"fa\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
