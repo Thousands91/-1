@@ -1,0 +1,21 @@
+===== REBOOT2 AUDIT 11-30 22:51:50 =====
+[1] proot容器主进程数
+12750
+[2] QQ真进程
+12827
+13036
+13149
+13177
+[3] 核心服务
+worker=2
+bot=2
+guard=2
+autoheal=3
+[4] boot目录
+asar_boot.sh
+[5] 大脑md5
+b2778667a933a8bb2e4f12ec71580f0e  /root/bot/bot/plugins/ai_chat.py
+[6] 日志末行
+tick: 2026-11-30 22:51:36
+ip: 2026-11-30 22:51:38 14.19.177.57
+boot: ===== RA DONE =====
