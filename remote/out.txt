@@ -1,17 +1,23 @@
-<<<task_287984.txt>>>
-===== 任务287984 11-30 22:20:30 =====
+<<<task_287985.txt>>>
+===== 任务287985 11-30 22:21:25 =====
 --- 命令 ---
 {
-echo "===== SELFREPORT $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] 全部进程命令行(无管道head)"
-ps -eo pid,ppid,args
-echo "[2] tick健康"
-tail -2 /root/tick.log
-echo "===== SR DONE ====="
-} > /root/selfreport.txt 2>&1
-TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/selfreport.txt" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/\"//')
-B=$(base64 -w0 < /root/selfreport.txt)
-curl -s --max-time 20 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/selfreport.txt" -d "{\"message\":\"sr\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+echo "===== BOOT TRUTH $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] boot脚本所有候选路径+md5+首行"
+for p in /data/data/com.termux/files/home/.termux/boot/asar_boot.sh /root/asar_boot.sh ~/.termux/boot/asar_boot.sh; do
+  if [ -f "$p" ]; then echo "PATH=$p"; md5sum "$p"; echo "行数=$(wc -l < $p)"; head -20 "$p"; fi
+done
+echo "[2] boot目录全部文件"
+ls -la /data/data/com.termux/files/home/.termux/boot/ 2>/dev/null
+echo "[3] proot容器进程数"
+ps -eo pid,args | grep -c '[p]root'
+echo "[4] 沙箱版recover_inner md5对照"
+md5sum /root/recover_inner.sh
+echo "===== BT DONE ====="
+} > /root/boot_truth.txt 2>&1
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/boot_truth.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\"//')
+B=$(base64 -w0 </root/boot_truth.txt)
+curl -s --max-time 20 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/boot_truth.txt" -d "{\"message\":\"bt\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
 --- 输出 ---
 PUT:201
