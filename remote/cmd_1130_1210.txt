@@ -1,9 +1,11 @@
-287961
-echo "=== 进程普查 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- remote_ctl ---"; pgrep -af "remote_ctl" | head -3
-echo "--- bot ---"; pgrep -af "python main[.]py" | head -3
-echo "--- QQ/napcat ---"; pgrep -af "opt/QQ/qq" | head -5
-echo "--- 心跳脚本 ---"; pgrep -af "tick.sh|health_probe|netmon|login_watch" | head -5
-echo "--- asar_boot.log尾 ---"; tail -6 /root/asar_boot.log ~/asar_boot.log 2>/dev/null
-echo "--- uptime ---"; uptime
+287962
+echo "=== 恢复后核验 $(date '+%H:%M:%S') ==="
+echo "大脑PID: $(pgrep -f 'python main[.]py' | head -1)"
+md5sum /root/bot/bot/plugins/ai_chat.py
+echo "QQ主进程数: $(pgrep -c -f '/root/Napcat/opt/QQ/qq -q' 2>/dev/null || echo ?)"
+echo "QQ全部相关进程: $(pgrep -fc 'opt/QQ/qq' 2>/dev/null)"
+echo "worker PID: $(cat /root/.remote_pid)"
+echo "总进程数: $(ps -e 2>/dev/null | wc -l)"
+echo "bot.log尾: $(tail -3 /root/bot/bot/bot.log 2>/dev/null | head -c 300)"
+echo "QQ登录态: $(grep -oE '登录:[^ ]+' /root/status_send.txt 2>/dev/null | tail -1 || echo 未知)"
 echo "=== done ==="
