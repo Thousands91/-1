@@ -1,29 +1,15 @@
-287987
+287988
 {
-echo "===== STATE TRUTH $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] 真正QQ主进程(xvfb-run下的qq -q,非zygote)"
-ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q 3427943187' | awk '{print $1,$2}' | wc -l
-ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q 3427943187' | awk '{print "QQ主 PID="$1" PPID="$2}'
-echo "[2] 核心服务实例数(用/proc精确数,按命令行全文)"
-echo -n "worker remote_ctl.sh: "; ls -l /proc/[0-9]*/exe 2>/dev/null | grep -c bash >/dev/null; ps -eo args | grep -c '^bash /root/remote_ctl.sh$'
-echo -n "bot main.py: "; ps -eo args | grep -c 'venv/bin/python main.py'
-echo -n "guard: "; ps -eo args | grep -c '^bash /root/azar_guard.sh$'
-echo -n "autoheal: "; ps -eo args | grep -c '^bash /root/azar_autoheal.sh$'
-echo "[3] 仪器真实状态(进程+日志时间戳)"
-for n in tick health_probe netmon login_watch ipwatch; do
-  c=$(ps -eo args | grep -c "[b]ash /root/$n.sh\|/root/$n.sh")
-  echo -n "$n进程=$c  "
-done
-echo ""
-for f in tick health netmon login_state ip; do echo -n "$f.log末=$(tail -1 /root/$f.log 2>/dev/null|cut -c1-60) | "; done
-echo ""
-echo "[4] start_nap.sh存在?"
-ls -l /root/start_nap.sh 2>/dev/null || echo "(无)"
-echo "[5] 容器proot主进程"
-ps -eo pid,ppid,args | grep '[p]root.*--rootfs' | awk '{print $1,$2}'
-echo "===== ST DONE ====="
-} > /root/state_truth.txt 2>&1
+echo "===== CONVERGE $(date '+%m-%d %H:%M:%S') ====="
+echo "[0] start_nap探测"
+ls -l /root/start_nap.sh 2>/dev/null && echo "有start_nap" || echo "无start_nap"
+echo "[1] 清理前QQ主进程(xvfb-run下真qq -q,排除zygote/utility)"
+ps -eo pid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print $1}'
+echo "[2] 清理前各服务"
+echo "worker=$(ps -eo args|grep -c '^bash /root/remote_ctl.sh$') bot=$(ps -eo args|grep -c 'venv/bin/python main.py') guard=$(ps -eo args|grep -c '^bash /root/azar_guard.sh$') autoheal=$(ps -eo args|grep -c '^bash /root/azar_autoheal.sh$')"
+echo "===== CONVERGE DONE ====="
+} > /root/converge.txt 2>&1
 TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/state_truth.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/state_truth.txt)
-curl -s --max-time 20 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/state_truth.txt" -d "{\"message\":\"st\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/converge.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/converge.txt)
+curl -s --max-time 20 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/converge.txt" -d "{\"message\":\"cv\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
