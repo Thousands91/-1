@@ -1,27 +1,20 @@
-287991
+287992
 {
-echo "===== REBOOT2 AUDIT $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] proot容器主进程数"
-ps -eo pid,args | grep '[p]root.*--rootfs' | awk '{print $1}'
-echo "[2] QQ真进程"
-ps -eo pid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print $1}'
-echo "[3] 核心服务"
-echo -n "worker="; ps -eo args | grep -c 'root/remote_ctl.sh'
-echo -n "bot="; ps -eo args | grep -c 'venv/bin/python main.py'
-echo -n "guard="; ps -eo args | grep -c 'root/azar_guard.sh'
-echo -n "autoheal="; ps -eo args | grep -c 'root/azar_autoheal.sh'
-echo "[4] boot目录"
-ls -1 /data/data/com.termux/files/home/.termux/boot/
-echo "[5] 大脑md5"
-md5sum /root/bot/bot/plugins/ai_chat.py
-echo "[6] 日志末行"
-for f in tick log; do :; done
-echo -n "tick: "; tail -1 /root/tick.log 2>/dev/null | cut -c1-70
-echo -n "ip: "; tail -1 /root/ip.log 2>/dev/null | cut -c1-70
-echo -n "boot: "; tail -1 /root/asar_boot.log 2>/dev/null | cut -c1-70
-echo "===== RA DONE ====="
-} > /root/reboot2_audit.txt 2>&1
+echo "===== FINAL VERIFY $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] QQ真主进程(PID PPID)"
+ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print $1,$2}'
+echo "[2] worker/bot/guard/autoheal 精确PID"
+ps -eo pid,args | grep 'root/remote_ctl.sh' | grep -v grep | awk '{print "worker",$1}'
+ps -eo pid,args | grep 'venv/bin/python main.py' | grep -v grep | awk '{print "bot",$1}'
+ps -eo pid,args | grep 'root/azar_guard.sh' | grep -v grep | awk '{print "guard",$1}'
+ps -eo pid,args | grep 'root/azar_autoheal.sh' | grep -v grep | awk '{print "autoheal",$1}'
+echo "[3] 仪器log再确认(隔10秒应还在写)"
+echo -n "tick: "; tail -1 /root/tick.log
+sleep 10
+echo -n "tick+10s: "; tail -1 /root/tick.log
+echo "===== FV DONE ====="
+} > /root/final_verify.txt 2>&1
 TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/reboot2_audit.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/reboot2_audit.txt)
-curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/reboot2_audit.txt" -d "{\"message\":\"ra\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/final_verify.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/final_verify.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/final_verify.txt" -d "{\"message\":\"fv\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
