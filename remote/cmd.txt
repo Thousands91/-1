@@ -1,4 +1,4 @@
-287958
+287959
 echo "=== 进程普查 $(date '+%m-%d %H:%M:%S') ==="
 echo "--- remote_ctl ---"; pgrep -af "remote_ctl" | head -3
 echo "--- bot ---"; pgrep -af "python main[.]py" | head -3
