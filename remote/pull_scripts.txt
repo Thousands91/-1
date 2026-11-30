@@ -1,0 +1,161 @@
+===== PULL SCRIPTS 11-30 23:25:20 =====
+[1] 设备autoheal.sh全文(md5+版本)
+c1317a8fdd4d3e1242fd434de93eeaa3  /root/azar_autoheal.sh
+#!/bin/bash
+# azar_autoheal.sh v1.2 — 掉线自动愈合（独立进程，与 worker 解耦）
+# 背景：v6.6 的看护寄生在 remote_ctl_v6.sh 主循环里，worker 一旦卡在回传/被冻结，
+#       看护停摆 + 告警发不出去 = 掉线9小时没人知道（11-19 事故）。
+# 职责（只做两件安全的事，不反复 pkill 触发风控）：
+#   ① 进程存活守护：大脑/QQ 进程死了就拉起
+#   ② 掉线即时告警：走独立 GitHub API 通道，worker 卡住也能发出去
+# 边界：QQ 被服务端踢下线后协议层无法免扫码恢复（手册坑69源码级定案），
+#       本脚本不承诺免扫码登录，只保证"掉线第一时间报警 + 进程自愈"，把介入成本降到最低。
+# v1.1（2026-11-19 用户掉线相关性猜想）：掉线告警自带"距最后发送/最后收信秒数"，
+#       从 napcat.log 取最后一条 发送->/接收<- 的时间戳算间隔，长期积累数据验证猜想。
+# v1.2（2026-11-20）：① 掉线告警再加"本次在线X分"（会话寿命记账，验证"越扫越短"假设）；
+#       ② 每轮循环续持 termux-wake-lock——息屏不深睡、worker 回传不再断（用户不用一直亮屏）。
+# v1.2.2（2026-11-20 12:05）：冻结苏醒记账修复——设备息屏被doze冻结时看护自己也停摆，
+#       苏醒后第一轮循环会把冻结期错算成"在线X分"（12:00实测错报575分）。加 _LAST_LOOP
+#       时间戳：循环间隔>300秒=冻过，在线时长从苏醒时刻重算，告警另标"含冻结X分"。
+
+LD=/root/.autoheal.lock
+if mkdir "$LD" 2>/dev/null; then
+  echo $$ > "$LD/pid"
+else
+  LP=$(cat "$LD/pid" 2>/dev/null)
+  if [ -n "$LP" ] && kill -0 "$LP" 2>/dev/null && tr -d '\0' < "/proc/$LP/cmdline" 2>/dev/null | grep -q autoheal; then
+    exit 0
+  fi
+  rm -rf "$LD"; mkdir "$LD"; echo $$ > "$LD/pid"
+fi
+trap 'rm -rf "$LD" 2>/dev/null' EXIT
+
+LOG=/root/autoheal.log
+OBS_ENABLE=1   # 可观测性改造总开关,出问题改0即关
+PBOX=/root/.remote_pending
+mkdir -p "$PBOX"
+say() { echo "[$(date '+%m-%d %H:%M:%S')] $*" >> "$LOG"; }
+
+get_tok() { printf 'protocol=https\nhost=github.com\n\n' | timeout 10 git credential fill 2>/dev/null | sed -n 's/^password=//p' | head -1; }
+TOK=$(get_tok)
+[ -n "$TOK" ] || TOK=$(grep -oE 'ghp_[A-Za-z0-9]+' /root/.git-credentials 2>/dev/null | head -1)
+
+ALERT_URL="https://api.github.com/repos/Thousands91/-1/contents/remote/alert.txt"
+
+# v1.3（2026-11-29 用户授权部署）：快速登录账密回退 env（仅 MD5 非明文）——本进程带 -q 拉起 QQ 时，
+# 快速登录失败自动回退账密，再失败退二维码（NapCat 源码定案链路）。重启本进程后生效。
+export NAPCAT_QUICK_ACCOUNT=3427943187
+export NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
+
+# 告警双通道：① 独立 API 直推 GitHub（绕开卡住的 worker 的 git bundle）；② 留一份进 PBOX 兜底
+send_alert() {
+  local msg="$(date '+%F %T') $1"
+  say "ALERT: $1"
+  echo "$msg" > "$PBOX/ALERT.txt" 2>/dev/null
+  [ -n "$TOK" ] || { say "告警:无token,仅留PBOX"; return 1; }
+  local sha=$(timeout 20 curl -s -H "Authorization: token $TOK" "$ALERT_URL?cb=$(date +%s)" | tr -d ' ' | grep -o '"sha":"[^"]*"' | head -1 | cut -d'"' -f4)
+  local b64=$(printf '%s\n' "$msg" | base64 -w0)
+  if timeout 30 curl -s -X PUT -H "Authorization: token $TOK" \
+      -d "{\"message\":\"掉线告警 $(date '+%m-%d %H:%M')\",\"content\":\"$b64\"${sha:+,\"sha\":\"$sha\"}}" \
+      "$ALERT_URL" 2>/dev/null | grep -q '"content"'; then
+    say "告警:已推送GitHub"
+  else
+    say "告警:推送失败,留PBOX待worker回传"
+  fi
+}
+
+say "===== autoheal v1.2 启动 $(date '+%F %T') ====="
+PREV=""
+ON_TS=""   # 本次在线的起始时刻（v1.2 会话寿命记账用）
+_LAST_LOOP=$(date +%s)   # v1.2.2: 上一轮循环时刻，检测冻结跳变
+while true; do
+  # ⓪ 息屏保活：续持 termux-wake-lock（每60秒刷一次；proot内可直调；失败静默不影响主职）
+  _WL=/data/data/com.termux/files/usr/bin/termux-wake-lock
+  [ -x "$_WL" ] && "$_WL" 2>/dev/null
+  # v1.2.2: 冻结检测——本轮与上轮间隔>300秒=期间被doze冻结过
+  _NOW=$(date +%s); _FROZEN=$(( _NOW - _LAST_LOOP )); _LAST_LOOP=$_NOW
+  [ "$_FROZEN" -gt 300 ] && _FRZ_NOTE="含冻结$(( (_FROZEN + 30) / 60 ))分" || _FRZ_NOTE=""
+  # ① 进程存活守护（掉线后的 NapCat 重启由 worker 的 restart_napcat 负责，这里只保"进程在"）
+  pgrep -f '^/root/bot/venv/bin/python main[.]py$' >/dev/null || {
+    say "大脑进程不在,拉起"
+    send_alert "大脑进程异常退出,已自动拉起"
+    ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
+  }
+  pgrep -f '^/root/Napcat/opt/QQ/[q]q' >/dev/null || {
+    say "QQ进程不在,拉起(-q快速登录)"
+    send_alert "QQ进程异常退出,已自动拉起"
+    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
+  }
+
+  # 可观测性改造1: 每轮记录WebUI完整状态
+  [ "$OBS_ENABLE" = 1 ] && timeout 15 bash /root/webui_state_watch.sh >/dev/null 2>&1
+  # ② 登录态监测（权威判定走 logincheck）
+  ST=$(timeout 20 bash /root/logincheck.sh 2>/dev/null | grep -oE '\[在线\]|\[掉线\]|\[未登录\]' | head -1)
+  [ -z "$ST" ] && ST="[未知]"
+  if [ "$ST" != "$PREV" ]; then
+    say "登录态: ${PREV:-初始} -> $ST"
+    case "$ST" in
+      *未登录*|*掉线*)
+        # 可观测性改造2: 掉线瞬间全量快照
+        [ "$OBS_ENABLE" = 1 ] && timeout 60 bash /root/offline_snapshot.sh "$ST" >/dev/null 2>&1
+        # v1.2.2：冻结期不算在线——若刚从冻结苏醒，在线时长起点重置为苏醒时刻
+        if [ -n "$_FRZ_NOTE" ] && [ -n "$ON_TS" ]; then
+          ON_TS=$_NOW
+        fi
+        # v1.2：本次在线时长（优先本进程记账；进程重启丢了就查 login_state.log 最后一次上线时刻）
+        _ON=""
+        if [ -n "$ON_TS" ]; then
+          _ON=$(( ( $(date +%s) - ON_TS + 30 ) / 60 ))
+        else
+          # fallback：看台账最后一条状态变化——只有它恰好是"-> 在线"才说明会话还活着可计时；
+          # 若已是"-> 未登录"（会话早结束了，如本例22:47掉线），不许把掉线期也算进在线时长（v1.2.1 修账bug）
+          _LT=$(grep "状态变化" /root/login_state.log 2>/dev/null | tail -1)
+          case "$_LT" in
+            *"-> [在线]")
+              _OT=$(echo "$_LT" | grep -oE "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}")
+              if [ -n "$_OT" ]; then
+                _OB=$(date -d "$_OT" +%s 2>/dev/null) && _ON=$(( ( $(date +%s) - _OB + 30 ) / 60 ))
+              fi ;;
+          esac
+        fi
+        # v1.1：掉线告警带"距最后发送/最后收信秒数"，积累掉线-交互相关性数据
+        _LT=$(grep "发送 ->" /root/napcat.log 2>/dev/null | grep -oE "11-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}" | tail -1)
+        _LR=$(grep "接收 <-" /root/napcat.log 2>/dev/null | grep -oE "11-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}" | tail -1)
+        _G=""
+        if [ -n "$_LT" ]; then
+          _B=$(date -d "$(date +%Y)-${_LT}" +%s 2>/dev/null)
+          [ -n "$_B" ] && _G="距最后发送$(( $(date +%s) - _B ))秒"
+        fi
+        if [ -n "$_LR" ]; then
+          _B2=$(date -d "$(date +%Y)-${_LR}" +%s 2>/dev/null)
+          [ -n "$_B2" ] && _G="${_G}/距最后收信$(( $(date +%s) - _B2 ))秒"
+        fi
+        send_alert "阿萨尔掉线($ST)! 本次在线${_ON:-?}分${_FRZ_NOTE:+,$_FRZ_NOTE}/${_G:-间隔未知};已自愈,5分钟不恢复需本人扫码" ;;
+      *在线*)
+        ON_TS=$(date +%s)
+        [ -n "$PREV" ] && send_alert "阿萨尔已恢复在线" ;;
+    esac
+    PREV="$ST"
+  fi
+  sleep 60
+done
+[2] 设备recover_inner.sh里的QQ与autoheal拉起行(看顺序)
+3:# 坑208铁律：幂等不重复fork、单实例、账本压28线、sleep infinity 钉住会话
+10:if pgrep -f "venv/bin/[p]ython main.py" >/dev/null; then echo "大脑 已在跑" >> $LOG; else ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & ); echo "大脑 已拉起" >> $LOG; fi
+12:if pgrep -f "/root/Napcat/opt/QQ/qq -[q]" >/dev/null; then echo "NapCat 已在跑" >> $LOG; else ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & ); echo "NapCat 已拉起" >> $LOG; fi
+14:if pgrep -f "[r]emote_ctl" >/dev/null; then echo "worker 已在跑" >> $LOG; else ( cd /root && setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & ); echo "worker 已拉起" >> $LOG; fi
+16:pgrep -f "[a]zar_guard" >/dev/null || ( cd /root && setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & )
+17:pgrep -f "[t]ick.sh" >/dev/null || ( cd /root && setsid nohup /root/tick.sh >/dev/null 2>&1 < /dev/null & )
+18:pgrep -f "[h]ealth_probe" >/dev/null || ( cd /root && setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & )
+19:pgrep -f "[n]etmon" >/dev/null || ( cd /root && setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & )
+20:pgrep -f "[l]ogin_watch" >/dev/null || ( cd /root && setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & )
+21:pgrep -f "[i]pwatch" >/dev/null || ( cd /root && setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & )
+22:pgrep -f "[a]zar_autoheal" >/dev/null || ( cd /root && setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & )
+23:pgrep -f "[x]10_watchdog" >/dev/null || ( cd /root && setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & )
+24:pgrep -f "[p]ower_report" >/dev/null || ( cd /root && setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null & )
+26:sleep 20
+29:echo "    worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq')" >> $LOG
+36:  B=$(printf 'recover %s total=%s worker=%s bot=%s qq=%s' "$(date '+%m-%d %H:%M')" "$TOTAL" "$(pgrep -fc '[r]emote_ctl')" "$(pgrep -fc 'venv/bin/[p]ython main.py')" "$(pgrep -fc 'opt/QQ/qq')" | base64 -w0)
+40:echo "[6] 完成，会话保持（sleep infinity 保活锚），按Home切走" >> $LOG
+41:exec sleep infinity
+===== PS DONE =====
