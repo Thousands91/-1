@@ -1,0 +1,26 @@
+===== NETMON DIAG 11-30 23:46:20 =====
+[1] netmon.log最近12行(看FAIL是偶发还是持续)
+11-30 23:34:20 ping=FAILms batt=
+11-30 23:35:22 ping=FAILms batt=
+11-30 23:36:24 ping=FAILms batt=
+11-30 23:37:26 ping=FAILms batt=
+11-30 23:38:29 ping=FAILms batt=
+11-30 23:39:31 ping=FAILms batt=
+11-30 23:40:33 ping=FAILms batt=
+11-30 23:41:35 ping=FAILms batt=
+11-30 23:42:37 ping=FAILms batt=
+11-30 23:43:39 ping=FAILms batt=
+11-30 23:44:42 ping=FAILms batt=
+11-30 23:45:44 ping=FAILms batt=
+[2] netmon.sh的ping目标
+6:  P=$(ping -c1 -W2 223.5.5.5 2>/dev/null | awk -F'time=' '/time=/{print $2}' | cut -d' ' -f1)
+9:  echo "$TS ping=${P}ms batt=${T}" >> "$LOG"
+[3] 现场ping实测(2包)
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+
+--- 223.5.5.5 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1011ms
+
+[4] 出口连通(GitHub API HTTP码)
+github_api=200
+===== ND DONE =====
