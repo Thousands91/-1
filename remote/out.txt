@@ -1,34 +1,38 @@
-<<<task_287970.txt>>>
-===== 任务287970 11-30 12:50:47 =====
+<<<task_287971.txt>>>
+===== 任务287971 11-30 12:52:25 =====
 --- 命令 ---
-echo "=== 开机自启失效点排查 $(date '+%m-%d %H:%M:%S') ==="
+echo "=== 自启失效点补充排查 $(date '+%H:%M:%S') ==="
 BD=/data/data/com.termux/files/home/.termux/boot
-echo "--- 1.boot目录权限/属主(搜索:必须700且Termux用户拥有) ---"
-ls -ld "$BD"
-echo "--- 2.脚本属性(必须.sh结尾/+x/无CRLF) ---"
-ls -la "$BD"/
-echo "CRLF检查: $(grep -lc $'\r' "$BD"/*.sh 2>/dev/null | wc -l)个文件含\\r"
-echo "--- 3.Termux:Boot接收器是否注册(搜索:装完必须点开图标一次) ---"
-cmd package dump com.termux.boot 2>/dev/null | grep -iE "enabled|BOOT_COMPLETED|Receiver" | head -8 || dumpsys package com.termux.boot 2>/dev/null | grep -iE "enabled=|BOOT_COMPLETED" | head -8
-echo "--- 4.asar_boot.log历史(看最近一次真自启) ---"
-tail -8 "$HOME/asar_boot.log" 2>/dev/null
-echo "--- 5.自启动权限/电池优化(搜索:荣耀需手动开) ---"
-dumpsys deviceidle whitelist 2>/dev/null | grep -i termux | head -5 || echo "(dumpsys不可用)"
+echo "--- 1.正确属主是谁(看Termux home本身) ---"
+ls -ld /data/data/com.termux/files/home /data/data/com.termux/files/usr/bin
+id -u; echo "容器内当前用户 uid=$(id -u) name=$(id -un)"
+echo "--- 2.asar_boot.log真实位置 ---"
+find /data/data/com.termux/files/home /sdcard -maxdepth 3 -name "asar_boot.log" 2>/dev/null | head -5
+for f in /data/data/com.termux/files/home/asar_boot.log $HOME/asar_boot.log; do [ -f "$f" ] && { echo "--- $f 尾部 ---"; tail -6 "$f"; }; done
+echo "--- 3.包名与接收器 ---"
+pm list packages 2>/dev/null | grep -i termux
+echo "--- 4.chmod/chown可行性测试(在boot目录建测试文件) ---"
+touch "$BD/.own_test" 2>/dev/null && echo "可写" || echo "不可写"
+chown 1000:1000 "$BD/.own_test" 2>/dev/null && echo "chown成功: $(ls -l "$BD/.own_test")" || echo "chown失败"
+rm -f "$BD/.own_test"
 echo "=== done ==="
 --- 输出 ---
-=== 开机自启失效点排查 11-30 12:50:47 ===
---- 1.boot目录权限/属主(搜索:必须700且Termux用户拥有) ---
-drwxr-xr-x 2 root root 3488 Nov 29 14:30 /data/data/com.termux/files/home/.termux/boot
---- 2.脚本属性(必须.sh结尾/+x/无CRLF) ---
-total 0
-drwxr-xr-x 2 root root 3488 Nov 29 14:30 .
-drwx------ 3 root root 3488 Nov 23 19:47 ..
--rwxr-xr-x 1 root root 2215 Nov 29 14:30 asar_boot.sh
--rwxr-xr-x 1 root root 1684 Nov 29 12:48 asar_boot.sh.bak_bootapi_1129
--rwxr-xr-x 1 root root 1563 Nov 28 14:41 asar_boot.sh.bak_opta2_1128
--rwxr-xr-x 1 root root 1944 Nov 29 14:30 asar_boot.sh.bak_pwdenv_1129
-CRLF检查: 0个文件含\r
---- 3.Termux:Boot接收器是否注册(搜索:装完必须点开图标一次) ---
---- 4.asar_boot.log历史(看最近一次真自启) ---
---- 5.自启动权限/电池优化(搜索:荣耀需手动开) ---
+=== 自启失效点补充排查 12:52:25 ===
+--- 1.正确属主是谁(看Termux home本身) ---
+drwx------ 7 root root  3488 Nov 30 12:30 /data/data/com.termux/files/home
+drwxr-xr-x 2 root root 53248 Sep 17 06:30 /data/data/com.termux/files/usr/bin
+0
+容器内当前用户 uid=0 name=root
+--- 2.asar_boot.log真实位置 ---
+/data/data/com.termux/files/home/asar_boot.log
+--- /data/data/com.termux/files/home/asar_boot.log 尾部 ---
+boot自启已触发 Sun Nov 29 05:25:06 CST 2026
+boot自启已触发 Mon Nov 30 11:42:57 CST 2026
+--- 3.包名与接收器 ---
+package:com.termux.api
+package:com.termux.boot
+package:com.termux
+--- 4.chmod/chown可行性测试(在boot目录建测试文件) ---
+可写
+chown成功: -rw-r--r-- 1 root root 0 Nov 30 12:52 /data/data/com.termux/files/home/.termux/boot/.own_test
 === done ===
