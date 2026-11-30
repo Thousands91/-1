@@ -1,11 +1,10 @@
-287963
-echo "=== 大脑真实状态 $(date '+%H:%M:%S') ==="
-echo "--- /root/bot.log 尾(大脑真正日志) ---"
-tail -8 /root/bot.log 2>/dev/null | head -c 700
+287964
+echo "=== 出新鲜二维码 $(date '+%H:%M:%S') ==="
+echo "--- QQ登录态(NapCat日志最近) ---"
+tail -20 /root/napcat.log 2>/dev/null | grep -iE "login|二维码|qrcode|offline|登录|扫码" | tail -5 | head -c 400
 echo ""
-echo "--- 大脑进程详情 ---"
-ps -p 14603 -o pid,etime,args 2>/dev/null | head -c 200
-pgrep -af 'venv/bin/python main.py' | head -2 | cut -c1-100
-echo "--- 8080端口(大脑uvicorn) ---"
-timeout 5 bash -c 'echo > /dev/tcp/127.0.0.1/8080' 2>/dev/null && echo "8080通" || echo "8080不通"
+Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+echo "QR文件: $([ -f "$Q" ] && echo 存在 || echo 无) mtime: $(stat -c %y "$Q" 2>/dev/null | cut -c12-19)"
+cp "$Q" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null && echo "✅已入相册 DCIM/Camera/asar_qr.png"
+ls -la /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null | head -c 150
 echo "=== done ==="
