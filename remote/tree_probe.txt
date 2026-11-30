@@ -1,0 +1,33 @@
+===== TREE PROBE 11-30 22:57:37 =====
+[0] 容器主
+container 12750
+[1] 关键PID完整命令行(PID PPID CMD)
+12823 12821 /root/bot/venv/bin/python main.py
+12825     1 bash /root/recover_inner.sh
+12827 12825 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-raster
+12836 12832 bash /root/remote_ctl.sh
+12843 12841 bash /root/azar_guard.sh
+12894 12892 bash /root/azar_autoheal.sh
+13036 12827 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage 
+13148     1 bash /root/azar_autoheal.sh
+13149 13148 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-raster
+13177 13149 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage 
+[2] 各PID的直接子进程
+--- parent 12825 ---
+12827 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox -
+--- parent 12827 ---
+12853 Xvfb :179 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.8am6RG/Xautho
+13036 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-softwa
+--- parent 13036 ---
+13038 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+13039 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
+13094 /proc/self/exe --type=utility --utility-sub-type=node.mojom.NodeService --lang=e
+13095 /proc/self/exe --type=utility --utility-sub-type=network.mojom.NetworkService --
+--- parent 13148 ---
+13149 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox -
+--- parent 13149 ---
+13167 Xvfb :180 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.JcFkAl/Xautho
+13177 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-softwa
+--- parent 12894 ---
+14927 sleep 60
+===== TP DONE =====
