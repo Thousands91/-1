@@ -1,0 +1,17 @@
+288013
+{
+echo "===== NETMON DIAG $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] netmon.log最近12行(看FAIL是偶发还是持续)"
+tail -12 /root/netmon.log
+echo "[2] netmon.sh的ping目标"
+grep -n 'ping' /root/netmon.sh
+echo "[3] 现场ping实测(2包)"
+ping -c 2 -W 2 223.5.5.5 2>&1
+echo "[4] 出口连通(GitHub API HTTP码)"
+curl -s -o /dev/null -w "github_api=%{http_code}\n" --max-time 10 https://api.github.com
+echo "===== ND DONE ====="
+} > /root/netmon_diag.txt 2>&1
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/netmon_diag.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/netmon_diag.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/netmon_diag.txt" -d "{\"message\":\"nd\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
