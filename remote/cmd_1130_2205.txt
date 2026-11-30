@@ -1,0 +1,20 @@
+287979
+echo "===== POST-REBOOT AUDIT 287979 ====="
+echo "[1] 版本定性"
+getprop ro.build.version.release 2>/dev/null || echo "(getprop容器内不可用)"
+settings get global settings_enable_monitor_phantom_procs 2>/dev/null || echo "(无此setting)"
+device_config get activity_manager max_phantom_processes 2>/dev/null || echo "(无此device_config)"
+echo "[2] uptime与boot日志"
+uptime
+echo -n "boot日志尾: "; tail -3 /root/asar_boot.log 2>/dev/null | tr '\n' ' '; echo
+echo -n "recover_inner尾: "; tail -3 /root/asar_recover_inner.log 2>/dev/null | tr '\n' ' '; echo
+echo "[3] 进程账"
+echo "total=$(ps -e|wc -l) worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq')"
+echo "guard=$(pgrep -fc '[a]zar_guard') tick=$(pgrep -fc '[t]ick.sh') health=$(pgrep -fc '[h]ealth_probe') netmon=$(pgrep -fc '[n]etmon') login=$(pgrep -fc '[l]ogin_watch') ipwatch=$(pgrep -fc '[i]pwatch') autoheal=$(pgrep -fc '[a]zar_autoheal') watchdog=$(pgrep -fc '[x]10_watchdog') power=$(pgrep -fc '[p]ower_report')"
+echo "[4] 各log末行"
+for f in tick.log health.log netmon.log login_state.log ip.log watchdog.log power_report.log; do echo -n "$f: "; tail -1 "/root/$f" 2>/dev/null | cut -c1-85; done
+echo "[5] 大脑md5"
+md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null
+echo "[6] fork实测"
+( echo "子shell活 pid=$$" ) 2>&1
+echo "===== AUDIT DONE ====="
