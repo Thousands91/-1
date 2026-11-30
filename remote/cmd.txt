@@ -1,28 +1,29 @@
-287986
+287987
 {
-echo "===== ROOTCAUSE FIX $(date '+%m-%d %H:%M:%S') ====="
-BD=/data/data/com.termux/files/home/.termux/boot
-DIS=/data/data/com.termux/files/home/.termux_boot_disabled
-mkdir -p "$DIS"
-echo "[1] 移走boot目录下4个bak(移到boot目录之外,防Termux:Boot递归扫描)"
-for f in "$BD"/*.bak_*; do
-  [ -f "$f" ] && mv "$f" "$DIS/" && echo "moved: $(basename "$f")"
+echo "===== STATE TRUTH $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 真正QQ主进程(xvfb-run下的qq -q,非zygote)"
+ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q 3427943187' | awk '{print $1,$2}' | wc -l
+ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q 3427943187' | awk '{print "QQ主 PID="$1" PPID="$2}'
+echo "[2] 核心服务实例数(用/proc精确数,按命令行全文)"
+echo -n "worker remote_ctl.sh: "; ls -l /proc/[0-9]*/exe 2>/dev/null | grep -c bash >/dev/null; ps -eo args | grep -c '^bash /root/remote_ctl.sh$'
+echo -n "bot main.py: "; ps -eo args | grep -c 'venv/bin/python main.py'
+echo -n "guard: "; ps -eo args | grep -c '^bash /root/azar_guard.sh$'
+echo -n "autoheal: "; ps -eo args | grep -c '^bash /root/azar_autoheal.sh$'
+echo "[3] 仪器真实状态(进程+日志时间戳)"
+for n in tick health_probe netmon login_watch ipwatch; do
+  c=$(ps -eo args | grep -c "[b]ash /root/$n.sh\|/root/$n.sh")
+  echo -n "$n进程=$c  "
 done
-echo "boot目录剩余:"; ls -1 "$BD"
-echo "禁用区:"; ls -1 "$DIS"
-echo "[2] asar_boot.sh md5(应beb6b5e2):"; md5sum "$BD/asar_boot.sh"
-echo "[3] 精确容器-服务归属(每个proot主PID -> 其子进程服务)"
-for cp in 13146 13147 13148 13153 13154; do
-  echo "--- 容器$cp 的子进程 ---"
-  ps -eo pid,ppid,args | awk -v p="$cp" '$2==p {print $1, substr($0, index($0,$3), 90)}'
-done
-echo "[4] worker/关键服务PID"
-ps -eo pid,ppid,args | grep -E '[r]emote_ctl\.sh|[v]env/bin/python main.py|[a]zar_guard.sh|[a]zar_autoheal.sh' | awk '{print $1,$2,substr($0,index($0,$3),90)}'
-echo "[5] 各QQ主进程(带-q的)"
-ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q' | awk '{print $1,$2}'
-echo "===== RCFIX DONE ====="
-} > /root/rootcause_fix.txt 2>&1
+echo ""
+for f in tick health netmon login_state ip; do echo -n "$f.log末=$(tail -1 /root/$f.log 2>/dev/null|cut -c1-60) | "; done
+echo ""
+echo "[4] start_nap.sh存在?"
+ls -l /root/start_nap.sh 2>/dev/null || echo "(无)"
+echo "[5] 容器proot主进程"
+ps -eo pid,ppid,args | grep '[p]root.*--rootfs' | awk '{print $1,$2}'
+echo "===== ST DONE ====="
+} > /root/state_truth.txt 2>&1
 TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/rootcause_fix.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/rootcause_fix.txt)
-curl -s --max-time 20 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/rootcause_fix.txt" -d "{\"message\":\"rcfix\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/state_truth.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/state_truth.txt)
+curl -s --max-time 20 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/state_truth.txt" -d "{\"message\":\"st\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
