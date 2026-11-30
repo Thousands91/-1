@@ -1,19 +1,12 @@
-287965
-echo "=== 一键恢复脚本部署前诊断 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- 1.Termux层boot脚本 ---"
-BS=/data/data/com.termux/files/home/.termux/boot/asar_boot.sh
-echo "存在: $([ -f "$BS" ] && echo 是 || echo 否)  md5: $(md5sum "$BS" 2>/dev/null | cut -c1-8)"
-echo "关键行: $(grep -cE 'proot|wake-lock|sleep infinity|power_report' "$BS" 2>/dev/null) 行匹配"
-echo "--- 2.Termux:Boot插件 ---"
-ls -d /data/data/com.termux.boot 2>/dev/null && echo "Boot插件已装" || echo "Boot插件未装"
-echo "--- 3.凭据token ---"
-echo "cred字节: $(wc -c </root/.git-credentials 2>/dev/null)  前缀: $(cut -c1-30 /root/.git-credentials 2>/dev/null | head -c 40)"
-echo "--- 4.容器内进程账本 ---"
-echo "总进程: $(ps -e 2>/dev/null | wc -l)"
-echo "worker:$(pgrep -fc remote_ctl) bot:$(pgrep -fc 'venv/bin/python main.py') qq:$(pgrep -fc 'opt/QQ/qq') tick:$(pgrep -fc tick.sh)"
-echo "--- 5.出码cache ---"
-Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-echo "QR: $([ -f "$Q" ] && stat -c %y "$Q" | cut -c12-19 || echo 无)"
-echo "--- 6.现有恢复类脚本 ---"
-ls /data/data/com.termux/files/home/*.sh /root/*.sh 2>/dev/null | grep -iE 'recover|morning|start_all|asar' | head -10
+287966
+echo "=== 读现有脚本 $(date '+%H:%M:%S') ==="
+for f in /data/data/com.termux/files/home/x10_run_asar.sh /data/data/com.termux/files/home/asar_keepalive.sh /root/start_all.sh /root/morning.sh; do
+  echo "--- $f ($(wc -l <$f 2>/dev/null)行) ---"
+  head -25 "$f" 2>/dev/null
+done
+echo "--- boot脚本全文 ---"
+cat /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>/dev/null | head -45
+echo "--- Boot插件真实路径探查 ---"
+pm list packages 2>/dev/null | grep -i boot | head -5
+ls -d /data/data/com.termux* 2>/dev/null | head -10
 echo "=== done ==="
