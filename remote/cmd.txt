@@ -1,13 +1,15 @@
-288010
+288011
 {
-echo "FIXRETRY $(date '+%m-%d %H:%M:%S')"
-cp /root/azar_autoheal.sh /root/azar_autoheal.sh.bak_racefix_1130
-sed -i "s|\^/root/Napcat/opt/QQ/\[q\]q|/root/Napcat/opt/QQ/qq -\[q\]|" /root/azar_autoheal.sh
-grep -n 'pgrep -f' /root/azar_autoheal.sh > /root/fixretry.txt
-md5sum /root/azar_autoheal.sh >> /root/fixretry.txt
-echo "FIXRETRYDONE" >> /root/fixretry.txt
+echo "FINALCK $(date '+%m-%d %H:%M:%S')"
+bash -n /root/azar_autoheal.sh > /root/finalck.txt 2>&1
+echo "SYNTAX_RC=$?" >> /root/finalck.txt
+echo "CURRENT_QQ:" >> /root/finalck.txt
+ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' >> /root/finalck.txt
+echo "WORKER:" >> /root/finalck.txt
+pgrep -f '[r]emote_ctl' >> /root/finalck.txt
+echo "FINALDONE" >> /root/finalck.txt
 } >/dev/null 2>&1
 TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/fixretry.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/fixretry.txt)
-curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/fixretry.txt" -d "{\"message\":\"fr2\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/finalck.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/finalck.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/finalck.txt" -d "{\"message\":\"fc\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
