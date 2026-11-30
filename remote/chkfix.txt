@@ -1,0 +1,4 @@
+76:  pgrep -f '^/root/bot/venv/bin/python main[.]py$' >/dev/null || {
+81:  pgrep -f '^/root/Napcat/opt/QQ/[q]q' >/dev/null || {
+c1317a8fdd4d3e1242fd434de93eeaa3  /root/azar_autoheal.sh
+CHKFIXDONE
