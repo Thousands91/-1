@@ -1,41 +1,104 @@
-<<<task_287965.txt>>>
-===== 任务287965 11-30 12:24:13 =====
+<<<task_287966.txt>>>
+===== 任务287966 11-30 12:26:13 =====
 --- 命令 ---
-echo "=== 一键恢复脚本部署前诊断 $(date '+%m-%d %H:%M:%S') ==="
-echo "--- 1.Termux层boot脚本 ---"
-BS=/data/data/com.termux/files/home/.termux/boot/asar_boot.sh
-echo "存在: $([ -f "$BS" ] && echo 是 || echo 否)  md5: $(md5sum "$BS" 2>/dev/null | cut -c1-8)"
-echo "关键行: $(grep -cE 'proot|wake-lock|sleep infinity|power_report' "$BS" 2>/dev/null) 行匹配"
-echo "--- 2.Termux:Boot插件 ---"
-ls -d /data/data/com.termux.boot 2>/dev/null && echo "Boot插件已装" || echo "Boot插件未装"
-echo "--- 3.凭据token ---"
-echo "cred字节: $(wc -c </root/.git-credentials 2>/dev/null)  前缀: $(cut -c1-30 /root/.git-credentials 2>/dev/null | head -c 40)"
-echo "--- 4.容器内进程账本 ---"
-echo "总进程: $(ps -e 2>/dev/null | wc -l)"
-echo "worker:$(pgrep -fc remote_ctl) bot:$(pgrep -fc 'venv/bin/python main.py') qq:$(pgrep -fc 'opt/QQ/qq') tick:$(pgrep -fc tick.sh)"
-echo "--- 5.出码cache ---"
-Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-echo "QR: $([ -f "$Q" ] && stat -c %y "$Q" | cut -c12-19 || echo 无)"
-echo "--- 6.现有恢复类脚本 ---"
-ls /data/data/com.termux/files/home/*.sh /root/*.sh 2>/dev/null | grep -iE 'recover|morning|start_all|asar' | head -10
+echo "=== 读现有脚本 $(date '+%H:%M:%S') ==="
+for f in /data/data/com.termux/files/home/x10_run_asar.sh /data/data/com.termux/files/home/asar_keepalive.sh /root/start_all.sh /root/morning.sh; do
+  echo "--- $f ($(wc -l <$f 2>/dev/null)行) ---"
+  head -25 "$f" 2>/dev/null
+done
+echo "--- boot脚本全文 ---"
+cat /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>/dev/null | head -45
+echo "--- Boot插件真实路径探查 ---"
+pm list packages 2>/dev/null | grep -i boot | head -5
+ls -d /data/data/com.termux* 2>/dev/null | head -10
 echo "=== done ==="
 --- 输出 ---
-=== 一键恢复脚本部署前诊断 11-30 12:24:14 ===
---- 1.Termux层boot脚本 ---
-存在: 是  md5: 75d9b55c
-关键行: 4 行匹配
---- 2.Termux:Boot插件 ---
-Boot插件未装
---- 3.凭据token ---
-cred字节: 120  前缀: https://oauth2:github_pat_11BQ
---- 4.容器内进程账本 ---
-总进程: 44
-worker:4 bot:2 qq:6 tick:1
---- 5.出码cache ---
-QR: 12:13:03
---- 6.现有恢复类脚本 ---
-/data/data/com.termux/files/home/asar_keepalive.sh
-/data/data/com.termux/files/home/x10_run_asar.sh
-/root/morning.sh
-/root/start_all.sh
+=== 读现有脚本 12:26:13 ===
+--- /data/data/com.termux/files/home/x10_run_asar.sh (10行) ---
+#!/data/data/com.termux/files/usr/bin/bash
+# 阿萨尔X10启动器（坑37 合规姿势：常驻 proot 会话 + sleep infinity 持有）
+# remote_ctl 看护会在60秒内自动拉起 NapCat / bot / netmon / offline_watch
+# 用法: bash ~/x10_run_asar.sh  然后 Home 切走，别退出这个 Termux 会话
+termux-wake-lock 2>/dev/null
+proot-distro login ubuntu -- bash -c '
+setsid bash /root/remote_ctl.sh >> /root/remote_boot.log 2>&1 < /dev/null &
+setsid bash /root/asar_sync.sh loop >> /root/asar_sync_boot.log 2>&1 < /dev/null &
+sleep infinity
+'
+--- /data/data/com.termux/files/home/asar_keepalive.sh (10行) ---
+#!/data/data/com.termux/files/usr/bin/bash
+# 阿萨尔睡前保活锚：睡前在 Termux 原生 shell 执行；跑起来后按 Home 切走，别 exit、别关窗口
+# 原理：占住一个活会话 -> Termux 持前台服务资格 -> 荣耀 iAware 豁免（手册坑65）
+WL=/data/data/com.termux/files/usr/bin/termux-wake-lock
+echo "===== 阿萨尔保活锚启动 $(date '+%F %T') ====="
+if [ -x "$WL" ]; then "$WL" && echo "[1] 唤醒锁已申请" || echo "[1] 唤醒锁申请失败(不影响活会话锚)"; else echo "[1] 唤醒锁路径不存在"; fi
+echo "[2] 保活锚运行中：这个窗口别关、别 exit，按 Home 切走即可"
+echo "[3] 要停止：在这个窗口按 Ctrl+C"
+echo "=========================================="
+while true; do sleep infinity; done
+--- /root/start_all.sh (9行) ---
+#!/bin/bash
+termux-wake-lock
+nohup proot-distro login ubuntu -- bash -c 'cd /root && nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 & nohup bash /root/azar_guard.sh >> /root/azar_guard.log 2>&1 & cd /root/Napcat && nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox >> /root/napcat-restart.log 2>&1 & cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>python main.py > /root/bot.log 2>&11' > /dev/null 2>&1 &
+echo ==服务已全部拉起==
+echo 以后手机重启后: 打开Termux输入 bash start_all.sh 即可
+setsid nohup /root/bot/venv/bin/python /root/music_sign.py > /root/music_sign.log 2>&1 < /dev/null &
+pgrep -f 'bash /root/azar_autoheal.sh' >/dev/null || ( setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal.log 2>&1 < /dev/null & )
+pgrep -f 'bash /root/offline_watch.sh' >/dev/null || ( setsid nohup bash /root/offline_watch.sh >> /root/offline_watch2.log 2>&1 < /dev/null & )
+pgrep -f 'bash /root/azar_session_heal.[s]h' >/dev/null || ( setsid nohup bash /root/azar_session_heal.sh >> /root/session_heal.log 2>&1 < /dev/null & )
+--- /root/morning.sh (57行) ---
+#!/bin/bash
+echo "① 大脑进程:"
+if pgrep -f 'venv/bin/python main.py' >/dev/null; then echo "   ✅ 在跑"
+else
+  echo "   ✗ 没在跑，重启中..."
+  cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > bot.log 2>&1 &
+  sleep 8
+  pgrep -f 'venv/bin/python main.py' >/dev/null && echo "   ✅ 已重启" || echo "   ✗ 重启失败，把 bot.log 发我"
+fi
+
+echo "② NapCat 进程:"
+if pgrep -f 'opt/QQ/qq' >/dev/null; then echo "   ✅ 在跑"
+else
+  echo "   ✗ 没在跑，重启中..."
+  if [ -f /root/napcat.log ] && [ "$(stat -c %s /root/napcat.log)" -gt 2097152 ]; then gzip -c /root/napcat.log > /root/napcat.log.$(date +%m%d_%H%M).gz && : > /root/napcat.log; fi
+  cd /root/Napcat && nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 &
+  sleep 12
+  pgrep -f 'opt/QQ/qq' >/dev/null && echo "   ✅ 已重启" || echo "   ✗ 重启失败，把 napcat.log 发我"
+fi
+
+echo "③ 大脑连通性实测（发@消息等回复，约半分钟）:"
+/root/bot/venv/bin/python - <<'PY'
+import asyncio, json, aiohttp
+async def m():
+    try:
+--- boot脚本全文 ---
+#!/data/data/com.termux/files/usr/bin/bash
+# asar_boot.sh — X10 开机自启唯一入口（2026-11-23 补齐，坑180）
+# 用法：Termux:Boot 插件开机自动触发本脚本；手动跑 bash ~/.termux/boot/asar_boot.sh = 等效自启
+# v2（11-29 14:26 用户授权）：容器内注入快速登录账密回退 env（MD5 非明文）——首启快速登录失败自动回退账密，再退二维码
+sleep 25
+/data/data/com.termux/files/usr/bin/termux-wake-lock
+/data/data/com.termux/files/usr/bin/termux-notification --ongoing --id 1000 --title "阿萨尔" --content "保活中" 2>/dev/null &
+echo "boot自启已触发 $(date)" >> "$HOME/asar_boot.log"
+setsid nohup proot-distro login ubuntu -- bash -c '
+export NAPCAT_QUICK_ACCOUNT=3427943187
+export NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
+cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null &
+cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
+setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null &
+setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null &
+pgrep -f "[t]ick.sh" >/dev/null || setsid nohup /root/tick.sh >/dev/null 2>&1 &
+pgrep -f "[h]ealth_probe" >/dev/null || setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null &
+pgrep -f "[n]etmon" >/dev/null || setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null &
+pgrep -f "[l]ogin_watch" >/dev/null || setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null &
+pgrep -f "[i]pwatch" >/dev/null || setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null &
+setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null &
+pgrep -f "[x]10_watchdog" >/dev/null || setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null &
+pgrep -f "[p]ower_report.sh" >/dev/null || setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null &
+exec sleep infinity
+' >> "$HOME/asar_boot.log" 2>&1 < /dev/null &
+--- Boot插件真实路径探查 ---
+package:com.termux.boot
+/data/data/com.termux
 === done ===
