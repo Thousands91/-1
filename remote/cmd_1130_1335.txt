@@ -1,0 +1,16 @@
+287973
+echo "===== AUDIT BOOT SCOPE 287973 ====="
+echo "--- [1] 当前实际运行的常驻进程(PID cmd) ---"
+ps -ef | grep -E '[r]emote_ctl|[m]ain\.py|[o]pt/QQ/qq|[a]zar_guard|[t]ick\.sh|[h]ealth_probe|[n]etmon|[l]ogin_watch|[i]pwatch|[a]zar_autoheal|[p]ower_report|[o]ffline_watch|[w]ebui_state|[x]10_watchdog|[s]leep infinity' | awk '{print $2, $8, $9, $10}'
+echo "--- [2] recover_inner.sh md5+全文 ---"
+md5sum /root/recover_inner.sh 2>/dev/null
+cat /root/recover_inner.sh 2>/dev/null
+echo "--- [3] boot脚本各候选路径 ---"
+for p in ~/.termux/boot/asar_boot.sh /root/asar_boot.sh /data/data/com.termux/files/home/.termux/boot/asar_boot.sh; do [ -f "$p" ] && { echo "PATH=$p"; md5sum "$p"; cat "$p"; }; done
+echo "--- [4] 改造前boot备份 ---"
+for p in ~/.termux/boot/asar_boot.sh.bak_premerge_1130 /root/asar_boot.sh.bak_premerge_1130 /data/data/com.termux/files/home/.termux/boot/asar_boot.sh.bak_premerge_1130; do [ -f "$p" ] && { echo "BAK=$p"; cat "$p"; }; done
+echo "--- [5] /root下所有sh脚本清单 ---"
+ls -1 /root/*.sh 2>/dev/null
+echo "--- [6] 各日志末行时间 ---"
+for f in tick.log health.log netmon.log login_state.log ip.log offline_forensics.log webui_state.log autoheal_run.log guard_run.log power_report.log; do echo -n "$f: "; tail -1 "/root/$f" 2>/dev/null | cut -c1-90; done
+echo "===== AUDIT DONE ====="
