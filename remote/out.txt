@@ -1,32 +1,24 @@
-<<<task_287986.txt>>>
-===== 任务287986 11-30 22:31:39 =====
+<<<task_287989.txt>>>
+===== 任务287989 11-30 22:36:26 =====
 --- 命令 ---
 {
-echo "===== ROOTCAUSE FIX $(date '+%m-%d %H:%M:%S') ====="
-BD=/data/data/com.termux/files/home/.termux/boot
-DIS=/data/data/com.termux/files/home/.termux_boot_disabled
-mkdir -p "$DIS"
-echo "[1] 移走boot目录下4个bak(移到boot目录之外,防Termux:Boot递归扫描)"
-for f in "$BD"/*.bak_*; do
-  [ -f "$f" ] && mv "$f" "$DIS/" && echo "moved: $(basename "$f")"
+echo "===== KILL CONTAINERS $(date '+%m-%d %H:%M:%S') ====="
+echo "[0] 保留容器13153(worker命根子),精确杀其余4个proot主"
+for cp in 13146 13147 13148 13154; do
+  if kill -0 "$cp" 2>/dev/null; then kill "$cp" 2>/dev/null && echo "killed proot $cp OK" || echo "kill $cp FAIL"; else echo "$cp 已不在"; fi
 done
-echo "boot目录剩余:"; ls -1 "$BD"
-echo "禁用区:"; ls -1 "$DIS"
-echo "[2] asar_boot.sh md5(应beb6b5e2):"; md5sum "$BD/asar_boot.sh"
-echo "[3] 精确容器-服务归属(每个proot主PID -> 其子进程服务)"
-for cp in 13146 13147 13148 13153 13154; do
-  echo "--- 容器$cp 的子进程 ---"
-  ps -eo pid,ppid,args | awk -v p="$cp" '$2==p {print $1, substr($0, index($0,$3), 90)}'
-done
-echo "[4] worker/关键服务PID"
-ps -eo pid,ppid,args | grep -E '[r]emote_ctl\.sh|[v]env/bin/python main.py|[a]zar_guard.sh|[a]zar_autoheal.sh' | awk '{print $1,$2,substr($0,index($0,$3),90)}'
-echo "[5] 各QQ主进程(带-q的)"
-ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q' | awk '{print $1,$2}'
-echo "===== RCFIX DONE ====="
-} > /root/rootcause_fix.txt 2>&1
+sleep 4
+echo "[1] 杀后剩余proot容器主"
+ps -eo pid,args | grep '[p]root.*--rootfs' | awk '{print $1}'
+echo "[2] 杀后QQ真进程"
+ps -eo pid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print $1}'
+echo "[3] worker还在?"
+ps -eo pid,args | grep -c '^bash /root/remote_ctl.sh$'
+echo "===== KILL DONE ====="
+} > /root/kill_containers.txt 2>&1
 TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/rootcause_fix.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/rootcause_fix.txt)
-curl -s --max-time 20 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/rootcause_fix.txt" -d "{\"message\":\"rcfix\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/kill_containers.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/kill_containers.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/kill_containers.txt" -d "{\"message\":\"kc\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
 --- 输出 ---
 PUT:201
