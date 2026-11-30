@@ -1,0 +1,5 @@
+287996
+echo "LASTCHECK $(date '+%m-%d %H:%M:%S')"
+ps -eo pid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print "QQ主",$1}'
+echo "worker=$(ps -eo pid,args|grep 'root/remote_ctl.sh'|grep -v grep|awk '{print $1}') bot=$(ps -eo pid,args|grep 'venv/bin/python main.py'|grep -v grep|awk '{print $1}')"
+echo "LASTDONE"
