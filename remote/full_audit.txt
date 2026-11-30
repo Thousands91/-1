@@ -1,0 +1,28 @@
+===== FULL AUDIT 11-30 23:44:38 =====
+[1] 容器(proot主,期望1)
+12750 1
+[2] QQ真主(期望1套=xvfb壳+qq主)
+12827 12825       00:16 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandb
+13036 12827       00:15 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-so
+[3] 核心服务PID(worker/bot/guard/autoheal)
+12823 12821       00:16 /root/bot/venv/bin/python main.py
+12836 12832       00:16 bash /root/remote_ctl.sh
+12843 12841       00:16 bash /root/azar_guard.sh
+12894 12892       00:16 bash /root/azar_autoheal.sh
+[4] 大脑md5(期望b2778667)
+b2778667a933a8bb2e4f12ec71580f0e  /root/bot/bot/plugins/ai_chat.py
+[5] autoheal修复行(期望无^锚定)
+81:  pgrep -f '/root/Napcat/opt/QQ/qq -[q]' >/dev/null || {
+[6] boot目录
+asar_boot.sh
+[7] 各仪器log末行时间
+tick.log:2026-11-30 23:43:44
+health.log:11-30 23:43:53 elapsed=60s ip=192.168.31.142 if=无
+netmon.log:11-30 23:43:39 ping=FAILms batt=
+login_state.log:2026-11-30 23:41:43 [未登录]
+ip.log:2026-11-30 22:51:38 14.19.177.57
+[8] fork实测
+  subshell_alive pid=27052
+[9] 当前时间
+2026-11-30 23:44:39
+===== AUDIT DONE =====
