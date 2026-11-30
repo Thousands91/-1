@@ -1,0 +1,18 @@
+===== NETMON FULL 11-30 23:47:14 =====
+     1	#!/bin/bash
+     2	# 网络心跳黑匣子：每60s一条记录。掉线后回看这文件，能区分"网络先断"还是"服务端踢人"
+     3	LOG=/root/netmon.log
+     4	while true; do
+     5	  TS=$(date '+%m-%d %H:%M:%S')
+     6	  P=$(ping -c1 -W2 223.5.5.5 2>/dev/null | awk -F'time=' '/time=/{print $2}' | cut -d' ' -f1)
+     7	  [ -z "$P" ] && P=FAIL
+     8	  T=$(cat /sys/class/power_supply/battery/temp 2>/dev/null)
+     9	  echo "$TS ping=${P}ms batt=${T}" >> "$LOG"
+    10	  if [ "$(stat -c %s "$LOG" 2>/dev/null)" -gt 2097152 ]; then
+    11	    tail -c 1048576 "$LOG" > "$LOG.t" && mv "$LOG.t" "$LOG"
+    12	  fi
+    13	  sleep 60
+    14	done
+MD5:230a9cbb3ef35a33ec41c9b0ed57839a  /root/netmon.sh
+-rwxr-xr-x 1 root root 566 Nov 17 18:55 /root/netmon.sh
+===== NF DONE =====
