@@ -1,0 +1,19 @@
+288003
+{
+echo "===== VERIFY STABLE $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 等70秒(超过autoheal 60秒周期),看孤儿套是否被补回"
+sleep 70
+echo "[2] xvfb-run QQ套数(期望=1,父=12825)"
+ps -eo pid,ppid,etime,args | grep '[x]vfb-run -a /root/Napcat/opt/QQ/qq' | cut -c1-115
+echo "[3] 父=1的孤儿xvfb-run(期望为空)"
+ps -eo pid,ppid,args | awk '$2==1 && /xvfb-run -a \/root\/Napcat\/opt\/QQ\/qq/ {print "  孤儿",$1}'
+echo "[4] autoheal最后3条拉起记录(期望最后仍是22:51:37,无新增)"
+grep 'QQ进程不在,拉起' /root/autoheal.log 2>/dev/null | tail -3
+echo "[5] autoheal单实例? worker在?"
+echo "autoheal=$(ps -eo pid,args|grep 'bash /root/azar_autoheal.sh'|grep -v grep|awk '{print $1}') worker=$(ps -eo pid,args|grep 'root/remote_ctl.sh'|grep -v grep|awk '{print $1}')"
+echo "===== VS DONE ====="
+} > /root/verify_stable.txt 2>&1
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/verify_stable.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/verify_stable.txt)
+curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/verify_stable.txt" -d "{\"message\":\"vs\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
