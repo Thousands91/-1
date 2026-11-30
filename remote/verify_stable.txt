@@ -1,0 +1,12 @@
+===== VERIFY STABLE 11-30 23:21:20 =====
+[1] 等70秒(超过autoheal 60秒周期),看孤儿套是否被补回
+[2] xvfb-run QQ套数(期望=1,父=12825)
+12827 12825       00:16 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gp
+[3] 父=1的孤儿xvfb-run(期望为空)
+[4] autoheal最后3条拉起记录(期望最后仍是22:51:37,无新增)
+[11-30 11:42:58] QQ进程不在,拉起(-q快速登录)
+[11-30 22:09:04] QQ进程不在,拉起(-q快速登录)
+[11-30 22:51:37] QQ进程不在,拉起(-q快速登录)
+[5] autoheal单实例? worker在?
+autoheal=12894 worker=12836
+===== VS DONE =====
