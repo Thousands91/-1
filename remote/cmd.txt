@@ -1,14 +1,7 @@
-288004
-{
-echo "===== PULL SCRIPTS $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] 设备autoheal.sh全文(md5+版本)"
-md5sum /root/azar_autoheal.sh
-cat /root/azar_autoheal.sh
-echo "[2] 设备recover_inner.sh里的QQ与autoheal拉起行(看顺序)"
-grep -nE 'QQ/qq|autoheal|sleep|setsid' /root/recover_inner.sh
-echo "===== PS DONE ====="
-} > /root/pull_scripts.txt 2>&1
-TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/pull_scripts.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/pull_scripts.txt)
-curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/pull_scripts.txt" -d "{\"message\":\"ps\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+288005
+echo "AHKEY $(date '+%m-%d %H:%M:%S')"
+echo "[版本头]"; head -3 /root/azar_autoheal.sh
+echo "[md5]"; md5sum /root/azar_autoheal.sh
+echo "[拉QQ段:grep前后3行]"; grep -n -A2 -B2 'QQ进程不在\|opt/QQ/\[q\]q' /root/azar_autoheal.sh
+echo "[recover_inner的QQ/autoheal行]"; grep -nE 'QQ/qq|autoheal' /root/recover_inner.sh
+echo "AHKEYDONE"
