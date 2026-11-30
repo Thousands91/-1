@@ -1,0 +1,10 @@
+287976
+echo "===== DIAG FROZEN $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 各仪器进程 etime/启动时刻/状态(判断是否11-28老进程挂起)"
+for pat in '[t]ick.sh' '[h]ealth_probe' '[n]etmon' '[l]ogin_watch' '[i]pwatch' '[x]10_watchdog' '[r]emote_ctl'; do
+  for p in $(pgrep -f "$pat"); do ps -o pid,etime,lstart,stat,cmd -p $p | tail -1; done
+done
+echo "[2] 设备当前时间"; date '+%F %T'
+echo "[3] tick.sh全文"; cat /root/tick.sh 2>/dev/null
+echo "[4] fork能力实测(能否起子shell)"; ( echo "子shell活 pid=$$" ) 2>&1
+echo "===== DIAG DONE ====="
