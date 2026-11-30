@@ -1,0 +1,10 @@
+287968
+echo "=== 一键恢复脚本幂等实测 $(date '+%H:%M:%S') ==="
+echo "跑前账本: worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq') total=$(ps -e|wc -l)"
+timeout 48 bash /root/recover_inner.sh >/dev/null 2>&1
+echo "--- 内层日志(本次) ---"
+tail -10 /root/asar_recover_inner.log
+echo "跑后账本: worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq') total=$(ps -e|wc -l)"
+echo "--- 相册码 ---"
+ls -la /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null | awk '{print $5"字节 "$6" "$7" "$8}'
+echo "=== done ==="
