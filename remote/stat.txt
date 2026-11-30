@@ -1,0 +1,16 @@
+STAT 11-30 23:11:04
+[1] 4个QQ的STAT状态
+  PID  PPID STAT     ELAPSED COMMAND
+12827 12825 S<s        00:16 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 
+13036 12827 S<l        00:15 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --
+13149     1 S<s        00:10 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 
+13177 13149 S<l        00:10 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --
+[2] 残留主进程13177的wchan/状态
+State:	S (sleeping)
+PPid:	13149
+Threads:	25
+[3] 13149状态
+State:	S (sleeping)
+PPid:	1
+Threads:	1
+STATDONE
