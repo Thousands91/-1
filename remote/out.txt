@@ -1,51 +1,42 @@
-<<<ALERT.txt>>>
-2026-11-30 22:11:13 阿萨尔掉线([未登录])! 本次在线4424分/距最后发送182545秒/距最后收信182563秒;已自愈,5分钟不恢复需本人扫码
-<<<task_287980.txt>>>
-===== 任务287980 11-30 22:10:52 =====
+<<<task_287981.txt>>>
+===== 任务287981 11-30 22:14:59 =====
 --- 命令 ---
-echo "===== PROC TRUTH $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] 各脚本真实PID清单(ps精确匹配,不用pgrep -c)"
-for pat in 'tick\.sh' 'health_probe' 'netmon\.sh' 'login_watch' 'ipwatch\.sh' 'azar_autoheal' 'x10_watchdog' 'power_report' 'azar_guard' 'remote_ctl'; do
-  echo "--- $pat ---"
-  ps -eo pid,etime,args | grep -E "$pat" | grep -v grep | head -20
+echo "===== CLEANUP $(date '+%m-%d %H:%M:%S') ====="
+echo "[0] 清理前账本: total=$(ps -e|wc -l)"
+# 【PID精确kill,不用pkill -f,防自杀】只留最小PID(最早),其余全杀
+for name in azar_autoheal azar_guard; do
+  PIDS=$(ps -eo pid,args | grep "bash /root/$name.sh" | grep -v grep | awk '{print $1}' | sort -n)
+  KEEP=$(echo "$PIDS" | head -1)
+  echo "[$name] 保留PID=$KEEP 全部=$(echo $PIDS|tr '\n' ' ')"
+  for p in $PIDS; do
+    [ "$p" = "$KEEP" ] && continue
+    kill "$p" 2>/dev/null && echo "  kill $p OK" || echo "  kill $p FAIL"
+  done
 done
-echo "[2] 容器内总进程数(去掉pgrep自身)"
-echo "ps总行=$(ps -e|wc -l) 其中bash=$(ps -e|grep -c bash)"
-echo "[3] 真在干活的证据: 等70秒后看tick.log是否长新行"
-B1=$(wc -l < /root/tick.log 2>/dev/null)
-sleep 70
-B2=$(wc -l < /root/tick.log 2>/dev/null)
-echo "tick.log行数: 前=$B1 后=$B2 变化=$((B2-B1))"
-echo -n "tick.log末行: "; tail -1 /root/tick.log 2>/dev/null | cut -c1-90
-echo -n "watchdog.log末行: "; tail -1 /root/watchdog.log 2>/dev/null | cut -c1-90
-echo "===== TRUTH DONE ====="
+sleep 3
+echo "[1] 清理后: autoheal=$(ps -eo args|grep -c 'bash /root/azar_autoheal.sh') guard=$(ps -eo args|grep -c 'bash /root/azar_guard.sh') total=$(ps -e|wc -l)"
+# 【补齐缺失仪器】tick/health/netmon/login_watch/ipwatch,逐个幂等
+pgrep -f "[t]ick.sh" >/dev/null || ( cd /root && setsid nohup /root/tick.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[h]ealth_probe" >/dev/null || ( cd /root && setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[n]etmon" >/dev/null || ( cd /root && setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[l]ogin_watch" >/dev/null || ( cd /root && setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[i]pwatch" >/dev/null || ( cd /root && setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & )
+echo "[2] 补齐后仪器数: tick=$(pgrep -fc '[t]ick.sh') health=$(pgrep -fc '[h]ealth_probe') netmon=$(pgrep -fc '[n]etmon') login=$(pgrep -fc '[l]ogin_watch') ipwatch=$(pgrep -fc '[i]pwatch')"
+echo "[3] 最终账本: total=$(ps -e|wc -l) worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq')"
+echo "===== CLEANUP DONE ====="
 --- 输出 ---
-===== PROC TRUTH 11-30 22:10:52 =====
-[1] 各脚本真实PID清单(ps精确匹配,不用pgrep -c)
---- tick\.sh ---
---- health_probe ---
---- netmon\.sh ---
---- login_watch ---
---- ipwatch\.sh ---
---- azar_autoheal ---
-13278       00:00 bash /root/azar_autoheal.sh
-13288       00:00 bash /root/azar_autoheal.sh
-13293       00:00 bash /root/azar_autoheal.sh
-13299       00:00 bash /root/azar_autoheal.sh
-13735       00:00 bash /root/azar_autoheal.sh
---- x10_watchdog ---
---- power_report ---
---- azar_guard ---
-13257       00:00 bash /root/azar_guard.sh
-13262       00:00 bash /root/azar_guard.sh
-13275       00:00 bash /root/azar_guard.sh
-13289       00:00 bash /root/azar_guard.sh
---- remote_ctl ---
-13286       00:00 bash /root/remote_ctl.sh
-[2] 容器内总进程数(去掉pgrep自身)
-ps总行=118 其中bash=49
-[3] 真在干活的证据: 等70秒后看tick.log是否长新行
-tick.log行数: 前=18134 后=18134 变化=0
-tick.log末行: 2026-11-28 19:28:11
-watchdog.log末行: /root/x10_watchdog.sh: fork: Function not implemented
-===== TRUTH DONE =====
+===== CLEANUP 11-30 22:14:59 =====
+[0] 清理前账本: total=118
+[azar_autoheal] 保留PID=13278 全部=13278 13288 13293 13299 13735 
+  kill 13288 OK
+  kill 13293 OK
+  kill 13299 OK
+  kill 13735 OK
+[azar_guard] 保留PID=13257 全部=13257 13262 13275 13289 
+  kill 13262 OK
+  kill 13275 OK
+  kill 13289 OK
+[1] 清理后: autoheal=11 guard=11 total=117
+[2] 补齐后仪器数: tick=9 health=9 netmon=9 login=9 ipwatch=9
+[3] 最终账本: total=117 worker=10 bot=10 qq=34
+===== CLEANUP DONE =====
