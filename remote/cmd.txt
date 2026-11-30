@@ -1,12 +1,22 @@
-288014
+288015
 {
-echo "===== NETMON FULL $(date '+%m-%d %H:%M:%S') ====="
-cat -n /root/netmon.sh
-echo "MD5:$(md5sum /root/netmon.sh)"
-ls -l /root/netmon.sh
-echo "===== NF DONE ====="
-} > /root/netmon_full.txt 2>&1
+echo "===== NETMON FIX $(date '+%m-%d %H:%M:%S') ====="
+cp /root/netmon.sh /root/netmon.sh.bak_https_1130
+echo "备份OK"
+B64="IyEvYmluL2Jhc2gKIyDnvZHnu5zlv4Pot7Ppu5HljKPlrZDvvJrmr482MHPkuIDmnaHorrDlvZXjgILmjonnur/lkI7lm57nnIvov5nmlofku7bvvIzog73ljLrliIYi572R57uc5YWI5patIui/mOaYryLmnI3liqHnq6/ouKLkuroiCiMgdjIgKDIwMjYtMTEtMzApOiBJQ01QIOWcqOacrOe9kee7nOeOr+Wig+iiq+emgShwaW5nIDEwMCXkuKLljIXkvYZIVFRQU+ato+W4uCks5pWF5aKe5YqgIEhUVFBTIOWHuuWPo+aOoua1i+S4uuadg+WogeWIpOaNrgpMT0c9L3Jvb3QvbmV0bW9uLmxvZwp3aGlsZSB0cnVlOyBkbwogIFRTPSQoZGF0ZSAnKyVtLSVkICVIOiVNOiVTJykKICBQPSQocGluZyAtYzEgLVcyIDIyMy41LjUuNSAyPi9kZXYvbnVsbCB8IGF3ayAtRid0aW1lPScgJy90aW1lPS97cHJpbnQgJDJ9JyB8IGN1dCAtZCcgJyAtZjEpCiAgWyAteiAiJFAiIF0gJiYgUD1GQUlMCiAgSD0kKGN1cmwgLXMgLW8gL2Rldi9udWxsIC13ICcle2h0dHBfY29kZX0nIC0tbWF4LXRpbWUgOCBodHRwczovL2FwaS5naXRodWIuY29tIDI+L2Rldi9udWxsKQogIGlmIFsgIiRIIiA9ICIyMDAiIF0gfHwgWyAiJEgiID0gIjQwMSIgXSB8fCBbICIkSCIgPSAiNDAzIiBdOyB0aGVuIE5FVD1PSzsgZWxzZSBORVQ9RkFJTDsgZmkKICBUPSQoY2F0IC9zeXMvY2xhc3MvcG93ZXJfc3VwcGx5L2JhdHRlcnkvdGVtcCAyPi9kZXYvbnVsbCkKICBlY2hvICIkVFMgbmV0PSRORVQgaWNtcD0ke1B9bXMgaHR0cHM9JHtIfSBiYXR0PSR7VH0iID4+ICIkTE9HIgogIGlmIFsgIiQoc3RhdCAtYyAlcyAiJExPRyIgMj4vZGV2L251bGwpIiAtZ3QgMjA5NzE1MiBdOyB0aGVuCiAgICB0YWlsIC1jIDEwNDg1NzYgIiRMT0ciID4gIiRMT0cudCIgJiYgbXYgIiRMT0cudCIgIiRMT0ciCiAgZmkKICBzbGVlcCA2MApkb25lCg=="
+echo "$B64" | base64 -d > /root/netmon.sh.new
+GOT=$(md5sum /root/netmon.sh.new | awk '{print $1}')
+echo "新文件md5=$GOT 期望=b6f5e04c4128bc3abb30ebe12eecd5ad"
+if [ "$GOT" = "b6f5e04c4128bc3abb30ebe12eecd5ad" ]; then
+  bash -n /root/netmon.sh.new && echo "语法OK" && chmod +x /root/netmon.sh.new && mv /root/netmon.sh.new /root/netmon.sh && echo "落地OK"
+else
+  echo "MD5不符放弃"; rm -f /root/netmon.sh.new
+fi
+echo "关键行:"; grep -nE 'net=|curl' /root/netmon.sh
+echo "最终md5:"; md5sum /root/netmon.sh
+echo "===== NMF DONE ====="
+} > /root/netmon_fix.txt 2>&1
 TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/netmon_full.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/netmon_full.txt)
-curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/netmon_full.txt" -d "{\"message\":\"nf\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/netmon_fix.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/netmon_fix.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/netmon_fix.txt" -d "{\"message\":\"nmf\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
