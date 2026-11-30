@@ -1,20 +1,15 @@
-<<<task_288007.txt>>>
-===== 任务288007 11-30 23:30:27 =====
+<<<task_288008.txt>>>
+===== 任务288008 11-30 23:31:58 =====
 --- 命令 ---
-echo "VFIX $(date '+%m-%d %H:%M:%S')"
-F=/root/azar_autoheal.sh
-echo "[目标行]"; grep -n "pgrep -f.*opt/QQ" "$F"
-echo "[md5]"; md5sum "$F"
-echo "[语法]"; bash -n "$F" && echo OK || echo FAIL
-echo "[备份在]"; ls -l "$F.bak_racefix_1130" 2>/dev/null | awk '{print $5,$9}'
-echo "VFIXDONE"
+{
+echo "CHKFIX $(date '+%m-%d %H:%M:%S')"
+grep -n 'pgrep -f' /root/azar_autoheal.sh > /root/chkfix.txt 2>&1
+md5sum /root/azar_autoheal.sh >> /root/chkfix.txt 2>&1
+echo "CHKFIXDONE" >> /root/chkfix.txt
+} >/dev/null 2>&1
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/chkfix.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/chkfix.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/chkfix.txt" -d "{\"message\":\"cf\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
 --- 输出 ---
-VFIX 11-30 23:30:27
-[目标行]
-81:  pgrep -f '^/root/Napcat/opt/QQ/[q]q' >/dev/null || {
-[md5]
-c1317a8fdd4d3e1242fd434de93eeaa3  /root/azar_autoheal.sh
-[语法]
-OK
-[备份在]
-VFIXDONE
+PUT:201
