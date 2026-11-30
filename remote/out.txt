@@ -1,18 +1,30 @@
-<<<task_288004.txt>>>
-===== 任务288004 11-30 23:25:20 =====
+<<<task_288005.txt>>>
+===== 任务288005 11-30 23:26:49 =====
 --- 命令 ---
-{
-echo "===== PULL SCRIPTS $(date '+%m-%d %H:%M:%S') ====="
-echo "[1] 设备autoheal.sh全文(md5+版本)"
-md5sum /root/azar_autoheal.sh
-cat /root/azar_autoheal.sh
-echo "[2] 设备recover_inner.sh里的QQ与autoheal拉起行(看顺序)"
-grep -nE 'QQ/qq|autoheal|sleep|setsid' /root/recover_inner.sh
-echo "===== PS DONE ====="
-} > /root/pull_scripts.txt 2>&1
-TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/pull_scripts.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/pull_scripts.txt)
-curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/pull_scripts.txt" -d "{\"message\":\"ps\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+echo "AHKEY $(date '+%m-%d %H:%M:%S')"
+echo "[版本头]"; head -3 /root/azar_autoheal.sh
+echo "[md5]"; md5sum /root/azar_autoheal.sh
+echo "[拉QQ段:grep前后3行]"; grep -n -A2 -B2 'QQ进程不在\|opt/QQ/\[q\]q' /root/azar_autoheal.sh
+echo "[recover_inner的QQ/autoheal行]"; grep -nE 'QQ/qq|autoheal' /root/recover_inner.sh
+echo "AHKEYDONE"
 --- 输出 ---
-PUT:201
+AHKEY 11-30 23:26:49
+[版本头]
+#!/bin/bash
+# azar_autoheal.sh v1.2 — 掉线自动愈合（独立进程，与 worker 解耦）
+# 背景：v6.6 的看护寄生在 remote_ctl_v6.sh 主循环里，worker 一旦卡在回传/被冻结，
+[md5]
+c1317a8fdd4d3e1242fd434de93eeaa3  /root/azar_autoheal.sh
+[拉QQ段:grep前后3行]
+79-    ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
+80-  }
+81:  pgrep -f '^/root/Napcat/opt/QQ/[q]q' >/dev/null || {
+82:    say "QQ进程不在,拉起(-q快速登录)"
+83-    send_alert "QQ进程异常退出,已自动拉起"
+84-    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
+[recover_inner的QQ/autoheal行]
+12:if pgrep -f "/root/Napcat/opt/QQ/qq -[q]" >/dev/null; then echo "NapCat 已在跑" >> $LOG; else ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & ); echo "NapCat 已拉起" >> $LOG; fi
+22:pgrep -f "[a]zar_autoheal" >/dev/null || ( cd /root && setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & )
+29:echo "    worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq')" >> $LOG
+36:  B=$(printf 'recover %s total=%s worker=%s bot=%s qq=%s' "$(date '+%m-%d %H:%M')" "$TOTAL" "$(pgrep -fc '[r]emote_ctl')" "$(pgrep -fc 'venv/bin/[p]ython main.py')" "$(pgrep -fc 'opt/QQ/qq')" | base64 -w0)
+AHKEYDONE
