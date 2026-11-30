@@ -1,26 +1,32 @@
-<<<task_287962.txt>>>
-===== 任务287962 11-30 12:13:49 =====
+<<<task_287963.txt>>>
+===== 任务287963 11-30 12:15:15 =====
 --- 命令 ---
-echo "=== 恢复后核验 $(date '+%H:%M:%S') ==="
-echo "大脑PID: $(pgrep -f 'python main[.]py' | head -1)"
-md5sum /root/bot/bot/plugins/ai_chat.py
-echo "QQ主进程数: $(pgrep -c -f '/root/Napcat/opt/QQ/qq -q' 2>/dev/null || echo ?)"
-echo "QQ全部相关进程: $(pgrep -fc 'opt/QQ/qq' 2>/dev/null)"
-echo "worker PID: $(cat /root/.remote_pid)"
-echo "总进程数: $(ps -e 2>/dev/null | wc -l)"
-echo "bot.log尾: $(tail -3 /root/bot/bot/bot.log 2>/dev/null | head -c 300)"
-echo "QQ登录态: $(grep -oE '登录:[^ ]+' /root/status_send.txt 2>/dev/null | tail -1 || echo 未知)"
+echo "=== 大脑真实状态 $(date '+%H:%M:%S') ==="
+echo "--- /root/bot.log 尾(大脑真正日志) ---"
+tail -8 /root/bot.log 2>/dev/null | head -c 700
+echo ""
+echo "--- 大脑进程详情 ---"
+ps -p 14603 -o pid,etime,args 2>/dev/null | head -c 200
+pgrep -af 'venv/bin/python main.py' | head -2 | cut -c1-100
+echo "--- 8080端口(大脑uvicorn) ---"
+timeout 5 bash -c 'echo > /dev/tcp/127.0.0.1/8080' 2>/dev/null && echo "8080通" || echo "8080不通"
 echo "=== done ==="
 --- 输出 ---
-=== 恢复后核验 12:13:49 ===
-大脑PID: 14603
-b2778667a933a8bb2e4f12ec71580f0e  /root/bot/bot/plugins/ai_chat.py
-QQ主进程数: 1
-QQ全部相关进程: 6
-worker PID: 29435
-总进程数: 45
-bot.log尾: 11-30 01:16:08 [INFO] uvicorn | Application startup complete.
-11-30 01:16:08 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-python: src/unix/linux.c:1455: uv__io_poll: Assertion `errno == EINTR' failed.
-QQ登录态: 
+=== 大脑真实状态 12:15:15 ===
+--- /root/bot.log 尾(大脑真正日志) ---
+11-30 11:43:14 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
+11-30 11:43:14 [INFO] __main__ | ==================================================
+11-30 11:43:14 [INFO] __main__ | QQ 群机器人启动成功 ✅
+11-30 11:43:14 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
+11-30 11:43:14 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+11-30 11:43:14 [INFO] __main__ | ==================================================
+11-30 11:43:14 [INFO] uvicorn | Application startup complete.
+11-30 11:43:15 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+
+--- 大脑进程详情 ---
+  PID     ELAPSED COMMAND
+14603       00:00 /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-release=\Linux\localhost\6.17.0-PRoot-Distro\#1 SMP PREEMPT_DYNAM14603 /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-rel
+14680 /root/bot/venv/bin/python main.py
+--- 8080端口(大脑uvicorn) ---
+8080通
 === done ===
