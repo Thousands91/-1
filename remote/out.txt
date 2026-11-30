@@ -1,14 +1,19 @@
-<<<task_287999.txt>>>
-===== 任务287999 11-30 23:09:03 =====
+<<<task_288000.txt>>>
+===== 任务288000 11-30 23:11:04 =====
 --- 命令 ---
 {
-echo "QQFINAL $(date '+%m-%d %H:%M:%S')"
-ps -eo pid,ppid,args | grep '[o]pt/QQ/qq -q 3427943187' | grep -v '[--]type=' | grep -v '[u]tility' | awk '{print "QQ主",$1,"父",$2}'
-echo "worker=$(ps -eo pid,args|grep 'root/remote_ctl.sh'|grep -v grep|awk '{print $1}')"
-} > /root/qqfinal.txt 2>&1
+echo "STAT $(date '+%m-%d %H:%M:%S')"
+echo "[1] 4个QQ的STAT状态"
+ps -o pid,ppid,stat,etime,args -p 12827,13036,13149,13177 2>/dev/null | cut -c1-95
+echo "[2] 残留主进程13177的wchan/状态"
+cat /proc/13177/status 2>/dev/null | grep -E '^(State|PPid|Threads)'
+echo "[3] 13149状态"
+cat /proc/13149/status 2>/dev/null | grep -E '^(State|PPid|Threads)'
+echo "STATDONE"
+} > /root/stat.txt 2>&1
 TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/qqfinal.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/qqfinal.txt)
-curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/qqfinal.txt" -d "{\"message\":\"qf\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/stat.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/stat.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/stat.txt" -d "{\"message\":\"st\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
 --- 输出 ---
 PUT:201
