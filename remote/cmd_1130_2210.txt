@@ -1,0 +1,24 @@
+287981
+echo "===== CLEANUP $(date '+%m-%d %H:%M:%S') ====="
+echo "[0] 清理前账本: total=$(ps -e|wc -l)"
+# 【PID精确kill,不用pkill -f,防自杀】只留最小PID(最早),其余全杀
+for name in azar_autoheal azar_guard; do
+  PIDS=$(ps -eo pid,args | grep "bash /root/$name.sh" | grep -v grep | awk '{print $1}' | sort -n)
+  KEEP=$(echo "$PIDS" | head -1)
+  echo "[$name] 保留PID=$KEEP 全部=$(echo $PIDS|tr '\n' ' ')"
+  for p in $PIDS; do
+    [ "$p" = "$KEEP" ] && continue
+    kill "$p" 2>/dev/null && echo "  kill $p OK" || echo "  kill $p FAIL"
+  done
+done
+sleep 3
+echo "[1] 清理后: autoheal=$(ps -eo args|grep -c 'bash /root/azar_autoheal.sh') guard=$(ps -eo args|grep -c 'bash /root/azar_guard.sh') total=$(ps -e|wc -l)"
+# 【补齐缺失仪器】tick/health/netmon/login_watch/ipwatch,逐个幂等
+pgrep -f "[t]ick.sh" >/dev/null || ( cd /root && setsid nohup /root/tick.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[h]ealth_probe" >/dev/null || ( cd /root && setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[n]etmon" >/dev/null || ( cd /root && setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[l]ogin_watch" >/dev/null || ( cd /root && setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[i]pwatch" >/dev/null || ( cd /root && setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & )
+echo "[2] 补齐后仪器数: tick=$(pgrep -fc '[t]ick.sh') health=$(pgrep -fc '[h]ealth_probe') netmon=$(pgrep -fc '[n]etmon') login=$(pgrep -fc '[l]ogin_watch') ipwatch=$(pgrep -fc '[i]pwatch')"
+echo "[3] 最终账本: total=$(ps -e|wc -l) worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq')"
+echo "===== CLEANUP DONE ====="
