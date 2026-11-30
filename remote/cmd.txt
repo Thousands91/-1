@@ -1,16 +1,10 @@
-288017
+288018
 {
-echo "NMFSED $(date '+%m-%d %H:%M:%S')" > /root/nmfsed.txt
-cp /root/netmon.sh /root/netmon.sh.bak_https_1130
-sed -i '7a\  H=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 https://api.github.com 2>/dev/null)\n  if [ "$H" = "200" ] || [ "$H" = "401" ] || [ "$H" = "403" ]; then NET=OK; else NET=FAIL; fi' /root/netmon.sh
-sed -i 's|echo "$TS ping=${P}ms batt=${T}"|echo "$TS net=$NET icmp=${P}ms https=${H} batt=${T}"|' /root/netmon.sh
-grep -nE 'net=|curl|NET=' /root/netmon.sh >> /root/nmfsed.txt
-bash -n /root/netmon.sh >> /root/nmfsed.txt 2>&1
-echo "SYNTAX_RC=$?" >> /root/nmfsed.txt
-md5sum /root/netmon.sh >> /root/nmfsed.txt
-echo "NMFSEDDONE" >> /root/nmfsed.txt
+md5sum /root/netmon.sh > /root/ck2.txt
+grep -nE 'net=|curl' /root/netmon.sh >> /root/ck2.txt
+ls -l /root/netmon.sh.bak_https_1130 >> /root/ck2.txt 2>&1
 } >/dev/null 2>&1
 TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/nmfsed.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/nmfsed.txt)
-curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/nmfsed.txt" -d "{\"message\":\"nmfs\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/ck2.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/ck2.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/ck2.txt" -d "{\"message\":\"ck2\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
