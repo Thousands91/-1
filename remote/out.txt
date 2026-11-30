@@ -1,2 +1,51 @@
 <<<ALERT.txt>>>
-2026-11-30 22:10:08 阿萨尔掉线([未登录])! 本次在线4423分/距最后发送182480秒/距最后收信182498秒;已自愈,5分钟不恢复需本人扫码
+2026-11-30 22:11:13 阿萨尔掉线([未登录])! 本次在线4424分/距最后发送182545秒/距最后收信182563秒;已自愈,5分钟不恢复需本人扫码
+<<<task_287980.txt>>>
+===== 任务287980 11-30 22:10:52 =====
+--- 命令 ---
+echo "===== PROC TRUTH $(date '+%m-%d %H:%M:%S') ====="
+echo "[1] 各脚本真实PID清单(ps精确匹配,不用pgrep -c)"
+for pat in 'tick\.sh' 'health_probe' 'netmon\.sh' 'login_watch' 'ipwatch\.sh' 'azar_autoheal' 'x10_watchdog' 'power_report' 'azar_guard' 'remote_ctl'; do
+  echo "--- $pat ---"
+  ps -eo pid,etime,args | grep -E "$pat" | grep -v grep | head -20
+done
+echo "[2] 容器内总进程数(去掉pgrep自身)"
+echo "ps总行=$(ps -e|wc -l) 其中bash=$(ps -e|grep -c bash)"
+echo "[3] 真在干活的证据: 等70秒后看tick.log是否长新行"
+B1=$(wc -l < /root/tick.log 2>/dev/null)
+sleep 70
+B2=$(wc -l < /root/tick.log 2>/dev/null)
+echo "tick.log行数: 前=$B1 后=$B2 变化=$((B2-B1))"
+echo -n "tick.log末行: "; tail -1 /root/tick.log 2>/dev/null | cut -c1-90
+echo -n "watchdog.log末行: "; tail -1 /root/watchdog.log 2>/dev/null | cut -c1-90
+echo "===== TRUTH DONE ====="
+--- 输出 ---
+===== PROC TRUTH 11-30 22:10:52 =====
+[1] 各脚本真实PID清单(ps精确匹配,不用pgrep -c)
+--- tick\.sh ---
+--- health_probe ---
+--- netmon\.sh ---
+--- login_watch ---
+--- ipwatch\.sh ---
+--- azar_autoheal ---
+13278       00:00 bash /root/azar_autoheal.sh
+13288       00:00 bash /root/azar_autoheal.sh
+13293       00:00 bash /root/azar_autoheal.sh
+13299       00:00 bash /root/azar_autoheal.sh
+13735       00:00 bash /root/azar_autoheal.sh
+--- x10_watchdog ---
+--- power_report ---
+--- azar_guard ---
+13257       00:00 bash /root/azar_guard.sh
+13262       00:00 bash /root/azar_guard.sh
+13275       00:00 bash /root/azar_guard.sh
+13289       00:00 bash /root/azar_guard.sh
+--- remote_ctl ---
+13286       00:00 bash /root/remote_ctl.sh
+[2] 容器内总进程数(去掉pgrep自身)
+ps总行=118 其中bash=49
+[3] 真在干活的证据: 等70秒后看tick.log是否长新行
+tick.log行数: 前=18134 后=18134 变化=0
+tick.log末行: 2026-11-28 19:28:11
+watchdog.log末行: /root/x10_watchdog.sh: fork: Function not implemented
+===== TRUTH DONE =====
