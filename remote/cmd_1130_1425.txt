@@ -1,0 +1,6 @@
+287978
+echo "MINI PROBE self=$$"
+read -r RP < /root/.remote_pid 2>/dev/null; echo "PIDFILE=${RP:-none}"
+kill -0 5739 2>/dev/null && echo "P5739=alive" || echo "P5739=dead"
+kill -0 29435 2>/dev/null && echo "P29435=alive" || echo "P29435=dead"
+echo "MINI DONE"
