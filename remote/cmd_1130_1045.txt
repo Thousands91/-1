@@ -1,0 +1,9 @@
+287959
+echo "=== 进程普查 $(date '+%m-%d %H:%M:%S') ==="
+echo "--- remote_ctl ---"; pgrep -af "remote_ctl" | head -3
+echo "--- bot ---"; pgrep -af "python main[.]py" | head -3
+echo "--- QQ/napcat ---"; pgrep -af "opt/QQ/qq" | head -5
+echo "--- 心跳脚本 ---"; pgrep -af "tick.sh|health_probe|netmon|login_watch" | head -5
+echo "--- asar_boot.log尾 ---"; tail -6 /root/asar_boot.log ~/asar_boot.log 2>/dev/null
+echo "--- uptime ---"; uptime
+echo "=== done ==="
