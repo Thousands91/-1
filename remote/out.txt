@@ -1,16 +1,16 @@
-<<<task_288014.txt>>>
-===== 任务288014 11-30 23:47:14 =====
+<<<task_288016.txt>>>
+===== 任务288016 11-30 23:51:44 =====
 --- 命令 ---
 {
-echo "===== NETMON FULL $(date '+%m-%d %H:%M:%S') ====="
-cat -n /root/netmon.sh
-echo "MD5:$(md5sum /root/netmon.sh)"
-ls -l /root/netmon.sh
-echo "===== NF DONE ====="
-} > /root/netmon_full.txt 2>&1
+echo "NMFCK $(date '+%m-%d %H:%M:%S')"
+md5sum /root/netmon.sh > /root/nmfck.txt
+grep -nE 'net=|curl' /root/netmon.sh >> /root/nmfck.txt
+ls -l /root/netmon.sh.bak_https_1130 >> /root/nmfck.txt 2>&1
+echo "NMFCKDONE" >> /root/nmfck.txt
+} >/dev/null 2>&1
 TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null|head -1)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/netmon_full.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
-B=$(base64 -w0 </root/netmon_full.txt)
-curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/netmon_full.txt" -d "{\"message\":\"nf\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/nmfck.txt"|grep -o '"sha": "[^"]*"'|head -1|sed 's/.*: "//;s/\\"//')
+B=$(base64 -w0 </root/nmfck.txt)
+curl -s --max-time 25 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/nmfck.txt" -d "{\"message\":\"nmfck\",\"content\":\"$B\"${SHA:+,\"sha\":\"$SHA\"},\"branch\":\"main\"}" -o /dev/null -w "PUT:%{http_code}\n"
 --- 输出 ---
 PUT:201
