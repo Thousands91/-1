@@ -1,0 +1,15 @@
+287970
+echo "=== 开机自启失效点排查 $(date '+%m-%d %H:%M:%S') ==="
+BD=/data/data/com.termux/files/home/.termux/boot
+echo "--- 1.boot目录权限/属主(搜索:必须700且Termux用户拥有) ---"
+ls -ld "$BD"
+echo "--- 2.脚本属性(必须.sh结尾/+x/无CRLF) ---"
+ls -la "$BD"/
+echo "CRLF检查: $(grep -lc $'\r' "$BD"/*.sh 2>/dev/null | wc -l)个文件含\\r"
+echo "--- 3.Termux:Boot接收器是否注册(搜索:装完必须点开图标一次) ---"
+cmd package dump com.termux.boot 2>/dev/null | grep -iE "enabled|BOOT_COMPLETED|Receiver" | head -8 || dumpsys package com.termux.boot 2>/dev/null | grep -iE "enabled=|BOOT_COMPLETED" | head -8
+echo "--- 4.asar_boot.log历史(看最近一次真自启) ---"
+tail -8 "$HOME/asar_boot.log" 2>/dev/null
+echo "--- 5.自启动权限/电池优化(搜索:荣耀需手动开) ---"
+dumpsys deviceidle whitelist 2>/dev/null | grep -i termux | head -5 || echo "(dumpsys不可用)"
+echo "=== done ==="
