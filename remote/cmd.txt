@@ -1,15 +1,9 @@
-288020
-echo "===== 扫码后未收到回复·只读定性 $(date '+%F %T') ====="
-echo "---[1] logincheck权威判定---"
+288021
+echo "===== 登录时间线 $(date '+%F %T') ====="
+echo "---[1] 登录态台账末12---"
+tail -12 /root/login_state.log 2>/dev/null
+echo "---[2] bot.log末10---"
+tail -10 /root/bot.log 2>/dev/null
+echo "---[3] logincheck---"
 bash /root/logincheck.sh 2>&1
-echo "---[2] NapCat/QQ/Xvfb进程---"
-ps -eo pid,ppid,stat,args | grep -E '[o]pt/QQ/[q]q|[x]vfb-run|[X]vfb'
-echo "---[3] bot进程---"
-pgrep -f '[m]ain.py' | head -3
-echo "---[4] napcat登录日志尾---"
-tail -25 /root/napcat.log 2>/dev/null
-echo "---[5] bot.log尾(看收发)---"
-tail -20 /root/bot.log 2>/dev/null
-echo "---[6] 登录态台账尾---"
-tail -5 /root/login_state.log 2>/dev/null
-echo "=====只读定性完毕,未改任何东西====="
+echo "=====完毕===="
