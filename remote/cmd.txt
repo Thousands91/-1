@@ -1,7 +1,15 @@
-288019
-echo "NMSTATE $(date '+%m-%d %H:%M:%S')"
-md5sum /root/netmon.sh
-grep -nE 'curl|NET=|net=' /root/netmon.sh
-if [ -f /root/netmon.sh.bak_https_1130 ]; then echo "备份在"; else echo "备份无"; fi
-bash -n /root/netmon.sh && echo "语法OK" || echo "语法坏"
-echo "NMSTATEDONE"
+288020
+echo "===== 扫码后未收到回复·只读定性 $(date '+%F %T') ====="
+echo "---[1] logincheck权威判定---"
+bash /root/logincheck.sh 2>&1
+echo "---[2] NapCat/QQ/Xvfb进程---"
+ps -eo pid,ppid,stat,args | grep -E '[o]pt/QQ/[q]q|[x]vfb-run|[X]vfb'
+echo "---[3] bot进程---"
+pgrep -f '[m]ain.py' | head -3
+echo "---[4] napcat登录日志尾---"
+tail -25 /root/napcat.log 2>/dev/null
+echo "---[5] bot.log尾(看收发)---"
+tail -20 /root/bot.log 2>/dev/null
+echo "---[6] 登录态台账尾---"
+tail -5 /root/login_state.log 2>/dev/null
+echo "=====只读定性完毕,未改任何东西====="
