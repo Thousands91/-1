@@ -1,62 +1,45 @@
-<<<task_288023.txt>>>
-===== 任务288023 12-02 00:59:48 =====
+<<<task_288024.txt>>>
+===== 任务288024 12-02 01:10:11 =====
 --- 命令 ---
-echo "===== 登录经过取证 $(date '+%F %T') ====="
-echo "---[1] napcat.log登录关键行(过滤base64)---"
-tail -c 120000 /root/napcat.log 2>/dev/null | grep -aE '登录|二维码|qrcode|Login|ErrType|ErrCode|会话|在线|离线|验证|快速|kick|waiting|ready' | grep -avE '^[A-Za-z0-9+/=]{40,}$' | tail -30
-echo "---[2] napcat-restart.log登录关键行---"
-tail -c 100000 /root/napcat-restart.log 2>/dev/null | grep -aE '登录|二维码|qrcode|Login|ErrType|ErrCode|会话|在线|离线|验证|快速|kick' | grep -avE '^[A-Za-z0-9+/=]{40,}$' | tail -20
-echo "---[3] QQ进程启动时刻+参数---"
-ps -eo pid,lstart,args | grep -E '[o]pt/QQ/[q]q' | head -3
+echo "===== 密码回退配置+ErrCode10取证 $(date '+%F %T') ====="
+echo "---[1] NapCat密码回退env是否配置(源码侧)---"
+grep -aoE 'NAPCAT_QUICK_PASSWORD(_MD5)?=[^ ]{0,50}' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/napcat.mjs 2>/dev/null | sort -u | head -5
+echo "---[2] 设备env/启动脚本里有没有配密码变量---"
+grep -rlE 'NAPCAT_QUICK_PASSWORD|NAPCAT_QUICK_ACCOUNT' /root/*.sh /root/.env /root/Napcat/*.sh 2>/dev/null | head -10
+echo "(若上面为空=没配密码回退)"
+echo "---[3] 密码回退登录失败那句的上下文---"
+tail -c 200000 /root/napcat.log 2>/dev/null | grep -aE '自动密码回退|自动快速登录|登录需要手Q验证|没有 -q|ErrCode: 10|ErrCode: 3' | grep -avE '^[A-Za-z0-9+/=]{40,}$' | head -20
+echo "---[4] 谁拉起的QQ(看护v6.4最近动作)---"
+tail -15 /root/azar_session_heal.log 2>/dev/null || tail -15 /root/autoheal.log 2>/dev/null
 echo "=====完毕===="
 --- 输出 ---
-===== 登录经过取证 2026-12-02 00:59:49 =====
----[1] napcat.log登录关键行(过滤base64)---
+===== 密码回退配置+ErrCode10取证 2026-12-02 01:10:11 =====
+---[1] NapCat密码回退env是否配置(源码侧)---
+---[2] 设备env/启动脚本里有没有配密码变量---
+/root/azar_autoheal.sh
+/root/azar_guard.sh
+/root/recover_inner.sh
+(若上面为空=没配密码回退)
+---[3] 密码回退登录失败那句的上下文---
 11-30 22:51:53 [[32minfo[39m] 没有 -q 指令指定快速登录，将使用二维码登录方式
-11-30 22:51:53 [[32minfo[39m] 可用于快速登录 of QQ：
-11-30 22:51:53 [[32minfo[39m] 正在快速登录  3427943187
 [NapCat] [WebUi] 自动快速登录失败: 登录态已失效，请重新登录。
-11-30 22:51:53 [[32minfo[39m] 正在密码登录  3427943187
-11-30 22:51:53 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-二维码解码URL: https://txz.qq.com/p?k=UbqX*Zflu0VJQfXLWIX*tKtA4WUJ-ktj&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-11-30 22:51:53 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
 [NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-11-30 22:51:53 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-二维码解码URL: https://txz.qq.com/p?k=3UYTs0daHvFGm8TWg7vrWUon7RYSyGUY&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-11-30 22:51:54 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
 11-30 22:53:54 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
-12-01 02:15:24 [[33mwarn[39m] [Core] [Login] 登录服务已断开，将允许重新获取二维码
-12-01 02:15:35 [[33mwarn[39m] [Core] [Login] 登录服务重连完成，正在获取二维码 {"requested":true,"msfStatus":1}
-12-01 02:15:35 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-二维码解码URL: https://txz.qq.com/p?k=*QFjIOGW0Z8U8kzb-dUYN0WL3DXq42AV&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-12-01 02:15:36 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
 12-01 02:17:37 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
----[2] napcat-restart.log登录关键行---
-12-02 00:41:42 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-02 00:41:43 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-二维码解码URL: https://txz.qq.com/p?k=hxC7o6824wILreAIOzE6wA*3OQTyNf-Z&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-12-02 00:41:43 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-02 00:43:26 [[32minfo[39m] 没有 -q 指令指定快速登录，将使用二维码登录方式
-12-02 00:43:26 [[32minfo[39m] 可用于快速登录 of QQ：
-12-02 00:43:26 [[32minfo[39m] 正在快速登录  3427943187
-[NapCat] [WebUi] 自动快速登录失败: 登录态已失效，请重新登录。
-12-02 00:43:27 [[32minfo[39m] 正在密码登录  3427943187
-12-02 00:43:27 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-二维码解码URL: https://txz.qq.com/p?k=MQwzo9s-BoNqYuYRiByf39Q0Kcdqx2WX&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-12-02 00:43:28 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-02 00:43:28 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-二维码解码URL: https://txz.qq.com/p?k=WVOWYvOvfPioqIAzXYQZOE8ghP1Aw6SX&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-12-02 00:43:28 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-02 00:45:30 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
----[3] QQ进程启动时刻+参数---
-28456 Thu Mar 30 02:21:02 2023 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-28491 Thu Mar 30 02:21:03 2023 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-28498 Thu Mar 30 02:21:03 2023 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+---[4] 谁拉起的QQ(看护v6.4最近动作)---
+[11-30 22:11:29] 告警:已推送GitHub
+[11-30 22:51:36] ===== autoheal v1.2 启动 2026-11-30 22:51:36 =====
+[11-30 22:51:37] QQ进程不在,拉起(-q快速登录)
+[11-30 22:51:37] ALERT: QQ进程异常退出,已自动拉起
+[11-30 22:51:42] 告警:已推送GitHub
+[11-30 22:51:43] 登录态: 初始 -> [未登录]
+[11-30 22:51:44] ALERT: 阿萨尔掉线([未登录])! 本次在线4465分/距最后发送184976秒/距最后收信184994秒;已自愈,5分钟不恢复需本人扫码
+[11-30 22:51:49] 告警:已推送GitHub
+[12-02 00:43:10] QQ进程不在,拉起(-q快速登录)
+[12-02 00:43:10] ALERT: QQ进程异常退出,已自动拉起
+[12-02 00:43:14] 告警:已推送GitHub
+[12-02 00:43:16] 登录态: [未登录] -> [未知]
+[12-02 00:44:18] 登录态: [未知] -> [未登录]
+[12-02 00:44:21] ALERT: 阿萨尔掉线([未登录])! 本次在线?分/距最后发送278133秒/距最后收信278151秒;已自愈,5分钟不恢复需本人扫码
+[12-02 00:44:24] 告警:已推送GitHub
 =====完毕====
