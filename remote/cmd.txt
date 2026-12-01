@@ -1,9 +1,12 @@
-288023
-echo "===== 登录经过取证 $(date '+%F %T') ====="
-echo "---[1] napcat.log登录关键行(过滤base64)---"
-tail -c 120000 /root/napcat.log 2>/dev/null | grep -aE '登录|二维码|qrcode|Login|ErrType|ErrCode|会话|在线|离线|验证|快速|kick|waiting|ready' | grep -avE '^[A-Za-z0-9+/=]{40,}$' | tail -30
-echo "---[2] napcat-restart.log登录关键行---"
-tail -c 100000 /root/napcat-restart.log 2>/dev/null | grep -aE '登录|二维码|qrcode|Login|ErrType|ErrCode|会话|在线|离线|验证|快速|kick' | grep -avE '^[A-Za-z0-9+/=]{40,}$' | tail -20
-echo "---[3] QQ进程启动时刻+参数---"
-ps -eo pid,lstart,args | grep -E '[o]pt/QQ/[q]q' | head -3
+288024
+echo "===== 密码回退配置+ErrCode10取证 $(date '+%F %T') ====="
+echo "---[1] NapCat密码回退env是否配置(源码侧)---"
+grep -aoE 'NAPCAT_QUICK_PASSWORD(_MD5)?=[^ ]{0,50}' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/napcat.mjs 2>/dev/null | sort -u | head -5
+echo "---[2] 设备env/启动脚本里有没有配密码变量---"
+grep -rlE 'NAPCAT_QUICK_PASSWORD|NAPCAT_QUICK_ACCOUNT' /root/*.sh /root/.env /root/Napcat/*.sh 2>/dev/null | head -10
+echo "(若上面为空=没配密码回退)"
+echo "---[3] 密码回退登录失败那句的上下文---"
+tail -c 200000 /root/napcat.log 2>/dev/null | grep -aE '自动密码回退|自动快速登录|登录需要手Q验证|没有 -q|ErrCode: 10|ErrCode: 3' | grep -avE '^[A-Za-z0-9+/=]{40,}$' | head -20
+echo "---[4] 谁拉起的QQ(看护v6.4最近动作)---"
+tail -15 /root/azar_session_heal.log 2>/dev/null || tail -15 /root/autoheal.log 2>/dev/null
 echo "=====完毕===="
