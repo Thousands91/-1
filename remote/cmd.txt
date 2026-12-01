@@ -1,19 +1,16 @@
-288026
-echo "===== 撤密码回退env $(date '+%F %T') ====="
-for f in /root/azar_autoheal.sh /root/azar_guard.sh /root/recover_inner.sh; do
-  echo "--- $f ---"
-  N=$(grep -c '^export NAPCAT_QUICK' "$f" 2>/dev/null)
-  if [ "$N" -eq 0 ]; then
-    echo "  无active env,跳过"
-  else
-    cp -p "$f" "${f}.bak_noenv_1202" && echo "  备份OK(.bak_noenv_1202)"
-    sed -i 's/^export NAPCAT_QUICK_ACCOUNT=/#export NAPCAT_QUICK_ACCOUNT=/' "$f"
-    sed -i 's/^export NAPCAT_QUICK_PASSWORD_MD5=/#export NAPCAT_QUICK_PASSWORD_MD5=/' "$f"
-    if bash -n "$f" 2>/dev/null; then echo "  语法OK"; else echo "  语法FAIL!!"; fi
-  fi
-  echo "  撤后md5=$(md5sum "$f" 2>/dev/null | cut -d' ' -f1)"
-  echo "  残留active=$(grep -c '^export NAPCAT_QUICK' "$f" 2>/dev/null) -q行=$(grep -c 'qq -q 3427943187' "$f" 2>/dev/null)"
-  echo "  注释行:"
-  grep -n '^#export NAPCAT_QUICK' "$f" 2>/dev/null || echo "    (无)"
-done
-echo "=====完===="
+288027
+echo "===== rc.sh diag 回传静默四查 $(date '+%F %T') ====="
+echo "---[1]循环日志尾(循环死活+失败原文)---"
+tail -15 /root/remote_ctl.log
+echo "---[2]小包PUT手测(一锤定音通道好坏)---"
+TOK=$(grep -oE 'ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
+curl -s -o /dev/null -w "api.github.com HTTP:%{http_code} 耗时:%{time_total}s\n" --max-time 15 https://api.github.com
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" https://api.github.com/repos/Thousands91/-1/contents/remote/diag_probe.txt | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
+curl -s -o /dev/null -w "PUT diag_probe.txt HTTP:%{http_code} 耗时:%{time_total}s\n" --max-time 30 -X PUT -H "Authorization: token $TOK" https://api.github.com/repos/Thousands91/-1/contents/remote/diag_probe.txt -d "{\"message\":\"diag probe\",\"content\":\"ZGlhZ19wcm9iZQ==\",\"sha\":\"$SHA\",\"branch\":\"main\"}"
+echo "---[3]git push手测(non-fast-forward=仓库不同步)---"
+cd /root/asar-sync && git push origin main 2>&1 | tail -3
+echo "---[4]水位(任务被谁消费)---"
+cat /root/.remote_last 2>/dev/null; echo
+echo "---[判据]tick.log心跳(60s连续=CPU没冻)---"
+tail -3 /root/tick.log 2>/dev/null
+echo "=====四查完毕,拿到结果前不许说冻结====="
