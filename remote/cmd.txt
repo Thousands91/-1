@@ -1,15 +1,15 @@
-288029
-echo "===== 撤密码回退env v2 $(date '+%F %T') ====="
-for f in /root/azar_autoheal.sh /root/azar_guard.sh /root/recover_inner.sh; do
-  echo "--- $(basename $f) 撤前md5=$(md5sum "$f" 2>/dev/null | cut -d' ' -f1) ---"
-  N=$(grep -c '^export NAPCAT_QUICK' "$f" 2>/dev/null)
-  if [ "$N" -gt 0 ]; then
-    cp -p "$f" "${f}.bak_noenv_1202"
-    sed -i 's/^export NAPCAT_QUICK_ACCOUNT=/#export NAPCAT_QUICK_ACCOUNT=/' "$f"
-    sed -i 's/^export NAPCAT_QUICK_PASSWORD_MD5=/#export NAPCAT_QUICK_PASSWORD_MD5=/' "$f"
-    bash -n "$f" >/dev/null 2>&1 && echo "  语法OK" || echo "  语法FAIL!!"
-  fi
-  echo "  撤后md5=$(md5sum "$f" 2>/dev/null | cut -d' ' -f1) active=$(grep -c '^export NAPCAT_QUICK' "$f" 2>/dev/null) comment=$(grep -c '^#export NAPCAT_QUICK' "$f" 2>/dev/null) q=$(grep -c 'qq -q 3427943187' "$f" 2>/dev/null)"
-done
-echo "bak文件: $(ls -1 /root/*.bak_noenv_1202 2>/dev/null | wc -l)个"
-echo "=====完===="
+288030
+echo "===== 熔断现状只读探针 $(date '+%F %T') ====="
+echo "--- [1] autoheal 里 -q 拉起/熔断/计数 相关行(带行号) ---"
+grep -nE '熔断|napf|CNT|拉起|-q |ount|LOCK|lock|sleep' /root/azar_autoheal.sh 2>/dev/null | head -40
+echo "--- [2] autoheal md5 ---"
+md5sum /root/azar_autoheal.sh 2>/dev/null
+echo "--- [3] 保险丝计数 /tmp/napf 行数(>=3即熔断) ---"
+wc -l /tmp/napf 2>/dev/null || echo "无/tmp/napf"
+echo "--- [4] guard 熔断配置 ---"
+grep -nE '熔断|napf|CNT|每小时|冷却|300|ge 3' /root/azar_guard.sh 2>/dev/null | head -30
+echo "--- [5] remote_ctl 保险丝段 ---"
+grep -nE '保险丝|napf|CNT|ge 3|熔断' /root/remote_ctl*.sh 2>/dev/null | head -30
+echo "--- [6] 当前登录态 ---"
+bash /root/logincheck.sh 2>/dev/null | grep -aE '在线|未登录|waiting_qrcode|阶段' | head -5
+echo "===== 探针结束 ====="
