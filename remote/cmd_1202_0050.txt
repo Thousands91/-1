@@ -1,0 +1,9 @@
+288021
+echo "===== 登录时间线 $(date '+%F %T') ====="
+echo "---[1] 登录态台账末12---"
+tail -12 /root/login_state.log 2>/dev/null
+echo "---[2] bot.log末10---"
+tail -10 /root/bot.log 2>/dev/null
+echo "---[3] logincheck---"
+bash /root/logincheck.sh 2>&1
+echo "=====完毕===="
