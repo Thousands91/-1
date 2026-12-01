@@ -1,15 +1,2 @@
-<<<task_288019.txt>>>
-===== 任务288019 11-30 23:56:45 =====
---- 命令 ---
-echo "NMSTATE $(date '+%m-%d %H:%M:%S')"
-md5sum /root/netmon.sh
-grep -nE 'curl|NET=|net=' /root/netmon.sh
-if [ -f /root/netmon.sh.bak_https_1130 ]; then echo "备份在"; else echo "备份无"; fi
-bash -n /root/netmon.sh && echo "语法OK" || echo "语法坏"
-echo "NMSTATEDONE"
---- 输出 ---
-NMSTATE 11-30 23:56:45
-230a9cbb3ef35a33ec41c9b0ed57839a  /root/netmon.sh
-备份无
-语法OK
-NMSTATEDONE
+<<<ALERT.txt>>>
+2026-12-02 00:43:10 QQ进程异常退出,已自动拉起
