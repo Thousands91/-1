@@ -1,11 +1,19 @@
-288025
-echo "===== 撤env前只读预检 $(date '+%F %T') ====="
+288026
+echo "===== 撤密码回退env $(date '+%F %T') ====="
 for f in /root/azar_autoheal.sh /root/azar_guard.sh /root/recover_inner.sh; do
   echo "--- $f ---"
-  echo "md5=$(md5sum "$f" 2>/dev/null | cut -d' ' -f1)"
-  echo "密码env行:"
-  grep -nE 'NAPCAT_QUICK_(ACCOUNT|PASSWORD)' "$f" 2>/dev/null || echo "  (无)"
-  echo "含-q启动行:"
-  grep -nE 'qq -q|QQ/qq -q' "$f" 2>/dev/null | head -3 || echo "  (无)"
+  N=$(grep -c '^export NAPCAT_QUICK' "$f" 2>/dev/null)
+  if [ "$N" -eq 0 ]; then
+    echo "  无active env,跳过"
+  else
+    cp -p "$f" "${f}.bak_noenv_1202" && echo "  备份OK(.bak_noenv_1202)"
+    sed -i 's/^export NAPCAT_QUICK_ACCOUNT=/#export NAPCAT_QUICK_ACCOUNT=/' "$f"
+    sed -i 's/^export NAPCAT_QUICK_PASSWORD_MD5=/#export NAPCAT_QUICK_PASSWORD_MD5=/' "$f"
+    if bash -n "$f" 2>/dev/null; then echo "  语法OK"; else echo "  语法FAIL!!"; fi
+  fi
+  echo "  撤后md5=$(md5sum "$f" 2>/dev/null | cut -d' ' -f1)"
+  echo "  残留active=$(grep -c '^export NAPCAT_QUICK' "$f" 2>/dev/null) -q行=$(grep -c 'qq -q 3427943187' "$f" 2>/dev/null)"
+  echo "  注释行:"
+  grep -n '^#export NAPCAT_QUICK' "$f" 2>/dev/null || echo "    (无)"
 done
 echo "=====完===="
