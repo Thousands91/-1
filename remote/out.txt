@@ -1,2 +1,87 @@
-<<<ALERT.txt>>>
-2026-12-02 00:44:21 阿萨尔掉线([未登录])! 本次在线?分/距最后发送278133秒/距最后收信278151秒;已自愈,5分钟不恢复需本人扫码
+<<<task_288020.txt>>>
+===== 任务288020 12-02 00:50:02 =====
+--- 命令 ---
+echo "===== 扫码后未收到回复·只读定性 $(date '+%F %T') ====="
+echo "---[1] logincheck权威判定---"
+bash /root/logincheck.sh 2>&1
+echo "---[2] NapCat/QQ/Xvfb进程---"
+ps -eo pid,ppid,stat,args | grep -E '[o]pt/QQ/[q]q|[x]vfb-run|[X]vfb'
+echo "---[3] bot进程---"
+pgrep -f '[m]ain.py' | head -3
+echo "---[4] napcat登录日志尾---"
+tail -25 /root/napcat.log 2>/dev/null
+echo "---[5] bot.log尾(看收发)---"
+tail -20 /root/bot.log 2>/dev/null
+echo "---[6] 登录态台账尾---"
+tail -5 /root/login_state.log 2>/dev/null
+echo "=====只读定性完毕,未改任何东西====="
+--- 输出 ---
+===== 扫码后未收到回复·只读定性 2026-12-02 00:50:02 =====
+---[1] logincheck权威判定---
+=== 登录状态（权威判定）===
+[未登录] 当前没有有效会话
+阶段: waiting_qrcode
+最近错误: 无
+---[2] NapCat/QQ/Xvfb进程---
+28456 28454 S<s  /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+28474 28456 S<   Xvfb :185 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.zZGmHz/Xauthority
+28491 28456 S<l  /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+28498 28491 S<   /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+28499 28491 S<   /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
+28542 28498 S<l  /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+---[3] bot进程---
+12823
+---[4] napcat登录日志尾---
+2ac2b6dbe706cddb97dec3a1135dfea3966b2f2ec2757e206a70cac8e8dd87ad
+eee0d50230db2050765fc4096b58dcbcc05771c2c1dcc4228bfcd2962a6e0f46
+4672c556993b9bb6379e1da05ed25e70756084d8fd6c44cc32372c1adf3ff4d5
+7a69c2dfe8830ec63c7b8fa1fd8efa678c391a19cd795a941f7fee0a67b3acc4
+17f7a5823676eccfefaa677db90c6f00fd72b5c2b6b1cf6c69c2dba693cfd4b6
+[13036][12448528138]LongTask(12): duration=1638ms, container=Browser
+b7311bfeef2bd9d873c351264017f17ea6d7d8a027f366d16348ee40f9eeb961
+eea01727d19db66ce59684619a50be681dcb2f553bfae760f4d78dc54649be50
+cb1ae4cb45d81db056f4d37e781e3edb7447ccfcad732b3fd9bb8ef0e3dad393
+e40a28551f015c4c6021798b2027490133d9ed1a6bf74c485205290ae2039531
+43742ef23c8ea2db703764e90fcaefc1602c4334ea285089448bcd663466cfc9
+631b3b5783b84db203959ccb54cd34d0868284af74253ac2949dccbbd68c9f7f
+7c00289876b5193b148bebbbaafa8a7b8f41a260ae7da60513842cc7f6c70ae3
+3f86a94be43aab99cc945b6d7f20fac4f93076b319d5354a657ace945ad47293
+ce8d583d6d07dd45725d760f253537448d4fd319800b305596c433600068bc30
+be62598609274c72bb63f6efaeaf3debf5e32d41fbac376b653e4f6eb673bf05
+0d2eade587208083c51cef841c170227eb20a3657c2a490890dd94b4060958e0
+550a0ca15f1ba9e3047528bf13f20cf30ed121f84ac17405c173f0b5ef3c0616
+[13036][12469893933]LongTask(14): duration=1297ms, container=Browser
+12-01 02:17:37 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
+[13036:1201/121308.010799:ERROR:content/common/zygote/zygote_communication_linux.cc:293] Failed to send GetTerminationStatus message to zygote
+[13036:1201/121308.026162:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[13036:1201/121308.034672:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[13036:1201/121308.043324:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[13036:1201/121308.043496:FATAL:content/browser/gpu/gpu_data_manager_impl_private.cc:415] GPU process isn't usable. Goodbye.
+---[5] bot.log尾(看收发)---
+11-30 22:51:42 [WARNING] nonebot | Duplicated prefix rule "!摄影"
+11-30 22:51:42 [WARNING] nonebot | Duplicated prefix rule "/摄影"
+11-30 22:51:42 [WARNING] nonebot | Duplicated prefix rule "看景"
+11-30 22:51:42 [WARNING] nonebot | Duplicated prefix rule "！看景"
+11-30 22:51:42 [WARNING] nonebot | Duplicated prefix rule "!看景"
+11-30 22:51:42 [WARNING] nonebot | Duplicated prefix rule "/看景"
+11-30 22:51:42 [SUCCESS] nonebot | Succeeded to load plugin "image_search" from "plugins.image_search"
+11-30 22:51:42 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
+11-30 22:51:42 [SUCCESS] nonebot | Running NoneBot...
+11-30 22:51:42 [SUCCESS] nonebot | Loaded adapters: OneBot V11
+11-30 22:51:42 [INFO] uvicorn | Started server process [12823]
+11-30 22:51:42 [INFO] uvicorn | Waiting for application startup.
+11-30 22:51:42 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
+11-30 22:51:42 [INFO] __main__ | ==================================================
+11-30 22:51:42 [INFO] __main__ | QQ 群机器人启动成功 ✅
+11-30 22:51:42 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
+11-30 22:51:42 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+11-30 22:51:42 [INFO] __main__ | ==================================================
+11-30 22:51:42 [INFO] uvicorn | Application startup complete.
+11-30 22:51:42 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+---[6] 登录态台账尾---
+2026-12-02 00:25:25 [未登录]
+2026-12-02 00:30:26 [未登录]
+2026-12-02 00:35:27 [未登录]
+2026-12-02 00:40:28 [未登录]
+2026-12-02 00:45:28 [未登录]
+=====只读定性完毕,未改任何东西=====
