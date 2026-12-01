@@ -1,0 +1,15 @@
+288029
+echo "===== 撤密码回退env v2 $(date '+%F %T') ====="
+for f in /root/azar_autoheal.sh /root/azar_guard.sh /root/recover_inner.sh; do
+  echo "--- $(basename $f) 撤前md5=$(md5sum "$f" 2>/dev/null | cut -d' ' -f1) ---"
+  N=$(grep -c '^export NAPCAT_QUICK' "$f" 2>/dev/null)
+  if [ "$N" -gt 0 ]; then
+    cp -p "$f" "${f}.bak_noenv_1202"
+    sed -i 's/^export NAPCAT_QUICK_ACCOUNT=/#export NAPCAT_QUICK_ACCOUNT=/' "$f"
+    sed -i 's/^export NAPCAT_QUICK_PASSWORD_MD5=/#export NAPCAT_QUICK_PASSWORD_MD5=/' "$f"
+    bash -n "$f" >/dev/null 2>&1 && echo "  语法OK" || echo "  语法FAIL!!"
+  fi
+  echo "  撤后md5=$(md5sum "$f" 2>/dev/null | cut -d' ' -f1) active=$(grep -c '^export NAPCAT_QUICK' "$f" 2>/dev/null) comment=$(grep -c '^#export NAPCAT_QUICK' "$f" 2>/dev/null) q=$(grep -c 'qq -q 3427943187' "$f" 2>/dev/null)"
+done
+echo "bak文件: $(ls -1 /root/*.bak_noenv_1202 2>/dev/null | wc -l)个"
+echo "=====完===="
