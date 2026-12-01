@@ -1,12 +1,11 @@
-288024
-echo "===== 密码回退配置+ErrCode10取证 $(date '+%F %T') ====="
-echo "---[1] NapCat密码回退env是否配置(源码侧)---"
-grep -aoE 'NAPCAT_QUICK_PASSWORD(_MD5)?=[^ ]{0,50}' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/napcat.mjs 2>/dev/null | sort -u | head -5
-echo "---[2] 设备env/启动脚本里有没有配密码变量---"
-grep -rlE 'NAPCAT_QUICK_PASSWORD|NAPCAT_QUICK_ACCOUNT' /root/*.sh /root/.env /root/Napcat/*.sh 2>/dev/null | head -10
-echo "(若上面为空=没配密码回退)"
-echo "---[3] 密码回退登录失败那句的上下文---"
-tail -c 200000 /root/napcat.log 2>/dev/null | grep -aE '自动密码回退|自动快速登录|登录需要手Q验证|没有 -q|ErrCode: 10|ErrCode: 3' | grep -avE '^[A-Za-z0-9+/=]{40,}$' | head -20
-echo "---[4] 谁拉起的QQ(看护v6.4最近动作)---"
-tail -15 /root/azar_session_heal.log 2>/dev/null || tail -15 /root/autoheal.log 2>/dev/null
-echo "=====完毕===="
+288025
+echo "===== 撤env前只读预检 $(date '+%F %T') ====="
+for f in /root/azar_autoheal.sh /root/azar_guard.sh /root/recover_inner.sh; do
+  echo "--- $f ---"
+  echo "md5=$(md5sum "$f" 2>/dev/null | cut -d' ' -f1)"
+  echo "密码env行:"
+  grep -nE 'NAPCAT_QUICK_(ACCOUNT|PASSWORD)' "$f" 2>/dev/null || echo "  (无)"
+  echo "含-q启动行:"
+  grep -nE 'qq -q|QQ/qq -q' "$f" 2>/dev/null | head -3 || echo "  (无)"
+done
+echo "=====完===="
