@@ -1,9 +1,7 @@
-288021
-echo "===== 登录时间线 $(date '+%F %T') ====="
-echo "---[1] 登录态台账末12---"
-tail -12 /root/login_state.log 2>/dev/null
-echo "---[2] bot.log末10---"
-tail -10 /root/bot.log 2>/dev/null
-echo "---[3] logincheck---"
-bash /root/logincheck.sh 2>&1
+288022
+echo "===== NapCat登录日志取证 $(date '+%F %T') ====="
+for f in /root/napcat.log /root/napcat-run.log /root/napcat-restart.log; do
+  echo "--- $f 尾部带时间戳的登录相关行 ---"
+  tail -c 300000 "$f" 2>/dev/null | grep -aE '登录|二维码|qrcode|ErrType|ErrCode|会话|在线|offline|离线|验证|kick' | tail -25
+done
 echo "=====完毕===="
