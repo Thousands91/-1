@@ -1,7 +1,9 @@
-288022
-echo "===== NapCat登录日志取证 $(date '+%F %T') ====="
-for f in /root/napcat.log /root/napcat-run.log /root/napcat-restart.log; do
-  echo "--- $f 尾部带时间戳的登录相关行 ---"
-  tail -c 300000 "$f" 2>/dev/null | grep -aE '登录|二维码|qrcode|ErrType|ErrCode|会话|在线|offline|离线|验证|kick' | tail -25
-done
+288023
+echo "===== 登录经过取证 $(date '+%F %T') ====="
+echo "---[1] napcat.log登录关键行(过滤base64)---"
+tail -c 120000 /root/napcat.log 2>/dev/null | grep -aE '登录|二维码|qrcode|Login|ErrType|ErrCode|会话|在线|离线|验证|快速|kick|waiting|ready' | grep -avE '^[A-Za-z0-9+/=]{40,}$' | tail -30
+echo "---[2] napcat-restart.log登录关键行---"
+tail -c 100000 /root/napcat-restart.log 2>/dev/null | grep -aE '登录|二维码|qrcode|Login|ErrType|ErrCode|会话|在线|离线|验证|快速|kick' | grep -avE '^[A-Za-z0-9+/=]{40,}$' | tail -20
+echo "---[3] QQ进程启动时刻+参数---"
+ps -eo pid,lstart,args | grep -E '[o]pt/QQ/[q]q' | head -3
 echo "=====完毕===="
