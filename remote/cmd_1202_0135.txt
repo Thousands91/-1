@@ -1,0 +1,11 @@
+288025
+echo "===== 撤env前只读预检 $(date '+%F %T') ====="
+for f in /root/azar_autoheal.sh /root/azar_guard.sh /root/recover_inner.sh; do
+  echo "--- $f ---"
+  echo "md5=$(md5sum "$f" 2>/dev/null | cut -d' ' -f1)"
+  echo "密码env行:"
+  grep -nE 'NAPCAT_QUICK_(ACCOUNT|PASSWORD)' "$f" 2>/dev/null || echo "  (无)"
+  echo "含-q启动行:"
+  grep -nE 'qq -q|QQ/qq -q' "$f" 2>/dev/null | head -3 || echo "  (无)"
+done
+echo "=====完===="
