@@ -1,0 +1,15 @@
+288030
+echo "===== 熔断现状只读探针 $(date '+%F %T') ====="
+echo "--- [1] autoheal 里 -q 拉起/熔断/计数 相关行(带行号) ---"
+grep -nE '熔断|napf|CNT|拉起|-q |ount|LOCK|lock|sleep' /root/azar_autoheal.sh 2>/dev/null | head -40
+echo "--- [2] autoheal md5 ---"
+md5sum /root/azar_autoheal.sh 2>/dev/null
+echo "--- [3] 保险丝计数 /tmp/napf 行数(>=3即熔断) ---"
+wc -l /tmp/napf 2>/dev/null || echo "无/tmp/napf"
+echo "--- [4] guard 熔断配置 ---"
+grep -nE '熔断|napf|CNT|每小时|冷却|300|ge 3' /root/azar_guard.sh 2>/dev/null | head -30
+echo "--- [5] remote_ctl 保险丝段 ---"
+grep -nE '保险丝|napf|CNT|ge 3|熔断' /root/remote_ctl*.sh 2>/dev/null | head -30
+echo "--- [6] 当前登录态 ---"
+bash /root/logincheck.sh 2>/dev/null | grep -aE '在线|未登录|waiting_qrcode|阶段' | head -5
+echo "===== 探针结束 ====="
