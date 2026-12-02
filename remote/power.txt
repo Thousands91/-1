@@ -1,1 +1,1 @@
-[12-03 07:14:01] batt=NA% chg=NA boot=11-30 22:51:37 rc=12836
+[12-03 07:20:57] batt=NA% chg=DISCHARGING boot=11-30 22:51:37 rc=12836
