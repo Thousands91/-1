@@ -1,80 +1,44 @@
-<<<task_288045.txt>>>
-===== 任务288045 12-03 13:50:13 =====
+<<<task_288046.txt>>>
+===== 任务288046 12-03 13:59:15 =====
 --- 命令 ---
-echo "===== 只读:fortune.py的git版本史 $(date '+%F %T') ====="
-echo "---[1] fortune.py提交历史 ---"
-cd /root/bot && git log --follow --format='%h %ad %s' --date=format:'%m-%d %H:%M' -- bot/plugins/fortune.py 2>&1 | head -15
-echo "---[2] 当前工作区 vs 11-18提交版 的diff规模 ---"
-git diff HEAD --stat -- bot/plugins/fortune.py 2>&1
-echo "---[3] diff内容前60行(看是不是图片版→文字版的演变) ---"
-git diff HEAD -- bot/plugins/fortune.py 2>&1 | head -60
+echo "===== 只读:fortune两版回复逻辑与clone记录 $(date '+%F %T') ====="
+echo "---[1] git reflog(克隆与初始HEAD) ---"
+cd /root/bot && git reflog --date=iso 2>&1 | tail -6
+echo "---[2] HEAD版(c903783=11-11 15:49提交)的回复段 ---"
+git show c903783:bot/plugins/fortune.py 2>/dev/null | grep -nE '坑54|只回图|finish|MessageSegment\.image' | head -10
+echo "---[3] 工作区版(当前在跑)的回复段与注释 ---"
+grep -nE '坑|只回图|长文|finish|MessageSegment\.image|解读' bot/plugins/fortune.py | tail -15
+echo "---[4] 工作区版文件头注释 ---"
+head -8 bot/plugins/fortune.py
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:fortune.py的git版本史 2026-12-03 13:50:14 =====
----[1] fortune.py提交历史 ---
-c903783 11-11 15:49 点歌v4: 卡片双源择优(网易云163优先/QQ音乐兜底/免费优先)
----[2] 当前工作区 vs 11-18提交版 的diff规模 ---
- bot/plugins/fortune.py | 113 +++++++++----------------------------------------
- 1 file changed, 19 insertions(+), 94 deletions(-)
----[3] diff内容前60行(看是不是图片版→文字版的演变) ---
-diff --git a/bot/plugins/fortune.py b/bot/plugins/fortune.py
-index b8553a5..b4d2b3d 100644
---- a/bot/plugins/fortune.py
-+++ b/bot/plugins/fortune.py
-@@ -76,44 +76,14 @@ def _mix(c1, c2, t):
-     return tuple(round(a + (b - a) * t) for a, b in zip(c1, c2))
- 
- 
--def _contrast(a, b):
--    """WCAG 相对亮度对比度（>=4.5 正文清晰，>=3.0 大字/次要文字可辨认）。"""
--    def _lum(c):
--        def f(v):
--            v /= 255
--            return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
--        r, g, bl = map(f, c)
--        return 0.2126 * r + 0.7152 * g + 0.0722 * bl
--    l1, l2 = sorted([_lum(a), _lum(b)], reverse=True)
--    return (l1 + 0.05) / (l2 + 0.05)
--
--
--_INK = (30, 24, 16)
--
--
--def _readable(bg, color, target):
--    """文字色向深墨逐步加深，直到它与卡面底色 bg 的对比度达到 target。
--    坑51b：固定灰 (140,128,110) 在石卡底色上对比度只有 1.11，文字直接隐身；
--    任何文字色必须按底色自适应加深，不许写死。"""
--    t = 0.0
--    while t < 0.9:
--        c = _mix(color, _INK, t)
--        if _contrast(c, bg) >= target:
--            return c
--        t += 0.05
--    return _mix(color, _INK, 0.9)
--
--
--def _render_card(sign, card, tier, scores, avg, user, date_str, advice=None):
--    """把这一签画成一张卡牌图，返回 png 字节；任何一步失败返回 None。
--    advice（可选）：{"top_label","top_adv","low_dim","low_adv","yi","ji","deadline"}
--    —— 传入时在五维下方补画建议区（坑54：只回图后，文字签独有的实用信息必须搬进卡面）。"""
-+def _render_card(sign, card, tier, scores, avg, user, date_str):
-+    """把这一签画成一张卡牌图，返回 png 字节；任何一步失败返回 None。"""
-     try:
-         from PIL import Image, ImageDraw, ImageFont
-         font_path = next((p for p in _CARD_FONT_CANDIDATES if Path(p).exists()), None)
-         if not font_path:
-             return None
--        W, H = 720, 1240
-+        W, H = 720, 1080
-         tc = _TIER_RGB[tier["name"]]
-         tc_deep = _mix(tc, (30, 24, 16), 0.35)       # 边框/进度条用（比底色深才看得见）
-         tc_text = _mix(tc, (30, 24, 16), 0.45)       # 品级色文字用
-@@ -130,82 +100,41 @@ def _render_card(sign, card, tier, scores, avg, user, date_str, advice=None):
-         f_name = ImageFont.truetype(font_path, 96)
-         f_body = ImageFont.truetype(font_path, 31)
-         f_dim = ImageFont.truetype(font_path, 27)
--        # 顶部戳记（次要信息：对比度 ≥3.0 即可，但必须达标）
-+        # 顶部戳记
-         stamp = "阿萨尔书店 · 命书"
--        c_muted = _readable(bg, (140, 128, 110), 3.0)
+===== 只读:fortune两版回复逻辑与clone记录 2026-12-03 13:59:15 =====
+---[1] git reflog(克隆与初始HEAD) ---
+6bb6b42 HEAD@{2026-11-12 15:26:12 +0800}: reset: moving to origin/main
+495d5cb HEAD@{2026-11-12 15:01:54 +0800}: reset: moving to origin/main
+495d5cb HEAD@{2026-11-12 15:01:32 +0800}: reset: moving to origin/main
+7db75fc HEAD@{2026-11-12 14:23:05 +0800}: reset: moving to origin/main
+7db75fc HEAD@{2026-11-12 14:22:36 +0800}: reset: moving to origin/main
+c903783 HEAD@{2026-11-11 22:41:29 +0800}: clone: from https://github.com/Thousands91/qq-bot.git
+---[2] HEAD版(c903783=11-11 15:49提交)的回复段 ---
+110:    —— 传入时在五维下方补画建议区（坑54：只回图后，文字签独有的实用信息必须搬进卡面）。"""
+171:        # 建议区（所长/所短 + 宜/忌 + 期限）：原文字签的实用信息，坑54 后只回图必须画进卡面
+189:            # 坑54b（用户定稿）：建议区整块居中，与卡面上半部分版式统一
+511:        # 坑54（用户定稿 2026-11-07）：只回图不回长文，实用信息（建议/宜忌/期限）已画进卡面；
+513:        await fortune.finish(Message(
+514:            MessageSegment.image("base64://" + _b64.b64encode(card_png).decode()),
+516:    await fortune.finish(Message(msg))
+---[3] 工作区版(当前在跑)的回复段与注释 ---
+437:        await fortune.finish(Message([
+438:            MessageSegment.image("base64://" + _b64.b64encode(card_png).decode()),
+441:    await fortune.finish(Message(msg))
+---[4] 工作区版文件头注释 ---
+"""
+抽签 —— 阿萨尔替人翻一页命书
+
+命令：/抽签  /运势  /翻书  /折卡
+
+设计要点
+1. 签筒就是苏丹的卡组：4 类卡 × 4 品级 = 16 种牌面，
+   每张牌面配一张签诗，共 16 张签。
 ===== 完毕 =====
