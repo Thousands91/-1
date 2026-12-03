@@ -1,24 +1,12 @@
-288049
-echo "===== 只读:12个差异文件逐个定性 $(date '+%F %T') ====="
-cd /root/bot
-echo "---[A] persona/__init__.py 全diff(仅2行,与fortune同分钟改,重点嫌疑) ---"
-git diff HEAD -- bot/persona/__init__.py 2>&1 | head -20
-echo "---[B] chess_game.py diff前25行 ---"
-git diff HEAD -- bot/plugins/chess_game.py 2>&1 | head -25
-echo "---[C] games.py diff中中文注释/功能标记行(定性用) ---"
-git diff HEAD -- bot/plugins/games.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|骰|决斗|11-2|功能)' | head -15
-echo "---[D] weather.py diff功能标记行 ---"
-git diff HEAD -- bot/plugins/weather.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|功能|预报)' | head -12
-echo "---[E] keyword_reply.py diff功能标记行 ---"
-git diff HEAD -- bot/plugins/keyword_reply.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|关键词)' | head -12
-echo "---[F] book_find.py diff功能标记行 ---"
-git diff HEAD -- bot/plugins/book_find.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|找书)' | head -12
-echo "---[G] image_search_multisource.py diff功能标记行 ---"
-git diff HEAD -- bot/plugins/image_search_multisource.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|搜图)' | head -12
-echo "---[H] song_request.py diff功能标记行 ---"
-git diff HEAD -- bot/plugins/song_request.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|点歌)' | head -12
-echo "---[I] fortune.py diff中11-11那次改动的注释头 ---"
-git diff HEAD -- bot/plugins/fortune.py 2>&1 | grep -E '^[+-].*(坑|图|文字)' | head -12
-echo "---[J] 新增未跟踪插件(在跑的新功能,列名单即可) ---"
-for f in bot/plugins/doudizhu.py bot/plugins/image_search.py bot/plugins/image_see.py bot/plugins/link_probe.py bot/doudizhu_engine.py; do echo "$f => $(stat -c %y "$f" 2>/dev/null | cut -c1-16)"; done
+288050
+echo "===== 只读:pyc编译时间线=进程加载史 $(date '+%F %T') ====="
+echo "---[1] 全部pyc的mtime(=该插件最后一次被进程加载的时刻) ---"
+for f in /root/bot/bot/plugins/__pycache__/*.pyc /root/bot/bot/__pycache__/*.pyc /root/bot/bot/persona/__pycache__/*.pyc; do [ -f "$f" ] && stat -c '%y  %n' "$f"; done 2>/dev/null | sort | head -40
+echo "---[2] bot进程与看护启动记录(watchdog/守护日志) ---"
+grep -iE '重启|restart|拉起|spawn|start.*main|crash|崩溃' /root/x10_watchdog.log /root/watchdog.log /root/guard.log /root/autoheal.log 2>/dev/null | grep -E '11-1[2-9]|11-2[0-9]|11-30|12-0[1-9]' | tail -25
+echo "---[3] bot.log里11-12~11-30的进程启停痕迹 ---"
+grep -nE '11-(1[2-9]|2[0-9]|30)' /root/bot/bot/bot.log 2>/dev/null | grep -iE '启|start|loaded|nonebot|运行|初始化' | head -15
+head -5 /root/bot/bot/bot.log 2>/dev/null
+echo "---[4] 主进程启动相关的uprecords/last(若有) ---"
+uptime -s 2>/dev/null; last -x reboot 2>/dev/null | head -6
 echo "===== 完毕 ====="
