@@ -1,0 +1,14 @@
+288053
+echo "===== 只读:找NapCat OneBot端口/凭证 $(date '+%F %T') ====="
+echo "---[1] NapCat config 目录实况 ---"
+find /root/Napcat -maxdepth 3 -name '*.json' -path '*config*' 2>/dev/null | head -10
+ls -la /root/Napcat/config 2>/dev/null | head -15
+echo "---[2] bot连接配置(.env) ---"
+for f in /root/bot/.env /root/bot/.env.prod /root/bot/bot/.env*; do [ -f "$f" ] && { echo "## $f"; grep -vE 'SECRET|KEY|PASSWORD' "$f" | head -20; }; done
+echo "---[3] 监听端口 ---"
+netstat -tlnp 2>/dev/null | grep -E 'QQ|napcat|6099|3000|3001|8080|5700' | head -10
+netstat -tln 2>/dev/null | head -20
+echo "---[4] webui.json ---"
+cat /root/Napcat/config/webui.json 2>/dev/null
+echo ""
+echo "===== 完毕 ====="
