@@ -1,0 +1,5 @@
+288065
+echo "===== 全量md5对账 $(date '+%F %T') ====="
+cd /root/bot
+for f in bot/config.py bot/main.py bot/persona/__init__.py bot/doudizhu_engine.py bot/plugins/ai_chat.py bot/plugins/book_find.py bot/plugins/chess_game.py bot/plugins/doudizhu.py bot/plugins/fortune.py bot/plugins/games.py bot/plugins/image_search.py bot/plugins/image_search_multisource.py bot/plugins/image_see.py bot/plugins/keyword_reply.py bot/plugins/link_probe.py bot/plugins/news.py bot/plugins/song_request.py bot/plugins/weather.py; do echo "$(md5sum "$f" 2>/dev/null | cut -c1-8)  $f"; done
+echo "===== 完毕 ====="
