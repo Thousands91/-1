@@ -1,49 +1,39 @@
-<<<task_288082.txt>>>
-===== 任务288082 12-03 22:50:16 =====
+<<<task_288083.txt>>>
+===== 任务288083 12-03 22:55:26 =====
 --- 命令 ---
-echo "===== 只读:bot.log原文尾40行 $(date '+%F %T') ====="
-tail -40 /root/bot/bot/bot.log
+echo "===== 只读:终核 $(date '+%F %T') ====="
+echo "---[1] 本次(22:40)启动加载的插件数与清单 ---"
+grep '12-03 22:40' /root/bot/bot/bot.log | grep -cE 'Succeeded to load'
+grep '12-03 22:40' /root/bot/bot/bot.log | grep -E 'Succeeded to load' | grep -oE '"[a-z_]+"' | head -15
+echo "---[2] Duplicated prefix 警告是否历史就有(查12-03 16:xx上次启动) ---"
+grep 'Duplicated prefix rule "色图"' /root/bot/bot/bot.log | awk '{print $1,$2}' | sort -u | head -8
+echo "---[3] 本次启动error/traceback ---"
+grep '12-03 22:4[0-9]' /root/bot/bot/bot.log | grep -icE 'error|traceback' || echo "0条"
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:bot.log原文尾40行 2026-12-03 22:50:16 =====
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "色图"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/色图"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！色图"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!色图"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "看景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/看景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！看景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!看景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "看风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/看风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！看风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!看风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "来点风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/来点风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！来点风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!来点风景"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "摄影"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/摄影"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！摄影"
-12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!摄影"
-12-03 22:40:37 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
-12-03 22:40:37 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-12-03 22:40:37 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
-12-03 22:40:37 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
-12-03 22:40:37 [SUCCESS] nonebot | Running NoneBot...
-12-03 22:40:37 [SUCCESS] nonebot | Loaded adapters: OneBot V11
-12-03 22:40:38 [INFO] uvicorn | Started server process [7247]
-12-03 22:40:38 [INFO] uvicorn | Waiting for application startup.
-12-03 22:40:38 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
-12-03 22:40:38 [INFO] __main__ | ==================================================
-12-03 22:40:38 [INFO] __main__ | QQ 群机器人启动成功 ✅
-12-03 22:40:38 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
-12-03 22:40:38 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
-12-03 22:40:38 [INFO] __main__ | ==================================================
-12-03 22:40:38 [INFO] uvicorn | Application startup complete.
-12-03 22:40:38 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+===== 只读:终核 2026-12-03 22:55:26 =====
+---[1] 本次(22:40)启动加载的插件数与清单 ---
+14
+"fortune"
+"weather"
+"chess_game"
+"news"
+"games"
+"song_request"
+"ai_chat"
+"keyword_reply"
+"doudizhu"
+"image_search"
+"image_search_multisource"
+"image_see"
+"link_probe"
+"book_find"
+---[2] Duplicated prefix 警告是否历史就有(查12-03 16:xx上次启动) ---
+11-30 01:16:08
+12-03 14:45:32
+12-03 16:23:22
+12-03 22:40:37
+---[3] 本次启动error/traceback ---
+0
+0条
 ===== 完毕 =====
