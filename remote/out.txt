@@ -1,17 +1,18 @@
-<<<task_288080.txt>>>
-===== 任务288080 12-03 22:44:45 =====
+<<<task_288081.txt>>>
+===== 任务288081 12-03 22:45:54 =====
 --- 命令 ---
-echo "===== 只读:整合版大脑加载复查 $(date '+%F %T') ====="
-pgrep -f 'venv/bin/[p]ython main.py' | head -2
-grep -cE 'Succeeded to load' /root/bot/bot/bot.log
-tail -30 /root/bot/bot/bot.log | grep -iE 'error|traceback|failed' | head -4 || echo "无错误"
-bash /root/logincheck.sh 2>&1 | tail -3
+echo "===== 只读:本次启动插件精确核对 $(date '+%F %T') ====="
+echo "--- 本次启动(22:39后)加载的插件清单 ---"
+awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -E 'Succeeded to load' | head -15
+echo "--- 计数 ---"
+awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -cE 'Succeeded to load'
+echo "--- 本次启动有无报错 ---"
+awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -iE 'error|traceback' | head -4 || echo "无错误"
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:整合版大脑加载复查 2026-12-03 22:44:45 =====
-7247
-56
-[未登录] 当前没有有效会话
-阶段: waiting_qrcode
-最近错误: 无
+===== 只读:本次启动插件精确核对 2026-12-03 22:45:54 =====
+--- 本次启动(22:39后)加载的插件清单 ---
+--- 计数 ---
+0
+--- 本次启动有无报错 ---
 ===== 完毕 =====
