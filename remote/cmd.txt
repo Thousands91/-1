@@ -1,14 +1,12 @@
-288069
-echo "===== 只读:重铺后全面复查 $(date '+%F %T') ====="
-echo "---[1] 本次启动插件加载数 ---"
-grep 'Succeeded to load' /root/bot/bot/bot.log | tail -13
-echo "---[2] 启动有无报错 ---"
-tail -40 /root/bot/bot/bot.log | grep -iE 'error|traceback|failed' | head -4 || echo "无错误"
-echo "---[3] QQ/NapCat进程 ---"
-pgrep -f 'opt/QQ/[q]q' | head -3
-pgrep -f '[x]vfb-run' | head -2
-echo "---[4] 登录态 ---"
-bash /root/logincheck.sh 2>&1 | tail -4
-echo "---[5] 磁盘三文件最终md5 ---"
-md5sum /root/bot/bot/plugins/fortune.py /root/bot/bot/persona/__init__.py /root/bot/bot/plugins/song_request.py | cut -c1-8
+288070
+echo "===== 只读:QQ掉线诊断 $(date '+%F %T') ====="
+echo "---[1] QQ进程启动时间 ---"
+for p in $(pgrep -f 'opt/QQ/[q]q' | head -5); do ps -o pid,ppid,cmd -p $p 2>/dev/null | tail -1 | cut -c1-80; done
+echo "---[2] autoheal日志尾(最近QQ拉起) ---"
+tail -8 /root/autoheal.log 2>/dev/null
+echo "---[3] napcat日志尾(登录事件) ---"
+tail -15 /root/napcat.log 2>/dev/null | grep -iE '登录|login|qrcode|下线|掉线|logout|kick' | tail -8
+tail -5 /root/napcat.log 2>/dev/null
+echo "---[4] 登录台账尾 ---"
+tail -4 /root/login_state.log 2>/dev/null
 echo "===== 完毕 ====="
