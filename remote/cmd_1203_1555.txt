@@ -1,0 +1,6 @@
+288064
+echo "===== 只读:md5对照 $(date '+%F %T') ====="
+for f in bot/plugins/song_request.py bot/plugins/fortune.py bot/persona/__init__.py bot/plugins/image_search.py; do echo "$f | $(stat -c '%y %s' "/root/bot/$f" 2>/dev/null | cut -c1-16,25-) | md5=$(md5sum "/root/bot/$f" 2>/dev/null | cut -c1-8)"; done
+echo "--- bak_vip160b的md5 ---"
+md5sum /root/bot/bot/plugins/song_request.py.bak_vip160b | cut -c1-8
+echo "===== 完毕 ====="
