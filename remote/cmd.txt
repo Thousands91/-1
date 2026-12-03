@@ -1,13 +1,11 @@
-288034
-echo "===== 只读诊断4 $(date '+%F %T') ====="
-echo "---[1] 账密env在哪些文件里还活着(全局grep,排除注释行) ---"
-grep -rnE '^[^#]*NAPCAT_QUICK_(ACCOUNT|PASSWORD)' /root --include='*.sh' --include='.bashrc' --include='.profile' 2>/dev/null | head -30
-echo "---[2] bashrc/profile里有无账密 ---"
-grep -nE 'NAPCAT_QUICK' /root/.bashrc /root/.profile /etc/profile 2>/dev/null || echo "登录profile无账密"
-echo "---[3] 看护进程env有无账密(autoheal/guard/recover) ---"
-for p in $(pgrep -f '[a]zar_autoheal|[a]zar_guard|[r]ecover_inner' | head -5); do echo "PID $p: $(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK) 条账密"; done
-echo "---[4] xvfb-run壳5536的env有无账密 ---"
-tr '\0' '\n' < /proc/5536/environ 2>/dev/null | grep NAPCAT_QUICK || echo "壳无账密"
-echo "---[5] 当前在线判断(最后一条ALERT时间) ---"
-tail -2 /root/alert.txt 2>/dev/null
-echo "===== 诊断4完毕 ====="
+288035
+echo "===== 只读诊断5 $(date '+%F %T') ====="
+echo "---[1] 带账密看护5534完整身份 ---"
+ps -o pid,ppid,lstart,cmd -p 5534 2>&1 | tail -2
+echo "---[2] QQ进程链父子关系 ---"
+ps -eo pid,ppid,cmd | grep -E '5534|5536|5549|[x]vfb-run|[o]pt/QQ/qq' | head -20
+echo "---[3] 其他4个干净看护实例身份 ---"
+for p in 12750 12821 12832 12841; do ps -o pid,ppid,cmd -p $p 2>/dev/null | tail -1; done
+echo "---[4] 看护脚本里QQ拉起方式与账密引用 ---"
+grep -nE 'xvfb-run|start_qq|NAPCAT_QUICK|nohup.*qq' /root/azar_autoheal.sh /root/azar_guard.sh /root/recover_inner.sh 2>/dev/null | head -25
+echo "===== 诊断5完毕 ====="
