@@ -1,61 +1,59 @@
-<<<task_288052.txt>>>
-===== 任务288052 12-03 14:35:23 =====
+<<<task_288053.txt>>>
+===== 任务288053 12-03 14:36:42 =====
 --- 命令 ---
-echo "===== 只读:调NapCat历史消息看11-22~28抽签回复形态 $(date '+%F %T') ====="
-echo "---[1] NapCat OneBot端口与token ---"
-PORT=$(grep -rhoE '"port"[[:space:]]*:[[:space:]]*[0-9]+' /root/Napcat/config/onebot11_3427943187.json 2>/dev/null | grep -oE '[0-9]+' | head -1)
-TOKEN=$(grep -rhoE '"token"[[:space:]]*:[[:space:]]*"[^"]+"' /root/Napcat/config/onebot11_3427943187.json 2>/dev/null | head -1 | sed 's/.*"token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
-echo "PORT=$PORT TOKEN长度=${#TOKEN}"
-ls /root/Napcat/config/ 2>/dev/null | head -10
-[ -z "$PORT" ] && PORT=3000
-echo "---[2] 与你的私聊历史: 11-24~11-28 bot发出的消息形态 ---"
-SEQ=$(date -d '2026-11-24 12:00' +%s)
-curl -s "http://127.0.0.1:$PORT/get_friend_msg_history?user_id=1561950850&message_seq=$SEQ&count=200" -H "Authorization: Bearer $TOKEN" > /tmp/hist1.json 2>&1
-python3 - <<'PY'
-import json
-try:
-    d=json.load(open('/tmp/hist1.json'))
-except Exception as e:
-    print("解析失败:",e); raise SystemExit
-msgs=d.get('data',{}).get('messages',[]) if isinstance(d,dict) else []
-print("取回消息数:",len(msgs))
-for m in msgs:
-    if m.get('user_id')==3427943187:  # bot自己发的
-        t=m.get('time'); import datetime
-        ts=datetime.datetime.fromtimestamp(t).strftime('%m-%d %H:%M') if t else '?'
-        segs=m.get('message',[])
-        types=[s.get('type') for s in segs] if isinstance(segs,list) else [str(segs)[:20]]
-        # 文本摘要
-        txt=''.join(s.get('data',{}).get('text','') for s in segs if isinstance(s,dict) and s.get('type')=='text')[:80]
-        has_sign='命书' in txt or '签' in txt or '宜' in txt
-        print(ts,'|',types,'|',('抽签' if has_sign else ''),'|',txt.replace('\n',' ')[:70])
-PY
-echo "---[3] 若上面为空,试群历史(拿今天抽签回复对比形态) ---"
-SEQ2=$(date -d '2026-12-03 13:25' +%s)
-curl -s "http://127.0.0.1:$PORT/get_friend_msg_history?user_id=1561950850&message_seq=$SEQ2&count=40" -H "Authorization: Bearer $TOKEN" > /tmp/hist2.json 2>&1
-python3 - <<'PY'
-import json,datetime
-try:
-    d=json.load(open('/tmp/hist2.json'))
-    msgs=d.get('data',{}).get('messages',[])
-    print("今天窗口消息数:",len(msgs))
-    for m in msgs[-15:]:
-        t=m.get('time')
-        ts=datetime.datetime.fromtimestamp(t).strftime('%m-%d %H:%M') if t else '?'
-        segs=m.get('message',[])
-        types=[s.get('type') for s in segs] if isinstance(segs,list) else ['?']
-        txt=''.join(s.get('data',{}).get('text','') for s in segs if isinstance(s,dict) and s.get('type')=='text')[:60]
-        print(ts,'|',m.get('user_id'),'|',types,'|',txt.replace('\n',' ')[:60])
-except Exception as e:
-    print("解析失败:",e)
-PY
+echo "===== 只读:找NapCat OneBot端口/凭证 $(date '+%F %T') ====="
+echo "---[1] NapCat config 目录实况 ---"
+find /root/Napcat -maxdepth 3 -name '*.json' -path '*config*' 2>/dev/null | head -10
+ls -la /root/Napcat/config 2>/dev/null | head -15
+echo "---[2] bot连接配置(.env) ---"
+for f in /root/bot/.env /root/bot/.env.prod /root/bot/bot/.env*; do [ -f "$f" ] && { echo "## $f"; grep -vE 'SECRET|KEY|PASSWORD' "$f" | head -20; }; done
+echo "---[3] 监听端口 ---"
+netstat -tlnp 2>/dev/null | grep -E 'QQ|napcat|6099|3000|3001|8080|5700' | head -10
+netstat -tln 2>/dev/null | head -20
+echo "---[4] webui.json ---"
+cat /root/Napcat/config/webui.json 2>/dev/null
+echo ""
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:调NapCat历史消息看11-22~28抽签回复形态 2026-12-03 14:35:23 =====
----[1] NapCat OneBot端口与token ---
-PORT= TOKEN长度=0
----[2] 与你的私聊历史: 11-24~11-28 bot发出的消息形态 ---
-解析失败: Expecting value: line 1 column 1 (char 0)
----[3] 若上面为空,试群历史(拿今天抽签回复对比形态) ---
-解析失败: Expecting value: line 1 column 1 (char 0)
+===== 只读:找NapCat OneBot端口/凭证 2026-12-03 14:36:42 =====
+---[1] NapCat config 目录实况 ---
+---[2] bot连接配置(.env) ---
+## /root/bot/bot/.env
+
+# 命令前缀：空串让命令裸词也能触发（菜单里写的「天气」「看景」没带斜杠）
+COMMAND_START=["", "/", "!", "！"]
+
+# ============== AI 大模型 ==============
+OPENAI_BASE_URL=https://open.bigmodel.cn/api/paas/v4
+OPENAI_MODEL=glm-4.7-flash
+ENABLE_AI_CHAT=true
+
+HOST=0.0.0.0
+PORT=8080
+## /root/bot/bot/.env.example
+# ============== NoneBot ==============
+ENVIRONMENT=prod
+
+# ============== OneBot (go-cqhttp) 连接 ==============
+# 需与 cqhttp/config.yml 的反向 WS 地址一致
+ONEBOT_WS_URL=ws://127.0.0.1:8080/onebot/v11/ws
+
+# ============== 超级用户 / Bot 自身 QQ ==============
+# 机器人 QQ 号（小号），可留空
+BOT_QQ=
+
+# ============== AI 大模型（阿萨尔人格的大脑） ==============
+# 推荐 硅基流动 https://cloud.siliconflow.cn 注册送额度
+# 其它：DeepSeek / 智谱 / 豆包 / 月之暗面（只改 BASE_URL 与 MODEL 即可）
+OPENAI_BASE_URL=https://api.siliconflow.cn/v1
+OPENAI_MODEL=Qwen/Qwen2.5-7B-Instruct
+
+# 阿萨尔话不多，500 足够；想让他多说可调高
+AI_MAX_TOKENS=500
+# 上下文保留条数（6 = 3 轮对话）
+---[3] 监听端口 ---
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State      
+---[4] webui.json ---
+
 ===== 完毕 =====
