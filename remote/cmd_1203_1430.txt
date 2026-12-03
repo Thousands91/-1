@@ -1,0 +1,40 @@
+288051
+echo "===== 只读:抽签账本日期分布+记忆小传 $(date '+%F %T') ====="
+echo "---[1] fortune_log.json 全部抽签日期统计 ---"
+python3 - <<'PY'
+import json
+d=json.load(open('/root/bot/bot/data/fortune_log.json'))
+s=json.dumps(d,ensure_ascii=False)
+import re
+# 提取所有日期型键/时间戳
+dates=re.findall(r'2026-1[12]-\d\d',s)
+from collections import Counter
+c=Counter(dates)
+for k in sorted(c): print(k,c[k])
+PY
+echo "---[2] 11-22前后每条抽签的完整原文(前400字) ---"
+python3 - <<'PY'
+import json
+d=json.load(open('/root/bot/bot/data/fortune_log.json'))
+def walk(o,path=''):
+    if isinstance(o,dict):
+        for k,v in o.items(): walk(v,path+'/'+str(k))
+    elif isinstance(o,list):
+        for i,v in enumerate(o): walk(v,path+'[%d]'%i)
+    else:
+        t=str(o)
+        if '11-2' in t or '2026-11-1' in t:
+            print(path,'=>',t[:300])
+walk(d)
+PY
+echo "---[3] 记忆小传里抽签相关记录 ---"
+python3 - <<'PY'
+import json,re
+d=json.load(open('/root/bot/bot/data/memory/p1561950850.json'))
+s=json.dumps(d,ensure_ascii=False,indent=1)
+for m in re.finditer(r'[^\n]{0,120}抽签[^\n]{0,160}',s):
+    print(m.group(0))
+PY
+echo "---[4] 有无bot.log旧日志(能看11-22启动时加载的版本) ---"
+ls -l --time-style=long-iso /root/bot/bot/bot.log* /root/bot/*.log* /root/bot.log* 2>/dev/null
+echo "===== 完毕 ====="
