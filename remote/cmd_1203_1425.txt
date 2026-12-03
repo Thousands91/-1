@@ -1,0 +1,12 @@
+288050
+echo "===== 只读:pyc编译时间线=进程加载史 $(date '+%F %T') ====="
+echo "---[1] 全部pyc的mtime(=该插件最后一次被进程加载的时刻) ---"
+for f in /root/bot/bot/plugins/__pycache__/*.pyc /root/bot/bot/__pycache__/*.pyc /root/bot/bot/persona/__pycache__/*.pyc; do [ -f "$f" ] && stat -c '%y  %n' "$f"; done 2>/dev/null | sort | head -40
+echo "---[2] bot进程与看护启动记录(watchdog/守护日志) ---"
+grep -iE '重启|restart|拉起|spawn|start.*main|crash|崩溃' /root/x10_watchdog.log /root/watchdog.log /root/guard.log /root/autoheal.log 2>/dev/null | grep -E '11-1[2-9]|11-2[0-9]|11-30|12-0[1-9]' | tail -25
+echo "---[3] bot.log里11-12~11-30的进程启停痕迹 ---"
+grep -nE '11-(1[2-9]|2[0-9]|30)' /root/bot/bot/bot.log 2>/dev/null | grep -iE '启|start|loaded|nonebot|运行|初始化' | head -15
+head -5 /root/bot/bot/bot.log 2>/dev/null
+echo "---[4] 主进程启动相关的uprecords/last(若有) ---"
+uptime -s 2>/dev/null; last -x reboot 2>/dev/null | head -6
+echo "===== 完毕 ====="
