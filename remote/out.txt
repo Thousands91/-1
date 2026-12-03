@@ -1,93 +1,61 @@
-<<<task_288051.txt>>>
-===== 任务288051 12-03 14:31:36 =====
+<<<task_288052.txt>>>
+===== 任务288052 12-03 14:35:23 =====
 --- 命令 ---
-echo "===== 只读:抽签账本日期分布+记忆小传 $(date '+%F %T') ====="
-echo "---[1] fortune_log.json 全部抽签日期统计 ---"
+echo "===== 只读:调NapCat历史消息看11-22~28抽签回复形态 $(date '+%F %T') ====="
+echo "---[1] NapCat OneBot端口与token ---"
+PORT=$(grep -rhoE '"port"[[:space:]]*:[[:space:]]*[0-9]+' /root/Napcat/config/onebot11_3427943187.json 2>/dev/null | grep -oE '[0-9]+' | head -1)
+TOKEN=$(grep -rhoE '"token"[[:space:]]*:[[:space:]]*"[^"]+"' /root/Napcat/config/onebot11_3427943187.json 2>/dev/null | head -1 | sed 's/.*"token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
+echo "PORT=$PORT TOKEN长度=${#TOKEN}"
+ls /root/Napcat/config/ 2>/dev/null | head -10
+[ -z "$PORT" ] && PORT=3000
+echo "---[2] 与你的私聊历史: 11-24~11-28 bot发出的消息形态 ---"
+SEQ=$(date -d '2026-11-24 12:00' +%s)
+curl -s "http://127.0.0.1:$PORT/get_friend_msg_history?user_id=1561950850&message_seq=$SEQ&count=200" -H "Authorization: Bearer $TOKEN" > /tmp/hist1.json 2>&1
 python3 - <<'PY'
 import json
-d=json.load(open('/root/bot/bot/data/fortune_log.json'))
-s=json.dumps(d,ensure_ascii=False)
-import re
-# 提取所有日期型键/时间戳
-dates=re.findall(r'2026-1[12]-\d\d',s)
-from collections import Counter
-c=Counter(dates)
-for k in sorted(c): print(k,c[k])
+try:
+    d=json.load(open('/tmp/hist1.json'))
+except Exception as e:
+    print("解析失败:",e); raise SystemExit
+msgs=d.get('data',{}).get('messages',[]) if isinstance(d,dict) else []
+print("取回消息数:",len(msgs))
+for m in msgs:
+    if m.get('user_id')==3427943187:  # bot自己发的
+        t=m.get('time'); import datetime
+        ts=datetime.datetime.fromtimestamp(t).strftime('%m-%d %H:%M') if t else '?'
+        segs=m.get('message',[])
+        types=[s.get('type') for s in segs] if isinstance(segs,list) else [str(segs)[:20]]
+        # 文本摘要
+        txt=''.join(s.get('data',{}).get('text','') for s in segs if isinstance(s,dict) and s.get('type')=='text')[:80]
+        has_sign='命书' in txt or '签' in txt or '宜' in txt
+        print(ts,'|',types,'|',('抽签' if has_sign else ''),'|',txt.replace('\n',' ')[:70])
 PY
-echo "---[2] 11-22前后每条抽签的完整原文(前400字) ---"
+echo "---[3] 若上面为空,试群历史(拿今天抽签回复对比形态) ---"
+SEQ2=$(date -d '2026-12-03 13:25' +%s)
+curl -s "http://127.0.0.1:$PORT/get_friend_msg_history?user_id=1561950850&message_seq=$SEQ2&count=40" -H "Authorization: Bearer $TOKEN" > /tmp/hist2.json 2>&1
 python3 - <<'PY'
-import json
-d=json.load(open('/root/bot/bot/data/fortune_log.json'))
-def walk(o,path=''):
-    if isinstance(o,dict):
-        for k,v in o.items(): walk(v,path+'/'+str(k))
-    elif isinstance(o,list):
-        for i,v in enumerate(o): walk(v,path+'[%d]'%i)
-    else:
-        t=str(o)
-        if '11-2' in t or '2026-11-1' in t:
-            print(path,'=>',t[:300])
-walk(d)
+import json,datetime
+try:
+    d=json.load(open('/tmp/hist2.json'))
+    msgs=d.get('data',{}).get('messages',[])
+    print("今天窗口消息数:",len(msgs))
+    for m in msgs[-15:]:
+        t=m.get('time')
+        ts=datetime.datetime.fromtimestamp(t).strftime('%m-%d %H:%M') if t else '?'
+        segs=m.get('message',[])
+        types=[s.get('type') for s in segs] if isinstance(segs,list) else ['?']
+        txt=''.join(s.get('data',{}).get('text','') for s in segs if isinstance(s,dict) and s.get('type')=='text')[:60]
+        print(ts,'|',m.get('user_id'),'|',types,'|',txt.replace('\n',' ')[:60])
+except Exception as e:
+    print("解析失败:",e)
 PY
-echo "---[3] 记忆小传里抽签相关记录 ---"
-python3 - <<'PY'
-import json,re
-d=json.load(open('/root/bot/bot/data/memory/p1561950850.json'))
-s=json.dumps(d,ensure_ascii=False,indent=1)
-for m in re.finditer(r'[^\n]{0,120}抽签[^\n]{0,160}',s):
-    print(m.group(0))
-PY
-echo "---[4] 有无bot.log旧日志(能看11-22启动时加载的版本) ---"
-ls -l --time-style=long-iso /root/bot/bot/bot.log* /root/bot/*.log* /root/bot.log* 2>/dev/null
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:抽签账本日期分布+记忆小传 2026-12-03 14:31:36 =====
----[1] fortune_log.json 全部抽签日期统计 ---
-2026-11-07 2
-2026-11-08 1
-2026-11-18 2
-2026-11-19 6
-2026-11-20 1
-2026-11-21 4
-2026-11-22 2
-2026-11-23 3
-2026-11-24 1
-2026-11-25 1
-2026-11-26 2
-2026-11-27 1
-2026-11-28 3
-2026-12-03 1
----[2] 11-22前后每条抽签的完整原文(前400字) ---
-/1561950850[2]/d => 2026-11-18
-/1561950850[3]/d => 2026-11-19
-/1561950850[4]/d => 2026-11-20
-/1561950850[5]/d => 2026-11-21
-/1561950850[6]/d => 2026-11-22
-/1561950850[7]/d => 2026-11-23
-/1561950850[8]/d => 2026-11-24
-/1561950850[9]/d => 2026-11-25
-/1561950850[10]/d => 2026-11-26
-/1561950850[11]/d => 2026-11-27
-/1561950850[12]/d => 2026-11-28
-/3301654337[0]/d => 2026-11-18
-/3327068725[0]/d => 2026-11-19
-/3327068725[1]/d => 2026-11-21
-/3327068725[2]/d => 2026-11-23
-/3327068725[3]/d => 2026-11-28
-/3273077048[0]/d => 2026-11-19
-/3273077048[1]/d => 2026-11-21
-/3273077048[2]/d => 2026-11-23
-/3273077048[3]/d => 2026-11-28
-/568187738[0]/d => 2026-11-19
-/3174876714[0]/d => 2026-11-19
-/2939420548[0]/d => 2026-11-19
-/2939420548[1]/d => 2026-11-21
-/2959186535[0]/d => 2026-11-22
-/2959186535[1]/d => 2026-11-26
----[3] 记忆小传里抽签相关记录 ---
----[4] 有无bot.log旧日志(能看11-22启动时加载的版本) ---
--rw-r--r-- 1 root root 7139021 2026-12-03 14:31 /root/bot.log
--rw-r--r-- 1 root root    7775 2026-11-18 02:09 /root/bot.log.20261118.bak
--rw-r--r-- 1 root root    2323 2026-11-23 04:44 /root/bot/bot.log
--rw-r--r-- 1 root root    4707 2026-11-30 02:04 /root/bot/bot/bot.log
+===== 只读:调NapCat历史消息看11-22~28抽签回复形态 2026-12-03 14:35:23 =====
+---[1] NapCat OneBot端口与token ---
+PORT= TOKEN长度=0
+---[2] 与你的私聊历史: 11-24~11-28 bot发出的消息形态 ---
+解析失败: Expecting value: line 1 column 1 (char 0)
+---[3] 若上面为空,试群历史(拿今天抽签回复对比形态) ---
+解析失败: Expecting value: line 1 column 1 (char 0)
 ===== 完毕 =====
