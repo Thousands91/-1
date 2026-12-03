@@ -1,0 +1,6 @@
+288058
+echo "===== 推送封版到GitHub $(date '+%F %T') ====="
+cd /root/bot
+git push origin main 2>&1 | tail -5
+echo "推送后本地HEAD: $(git rev-parse --short HEAD)"
+echo "===== 完毕 ====="
