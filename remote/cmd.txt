@@ -1,10 +1,5 @@
-288059
-echo "===== 打bundle $(date '+%F %T') ====="
-cd /root/bot
-echo "origin/main本地记录: $(git rev-parse --short origin/main 2>/dev/null)"
-git bundle create /tmp/seal.bundle origin/main..main 2>&1 | tail -2
-git bundle verify /tmp/seal.bundle 2>&1 | tail -2
-S=$(stat -c%s /tmp/seal.bundle); echo "bundle大小=$S字节"
-base64 -w0 /tmp/seal.bundle > /tmp/seal.b64
-echo "b64长度=$(stat -c%s /tmp/seal.b64)"
-echo "===== 完毕 ====="
+288060
+echo "SEALB64_START"
+head -c 46000 /tmp/seal.b64
+echo ""
+echo "SEALB64_CHUNK1_END"
