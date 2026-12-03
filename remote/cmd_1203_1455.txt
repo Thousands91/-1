@@ -1,0 +1,20 @@
+288057
+echo "===== 封版:当前运行版整体提交进git $(date '+%F %T') ====="
+cd /root/bot
+echo "---[1] 提交者身份(缺则补) ---"
+git config user.name >/dev/null 2>&1 || git config user.name "Thousands91"
+git config user.email >/dev/null 2>&1 || git config user.email "Thousands91@users.noreply.github.com"
+echo "name=$(git config user.name) email=$(git config user.email)"
+echo "---[2] 只提交代码文件(不含.bak备份/不含运行数据) ---"
+git add bot/plugins/ai_chat.py bot/plugins/book_find.py bot/plugins/chess_game.py bot/plugins/games.py bot/plugins/image_search_multisource.py bot/plugins/keyword_reply.py bot/plugins/song_request.py bot/plugins/weather.py bot/plugins/doudizhu.py bot/plugins/image_search.py bot/plugins/image_see.py bot/plugins/link_probe.py bot/doudizhu_engine.py bot/persona/__init__.py bot/plugins/fortune.py
+echo "已暂存:"; git diff --cached --stat | tail -16
+echo "---[3] 提交 ---"
+git commit -m "12-03 封版: 抽签恢复坑54纯图版+人设补回11-05两规则(空洞彩虹屁禁令/称呼改口); 入库11-12~11-30用户定版功能(骰子三颗明细/关键词午晚/色图仅主人/看图/斗地主/17层防护/weather wttr.in/chess走字修复/book_find坑137), 消除磁盘与仓库差异" && echo "COMMIT_OK"
+git log --oneline -2
+echo "---[4] 封版后状态:代码应全部干净,只剩运行数据M和.bak ---"
+git status --short | grep -vE '\.bak' | head -10
+echo "---[5] 推送凭证检查 ---"
+git remote -v
+ls ~/.git-credentials 2>/dev/null && grep -c 'github.com' ~/.git-credentials 2>/dev/null
+git config credential.helper
+echo "===== 封版完毕 ====="
