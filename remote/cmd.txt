@@ -1,14 +1,12 @@
-288032
-echo "===== 只读诊断2 $(date '+%F %T') ====="
-echo "---[1] qr_status.log 内容 ---"
-cat /root/qr_status.log 2>&1
-echo "---[2] 相册码与NapCat缓存码时间戳 ---"
-ls -l --time-style=full-iso /sdcard/DCIM/Camera/asar_qr.png 2>&1
-ls -l --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-echo "---[3] WebUI状态台账尾 ---"
-tail -5 /root/webui_state.log 2>&1
-echo "---[4] 登录相关台账/日志的验证弹窗线索 ---"
-grep -riE '验证成功|一键登录|needCaptcha|needNewDevice|手Q验证|新设备|登录需要' /root/napcat*.log /root/*login*.log 2>/dev/null | tail -20
-echo "---[5] login_state台账 ---"
-tail -6 /root/login_state.log 2>&1
-echo "===== 诊断2完毕 ====="
+288033
+echo "===== 只读诊断3 $(date '+%F %T') ====="
+echo "---[1] napcat-restart.log 带时间戳的登录错误尾 ---"
+tail -40 /root/napcat-restart.log 2>&1 | grep -E '2026|登录|验证|二维码|密码|快速|错误' | tail -15
+echo "---[2] QQ主进程启动时刻 ---"
+ps -o pid,lstart,cmd -p 5549 2>&1 | tail -2
+echo "---[3] QQ主进程env里有无账密(空=没有) ---"
+tr '\0' '\n' < /proc/5549/environ 2>/dev/null | grep -E 'NAPCAT_QUICK' || echo "无NAPCAT_QUICK变量"
+echo "---[4] 两张码是否同一张(前24字符) ---"
+echo -n "相册码:"; base64 -w0 /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null | head -c 24; echo
+echo -n "缓存码:"; base64 -w0 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null | head -c 24; echo
+echo "===== 诊断3完毕 ====="
