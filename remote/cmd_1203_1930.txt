@@ -1,17 +1,15 @@
-288072
-echo "===== 只读:15:52掉线原因分析 $(date '+%F %T') ====="
-echo "---[1] 当前登录态 ---"
-bash /root/logincheck.sh 2>&1 | tail -4
-echo "---[2] napcat.log 今天全部登录/掉线事件(带时间) ---"
-grep -nE '2026-12-03' /root/napcat.log 2>/dev/null | grep -iE '登录|login|下线|掉线|logout|kick|二维码|qrcode|快速|token|失效|断开|离线' | head -30
-echo "---[3] napcat.log 15:45~16:00 窗口原文 ---"
-grep -nE '15:4[5-9]|15:5[0-9]' /root/napcat.log 2>/dev/null | tail -25
-echo "---[4] 登录台账今天全天 ---"
-grep '2026-12-03' /root/login_state.log 2>/dev/null | head -30
-echo "---[5] napcat-restart.log 今天事件 ---"
-grep -E '12-03' /root/napcat-restart.log 2>/dev/null | tail -15
-echo "---[6] autoheal今天动作 ---"
-grep -E '12-03' /root/autoheal.log 2>/dev/null | tail -12
-echo "---[7] QQ进程现状 ---"
-pgrep -f 'opt/QQ/[q]q' | head -3
+288073
+echo "===== 只读:掉线取证第二轮 $(date '+%F %T') ====="
+echo "---[1] login_state.log 13:00~19:30 ---"
+grep '2026-12-03 1[3-9]:' /root/login_state.log 2>/dev/null | head -30
+echo "---[2] napcat.log 末尾60行(今天的格式直接看原文) ---"
+tail -60 /root/napcat.log 2>/dev/null
+echo "---[3] autoheal.log 末尾15行 ---"
+tail -15 /root/autoheal.log 2>/dev/null
+echo "---[4] napcat-restart.log 今天13:00~15:59 ---"
+grep -E '^12-03 1[3-5]:' /root/napcat-restart.log 2>/dev/null | head -25
+echo "---[5] QQ主进程启动时间 ---"
+for p in $(pgrep -f 'opt/QQ/[q]q' | head -3); do ps -o pid,lstart,cmd -p $p | tail -1 | cut -c1-75; done
+echo "---[6] 登录成功的时间点确认(13:2x~13:3x restart日志) ---"
+grep -E '^12-03 13:' /root/napcat-restart.log 2>/dev/null | head -15
 echo "===== 完毕 ====="
