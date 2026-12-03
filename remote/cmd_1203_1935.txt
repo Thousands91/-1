@@ -1,0 +1,24 @@
+288074
+echo "===== 只读:深度审计 $(date '+%F %T') ====="
+echo "---[1] recover_inner.sh 全文(找恢复/覆盖逻辑) ---"
+cat /root/recover_inner.sh 2>/dev/null | head -50
+echo ""
+echo "---[2] autoheal/guard 里有无 tar/cp/checkout 类恢复动作 ---"
+grep -nE 'tar |cp -|checkout|restore|备份' /root/azar_autoheal.sh /root/azar_guard.sh /root/x10_watchdog.sh 2>/dev/null | head -15
+echo ""
+echo "---[3] OOM/内核杀进程证据(18:11 QQ为何退出) ---"
+dmesg 2>/dev/null | grep -iE 'oom|killed process' | tail -6 || echo "dmesg不可读"
+grep -iE 'oom|killed' /root/napcat-restart.log /root/napcat.log 2>/dev/null | grep -E '12-02|12-03' | tail -5
+echo ""
+echo "---[4] 全部py文件md5(全量,不留死角) ---"
+cd /root/bot && find bot -name '*.py' | sort | while read f; do echo "$(md5sum "$f" | cut -c1-8)  $f"; done
+echo ""
+echo "---[5] 全部py编译自检(离线功能测试第1步) ---"
+/root/bot/venv/bin/python -m py_compile $(find bot -name '*.py') && echo "全部编译通过" || echo "有编译失败!"
+echo ""
+echo "---[6] /root脚本mtime ---"
+for f in recover_inner.sh azar_autoheal.sh azar_guard.sh remote_ctl.sh logincheck.sh x10_watchdog.sh; do stat -c '%y  %n' /root/$f 2>/dev/null; done
+echo ""
+echo "---[7] data目录文件(确认是运行数据非代码,11-28后变动属正常) ---"
+find /root/bot/bot/data -type f -newermt '2026-12-01' 2>/dev/null | head -10
+echo "===== 完毕 ====="
