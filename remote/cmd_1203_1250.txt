@@ -1,11 +1,20 @@
-288037
-echo "===== 只读诊断7 $(date '+%F %T') ====="
-echo "---[1] QQ主进程13387的父链(谁拉起的) ---"
-p=13387; for i in 1 2 3 4 5; do [ -z "$p" ] || [ "$p" = "0" ] && break; echo "  PID $p PPID=$(awk '{print $4}' /proc/$p/stat 2>/dev/null) CMD=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 90)"; p=$(awk '{print $4}' /proc/$p/stat 2>/dev/null); done
-echo "---[2] 三个看护脚本里拉QQ的命令 ---"
-grep -nE 'xvfb-run|[q]q --|start_nap|start_qq|nohup.*qq' /root/azar_guard.sh /root/recover_inner.sh /root/remote_ctl.sh 2>/dev/null | head -30
-echo "---[3] guard/remote_ctl 是否带-q账密拉起 ---"
-grep -nE '\-q |NAPCAT_QUICK|\-q\$|3427943187' /root/azar_guard.sh /root/remote_ctl.sh /root/recover_inner.sh 2>/dev/null | head -20
-echo "---[4] 各账户下QQ进程总数 ---"
-pgrep -f '[o]pt/QQ/qq' | wc -l
-echo "===== 诊断7完毕 ====="
+288038
+echo "===== 修复:干净env重启带账密看护 $(date '+%F %T') ====="
+echo "---[1] 停老看护+带账密QQ ---"
+pkill -9 -f '[a]zar_autoheal.sh' && echo "autoheal已停" || echo "autoheal未运行"
+pkill -9 -f '[a]zar_guard.sh' && echo "guard已停" || echo "guard未运行"
+pkill -9 -f 'opt/QQ/[q]q' && echo "QQ已停" || echo "QQ未运行"
+pkill -9 -x Xvfb 2>/dev/null; echo "Xvfb已清"
+sleep 3
+echo "---[2] 干净env(去账密)重启两看护 ---"
+cd /root
+env -u NAPCAT_QUICK_ACCOUNT -u NAPCAT_QUICK_PASSWORD_MD5 setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal.log 2>&1 < /dev/null &
+echo "autoheal重启PID=$!"
+env -u NAPCAT_QUICK_ACCOUNT -u NAPCAT_QUICK_PASSWORD_MD5 setsid nohup bash /root/azar_guard.sh >> /root/guard.log 2>&1 < /dev/null &
+echo "guard重启PID=$!"
+sleep 10
+echo "---[3] 验证新看护账密已清零 ---"
+for p in $(pgrep -f '[a]zar_autoheal.sh|[a]zar_guard.sh' | head -6); do echo "看护PID $p | 账密条数=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
+echo "---[4] 验证新QQ账密已清零 ---"
+for p in $(pgrep -f '[o]pt/QQ/qq' | head -6); do echo "QQ PID $p | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK) | $(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 55)"; done
+echo "===== 修复完毕 ====="
