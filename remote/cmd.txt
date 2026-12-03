@@ -1,15 +1,15 @@
-288042
-echo "===== 只读:当场验证QQ刷码状态 $(date '+%F %T') ====="
-echo "---[1] 当前时间(对比码mtime用) ---"
-date '+%F %T'
-echo "---[2] 权威登录态 ---"
-bash /root/logincheck.sh 2>&1 | tail -6
-echo "---[3] 码mtime与大小 ---"
-stat -c '%y  size=%s' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-echo "---[4] 当前QQ主进程: 带不带-q + 账密env条数 ---"
-for p in $(pgrep -f 'opt/QQ/[q]q$|opt/QQ/[q]q -q|opt/QQ/[q]q --' | head -6); do echo "PID $p | CMD=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 80) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
-echo "---[5] 12-03当天的napcat日志尾(看快速登录失败后是否落到二维码、有无弹窗类字样) ---"
-grep -E '12-03' /root/napcat.log 2>/dev/null | tail -15
-echo "---[6] 登录台账尾 ---"
-tail -4 /root/login_state.log 2>&1
+288043
+echo "===== 只读:抽签功能完整性核查 $(date '+%F %T') ====="
+echo "---[1] bot代码目录结构与mtime ---"
+ls -l --time-style=long-iso /root/bot/bot/ 2>/dev/null | head -30
+echo "---[2] 11-28后被改过的bot文件 ---"
+find /root/bot -type f -newermt '2026-11-28 00:00' 2>/dev/null | head -30
+echo "---[3] 抽签功能在哪个文件 ---"
+grep -rlnE '抽签|签力|命书|吉品|金品' /root/bot/bot --include='*.py' --include='*.json' --include='*.txt' 2>/dev/null | head -10
+echo "---[4] 有无git/备份可对比 ---"
+cd /root/bot && git log --oneline -5 2>/dev/null || echo "无git"
+ls -lt /root/bot/*.bak /root/bot/bot/*.bak /root/*.bak 2>/dev/null | head -10
+echo "---[5] 最近抽签处理日志 ---"
+tail -30 /root/bot/bot/bot.log 2>/dev/null | grep -iE '抽签|签|draw|fortune' | tail -8
+tail -15 /root/bot/bot/bot.log 2>/dev/null
 echo "===== 完毕 ====="
