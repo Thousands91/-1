@@ -1,95 +1,54 @@
-<<<task_288040.txt>>>
-===== 任务288040 12-03 13:05:58 =====
+<<<task_288041.txt>>>
+===== 任务288041 12-03 13:11:38 =====
 --- 命令 ---
-echo "===== 只读核查:重启后新改动 vs 历史命令 $(date '+%F %T') ====="
-echo "---[1] 当前QQ进程: 命令行(带不带-q) + 账密env条数 ---"
-for p in $(pgrep -f '[o]pt/QQ/qq' | head -20); do echo "PID $p | CMD=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 130) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
-echo "---[2] 当前看护进程: cmdline + 账密env条数 ---"
-for p in $(pgrep -f '[a]zar_autoheal|[a]zar_guard|[r]ecover_inner|[r]emote_ctl|[w]atchdog' | head -12); do echo "PID $p | CMD=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 95) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
-echo "---[3] 看护脚本拉QQ命令原文(带不带-q) ---"
-grep -nE 'xvfb-run|opt/QQ/qq|\-q |NAPCAT_QUICK|nohup' /root/azar_autoheal.sh /root/azar_guard.sh /root/recover_inner.sh /root/remote_ctl.sh 2>/dev/null | head -40
-echo "---[4] 磁盘是否还有活跃账密export(排除注释) ---"
-grep -rnE '^[[:space:]]*export[[:space:]]+NAPCAT_QUICK|^[[:space:]]*NAPCAT_QUICK=' /root --include='*.sh' --include='.bashrc' --include='.profile' 2>/dev/null | head -20 || echo "磁盘无活跃账密export"
-echo "---[5] 登录态 + 当前码新鲜度 ---"
-bash /root/logincheck.sh 2>&1 | tail -6
-stat -c '码mtime=%y size=%s' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-echo "---[6] NapCat日志最近登录方式 ---"
-grep -iE '快速登录|二维码|登录需要|验证|没有.*-q|qrcode|指定' /root/napcat.log 2>/dev/null | tail -12
-echo "===== 核查完毕 ====="
+echo "===== 只读:周六断电重启后新增/改动了什么 $(date '+%F %T') ====="
+echo "---[1] 关键脚本mtime(看是否周六11-28后改过) ---"
+for f in azar_autoheal.sh azar_guard.sh recover_inner.sh remote_ctl.sh logincheck.sh x10_watchdog.sh; do stat -c '%y  %n' /root/$f 2>/dev/null; done
+echo "---[2] 11-28零点后被修改过的所有sh脚本 ---"
+find /root -type f -name '*.sh' -newermt '2026-11-28 00:00' 2>/dev/null | head -40
+echo "---[3] 开机自启链路:cron ---"
+crontab -l 2>/dev/null | grep -v '^#' | head -20; echo "(crontab above)"
+echo "---[4] 开机自启链路:termux boot / rc.local / profile ---"
+ls -l --time-style=long-iso /data/data/com.termux/files/home/.termux/boot/ 2>/dev/null
+for f in /etc/rc.local /root/.bashrc /root/.profile; do echo "## $f"; grep -nE 'recover|autoheal|guard|remote_ctl|xvfb|qq|NAPCAT' "$f" 2>/dev/null | head -15; done
+echo "---[5] 开机自启脚本内容(boot目录里的sh) ---"
+for b in /data/data/com.termux/files/home/.termux/boot/*.sh; do [ -f "$b" ] && { echo "## $b"; cat "$b" 2>/dev/null | head -40; }; done
+echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读核查:重启后新改动 vs 历史命令 2026-12-03 13:05:58 =====
----[1] 当前QQ进程: 命令行(带不带-q) + 账密env条数 ---
-PID 16306 | CMD=/bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disab | 账密=0
-PID 16341 | CMD=/root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=- | 账密=0
-PID 16346 | CMD=/root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox  | 账密=0
-PID 16347 | CMD=/root/Napcat/opt/QQ/qq --type=zygote --no-sandbox  | 账密=0
-PID 16436 | CMD=/root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox  | 账密=0
----[2] 当前看护进程: cmdline + 账密env条数 ---
-PID 12750 | CMD=/data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel-rele | 账密=0
-PID 12821 | CMD=bash /root/recover_inner.sh  | 账密=0
-PID 12832 | CMD=bash /root/recover_inner.sh  | 账密=0
-PID 12836 | CMD=bash /root/remote_ctl.sh  | 账密=2
-PID 12848 | CMD=bash /root/recover_inner.sh  | 账密=0
-PID 12855 | CMD=bash /root/recover_inner.sh  | 账密=0
-PID 12861 | CMD=bash /root/recover_inner.sh  | 账密=0
-PID 12869 | CMD=bash /root/recover_inner.sh  | 账密=0
-PID 12880 | CMD=bash /root/recover_inner.sh  | 账密=0
-PID 12900 | CMD=bash /root/recover_inner.sh  | 账密=0
-PID 12905 | CMD=bash /root/x10_watchdog.sh  | 账密=2
-PID 12915 | CMD=bash /root/recover_inner.sh  | 账密=0
----[3] 看护脚本拉QQ命令原文(带不带-q) ---
-/root/azar_autoheal.sh:23:  if [ -n "$LP" ] && kill -0 "$LP" 2>/dev/null && tr -d '\0' < "/proc/$LP/cmdline" 2>/dev/null | grep -q autoheal; then
-/root/azar_autoheal.sh:42:# v1.3（2026-11-29 用户授权部署）：快速登录账密回退 env（仅 MD5 非明文）——本进程带 -q 拉起 QQ 时，
-/root/azar_autoheal.sh:44:#export NAPCAT_QUICK_ACCOUNT=3427943187
-/root/azar_autoheal.sh:45:#export NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
-/root/azar_autoheal.sh:57:      "$ALERT_URL" 2>/dev/null | grep -q '"content"'; then
-/root/azar_autoheal.sh:79:    ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
-/root/azar_autoheal.sh:81:  pgrep -f '/root/Napcat/opt/QQ/qq -[q]' >/dev/null || {
-/root/azar_autoheal.sh:84:    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
-/root/azar_guard.sh:19:  cd /root && nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 &
-/root/azar_guard.sh:33:#export NAPCAT_QUICK_ACCOUNT=3427943187
-/root/azar_guard.sh:34:#export NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
-/root/azar_guard.sh:38:  pgrep -f "^bash /root/remote_ctl[.]sh( |$)" >/dev/null || { echo "$(date '+%m-%d %H:%M:%S') 看护:遥控不在,拉起" >> "$STATE"; cd /root && setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 & }
-/root/recover_inner.sh:5:#export NAPCAT_QUICK_ACCOUNT=3427943187
-/root/recover_inner.sh:6:#export NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
-/root/recover_inner.sh:10:if pgrep -f "venv/bin/[p]ython main.py" >/dev/null; then echo "大脑 已在跑" >> $LOG; else ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & ); echo "大脑 已拉起" >> $LOG; fi
-/root/recover_inner.sh:12:if pgrep -f "/root/Napcat/opt/QQ/qq -[q]" >/dev/null; then echo "NapCat 已在跑" >> $LOG; else ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & ); echo "NapCat 已拉起" >> $LOG; fi
-/root/recover_inner.sh:14:if pgrep -f "[r]emote_ctl" >/dev/null; then echo "worker 已在跑" >> $LOG; else ( cd /root && setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & ); echo "worker 已拉起" >> $LOG; fi
-/root/recover_inner.sh:16:pgrep -f "[a]zar_guard" >/dev/null || ( cd /root && setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & )
-/root/recover_inner.sh:17:pgrep -f "[t]ick.sh" >/dev/null || ( cd /root && setsid nohup /root/tick.sh >/dev/null 2>&1 < /dev/null & )
-/root/recover_inner.sh:18:pgrep -f "[h]ealth_probe" >/dev/null || ( cd /root && setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & )
-/root/recover_inner.sh:19:pgrep -f "[n]etmon" >/dev/null || ( cd /root && setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & )
-/root/recover_inner.sh:20:pgrep -f "[l]ogin_watch" >/dev/null || ( cd /root && setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & )
-/root/recover_inner.sh:21:pgrep -f "[i]pwatch" >/dev/null || ( cd /root && setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & )
-/root/recover_inner.sh:22:pgrep -f "[a]zar_autoheal" >/dev/null || ( cd /root && setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & )
-/root/recover_inner.sh:23:pgrep -f "[x]10_watchdog" >/dev/null || ( cd /root && setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & )
-/root/recover_inner.sh:24:pgrep -f "[p]ower_report" >/dev/null || ( cd /root && setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null & )
-/root/recover_inner.sh:29:echo "    worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq')" >> $LOG
-/root/recover_inner.sh:36:  B=$(printf 'recover %s total=%s worker=%s bot=%s qq=%s' "$(date '+%m-%d %H:%M')" "$TOTAL" "$(pgrep -fc '[r]emote_ctl')" "$(pgrep -fc 'venv/bin/[p]ython main.py')" "$(pgrep -fc 'opt/QQ/qq')" | base64 -w0)
-/root/remote_ctl.sh:52:  if echo "$R" | grep -q '"content"'; then
-/root/remote_ctl.sh:75:  pkill -f "opt/QQ/qq" 2>/dev/null; sleep 3
-/root/remote_ctl.sh:76:  cd /root/Napcat && nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox >> /root/napcat-restart.log 2>&1 &
-/root/remote_ctl.sh:97:  echo "$R" | grep -q '"content"' || echo "[$(date '+%m-%d %H:%M')] status上传失败" >> "$LOG"
-/root/remote_ctl.sh:131:  pgrep -f "opt/QQ/qq" >/dev/null || { echo "[$(date '+%m-%d %H:%M')] 看护：NapCat不在" >> "$LOG"; restart_napcat; }
-/root/remote_ctl.sh:132:  pgrep -f "main.py" >/dev/null || { echo "[$(date '+%m-%d %H:%M')] 看护：大脑不在，拉起" >> "$LOG"; cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 & cd "$REPO"; }
----[4] 磁盘是否还有活跃账密export(排除注释) ---
----[5] 登录态 + 当前码新鲜度 ---
-=== 登录状态（权威判定）===
-[未登录] 当前没有有效会话
-阶段: waiting_qrcode
-最近错误: 无
-码mtime=2026-12-03 13:05:57.630000000 +0800 size=604
----[6] NapCat日志最近登录方式 ---
-11-30 22:51:53 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-11-30 22:51:53 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-二维码解码URL: https://txz.qq.com/p?k=3UYTs0daHvFGm8TWg7vrWUon7RYSyGUY&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-11-30 22:51:54 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-01 02:15:24 [[33mwarn[39m] [Core] [Login] 登录服务已断开，将允许重新获取二维码
-12-01 02:15:35 [[33mwarn[39m] [Core] [Login] 登录服务重连完成，正在获取二维码 {"requested":true,"msfStatus":1}
-12-01 02:15:35 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-二维码解码URL: https://txz.qq.com/p?k=*QFjIOGW0Z8U8kzb-dUYN0WL3DXq42AV&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-12-01 02:15:36 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-===== 核查完毕 =====
+===== 只读:周六断电重启后新增/改动了什么 2026-12-03 13:11:38 =====
+---[1] 关键脚本mtime(看是否周六11-28后改过) ---
+2026-12-02 01:45:21.610000000 +0800  /root/azar_autoheal.sh
+2026-12-02 01:45:22.130000000 +0800  /root/azar_guard.sh
+2026-12-02 01:45:22.630000000 +0800  /root/recover_inner.sh
+2026-11-28 14:15:37.530000000 +0800  /root/remote_ctl.sh
+2026-11-01 01:23:22.000000000 +0800  /root/logincheck.sh
+2026-11-29 15:39:54.620000000 +0800  /root/x10_watchdog.sh
+---[2] 11-28零点后被修改过的所有sh脚本 ---
+/root/azar_guard.sh
+/root/remote_ctl.sh
+/root/azar_autoheal.sh
+/root/x10_watchdog.sh
+/root/power_report.sh
+/root/qr_refresh.sh
+/root/recover_inner.sh
+---[3] 开机自启链路:cron ---
+(crontab above)
+---[4] 开机自启链路:termux boot / rc.local / profile ---
+total 0
+-rwxr-xr-x 1 root root 813 2026-11-30 12:56 asar_boot.sh
+## /etc/rc.local
+## /root/.bashrc
+## /root/.profile
+---[5] 开机自启脚本内容(boot目录里的sh) ---
+## /data/data/com.termux/files/home/.termux/boot/asar_boot.sh
+#!/data/data/com.termux/files/usr/bin/bash
+# asar_boot.sh — X10 开机自启唯一入口（坑180/208/209）
+# 2026-11-30 改造：容器内启动逻辑统一收敛到 /root/recover_inner.sh（幂等、防双开、带账密回退env）。
+# 本脚本只做 Termux 层的事：等网络→唤醒锁→常驻通知→调用幂等入口。
+# 严禁在线时手动跑（会与现有服务抢启动）；只在开机由 Termux:Boot 自动触发。
+sleep 25
+/data/data/com.termux/files/usr/bin/termux-wake-lock
+/data/data/com.termux/files/usr/bin/termux-notification --ongoing --id 1000 --title "阿萨尔" --content "保活中" 2>/dev/null &
+echo "boot自启已触发 $(date)" >> "$HOME/asar_boot.log"
+setsid nohup proot-distro login ubuntu -- bash /root/recover_inner.sh >> "$HOME/asar_boot.log" 2>&1 < /dev/null &
+===== 完毕 =====
