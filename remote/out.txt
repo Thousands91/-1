@@ -1,174 +1,114 @@
-<<<task_288073.txt>>>
-===== 任务288073 12-03 19:35:50 =====
+<<<task_288074.txt>>>
+===== 任务288074 12-03 19:40:14 =====
 --- 命令 ---
-echo "===== 只读:掉线取证第二轮 $(date '+%F %T') ====="
-echo "---[1] login_state.log 13:00~19:30 ---"
-grep '2026-12-03 1[3-9]:' /root/login_state.log 2>/dev/null | head -30
-echo "---[2] napcat.log 末尾60行(今天的格式直接看原文) ---"
-tail -60 /root/napcat.log 2>/dev/null
-echo "---[3] autoheal.log 末尾15行 ---"
-tail -15 /root/autoheal.log 2>/dev/null
-echo "---[4] napcat-restart.log 今天13:00~15:59 ---"
-grep -E '^12-03 1[3-5]:' /root/napcat-restart.log 2>/dev/null | head -25
-echo "---[5] QQ主进程启动时间 ---"
-for p in $(pgrep -f 'opt/QQ/[q]q' | head -3); do ps -o pid,lstart,cmd -p $p | tail -1 | cut -c1-75; done
-echo "---[6] 登录成功的时间点确认(13:2x~13:3x restart日志) ---"
-grep -E '^12-03 13:' /root/napcat-restart.log 2>/dev/null | head -15
+echo "===== 只读:深度审计 $(date '+%F %T') ====="
+echo "---[1] recover_inner.sh 全文(找恢复/覆盖逻辑) ---"
+cat /root/recover_inner.sh 2>/dev/null | head -50
+echo ""
+echo "---[2] autoheal/guard 里有无 tar/cp/checkout 类恢复动作 ---"
+grep -nE 'tar |cp -|checkout|restore|备份' /root/azar_autoheal.sh /root/azar_guard.sh /root/x10_watchdog.sh 2>/dev/null | head -15
+echo ""
+echo "---[3] OOM/内核杀进程证据(18:11 QQ为何退出) ---"
+dmesg 2>/dev/null | grep -iE 'oom|killed process' | tail -6 || echo "dmesg不可读"
+grep -iE 'oom|killed' /root/napcat-restart.log /root/napcat.log 2>/dev/null | grep -E '12-02|12-03' | tail -5
+echo ""
+echo "---[4] 全部py文件md5(全量,不留死角) ---"
+cd /root/bot && find bot -name '*.py' | sort | while read f; do echo "$(md5sum "$f" | cut -c1-8)  $f"; done
+echo ""
+echo "---[5] 全部py编译自检(离线功能测试第1步) ---"
+/root/bot/venv/bin/python -m py_compile $(find bot -name '*.py') && echo "全部编译通过" || echo "有编译失败!"
+echo ""
+echo "---[6] /root脚本mtime ---"
+for f in recover_inner.sh azar_autoheal.sh azar_guard.sh remote_ctl.sh logincheck.sh x10_watchdog.sh; do stat -c '%y  %n' /root/$f 2>/dev/null; done
+echo ""
+echo "---[7] data目录文件(确认是运行数据非代码,11-28后变动属正常) ---"
+find /root/bot/bot/data -type f -newermt '2026-12-01' 2>/dev/null | head -10
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:掉线取证第二轮 2026-12-03 19:35:50 =====
----[1] login_state.log 13:00~19:30 ---
-2026-12-03 13:01:50 [未登录]
-2026-12-03 13:06:51 [未登录]
-2026-12-03 13:11:57 [未登录]
-2026-12-03 13:16:58 [未登录]
-2026-12-03 13:21:59 [未登录]
-2026-12-03 13:27:01 [未登录]
-2026-12-03 13:32:02 状态变化: [未登录] -> [在线]
-2026-12-03 13:37:03 [在线]
-2026-12-03 13:42:04 [在线]
-2026-12-03 13:47:05 [在线]
-2026-12-03 13:52:06 [在线]
-2026-12-03 13:57:07 [在线]
-2026-12-03 14:02:08 [在线]
-2026-12-03 14:07:09 [在线]
-2026-12-03 14:12:11 [在线]
-2026-12-03 14:17:13 [在线]
-2026-12-03 14:22:14 [在线]
-2026-12-03 14:27:15 [在线]
-2026-12-03 14:32:16 [在线]
-2026-12-03 14:37:18 [在线]
-2026-12-03 14:42:19 [在线]
-2026-12-03 14:47:21 [在线]
-2026-12-03 14:52:22 [在线]
-2026-12-03 14:57:23 [在线]
-2026-12-03 15:02:26 [在线]
-2026-12-03 15:07:27 [在线]
-2026-12-03 15:12:29 [在线]
-2026-12-03 15:17:30 [在线]
-2026-12-03 15:22:32 [在线]
-2026-12-03 15:27:33 [在线]
----[2] napcat.log 末尾60行(今天的格式直接看原文) ---
-cf1407617b99ad1af9bc79d93aec4350afb2a5b4b80a239fb9a153198fab1f7e
-5e761d49073f86d6e996b4cfcd3606d4692e2f8550ebd5b2e065e197e208e33b
-97d40276b79585c58123f2218552af4cf4751af4a6b60388ef0b3bb209c41928
-56dde366d8e154e7a1c941ac6b46ba270c5fc51b79f0ddb929f2923d3e038358
-9a5f884b620c2ffb083ff7ca7fef1df45badbcc47219923e7de5423cedec6ab5
-e81d85dfc4a54b4fa69439c48271f098fac4cc8a726e2d62699ee0dc3a2afed3
-1be18980f56761a4df5f112eeaea87eb9d5e35bc9091aee010a6422d22920179
-ddc16c1394f309c2808c7591d9c2ecbcaf9bc009d0854815311a895335a5f5a7
-049e4b8924fa856bf5c459f79b6231e9507e46c4f31205af77088d9fb2420b41
-7e2a7224f771cf99fc9a178cc53afa49919684cdc44e7d23c2a6c4ba369a6b6c
-e95ee1c70d571f2eb90031bfc45855d17214c539a62710038725035a940fc27e
-b50ee6f57aa981550b7d59a3be5640dc5f752b06cacaf9cba7e36bb19d0074cd
-[13036][12388940602]LongTask(8): duration=2284ms, container=Browser
-765033a4a7619c52e9407162ce5e1fee4a9e1eeecb1d6dd4af3da65a81340d56
-ad3903753fa974191ce6fc66e58dd73af8994960b49db2beefb7cb08cf32464d
-d0e9a05bd6b2a1ba9c934ad810d598437233a56b13960b9e2f8d23571abd4152
-90614b1c701a295e5363667aa629dcabf93295d04ff897c1b87695cc3772c6e2
-13963097ab7fec20f2060777b9eca13487f074c2498550294875072d1fb0d918
-7ec5ac37ec5b25d6d06a271e3393151a41415cc752ecc839eeb627a7fbc83092
-d63a4fc8715ad3ff1e8fb67e643fabaa583b0972abcfd01caff9b61d26fdd2f3
-8ea8281be668b15679e5df865c4bc6284cd97f7397c9ceedf8d002fce4cff737
-5e35797fb0d710284cca4c49c3cf754a078391811415bf4aa72012bd479d91d4
-30e3afd21d10cbb6bac5069ed323c4c2431dfa7bbcca35597c7ed15ac07aaef3
-3415933c52916dface2f0a11f3abfccd587cc1075225ba8f461fcf8e9f5b3bcc
-213afcdc1554a044b234ea25f85928bb7f816926f0242a357f9935125be6859d
-5344832c19e249a8a3c9080ee90b75ad7ca6bc2f9d2bcb5e714333b0e4acb225
-8fe5c1ef47df2fedad4c5565c5ff1d8624ea4ffc1d005d7456e917e8071582a2
-e69e649b735091dcb219e0bbc2f612f59dc1724ed67d1eeca4888b87e74a2268
-12cb4593f6a93cae27a8ee4019dbeed0f3b11f7bdc22c03853ac1c3c02e789a5
-a944456718d811a4c93a86782d131d4d204ec8ad7d715bc233393979e097f25b
-5b672cc0d9f0175a2a602e07628327fcf59c0bb0e42e23b82929367b406091fe
-6f8166bc4f9e8aa59a7a14f3a16c96bdf9b853918955929c83be0c96948dca6d
-c7e966fbc1f0ca29b0d997645fba7f916a0ee72fe8517ead66a8edba9110a779
-dcfeadc6bca548f5495386f88ea4c3784e4abb9fbc4a88a4b418d9f039a240f8
-ff60d6a9c6bd499243763ed8086f787acf6d5f0a7eb0d7bc5ef54a6487b9566e
-2ac2b6dbe706cddb97dec3a1135dfea3966b2f2ec2757e206a70cac8e8dd87ad
-eee0d50230db2050765fc4096b58dcbcc05771c2c1dcc4228bfcd2962a6e0f46
-4672c556993b9bb6379e1da05ed25e70756084d8fd6c44cc32372c1adf3ff4d5
-7a69c2dfe8830ec63c7b8fa1fd8efa678c391a19cd795a941f7fee0a67b3acc4
-17f7a5823676eccfefaa677db90c6f00fd72b5c2b6b1cf6c69c2dba693cfd4b6
-[13036][12448528138]LongTask(12): duration=1638ms, container=Browser
-b7311bfeef2bd9d873c351264017f17ea6d7d8a027f366d16348ee40f9eeb961
-eea01727d19db66ce59684619a50be681dcb2f553bfae760f4d78dc54649be50
-cb1ae4cb45d81db056f4d37e781e3edb7447ccfcad732b3fd9bb8ef0e3dad393
-e40a28551f015c4c6021798b2027490133d9ed1a6bf74c485205290ae2039531
-43742ef23c8ea2db703764e90fcaefc1602c4334ea285089448bcd663466cfc9
-631b3b5783b84db203959ccb54cd34d0868284af74253ac2949dccbbd68c9f7f
-7c00289876b5193b148bebbbaafa8a7b8f41a260ae7da60513842cc7f6c70ae3
-3f86a94be43aab99cc945b6d7f20fac4f93076b319d5354a657ace945ad47293
-ce8d583d6d07dd45725d760f253537448d4fd319800b305596c433600068bc30
-be62598609274c72bb63f6efaeaf3debf5e32d41fbac376b653e4f6eb673bf05
-0d2eade587208083c51cef841c170227eb20a3657c2a490890dd94b4060958e0
-550a0ca15f1ba9e3047528bf13f20cf30ed121f84ac17405c173f0b5ef3c0616
-[13036][12469893933]LongTask(14): duration=1297ms, container=Browser
-12-01 02:17:37 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
-[13036:1201/121308.010799:ERROR:content/common/zygote/zygote_communication_linux.cc:293] Failed to send GetTerminationStatus message to zygote
-[13036:1201/121308.026162:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.034672:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.043324:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.043496:FATAL:content/browser/gpu/gpu_data_manager_impl_private.cc:415] GPU process isn't usable. Goodbye.
----[3] autoheal.log 末尾15行 ---
-[12-03 15:52:20] 登录态: [在线] -> [未登录]
-[12-03 15:52:23] ALERT: 阿萨尔掉线([未登录])! 本次在线142分/距最后发送419015秒/距最后收信419033秒;已自愈,5分钟不恢复需本人扫码
-[12-03 15:52:36] 告警:已推送GitHub
-Terminated
-[12-03 18:11:11] QQ进程不在,拉起(-q快速登录)
-[12-03 18:11:11] ALERT: QQ进程异常退出,已自动拉起
-[12-03 18:11:15] 告警:已推送GitHub
-[12-03 18:13:53] 登录态: [未登录] -> [未知]
-[12-03 18:27:59] 登录态: [未知] -> [未登录]
-[12-03 18:28:03] ALERT: 阿萨尔掉线([未登录])! 本次在线297分/距最后发送428355秒/距最后收信428373秒;已自愈,5分钟不恢复需本人扫码
-[12-03 18:28:30] 告警:已推送GitHub
-[12-03 18:32:05] 登录态: [未登录] -> [未知]
-[12-03 18:35:24] 登录态: [未知] -> [未登录]
-[12-03 18:35:28] ALERT: 阿萨尔掉线([未登录])! 本次在线305分/距最后发送428800秒/距最后收信428818秒;已自愈,5分钟不恢复需本人扫码
-[12-03 18:35:39] 告警:已推送GitHub
----[4] napcat-restart.log 今天13:00~15:59 ---
-12-03 13:01:42 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
-12-03 13:01:43 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-12-03 13:01:43 [[33mwarn[39m] 
-12-03 13:01:43 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-03 13:03:45 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
-12-03 13:03:45 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-12-03 13:03:45 [[33mwarn[39m] 
-12-03 13:03:45 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-03 13:05:56 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
-12-03 13:05:57 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-12-03 13:05:57 [[33mwarn[39m] 
-12-03 13:05:57 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-03 13:07:59 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
-12-03 13:07:59 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-12-03 13:07:59 [[33mwarn[39m] 
-12-03 13:07:59 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-03 13:10:01 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
-12-03 13:10:02 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-12-03 13:10:02 [[33mwarn[39m] 
-12-03 13:10:02 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-03 13:12:03 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
-12-03 13:12:04 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-12-03 13:12:04 [[33mwarn[39m] 
-12-03 13:12:04 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-03 13:14:06 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
----[5] QQ主进程启动时间 ---
-14051 Fri Mar 31 19:48:15 2023 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/op
-14081 Fri Mar 31 19:48:17 2023 /root/Napcat/opt/QQ/qq --no-sandbox
-14085 Fri Mar 31 19:48:17 2023 /root/Napcat/opt/QQ/qq --type=zygote --no-zy
----[6] 登录成功的时间点确认(13:2x~13:3x restart日志) ---
-12-03 13:01:42 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
-12-03 13:01:43 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-12-03 13:01:43 [[33mwarn[39m] 
-12-03 13:01:43 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-03 13:03:45 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
-12-03 13:03:45 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-12-03 13:03:45 [[33mwarn[39m] 
-12-03 13:03:45 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-03 13:05:56 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
-12-03 13:05:57 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-12-03 13:05:57 [[33mwarn[39m] 
-12-03 13:05:57 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-03 13:07:59 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
-12-03 13:07:59 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-12-03 13:07:59 [[33mwarn[39m] 
+===== 只读:深度审计 2026-12-03 19:40:14 =====
+---[1] recover_inner.sh 全文(找恢复/覆盖逻辑) ---
+#!/bin/bash
+# recover_inner.sh — 容器内唯一幂等启动入口（开机自启 asar_boot.sh + 手动 asar_recover.sh 共用）
+# 坑208铁律：幂等不重复fork、单实例、账本压28线、sleep infinity 钉住会话
+# 坑4209：账密回退 env（快速登录失败自动回退账密，再退二维码）——原 boot 脚本内嵌，2026-11-30 合并迁入
+#export NAPCAT_QUICK_ACCOUNT=3427943187
+#export NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
+LOG=/root/asar_recover_inner.log
+echo "--- 容器恢复 $(date '+%F %T') ---" >> $LOG
+# 大脑（venv 路径，方括号防自匹配）
+if pgrep -f "venv/bin/[p]ython main.py" >/dev/null; then echo "大脑 已在跑" >> $LOG; else ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & ); echo "大脑 已拉起" >> $LOG; fi
+# NapCat（正牌 -q，单实例，方括号防自匹配）
+if pgrep -f "/root/Napcat/opt/QQ/qq -[q]" >/dev/null; then echo "NapCat 已在跑" >> $LOG; else ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & ); echo "NapCat 已拉起" >> $LOG; fi
+# 遥控 worker（新token已在凭据文件）
+if pgrep -f "[r]emote_ctl" >/dev/null; then echo "worker 已在跑" >> $LOG; else ( cd /root && setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & ); echo "worker 已拉起" >> $LOG; fi
+# 看护与仪器（全部幂等）
+pgrep -f "[a]zar_guard" >/dev/null || ( cd /root && setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & )
+pgrep -f "[t]ick.sh" >/dev/null || ( cd /root && setsid nohup /root/tick.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[h]ealth_probe" >/dev/null || ( cd /root && setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[n]etmon" >/dev/null || ( cd /root && setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[l]ogin_watch" >/dev/null || ( cd /root && setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[i]pwatch" >/dev/null || ( cd /root && setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & )
+pgrep -f "[a]zar_autoheal" >/dev/null || ( cd /root && setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & )
+pgrep -f "[x]10_watchdog" >/dev/null || ( cd /root && setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & )
+pgrep -f "[p]ower_report" >/dev/null || ( cd /root && setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null & )
+echo "[3] 等待20秒让进程站住..." >> $LOG
+sleep 20
+TOTAL=$(ps -e | wc -l)
+echo "[4] 自检: 容器总进程=$TOTAL（判据：跑前跑后账本应一致，暴涨才是重复fork）" >> $LOG
+echo "    worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq')" >> $LOG
+Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+if [ -f "$Q" ]; then cp "$Q" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null && echo "[5] 新鲜二维码已入相册 $(stat -c %y "$Q"|cut -c12-19)" >> $LOG; else echo "[5] 二维码未生成，等NapCat出码" >> $LOG; fi
+# 回传诊断到GitHub（设备新token）
+TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
+if [ -n "$TOK" ]; then
+  SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/recover_report.txt" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
+  B=$(printf 'recover %s total=%s worker=%s bot=%s qq=%s' "$(date '+%m-%d %H:%M')" "$TOTAL" "$(pgrep -fc '[r]emote_ctl')" "$(pgrep -fc 'venv/bin/[p]ython main.py')" "$(pgrep -fc 'opt/QQ/qq')" | base64 -w0)
+  P=$(python3 -c "import json,sys;print(json.dumps({'message':'recover','content':sys.argv[1],**({'sha':sys.argv[2]} if len(sys.argv)>2 and sys.argv[2] else {}),'branch':'main'}))" "$B" "$SHA")
+  curl -s --max-time 20 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/recover_report.txt" -d "$P" -o /dev/null -w "报告PUT:%{http_code}\n" >> $LOG
+fi
+echo "[6] 完成，会话保持（sleep infinity 保活锚），按Home切走" >> $LOG
+exec sleep infinity
+
+---[2] autoheal/guard 里有无 tar/cp/checkout 类恢复动作 ---
+
+---[3] OOM/内核杀进程证据(18:11 QQ为何退出) ---
+
+---[4] 全部py文件md5(全量,不留死角) ---
+f938bfa2  bot/config.py
+3a2b7c29  bot/doudizhu_engine.py
+2ce3f1af  bot/main.py
+e8232cbd  bot/persona/__init__.py
+b2778667  bot/plugins/ai_chat.py
+dd1bd568  bot/plugins/book_find.py
+6bc51da6  bot/plugins/chess_game.py
+bf112fbc  bot/plugins/doudizhu.py
+c86405ec  bot/plugins/fortune.py
+a312dfcc  bot/plugins/games.py
+b5d34507  bot/plugins/image_search.py
+8a708131  bot/plugins/image_search_multisource.py
+730d6e43  bot/plugins/image_see.py
+fd1b9ad9  bot/plugins/keyword_reply.py
+635b50d4  bot/plugins/link_probe.py
+7a66d0bf  bot/plugins/news.py
+127613dd  bot/plugins/song_request.py
+1b9a270d  bot/plugins/weather.py
+0e7c8400  bot/tests_test_games_full.py
+c34edb2c  bot/tests_test_mute_v2.py
+
+---[5] 全部py编译自检(离线功能测试第1步) ---
+全部编译通过
+
+---[6] /root脚本mtime ---
+2026-12-02 01:45:22.630000000 +0800  /root/recover_inner.sh
+2026-12-02 01:45:21.610000000 +0800  /root/azar_autoheal.sh
+2026-12-02 01:45:22.130000000 +0800  /root/azar_guard.sh
+2026-11-28 14:15:37.530000000 +0800  /root/remote_ctl.sh
+2026-11-01 01:23:22.000000000 +0800  /root/logincheck.sh
+2026-11-29 15:39:54.620000000 +0800  /root/x10_watchdog.sh
+
+---[7] data目录文件(确认是运行数据非代码,11-28后变动属正常) ---
+/root/bot/bot/data/fortune_log.json
+/root/bot/bot/data/memory/p1561950850.json
+/root/bot/bot/data/context/g0_p1561950850.json
+/root/bot/bot/data/reply_sigs.json
 ===== 完毕 =====
