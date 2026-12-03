@@ -25,6 +25,7 @@
 """
 import re
 import ast
+import asyncio
 import time
 from datetime import datetime
 from pathlib import Path
@@ -78,9 +79,11 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, arg: Messa
     force_file = bool(re.search(r"\s*(文件|file)$", kw, re.I))
     kw = re.sub(r"\s*(文件|file)$", "", kw, flags=re.I).strip()
 
-    # 坑114：平台后缀——"点歌 X 酷我/kuwo"、"点歌 X qq/QQ音乐" 直接去
-    # 那个平台搜。酷狗/咪咕用户点了要如实告知接不了（酷狗音频全要签名、
-    # 咪咕老接口已死，搜了放不出来=答非所问，宁可不接）。
+    # 坑114：平台后缀——"点歌 X 酷我/kuwo"、"点歌 X 酷狗"、"点歌 X 咪咕" 去对应平台。
+    # 坑124方案（11-18）：酷狗/咪咕从"拒绝"改为"接入"——关键点：官方卡只是跳转链接
+    # 不需要本地音频，所以酷狗"音频要签名"、咪咕"搜索接口死"都不再是阻碍。做法：
+    # 复用网易云搜索拿歌名歌手（这两家没可用搜索接口），把歌名塞进条目 id，
+    # 签名代理 v4 收到 music("kugou"/"migu", 歌名) 后用 OIAPI 出对应标真卡。
     src = "netease"
     m = re.search(r"\s+(酷我|kuwo|qq|qq音乐|QQ音乐|酷狗|kugou|咪咕|migu)$", kw, re.I)
     if m:
@@ -90,56 +93,35 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, arg: Messa
             src = "kuwo"
         elif tag.startswith("qq"):
             src = "qq"
+        elif "酷狗" in tag or tag == "kugou":
+            src = "kugou"
         else:
-            why = ("酷狗的音频接口全要加密签名" if "酷狗" in tag or tag == "kugou"
-                   else "咪咕的搜索接口已经死了")
-            await song_cmd.finish(
-                f"「{kw}」的{tag}柜子暂时翻不动——{why}，接进来也只能给您看歌名放不出声。"
-                f"先用酷我或 QQ 音乐吧，这两家是全的。")
+            src = "migu"
 
     if not kw:
         await song_cmd.finish("想听什么？说个歌名、歌手名都行；后面加个'文件'就发文件版（能后台听）。")
 
     await song_cmd.send(f"翻柜子找「{kw}」，稍等一下……")
 
-    # 坑114：按平台后缀分发搜索；song 条目统一带 src 字段（netease/qq/kuwo）
+    # 坑114：按平台后缀分发搜索；song 条目统一带 src 字段（netease/qq/kuwo/kugou/migu）
     songs = await search(kw) if src == "netease" else (
         await search_kuwo(kw) if src == "kuwo" else await search_qq(kw))
+    # 坑124方案：酷狗/咪咕没有可用搜索接口，复用网易云搜索结果拿"歌名-歌手"，
+    # 再把歌名塞进 id（签名代理拿它当 song 喂 OIAPI 出对应平台标），打上 src 标记。
+    # 官方卡是纯跳转链接，歌名对了卡就对了，不需要该平台的真实 id/音频。
+    if src in ("kugou", "migu"):
+        songs = [{
+            "id": s["name"], "name": s["name"], "artists": s.get("artists", ""),
+            "album": s.get("album", ""), "fee": 0, "src": src,
+        } for s in songs if s.get("name")]
 
-    # 原曲是 VIP 发不出声时，宁可说实话也不拿翻唱充数。
-    # 判定：关键词里带了歌手名，搜到了该歌手的同名原曲，但它只有 VIP 版。
-    # （仅网易云入口；qq/酷我入口选歌后走各自平台的找补链）
-    kws = re.split(r"[\s,，、/]+", kw.strip())
-    title = _norm(kws[0]) if kws else ""
-    artist_words = [_norm(x) for x in kws[1:]]
-    if title and artist_words and src == "netease":
-        vip_original = None
-        free_original = False
-        for s in songs:
-            if title in _norm(s["name"]) and any(a in _norm(s["artists"]) for a in artist_words):
-                if s.get("fee") == 1:
-                    vip_original = s
-                else:
-                    free_original = True
-        if vip_original and not free_original:
-            s = vip_original
-            # 网易云拿不来，先问 QQ 音乐有没有免费的（坑80续：哪边免费用哪边）
-            mid, vip = await qq_card_mid(kw)
-            if mid and not vip:
-                try:
-                    await song_cmd.send(MessageSegment.music("qq", mid))
-                    await song_cmd.finish(
-                        Message(f"{build_card(s)}\n\n这首在网易云要 VIP，但 QQ 音乐有免费的"
-                                f"——点上面这张卡片去 QQ 音乐听完整版，切界面、锁屏都不会停。")
-                    )
-                except FinishedException:
-                    raise
-                except Exception:
-                    pass  # 卡片没发出去就走下面的诚实告知
-            await song_cmd.finish(
-                Message(f"{build_card(s)}\n\n这首是「{s['artists']}」的原曲，两边平台都要 VIP，"
-                        f"柜上拿不来整首的音频，翻唱的又不肯糊弄您——点上面的链接去听吧。")
-            )
+    # 坑118外篇五（2026-11-18 用户拍板）：取消"VIP 原曲直接发卡跳过列表"特判。
+    # 用户明确"都要先回复列表，再由用户从列表里选歌"——不管是不是 VIP、
+    # 有没有带歌手名，一律先出候选列表。VIP 歌放行到列表里（下面 keep_all），
+    # 用户选中后由 pick_cmd 按"网易云官方卡优先"发卡；官方卡只是跳转链接，
+    # 不需要音频，VIP 歌照样能拿到带"网易云音乐"标的真卡片。
+    # 旧特判（4a071bf 及之前）在这里提前 finish，导致带歌手名的 VIP 歌
+    # 永远看不到列表——已删除，相关 QQ 找补逻辑仍在 pick_cmd 里兜底。
 
     # 坑113续（2026-11-15 用户拍板）：候选**不过滤** VIP/现场/伴奏版——
     # 已经是人选歌了，该让人看到全部真实结果；选中放不了会如实相告。
@@ -159,10 +141,17 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, arg: Messa
         + ("（VIP）" if s.get("fee") == 1 else "")
         + (f" 《{s['album']}》" if s.get("album") else "")
         + ("" if s.get("src", "netease") == "netease"
-           else "〔酷我〕" if s["src"] == "kuwo" else "〔QQ〕")
+           else "〔酷我〕" if s["src"] == "kuwo"
+           else "〔酷狗〕" if s["src"] == "kugou"
+           else "〔咪咕〕" if s["src"] == "migu" else "〔QQ〕")
         for i, s in enumerate(picks)
     ]
-    _PENDING[event.get_session_id()] = (time.time() + PICK_TIMEOUT, picks, force_file, kw)
+    _now = time.time()
+    # 坑137：用户点歌后不回序号，_PENDING 条目永久驻留（只在 365 行 pop），
+    # 长跑无界增长。写入时顺手清掉已过期的条目（expiry < now）。
+    for _k in [k for k, v in _PENDING.items() if v[0] < _now]:
+        _PENDING.pop(_k, None)
+    _PENDING[event.get_session_id()] = (_now + PICK_TIMEOUT, picks, force_file, kw)
     await song_cmd.finish(
         f"「{kw}」翻出这几首，回复序号选哪首（{PICK_TIMEOUT}秒内有效）：\n"
         + "\n".join(lines)
@@ -170,9 +159,55 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, arg: Messa
     )
 
 
+def _is_fake_timeout(e: BaseException) -> bool:
+    """坑147（2026-11-19）：QQ sendMsg 超时(retcode=1200)时消息**大概率已经
+    送达**——15:57 兔斯基实测：163卡报 Timeout 但用户手机收到了，代码误判
+    失败又发找补卡(空白卡)+语音超时打断又补传文件，一次选歌轰炸 5 条。
+    判据：ActionFailed 且 message 带 NTEvent sendMsg Timeout。"""
+    s = str(e)
+    return "retcode=1200" in s or ("Timeout" in s and "sendMsg" in s)
+
+
+async def try_official_card(matcher, s: dict) -> bool:
+    """发官方模板卡（163/qq/kuwo/kugou/migu）。卡片只是一张跳转链接，
+    **不需要本地音频**——VIP 歌、文件过大、取不到音频的歌照样能发（坑118外篇二
+    用户拍板："能走官方卡就直接走"）。NapCat 侧要过签名服务，上游波动抛异常
+    →返回 False 交兜底。
+    坑123翻案（11-18）：旧代理4上游不支持kuwo官方卡契约故长期return False；
+    接入OIAPI全平台签名源后，酷我官方卡实测能出真·"酷我音乐"标卡（appid
+    100243533）——kuwo 分支不再放弃，改发 music("kuwo", id)。
+    """
+    src = s.get("src", "netease")
+    try:
+        if src == "qq":
+            await matcher.send(MessageSegment.music("qq", s["id"]))
+            logger.info(f"[发卡] qq官方卡 OK id={s['id']}")
+        elif src == "kuwo":
+            await matcher.send(MessageSegment.music("kuwo", str(s["id"])))
+            logger.info(f"[发卡] kuwo官方卡 OK id={s['id']} (坑123 OIAPI酷我标)")
+        elif src in ("kugou", "migu"):
+            # 坑124方案：歌名存在 id 里，代理 v4 拿它当 song 喂 OIAPI 出对应标真卡
+            await matcher.send(MessageSegment.music(src, str(s["id"])))
+            logger.info(f"[发卡] {src}官方卡 OK 歌名={s['id']} (坑124 OIAPI全平台标)")
+        else:
+            await matcher.send(MessageSegment.music("163", str(s["id"])))
+            logger.info(f"[发卡] 163官方卡 OK id={s['id']}")
+        return True
+    except FinishedException:
+        raise
+    except Exception as e:
+        if _is_fake_timeout(e):
+            # 坑147：1200超时=消息大概率已送达，按成功算，不再兜底重发
+            logger.info(f"[发卡] 官方卡1200假超时(按已送达处理) src={src} id={s['id']}")
+            return True
+        logger.warning(f"[发卡] 官方卡失败 src={src} id={s['id']}: {type(e).__name__} {e}")
+        return False
+
+
 async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEvent,
                   kw: str, songs: list, force_file: bool,
-                  audio: bytes | None = None, sec: int | None = None) -> None:
+                  audio: bytes | None = None, sec: int | None = None,
+                  orig: dict | None = None) -> None:
     """从 songs[0] 起按顺序试，取第一个真能拿到音频的发出去。
 
     「点歌」直发（旧入口）与「序号选择」（坑111）两个入口共用；
@@ -180,6 +215,9 @@ async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEv
     _timeout 余量、finish 结束语义都保持原样。
     audio/sec：调用方已取好的音频（坑114跨平台找补场景），传了就
     不再按条目取，直接发送 songs[0]。
+    orig：跨平台找补时的原曲条目（坑118外篇：原曲网易云免费就优先
+    发官方163卡——官方卡只是个链接，不需要音频；文件过大只挡语音
+    条，不挡卡。用户拍板"能走官方卡就直接走"）。
     """
     # 同名歌很多，按顺序试，取第一个真能拿到音频的（仅直发点歌入口用；
     # 多选入口已在处理器里单选单曲、放不了如实报告——坑113改版）
@@ -212,15 +250,63 @@ async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEv
             try:
                 await matcher.send(MessageSegment.music("qq", s["id"]))
                 card_done = True
+                logger.info(f"[发卡] qq官方卡 OK id={s['id']}")
                 card_note = ("点这张卡片去 QQ 音乐听——切界面、锁屏都不会停。")
-            except Exception:
-                card_note = ""
-        elif src == "netease" and s.get("fee") != 1:
+            except Exception as e:
+                if _is_fake_timeout(e):
+                    card_done = True  # 坑147：1200假超时，卡已送达，不再找补
+                    logger.info("[发卡] qq官方卡1200假超时(按已送达)")
+                else:
+                    logger.warning(f"[发卡] qq官方卡失败: {type(e).__name__} {e}")
+                    card_note = ""
+        elif src == "netease":
+            # 坑118外篇四：去掉 fee!=1 限制——VIP 歌也先试官方163卡（卡片只是
+            # 跳转链接不需要音频；用户拍板"能走官方卡就直接走"）。发不出去再
+            # 由下面的 QQ找补/custom卡/文字卡兜底，不会漏卡。
             try:
                 await matcher.send(MessageSegment.music("163", str(s["id"])))
                 card_done = True
-            except Exception:
-                card_note = ""
+                logger.info(f"[发卡] 163官方卡 OK id={s['id']}")
+            except Exception as e:
+                if _is_fake_timeout(e):
+                    card_done = True  # 坑147：1200假超时，卡已送达
+                    logger.info("[发卡] 163官方卡1200假超时(按已送达，不发找补卡)")
+                else:
+                    logger.warning(f"[发卡] 163官方卡失败: {type(e).__name__} {e}")
+                    card_note = ""
+        elif src == "kuwo":
+            # 坑123翻案（11-18）：接入OIAPI全平台签名源后，酷我官方卡能出真
+            # "酷我音乐"标卡（实测 appid=100243533）——不再只靠无封面的custom
+            # 卡（QQ音乐标）。先发官方酷我卡，失败再落下面的custom/文字卡兜底。
+            try:
+                await matcher.send(MessageSegment.music("kuwo", str(s["id"])))
+                card_done = True
+                logger.info(f"[发卡] kuwo官方卡 OK id={s['id']} (坑123 OIAPI酷我标)")
+                card_note = "点这张卡片去酷我音乐听——切界面、锁屏都不会停。"
+            except Exception as e:
+                if _is_fake_timeout(e):
+                    card_done = True  # 坑147：1200假超时，卡已送达
+                    logger.info("[发卡] kuwo官方卡1200假超时(按已送达)")
+                else:
+                    logger.warning(f"[发卡] kuwo官方卡失败: {type(e).__name__} {e}")
+                    card_note = ""
+        # 坑118外篇（2026-11-17 用户拍板）：跨平台找补场景，原曲网易云
+        # 免费 → 优先发原曲的163官方卡（卡片只是链接，不需要音频；
+        # "文件过大"是我们给语音条设的下载上限，不挡官方卡），酷我
+        # 音频继续当语音条。官方卡失败才落 custom 卡兜底。
+        if not card_done and not card_note and orig \
+                and orig.get("src", "netease") == "netease" \
+                and orig.get("fee") != 1:
+            try:
+                await matcher.send(MessageSegment.music("163", str(orig["id"])))
+                card_done = True
+                logger.info(f"[发卡] 163官方卡(找补原曲) OK id={orig['id']}")
+            except Exception as e:
+                if _is_fake_timeout(e):
+                    card_done = True  # 坑147：1200假超时，卡已送达
+                    logger.info("[发卡] 163找补原曲卡1200假超时(按已送达)")
+                else:
+                    logger.warning(f"[发卡] 163官方卡(找补原曲)失败: {type(e).__name__} {e}")
         if not card_done and src == "netease":
             # 网易云 VIP/官方卡发不出去 → QQ 音乐找补（坑80续：哪边免费用哪边）
             mid, vip = await qq_card_mid(kw)
@@ -228,6 +314,7 @@ async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEv
                 try:
                     await matcher.send(MessageSegment.music("qq", mid))
                     card_done = True
+                    logger.info(f"[发卡] qq找补官方卡 OK mid={mid}")
                     if vip:
                         card_note = ("上面这张卡片是 QQ 音乐的同一首歌，点它也能后台听；"
                                      "不过这首在 QQ 音乐要 VIP，点进去可能只能试听几十秒，"
@@ -237,14 +324,23 @@ async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEv
                                      "去 QQ 音乐听完整版，切界面、锁屏都不会停。")
                     else:
                         card_note = ("点这张卡片去 QQ 音乐听——切界面、锁屏都不会停。")
-                except Exception:
-                    card_done = False
-                    card_note = ""
+                except Exception as e:
+                    if _is_fake_timeout(e):
+                        card_done = True  # 坑147：1200假超时，找补卡已送达
+                        logger.info("[发卡] qq找补卡1200假超时(按已送达)")
+                    else:
+                        card_done = False
+                        card_note = ""
         # 坑107终局：官方模板卡要过外部签名服务，公益签名服务全灭时
         # 发卡失败——这里接 custom 卡兜底，再不行文字卡，点歌体验不断；
         # 上游复活时真卡自动回来，无需人工干预
+        # 坑118仪表化：每个分支发没发出去都落日志，实测无卡时日志必给实锤
         if not card_done and not card_note:
-            if not await send_custom_card(s):
+            _ok = await send_custom_card(s)
+            if _ok:
+                logger.info(f"[发卡] custom卡 OK src={s.get('src','netease')} id={s['id']}")
+            else:
+                logger.warning(f"[发卡] custom卡失败(封面缺或发送异常) src={s.get('src','netease')} id={s['id']} → 落文字卡")
                 await matcher.send(Message(build_card(s)))
 
         try:
@@ -253,7 +349,13 @@ async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEv
             _t = 60 + len(audio) // (200 * 1024)
             await matcher.send(MessageSegment.record(audio), _timeout=_t)
             probe(sec, len(audio), "ok", "")
-            if card_note:
+            # 坑160订正（11-22 用户澄清）：VIP 试听片段照发，但要如实标注
+            # "这是试听"——用户要卡片+音频都收到，只是别误当完整曲。
+            if s.get("fee") == 1 and sec and sec < 60:
+                await matcher.send(
+                    f"这条是 {sec} 秒的试听片段（这首要 VIP，只拿到试听）——"
+                    "不是完整曲，点上面的卡片去网易云、有会员能听整首。")
+            elif card_note:
                 await matcher.send(card_note)
             return
         except FinishedException:
@@ -264,6 +366,13 @@ async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEv
             # 整个事件循环，卡太久会被 CancelledError 打断。这种也得兜住，
             # 否则异常漏出去就是一个红色堆栈，用户那边什么也收不到。
             probe(sec, len(audio), "fail", f"{type(e).__name__}|{_t if '_t' in dir() else '?'}")
+            # 坑147：15:57兔斯基实测——127秒声条抛 Timeout/CancelledError，
+            # 但声条**实际送达**（截图2'07"在），旧逻辑又补传文件+文字卡，
+            # 一次选歌轰炸5条。超时/取消类=大概率已送达，不再补传文件；
+            # 其他异常（连接断等真失败）才走文件兜底。
+            if isinstance(e, asyncio.CancelledError) or _is_fake_timeout(e):
+                logger.info(f"[语音] {type(e).__name__}假超时(声条大概率已送达)，不补传文件")
+                return
             note = f"这首 {sec} 秒，语音条递不过去"
             if card_note:
                 note += "；卡片照发，去 QQ 音乐点着听也行"
@@ -273,7 +382,9 @@ async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEv
                 Message(f"{build_card(s)}\n\n{note}，文件也没传上去。点上面的链接听吧。")
             )
 
-    # 全都拿不到音频，退回卡片
+    # 全都拿不到音频，仍先递官方卡（卡片只是链接不需要音频），再退回文字卡
+    if await try_official_card(matcher, card):
+        await matcher.finish("这首柜上翻不出音频，点上面这张卡片去平台听吧。")
     await matcher.finish(
         Message(f"{build_card(card)}\n\n曲子我调不出来，只能给您递个名目。")
     )
@@ -289,7 +400,8 @@ PICK_N = 6
 async def _pick_rule(event: GroupMessageEvent | PrivateMessageEvent) -> bool:
     """只有"该用户点过歌"时，纯数字/取消消息才被这里接住——其余一律放行。
     坑115：过期列表也接住——用户超时后发序号，与其让 AI 复读一个光秃秃
-    的"4"（像坏了），不如明确告诉他列表作废了。接住即清，只拦一次。"""
+    的"4"（像坏了），不如明确告诉他列表作废了。接住即清，只拦一次。
+    坑140：谁点歌谁回序号（按人隔离）——这是用户明确认同的设计，不改。"""
     txt = event.get_plaintext().strip()
     if not re.fullmatch(r"[0-9]{1,2}|取消", txt):
         return False
@@ -325,9 +437,26 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent):
     # 坑114：本平台放不了 → 先找**同一首**的跨平台音频（能直接听），
     # 再试 QQ 卡，最后如实报告。待选表在剩余时间内保留，可改选。
     audio, sec, err = await fetch_audio_any(s)
+    # 坑140（2026-11-19 实锤）：audio 成功时原本什么都不发——发送代码
+    # deliver 缩进错在 `if not audio:` 块内（且块末尾已 finish），导致
+    # 取到音频成功 → 整块跳过 → 静默结束，用户回序号后没有任何后续。
+    # 这里把成功路径补上：拿到音频直接发卡+语音（复用 deliver，传 audio
+    # 不再二次取）。失败路径仍走下面原来的找补/报错逻辑，行为不变。
+    if audio:
+        await deliver(pick_cmd, bot, event, kw, [s], force_file, audio=audio, sec=sec)
+        return
     if not audio:
         if expiry >= time.time():
             _PENDING[sid] = (expiry, picks, force_file, kw)
+        # 坑124方案：酷狗/咪咕本来就不取音频（官方卡=纯跳转链接，签名代理出
+        # 对应标真卡），fetch_audio_any 对它们必然返回 None 是预期内，不算故障。
+        # 直接在这里发官方卡收尾，别掉进下面的"网络错误/跨平台找补/如实告知"。
+        if s.get("src") in ("kugou", "migu"):
+            if await try_official_card(pick_cmd, s):
+                label = "酷狗音乐" if s["src"] == "kugou" else "咪咕音乐"
+                await pick_cmd.finish(
+                    f"点上面这张「{label}」卡片，去{label}听「{s['name']}」——"
+                    f"卡片是跳转链接，用对应 App 打开就能放。")
         # 网络类错误先如实说：不是歌的问题，重试可能就好，不浪费找补
         if "HTTP" in err or "Error" in err or "Timeout" in err:
             await pick_cmd.finish(
@@ -336,12 +465,37 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent):
         # ① 同曲跨平台音频找补（能直接听的优先——不用跳别的平台）
         alt, a2, s2 = await same_song_elsewhere(s)
         if alt and a2:
+            # 坑118续（2026-11-17 用户实测"列表选歌无卡片"）：酷我条目天生
+            # 不带封面字段，custom 卡无图会被 NapCat 拒 → 每次都落文字卡。
+            # 把原曲封面带过去：搜索条目自带的 pic 优先，网易云条目再退
+            # meting 的 song 接口（稳定带 pic）。QQ 找补分支自带封面兜底。
+            if not alt.get("pic"):
+                alt["pic"] = s.get("pic") or ""
+                if s.get("src", "netease") == "netease" and not alt["pic"]:
+                    try:
+                        alt["pic"] = await _song_pic(s["id"]) or ""
+                    except Exception:
+                        pass
             await pick_cmd.send(
                 f"您选的这首在{_why_no_audio(s, err)}——"
                 f"同一首歌我从{'酷我' if alt['src'] == 'kuwo' else 'QQ 音乐'}的柜子里"
                 f"找到了，给您递过来：")
-            await deliver(pick_cmd, bot, event, kw, [alt], force_file, audio=a2, sec=s2)
+            await deliver(pick_cmd, bot, event, kw, [alt], force_file, audio=a2, sec=s2, orig=s)
             return
+        # 坑118外篇五（2026-11-18 用户拍板）：网易云 VIP 歌优先发"网易云官方卡"——
+        # 官方卡天然带"网易云音乐"标，卡片只是跳转链接不需要音频。用户截图实测
+        # 已能收到该标（02:19:40 [发卡]163官方卡OK id=284799），之前"做不了"是
+        # 把官方卡和 custom 卡搞混的误判。QQ 找补卡显示"QQ音乐"标，降为兜底。
+        if s.get("src", "netease") == "netease" and s.get("fee") == 1:
+            if await try_official_card(pick_cmd, s):
+                if err == "试听片段":
+                    await pick_cmd.finish(
+                        f"「{s['name']}」这首要 VIP——柜上只取到 {sec} 秒试听片段，"
+                        f"没法给你整首（卡片播放键也只能播这段）。"
+                        f"点上面这张卡片去网易云，有会员就能听完整版。")
+                await pick_cmd.finish(
+                    f"这首是「{s['artists']}」的原曲，两边平台都要 VIP，柜上拿不来整首的音频"
+                    f"——点上面这张卡片去网易云听（有会员就能听整首）。")
         # ② QQ 音乐卡片找补（跳转听；条目本身就是 QQ 的就不用再找）
         if s.get("src", "netease") != "qq" and (s.get("fee") == 1 or err == "不是音频"):
             mid, qvip = await qq_card_mid(s["name"])
@@ -360,6 +514,9 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent):
                 except Exception:
                     pass  # 卡片没递出去就走下面的诚实告知
             if s.get("fee") == 1:
+                if await send_custom_card(s):
+                    await pick_cmd.finish(
+                        f"这首是「{s['artists']}」的原曲，两边平台都要 VIP——点上面这张卡片听吧。")
                 await pick_cmd.finish(
                     Message(f"{build_card(s)}\n\n这首是「{s['artists']}」的原曲，"
                             f"两边平台都要 VIP，柜上拿不来整首的音频"
@@ -368,7 +525,9 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent):
         await pick_cmd.finish(
             f"您选的「{s['name']}」这首，{_why_no_audio(s, err)}，"
             f"柜上真放不了。想听别首就再回个序号，或重新点歌。")
-    await deliver(pick_cmd, bot, event, kw, [s], force_file)
+        # 坑140：原来这里还有一行 `await deliver(...)`，缩进在 if not audio 块内
+        # 且上面已 finish（抛异常结束），是永不执行的死代码，已删除。
+        # audio 成功的发送路径已移到本函数开头 390 行附近的 `if audio:` 分支。
 
 
 LOG = Path(__file__).resolve().parent.parent / "data" / "voice_probe.log"
@@ -390,10 +549,26 @@ def probe(sec: int, size: int, result: str, err: str) -> None:
 
 
 async def _song_pic(song_id: int) -> str:
-    """搜索接口的封面字段（album.picUrl）经常是空的，meting 的 song
-    接口稳定带 pic。NapCat 自定义卡片 image 是必填，缺了整卡被拒
-    （实测报"自定义音乐卡片缺少必需参数: image"）。
+    """封面链路（坑118终版）：网易云官方 song/detail 接口的专辑 picUrl
+    是**直链**（实测 HTTP 200，一步到位）；meting 的 pic 是 302 跳转链
+    且带 param=90y90 缩略参数——QQ 卡片抓二次跳转很容易失败，抓到也是
+    缩略小图（用户实测 04:20/04:22 两张 custom 卡均无封面）。
+    官方直链优先，meting 跳转链降为兜底。
     """
+    try:
+        async with aiohttp.ClientSession(headers={"User-Agent": UA}) as sess:
+            async with sess.get(
+                f"https://music.163.com/api/song/detail?id={song_id}&ids=%5B{song_id}%5D",
+                headers={"Referer": "https://music.163.com/"},
+                timeout=aiohttp.ClientTimeout(total=10),
+            ) as r:
+                d = await r.json(content_type=None)
+        s = (d.get("songs") or [{}])[0]
+        pic = (s.get("album") or {}).get("picUrl") or ""
+        if pic:
+            return f"{pic}?param=300y300"
+    except Exception:
+        pass
     return await _meting_pic("netease", song_id)
 
 
@@ -438,6 +613,7 @@ async def send_custom_card(s: dict) -> bool:
         if not pic:
             pic = await _song_pic(s["id"])
     if not pic:
+        logger.warning(f"[发卡] custom卡放弃: 无封面 src={src} id={s['id']}")
         return False  # NapCat 硬性要求 image，拿不到封面就别硬发
     try:
         await song_cmd.send(MessageSegment.music_custom(
@@ -447,8 +623,10 @@ async def send_custom_card(s: dict) -> bool:
             content=s.get("album") or None,
             img_url=pic,
         ))
+        logger.info(f"[发卡] custom卡发送成功 src={src} id={s['id']}")
         return True
-    except Exception:
+    except Exception as e:
+        logger.warning(f"[发卡] custom卡发送异常: {type(e).__name__} {e}")
         return False
 
 
@@ -603,8 +781,10 @@ async def fetch_audio(song_id: int):
 #   网易云 搜索✅ 音频✅（部分VIP/版权拿不到）——主平台
 #   QQ音乐 搜索✅（自家接口） 音频✅（meting代理直链）——全链路
 #   酷我   搜索✅（r.s老接口） 音频✅（antiserver直链）——全链路
-#   酷狗   搜索✅ 音频❌（全要加密签名）——不接，搜了放不出=答非所问
-#   咪咕   搜索❌（老接口已死）——不接
+#   酷狗/咪咕 原判定"音频要签名/搜索死"→不接（那是为语音条写的，已过时）
+#   坑124方案（11-18）：官方卡=纯跳转链接不需要本地音频，复用网易云搜索拿
+#   歌名歌手 → 塞进 id → 代理v4 用 OIAPI 出对应标真卡（酷狗音乐/咪咕音乐）。
+#   搜索用网易云的（这两家自身搜索接口死的死、要签名的要签名），只发卡不取音频。
 
 
 async def search_qq(keyword: str) -> list:
@@ -718,10 +898,22 @@ async def fetch_audio_any(s: dict):
     """按条目 src 分发取音频 → (bytes, 秒, err)。"""
     src = s.get("src", "netease")
     if src == "kuwo":
-        return await fetch_audio_kuwo(s["id"])
-    if src == "qq":
-        return await fetch_audio_qq(s["id"])
-    return await fetch_audio(s["id"])
+        r = await fetch_audio_kuwo(s["id"])
+    elif src == "qq":
+        r = await fetch_audio_qq(s["id"])
+    elif src in ("kugou", "migu"):
+        # 坑124：这两家只发官方卡（跳转链接），不取音频；id 里存的是歌名
+        return None, 0, "官方卡平台"
+    else:
+        r = await fetch_audio(s["id"])
+    # 坑160订正（2026-11-22 用户澄清）：VIP 歌第三方源只给 30~45s 试听片段，
+    # 用户要的是「卡片 + 音频都照发，只是标注这是试听」——不是砍掉音频。
+    # 所以这里照常返回音频(a 非空)，只在 err 上打"试听片段"标记，
+    # 由下游 deliver 发完卡+语音后追加一句试听说明。
+    a, sec, err = r
+    if a and s.get("fee") == 1 and sec and sec < 60 and not err:
+        return a, sec, "试听片段"
+    return r
 
 
 async def kuwo_find_same(s: dict):
@@ -769,7 +961,9 @@ async def same_song_elsewhere(s: dict):
 
 def _why_no_audio(s: dict, err: str) -> str:
     """如实播报本平台为什么放不了——什么平台什么原因就说什么（坑113续）。"""
-    pname = {"netease": "网易云", "qq": "QQ音乐", "kuwo": "酷我"}[s.get("src", "netease")]
+    # 坑148全路径审计：kugou/migu 也要有名字，字典缺键=以后改路径就 KeyError
+    pname = {"netease": "网易云", "qq": "QQ音乐", "kuwo": "酷我",
+             "kugou": "酷狗", "migu": "咪咕"}.get(s.get("src", "netease"), "该平台")
     if s.get("fee") == 1:
         return f"{pname}这首歌要 VIP，柜上取不出免费的音频"
     if err == "不是音频":
@@ -840,7 +1034,16 @@ async def send_file(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent,
             await bot.call_api("upload_private_file", user_id=event.user_id,
                                file=str(fpath), name=fname)
         return True
-    except Exception:
+    except FinishedException:
+        raise
+    except Exception as e:
+        # 坑148（2026-11-19 全路径审计）：上传类调用假超时时 NapCat 往往仍在
+        # 继续上传、文件最终会送达（坑147同一教训：异常≠失败）。按成功算，
+        # 不再谎报"文件没传上去"——否则文件明明到了还补一句道歉，又一轮轰炸。
+        if _is_fake_timeout(e):
+            logger.info(f"[文件] 上传假超时(按已送达处理) {fname}")
+            return True
+        logger.warning(f"[文件] 上传失败: {type(e).__name__} {e}")
         return False
 
 
