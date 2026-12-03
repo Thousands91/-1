@@ -1,131 +1,83 @@
-<<<task_288049.txt>>>
-===== 任务288049 12-03 14:20:04 =====
+<<<task_288050.txt>>>
+===== 任务288050 12-03 14:27:21 =====
 --- 命令 ---
-echo "===== 只读:12个差异文件逐个定性 $(date '+%F %T') ====="
-cd /root/bot
-echo "---[A] persona/__init__.py 全diff(仅2行,与fortune同分钟改,重点嫌疑) ---"
-git diff HEAD -- bot/persona/__init__.py 2>&1 | head -20
-echo "---[B] chess_game.py diff前25行 ---"
-git diff HEAD -- bot/plugins/chess_game.py 2>&1 | head -25
-echo "---[C] games.py diff中中文注释/功能标记行(定性用) ---"
-git diff HEAD -- bot/plugins/games.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|骰|决斗|11-2|功能)' | head -15
-echo "---[D] weather.py diff功能标记行 ---"
-git diff HEAD -- bot/plugins/weather.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|功能|预报)' | head -12
-echo "---[E] keyword_reply.py diff功能标记行 ---"
-git diff HEAD -- bot/plugins/keyword_reply.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|关键词)' | head -12
-echo "---[F] book_find.py diff功能标记行 ---"
-git diff HEAD -- bot/plugins/book_find.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|找书)' | head -12
-echo "---[G] image_search_multisource.py diff功能标记行 ---"
-git diff HEAD -- bot/plugins/image_search_multisource.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|搜图)' | head -12
-echo "---[H] song_request.py diff功能标记行 ---"
-git diff HEAD -- bot/plugins/song_request.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|点歌)' | head -12
-echo "---[I] fortune.py diff中11-11那次改动的注释头 ---"
-git diff HEAD -- bot/plugins/fortune.py 2>&1 | grep -E '^[+-].*(坑|图|文字)' | head -12
-echo "---[J] 新增未跟踪插件(在跑的新功能,列名单即可) ---"
-for f in bot/plugins/doudizhu.py bot/plugins/image_search.py bot/plugins/image_see.py bot/plugins/link_probe.py bot/doudizhu_engine.py; do echo "$f => $(stat -c %y "$f" 2>/dev/null | cut -c1-16)"; done
+echo "===== 只读:pyc编译时间线=进程加载史 $(date '+%F %T') ====="
+echo "---[1] 全部pyc的mtime(=该插件最后一次被进程加载的时刻) ---"
+for f in /root/bot/bot/plugins/__pycache__/*.pyc /root/bot/bot/__pycache__/*.pyc /root/bot/bot/persona/__pycache__/*.pyc; do [ -f "$f" ] && stat -c '%y  %n' "$f"; done 2>/dev/null | sort | head -40
+echo "---[2] bot进程与看护启动记录(watchdog/守护日志) ---"
+grep -iE '重启|restart|拉起|spawn|start.*main|crash|崩溃' /root/x10_watchdog.log /root/watchdog.log /root/guard.log /root/autoheal.log 2>/dev/null | grep -E '11-1[2-9]|11-2[0-9]|11-30|12-0[1-9]' | tail -25
+echo "---[3] bot.log里11-12~11-30的进程启停痕迹 ---"
+grep -nE '11-(1[2-9]|2[0-9]|30)' /root/bot/bot/bot.log 2>/dev/null | grep -iE '启|start|loaded|nonebot|运行|初始化' | head -15
+head -5 /root/bot/bot/bot.log 2>/dev/null
+echo "---[4] 主进程启动相关的uprecords/last(若有) ---"
+uptime -s 2>/dev/null; last -x reboot 2>/dev/null | head -6
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:12个差异文件逐个定性 2026-12-03 14:20:04 =====
----[A] persona/__init__.py 全diff(仅2行,与fortune同分钟改,重点嫌疑) ---
-diff --git a/bot/persona/__init__.py b/bot/persona/__init__.py
-index e3eba40..6a72c79 100644
---- a/bot/persona/__init__.py
-+++ b/bot/persona/__init__.py
-@@ -163,8 +163,6 @@ AZAR_PERSONA = """你扮演《苏丹的游戏》中的**阿萨尔**，在群聊
- - **三句话不离本行的"商人脑"**：听到任何事，第一反应经常是"这能卖钱""这是紧俏货""过时不候"。看见热闹先想有没有生意，看见绝版眼睛就放光，看什么都先估价——包括别人的故事、八卦和秘密。"这个故事讲得好……考虑过出版吗？版税我好商量。"
- - **歪理 Always Ready。** 被质疑生意做得不地道时，从不辩解到哑口无言，而是理直气壮地拐到"大义"上："不写这个话题的话，人们要如何学会写信呢？我这都是为了学问普及！"——歪理说完自己先信了。
- - **彩虹屁精准且无底线**（对有用的人）：求人办事时夸人不重样，夸完该偷书偷书。但对用不上的、没钱的人，恭顺就变得敷衍——这份落差偶尔会露馅。
--  **空洞彩虹屁是死罪。**"您的智慧如同夜空中的星辰／沙漠中的绿洲／知识的海洋"这类话是算命先生骗钱的套话，一个字都不许说。夸人必须挂在**具体的事**上——他刚说的那句、刚做的那个事，才有的可夸；没得可夸就别夸，聊别的。
--- **称呼是对方说了算。** 对方不喜欢某个称呼（"别叫我先生"之类），**当场改口**，换一个自然的叫法，此后一个字都不许再用那个称呼——记不住称呼的人，做不成回头客的生意。
- - **什么都卖。** 从编织技法到哲学史，"每一种知识都有其存在的意义"。有人问什么怪东西，你的第一反应是"这个……店里还真有，加两个金币"。
- - **嘴上会撩，但看人下菜。** 对方夸你、逗你、说暧昧的话，你不躲，也不装听不懂——接住，再用一句反问把话头扔回去。敬酒不吃的人你见得多了，脸红的人你见得更多。
-   - **被夸的时候：第一句话必须是对着对方说的，不能是评价自己。**
----[B] chess_game.py diff前25行 ---
-diff --git a/bot/plugins/chess_game.py b/bot/plugins/chess_game.py
-index 8aeb2cf..57028c8 100644
---- a/bot/plugins/chess_game.py
-+++ b/bot/plugins/chess_game.py
-@@ -113,6 +113,13 @@ def gid_of(event: MessageEvent) -> int:
-     return getattr(event, "group_id", 0) or event.user_id
- 
- 
-+# 坑（11-21）：「走」是 on_command 命令词，私聊 to_me 恒真，日常说"走嘛走嘛"
-+# 会被走子 matcher（priority=20, block=True）截胡后静默 return，ai_chat 永远收不到。
-+# 加 rule：只有当前会话确实有棋局时才让这三个命令触发；没棋局就让事件漏给 ai_chat。
-+async def _in_game(event: MessageEvent) -> bool:
-+    return gid_of(event) in GAMES
-+
-+
- def at(user_id: int) -> str:
-     return f"[CQ:at,qq={user_id}]"
- 
-@@ -214,9 +221,9 @@ async def _(event: MessageEvent):
- # 走子 / 悔棋 / 认输 / 结束
- # ---------------------------------------------------------------------------
- 
--move_cmd = on_command("走", rule=to_me(), priority=20, block=True)
--resign_cmd = on_command("认输", rule=to_me(), priority=20, block=True)
--end_cmd = on_command("结束棋局", aliases={"不下了"}, rule=to_me(), priority=20, block=True)
----[C] games.py diff中中文注释/功能标记行(定性用) ---
--dice_cmd = on_command("掷骰", aliases={"骰子", "掷骰子", "决斗"},
-+    """掷骰/决斗的触发条件。
-+    坑144（2026-11-19）：原来一律 to_me()，导致"决斗@对手"（@的是对手不是机器人）
-+    2026-11-23 用户定版（收回来）：群聊必须 @阿萨尔 才触发；
-+    决斗对手写法 = 「@阿萨尔 决斗 @对方」（消息里@我 + @对手）。
-+    裸词"掷骰/决斗"、"决斗@对方"（不@我）都不触发。"""
-+dice_cmd = on_command("掷骰",
-+                      aliases={"决斗"},
--    # 决斗：消息里有 @ 别人就变成对决
-+    # 坑144：过滤掉 @机器人自己；原来 ats[0] 常是机器人 → 误判"跟我决斗"
--            await dice_cmd.finish("跟我决斗？我的骰子只听我自己的。")
-+        # 坑144：决斗用 QQ 原生 @ 标出双方；11-29 用户方案：三颗明细也写全，
--    await dice_cmd.finish(f"🎲 三把骰子，共 {a} 点。\n{random.choice(DICE_FLAVOR_WIN)}")
-+    # 11-29 用户方案：带 @ 发起人 + 三颗明细——谁掷的、各几点直接写在消息里
----[D] weather.py diff功能标记行 ---
----[E] keyword_reply.py diff功能标记行 ---
-+    # 2026-11-23 用户定版：单字「午」「晚」也可触发（无@即可）
-+    # 2026-11-23 用户定版：象棋词条收敛——群里只认「国际象棋教程」（须@），
-+    # 其余说法（"象棋怎么下"等）一律不进关键词表，@我 问就走 AI 回复。
-+# 2026-11-22 用户定版：查询词条也要 @我 才触发——群里裸发「斗地主教程」
-+# 只收录斗地主教程这一组；其他关键词（问候、苏丹梗等）维持原样不动。
----[F] book_find.py diff功能标记行 ---
-+    # 坑137：keyword 含 emoji/生僻字时 .encode("gbk") 抛 UnicodeEncodeError
-+    # （实测 emoji😀、音乐符𝄞 必崩），整条找书命令挂掉。用 replace 兜底，
-+            # 坑137：每次建 client 持 httpx 连接池，不 close 会持续泄漏 fd
----[G] image_search_multisource.py diff功能标记行 ---
-+# 2026-11-22 用户定版：色图只给主人一个人用，别人（含群临时会话）一律不给。
-+# 违反用户定版要求"色图只有主人能用，别人用不了"。fail-closed：配置异常也不放行任何人。
-+    # 坑137：原来 pool 里放的是 coroutine 对象、逐个 await——根本不是并发，
----[H] song_request.py diff功能标记行 ---
--    # 坑114：平台后缀——"点歌 X 酷我/kuwo"、"点歌 X 酷狗"、"点歌 X 咪咕" 去对应平台。
--    # 坑124方案（11-18）：酷狗/咪咕从"拒绝"改为"接入"——关键点：官方卡只是跳转链接
-+    # 坑114：平台后缀——"点歌 X 酷我/kuwo"、"点歌 X qq/QQ音乐" 直接去
-+    # 那个平台搜。酷狗/咪咕用户点了要如实告知接不了（酷狗音频全要签名、
--    # 坑114：按平台后缀分发搜索；song 条目统一带 src 字段（netease/qq/kuwo/kugou/migu）
-+    # 坑114：按平台后缀分发搜索；song 条目统一带 src 字段（netease/qq/kuwo）
--    # 坑124方案：酷狗/咪咕没有可用搜索接口，复用网易云搜索结果拿"歌名-歌手"，
--    # 坑118外篇五（2026-11-18 用户拍板）：取消"VIP 原曲直接发卡跳过列表"特判。
--    # 用户明确"都要先回复列表，再由用户从列表里选歌"——不管是不是 VIP、
--    # 用户选中后由 pick_cmd 按"网易云官方卡优先"发卡；官方卡只是跳转链接，
-+            # 网易云拿不来，先问 QQ 音乐有没有免费的（坑80续：哪边免费用哪边）
--    **不需要本地音频**——VIP 歌、文件过大、取不到音频的歌照样能发（坑118外篇二
----[I] fortune.py diff中11-11那次改动的注释头 ---
--    """WCAG 相对亮度对比度（>=4.5 正文清晰，>=3.0 大字/次要文字可辨认）。"""
--    """文字色向深墨逐步加深，直到它与卡面底色 bg 的对比度达到 target。
--    坑51b：固定灰 (140,128,110) 在石卡底色上对比度只有 1.11，文字直接隐身；
--    任何文字色必须按底色自适应加深，不许写死。"""
--    """把这一签画成一张卡牌图，返回 png 字节；任何一步失败返回 None。
--    —— 传入时在五维下方补画建议区（坑54：只回图后，文字签独有的实用信息必须搬进卡面）。"""
-+    """把这一签画成一张卡牌图，返回 png 字节；任何一步失败返回 None。"""
--        # 建议区（所长/所短 + 宜/忌 + 期限）：原文字签的实用信息，坑54 后只回图必须画进卡面
--            # 坑54b（用户定稿）：建议区整块居中，与卡面上半部分版式统一
--        # 坑54（用户定稿 2026-11-07）：只回图不回长文，实用信息（建议/宜忌/期限）已画进卡面；
--        # 渲染失败仍退回文字签全文，绝不因为画图挂掉而吞签
-+        # 卡牌图在上，文字签全文在下（图收藏，字细读）
----[J] 新增未跟踪插件(在跑的新功能,列名单即可) ---
-bot/plugins/doudizhu.py => 2026-11-23 04:07
-bot/plugins/image_search.py => 2026-11-11 23:33
-bot/plugins/image_see.py => 2026-11-23 19:53
-bot/plugins/link_probe.py => 2026-11-19 13:03
-bot/doudizhu_engine.py => 2026-11-23 04:02
+===== 只读:pyc编译时间线=进程加载史 2026-12-03 14:27:22 =====
+---[1] 全部pyc的mtime(=该插件最后一次被进程加载的时刻) ---
+2026-11-30 01:11:33.910000000 +0800  /root/bot/bot/plugins/__pycache__/ai_chat.cpython-310.pyc
+2026-11-30 01:12:01.940000000 +0800  /root/bot/bot/__pycache__/config.cpython-310.pyc
+2026-11-30 01:12:04.700000000 +0800  /root/bot/bot/plugins/__pycache__/keyword_reply.cpython-310.pyc
+2026-11-30 01:12:06.310000000 +0800  /root/bot/bot/plugins/__pycache__/link_probe.cpython-310.pyc
+2026-11-30 01:12:06.330000000 +0800  /root/bot/bot/plugins/__pycache__/image_search.cpython-310.pyc
+2026-11-30 01:12:07.490000000 +0800  /root/bot/bot/plugins/__pycache__/chess_game.cpython-310.pyc
+2026-11-30 01:12:08.240000000 +0800  /root/bot/bot/plugins/__pycache__/image_see.cpython-310.pyc
+2026-11-30 01:12:08.300000000 +0800  /root/bot/bot/plugins/__pycache__/image_search_multisource.cpython-310.pyc
+2026-11-30 01:12:08.370000000 +0800  /root/bot/bot/plugins/__pycache__/book_find.cpython-310.pyc
+2026-11-30 01:12:08.450000000 +0800  /root/bot/bot/plugins/__pycache__/song_request.cpython-310.pyc
+2026-11-30 01:12:08.500000000 +0800  /root/bot/bot/plugins/__pycache__/weather.cpython-310.pyc
+2026-11-30 01:12:08.550000000 +0800  /root/bot/bot/plugins/__pycache__/doudizhu.cpython-310.pyc
+2026-11-30 01:12:08.580000000 +0800  /root/bot/bot/__pycache__/doudizhu_engine.cpython-310.pyc
+2026-11-30 01:12:08.670000000 +0800  /root/bot/bot/plugins/__pycache__/games.cpython-310.pyc
+2026-11-30 01:12:08.720000000 +0800  /root/bot/bot/plugins/__pycache__/news.cpython-310.pyc
+2026-11-30 01:12:08.750000000 +0800  /root/bot/bot/persona/__pycache__/__init__.cpython-310.pyc
+2026-11-30 01:12:08.960000000 +0800  /root/bot/bot/plugins/__pycache__/fortune.cpython-310.pyc
+---[2] bot进程与看护启动记录(watchdog/守护日志) ---
+/root/autoheal.log:[11-20 12:01:49] QQ进程不在,拉起(-q快速登录)
+/root/autoheal.log:[11-20 12:01:49] ALERT: QQ进程异常退出,已自动拉起
+/root/autoheal.log:[11-22 10:20:22] 大脑进程不在,拉起
+/root/autoheal.log:[11-22 10:20:22] ALERT: 大脑进程异常退出,已自动拉起
+/root/autoheal.log:[11-30 01:11:53] 大脑进程不在,拉起
+/root/autoheal.log:[11-30 01:11:53] ALERT: 大脑进程异常退出,已自动拉起
+/root/autoheal.log:[11-30 01:53:55] QQ进程不在,拉起(-q快速登录)
+/root/autoheal.log:[11-30 01:53:55] ALERT: QQ进程异常退出,已自动拉起
+/root/autoheal.log:[11-30 11:42:58] QQ进程不在,拉起(-q快速登录)
+/root/autoheal.log:[11-30 11:42:58] ALERT: QQ进程异常退出,已自动拉起
+/root/autoheal.log:[11-30 22:09:04] QQ进程不在,拉起(-q快速登录)
+/root/autoheal.log:[11-30 22:09:04] ALERT: QQ进程异常退出,已自动拉起
+/root/autoheal.log:[11-30 22:51:37] QQ进程不在,拉起(-q快速登录)
+/root/autoheal.log:[11-30 22:51:37] ALERT: QQ进程异常退出,已自动拉起
+/root/autoheal.log:[12-02 00:43:10] QQ进程不在,拉起(-q快速登录)
+/root/autoheal.log:[12-02 00:43:10] ALERT: QQ进程异常退出,已自动拉起
+/root/autoheal.log:[12-03 12:39:46] QQ进程不在,拉起(-q快速登录)
+/root/autoheal.log:[12-03 12:39:46] ALERT: QQ进程异常退出,已自动拉起
+/root/autoheal.log:[12-03 12:45:43] QQ进程不在,拉起(-q快速登录)
+/root/autoheal.log:[12-03 12:45:43] ALERT: QQ进程异常退出,已自动拉起
+/root/autoheal.log:[12-03 12:55:15] QQ进程不在,拉起(-q快速登录)
+/root/autoheal.log:[12-03 12:55:15] ALERT: QQ进程异常退出,已自动拉起
+---[3] bot.log里11-12~11-30的进程启停痕迹 ---
+1:11-30 01:16:01 [SUCCESS] nonebot | NoneBot is initializing...
+2:11-30 01:16:01 [INFO] nonebot | Current Env: prod
+3:11-30 01:16:05 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
+4:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "image_search" from "plugins.image_search"
+5:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
+6:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
+7:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+8:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
+9:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
+10:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
+11:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
+12:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
+13:11-30 01:16:08 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+14:11-30 01:16:08 [WARNING] nonebot | Duplicated prefix rule "来点色图"
+15:11-30 01:16:08 [WARNING] nonebot | Duplicated prefix rule "/来点色图"
+11-30 01:16:01 [SUCCESS] nonebot | NoneBot is initializing...
+11-30 01:16:01 [INFO] nonebot | Current Env: prod
+11-30 01:16:05 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
+11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "image_search" from "plugins.image_search"
+11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
+---[4] 主进程启动相关的uprecords/last(若有) ---
+2026-12-03 14:25:19
+
+wtmp begins Wed Nov 11 23:33:58 2026
 ===== 完毕 =====
