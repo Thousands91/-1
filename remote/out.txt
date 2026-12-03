@@ -1,24 +1,162 @@
-<<<task_288055.txt>>>
-===== 任务288055 12-03 14:50:32 =====
+<<<task_288056.txt>>>
+===== 任务288056 12-03 14:55:36 =====
 --- 命令 ---
-echo "===== 只读:重启后稳定性确认 $(date '+%F %T') ====="
-pgrep -f 'venv/bin/[p]ython main.py' | head -3
-echo "--- fortune插件加载 ---"
-grep -E 'load plugin "fortune"|load plugin "ai_chat"' /root/bot/bot/bot.log | tail -2
-echo "--- 本次启动有无ERROR/Traceback ---"
-tail -30 /root/bot/bot/bot.log | grep -iE 'error|traceback|failed' | head -5 || echo "无错误"
-echo "--- 登录态 ---"
-bash /root/logincheck.sh 2>&1 | tail -3
-echo "===== 完毕 ====="
+echo "===== 只读:全量终扫-逐文件过目 $(date '+%F %T') ====="
+cd /root/bot
+echo "---[1] weather.py 完整diff(92行,之前没扫出注释,重点) ---"
+git diff HEAD -- bot/plugins/weather.py | head -60
+echo ""
+echo "---[2] song_request.py diff摘要(231行,抽样看性质) ---"
+git diff HEAD -- bot/plugins/song_request.py | grep -E '^[+-][^+-]' | head -30
+echo ""
+echo "---[3] chess_game.py diff剩余部分(13行小改) ---"
+git diff HEAD -- bot/plugins/chess_game.py | grep -E '^[+-][^+-]' | head -15
+echo ""
+echo "---[4] config.py/main.py/.env 是否被动过(mtime应=11-11部署时) ---"
+stat -c '%y  %n' /root/bot/bot/config.py /root/bot/bot/main.py /root/bot/bot/.env 2>/dev/null
+echo "---[5] 除已确认12文件外,还有无其他M ---"
+git status --short | grep -E '^ M' 
+echo "---[6] ai_chat.py diff里搜可疑删改(不是新增防护的) ---"
+git diff HEAD -- bot/plugins/ai_chat.py | grep -E '^-' | grep -vE '^---' | head -15
+echo "===== 终扫完毕 ====="
 --- 输出 ---
-===== 只读:重启后稳定性确认 2026-12-03 14:50:32 =====
-19777
---- fortune插件加载 ---
-12-03 14:45:31 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
-12-03 14:45:32 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
---- 本次启动有无ERROR/Traceback ---
---- 登录态 ---
-[在线] 已登录，一切正常
-阶段: ready
-最近错误: 无
-===== 完毕 =====
+===== 只读:全量终扫-逐文件过目 2026-12-03 14:55:36 =====
+---[1] weather.py 完整diff(92行,之前没扫出注释,重点) ---
+diff --git a/bot/plugins/weather.py b/bot/plugins/weather.py
+index 0cd52dc..f6286d4 100644
+--- a/bot/plugins/weather.py
++++ b/bot/plugins/weather.py
+@@ -2,11 +2,16 @@
+ 天气查询 —— 阿萨尔替你望一眼天
+ 命令：/天气 <城市>
+ 
+-默认走 Open-Meteo，不需要任何 key、不限调用次数。
++主源 wttr.in（无需 key、不限次数，实测国内链路稳定），失败自动兜底 Open-Meteo。
+ 若额外配置了和风天气（QWEATHER_KEY + QWEATHER_API_HOST），则优先用它，
+ 数据更细；不配也照样能用。
++
++11-21 改：原 Open-Meteo forecast 接口对设备链路间歇性 SSL 握手超时，
++导致查天气报 "这本书今天翻不开（TimeoutError）"。wttr.in 实测 10/10 成功
++（1~2s），提为主源，Open-Meteo 降为兜底，双源都挂才报错。
+ """
+ import os
++import urllib.parse
+ from datetime import datetime
+ 
+ import aiohttp
+@@ -22,10 +27,11 @@ HOST = os.getenv("QWEATHER_API_HOST", "").rstrip("/")
+ 
+ weather = on_command("天气", rule=to_me(), priority=20, block=True)
+ 
++WTTR = "https://wttr.in/"
+ GEO = "https://geocoding-api.open-meteo.com/v1/search"
+ FORECAST = "https://api.open-meteo.com/v1/forecast"
+ 
+-# WMO 天气代码 → 中文
++# WMO 天气代码 → 中文（Open-Meteo 用）
+ WMO = {
+     0: "晴", 1: "晴间多云", 2: "多云", 3: "阴",
+     45: "有雾", 48: "雾凇",
+@@ -39,6 +45,28 @@ WMO = {
+     95: "雷阵雨", 96: "雷阵雨伴冰雹", 99: "强雷暴伴冰雹",
+ }
+ 
++# wttr.in 天气代码 → 中文（Weather.com 代码体系，和 WMO 不同，单独一张表）
++WTTR_CODE = {
++    113: "晴", 116: "晴间多云", 119: "多云", 122: "阴",
++    143: "有雾", 149: "烟霾", 176: "小雨", 179: "冻雨", 182: "小雪", 185: "雪",
++    200: "雷阵雨", 227: "小雪", 230: "暴雪", 248: "雾凇", 260: "冻雾",
++    263: "毛毛雨", 266: "小雨", 281: "冻毛毛雨", 284: "冻雨",
++    293: "阵雨", 296: "阵雨", 299: "强阵雨", 302: "暴雨",
++    305: "冻阵雨", 308: "强冻阵雨", 320: "小雪", 323: "中雪", 326: "大雪",
++    329: "暴雪", 332: "强降雪", 335: "冰雹", 338: "大雪", 350: "冰粒",
++    353: "阵雨", 356: "强阵雨", 359: "暴雨", 362: "冻雨", 365: "强冻雨",
++    368: "小阵雪", 371: "中阵雪", 374: "冰粒", 377: "冰粒",
++    386: "雷阵雨", 389: "强雷阵雨", 392: "雷雪", 395: "强雷雪",
++}
++
++# wttr.in 风向是 16 方位缩写（NNE/WSW…），转中文
++WTTR_DIR = {
++    "N": "北", "NNE": "东北偏北", "NE": "东北", "ENE": "东北偏东",
++    "E": "东", "ESE": "东南偏东", "SE": "东南", "SSE": "东南偏南",
++    "S": "南", "SSW": "西南偏南", "SW": "西南", "WSW": "西南偏西",
++    "W": "西", "WNW": "西北偏西", "NW": "西北", "NNW": "西北偏北",
++}
+
+---[2] song_request.py diff摘要(231行,抽样看性质) ---
+-    # 坑114：平台后缀——"点歌 X 酷我/kuwo"、"点歌 X 酷狗"、"点歌 X 咪咕" 去对应平台。
+-    # 坑124方案（11-18）：酷狗/咪咕从"拒绝"改为"接入"——关键点：官方卡只是跳转链接
+-    # 不需要本地音频，所以酷狗"音频要签名"、咪咕"搜索接口死"都不再是阻碍。做法：
+-    # 复用网易云搜索拿歌名歌手（这两家没可用搜索接口），把歌名塞进条目 id，
+-    # 签名代理 v4 收到 music("kugou"/"migu", 歌名) 后用 OIAPI 出对应标真卡。
++    # 坑114：平台后缀——"点歌 X 酷我/kuwo"、"点歌 X qq/QQ音乐" 直接去
++    # 那个平台搜。酷狗/咪咕用户点了要如实告知接不了（酷狗音频全要签名、
++    # 咪咕老接口已死，搜了放不出来=答非所问，宁可不接）。
+-        elif "酷狗" in tag or tag == "kugou":
+-            src = "kugou"
+-            src = "migu"
++            why = ("酷狗的音频接口全要加密签名" if "酷狗" in tag or tag == "kugou"
++                   else "咪咕的搜索接口已经死了")
++            await song_cmd.finish(
++                f"「{kw}」的{tag}柜子暂时翻不动——{why}，接进来也只能给您看歌名放不出声。"
++                f"先用酷我或 QQ 音乐吧，这两家是全的。")
+-    # 坑114：按平台后缀分发搜索；song 条目统一带 src 字段（netease/qq/kuwo/kugou/migu）
++    # 坑114：按平台后缀分发搜索；song 条目统一带 src 字段（netease/qq/kuwo）
+-    # 坑124方案：酷狗/咪咕没有可用搜索接口，复用网易云搜索结果拿"歌名-歌手"，
+-    # 再把歌名塞进 id（签名代理拿它当 song 喂 OIAPI 出对应平台标），打上 src 标记。
+-    # 官方卡是纯跳转链接，歌名对了卡就对了，不需要该平台的真实 id/音频。
+-    if src in ("kugou", "migu"):
+-        songs = [{
+-            "id": s["name"], "name": s["name"], "artists": s.get("artists", ""),
+-            "album": s.get("album", ""), "fee": 0, "src": src,
+-        } for s in songs if s.get("name")]
+-    # 坑118外篇五（2026-11-18 用户拍板）：取消"VIP 原曲直接发卡跳过列表"特判。
+-    # 用户明确"都要先回复列表，再由用户从列表里选歌"——不管是不是 VIP、
+-    # 有没有带歌手名，一律先出候选列表。VIP 歌放行到列表里（下面 keep_all），
+-    # 用户选中后由 pick_cmd 按"网易云官方卡优先"发卡；官方卡只是跳转链接，
+
+---[3] chess_game.py diff剩余部分(13行小改) ---
++# 坑（11-21）：「走」是 on_command 命令词，私聊 to_me 恒真，日常说"走嘛走嘛"
++# 会被走子 matcher（priority=20, block=True）截胡后静默 return，ai_chat 永远收不到。
++# 加 rule：只有当前会话确实有棋局时才让这三个命令触发；没棋局就让事件漏给 ai_chat。
++async def _in_game(event: MessageEvent) -> bool:
++    return gid_of(event) in GAMES
+-move_cmd = on_command("走", rule=to_me(), priority=20, block=True)
+-resign_cmd = on_command("认输", rule=to_me(), priority=20, block=True)
+-end_cmd = on_command("结束棋局", aliases={"不下了"}, rule=to_me(), priority=20, block=True)
++move_cmd = on_command("走", rule=to_me() & Rule(_in_game), priority=20, block=True)
++resign_cmd = on_command("认输", rule=to_me() & Rule(_in_game), priority=20, block=True)
++end_cmd = on_command("结束棋局", aliases={"不下了"}, rule=to_me() & Rule(_in_game), priority=20, block=True)
+
+---[4] config.py/main.py/.env 是否被动过(mtime应=11-11部署时) ---
+2026-11-11 22:41:30.080000000 +0800  /root/bot/bot/config.py
+2026-11-11 22:41:30.100000000 +0800  /root/bot/bot/main.py
+2026-11-12 15:26:13.030000000 +0800  /root/bot/bot/.env
+---[5] 除已确认12文件外,还有无其他M ---
+ M bot/data/fortune_log.json
+ M bot/data/memory/1561950850.json
+ M bot/plugins/ai_chat.py
+ M bot/plugins/book_find.py
+ M bot/plugins/chess_game.py
+ M bot/plugins/games.py
+ M bot/plugins/image_search_multisource.py
+ M bot/plugins/keyword_reply.py
+ M bot/plugins/song_request.py
+ M bot/plugins/weather.py
+---[6] ai_chat.py diff里搜可疑删改(不是新增防护的) ---
+-def _memory_path(uid: int) -> Path:
+-def _load_memory(uid: int) -> list:
+-        raw = _json.loads(_memory_path(uid).read_text(encoding="utf-8"))
+-    except Exception:
+-def _save_memory(uid: int, entries: list) -> None:
+-        _memory_path(uid).write_text(
+-            _json.dumps(entries[-MEMORY_CAP:], ensure_ascii=False), encoding="utf-8"
+-        )
+-async def _image_sticker_name(url: str) -> str:
+-    """image 段 → 识别名。缓存命中出真名；未命中出占位并踢后台识别。"""
+-            async def _bf(data: bytes = r.content) -> None:
+-                    c = await _vlm_caption(data)
+-                    if c:
+-                        _IMG_CAPS[key] = c
+-                        _IMG_CAP_FILE.write_text(
+===== 终扫完毕 =====
