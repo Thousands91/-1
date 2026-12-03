@@ -1,70 +1,143 @@
-<<<task_288047.txt>>>
-===== 任务288047 12-03 14:10:05 =====
+<<<task_288048.txt>>>
+===== 任务288048 12-03 14:15:09 =====
 --- 命令 ---
-echo "===== 只读:今天抽签为何变图文 $(date '+%F %T') ====="
-echo "---[1] 当前bot大脑进程启动时间(定死内存代码版本) ---"
-for p in $(pgrep -f 'venv/bin/[p]ython main.py' | head -3); do ps -o pid,lstart,cmd -p $p | tail -1; done
-echo "---[2] fortune.py 回复段完整代码(420-445行) ---"
-sed -n '420,445p' /root/bot/bot/plugins/fortune.py
-echo "---[3] pyc编译缓存时间 ---"
-stat -c '%y  %n' /root/bot/bot/plugins/__pycache__/fortune.cpython-310.pyc 2>&1
-echo "---[4] 抽签账本尾部(历史每次抽签记录,能看出以前回的是什么) ---"
-python3 - <<'PY'
-import json
-d=json.load(open('/root/bot/bot/data/fortune_log.json'))
-s=json.dumps(d,ensure_ascii=False)
-print("总长:",len(s))
-print(s[-1200:])
-PY
-echo "---[5] bot真身日志尾部(今天抽签的处理记录) ---"
-tail -25 /root/bot.log 2>/dev/null | grep -vE '^$' | tail -15
+echo "===== 只读:bot仓库全部未提交差异+重启窗 $(date '+%F %T') ====="
+echo "---[1] bot大脑进程启动时间 ---"
+for p in $(pgrep -f 'venv/bin/[p]ython main.py' | head -3); do ps -o pid,lstart -p $p | tail -1; done
+echo "---[2] git工作区未提交文件全列表 ---"
+cd /root/bot && git status --short 2>&1 | head -40
+echo "---[3] 未提交差异统计 ---"
+git diff HEAD --stat 2>&1 | tail -20
+echo "---[4] 11-11 22:41(部署克隆)之后被动过的bot文件全清单 ---"
+find /root/bot/bot -type f -name '*.py' -newermt '2026-11-11 22:41' 2>/dev/null | head -30
+echo "---[5] 每个被动过文件的mtime ---"
+for f in $(find /root/bot/bot -type f -name '*.py' -newermt '2026-11-11 22:41' 2>/dev/null | head -30); do stat -c '%y  %n' "$f"; done
+echo "---[6] data目录11-28后变动的文件(行为数据是否被动) ---"
+find /root/bot/bot/data -type f -newermt '2026-11-28 00:00' 2>/dev/null | head -20
+echo "---[7] HEAD各插件最后提交时间对照 ---"
+for f in bot/plugins/*.py; do echo "$f => $(git log -1 --format='%ad' --date=format:'%m-%d' -- "$f" 2>/dev/null)"; done | head -30
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:今天抽签为何变图文 2026-12-03 14:10:05 =====
----[1] 当前bot大脑进程启动时间(定死内存代码版本) ---
-12823 Wed Mar 29 00:29:24 2023 /root/bot/venv/bin/python main.py
----[2] fortune.py 回复段完整代码(420-445行) ---
-        f"{tier['mark']}{tier['name']}品 · {card['mark']}{sign['card']}卡"
-        f" · 应在{card['realm']}　签力 {int(avg)}\n\n"
-        f"{sign['line']}\n"
-        f"{sign['note']}\n\n"
-        f"五维　{score_line}\n"
-        f"　　　{score_line2}\n\n"
-        f"{top_label}　{top_dim} — {top_adv}\n"
-        f"所短　{low_dim} — {low_adv}\n\n"
-        f"{deadline}\n"
-        f"宜　{yi}\n"
-        f"忌　{ji}"
-    )
-
-    _log_draw(event.user_id, sign)
-    card_png = _render_card(sign, card, tier, scores, avg, user, today.strftime('%m月%d日'))
-    if card_png:
-        # 卡牌图在上，文字签全文在下（图收藏，字细读）
-        await fortune.finish(Message([
-            MessageSegment.image("base64://" + _b64.b64encode(card_png).decode()),
-            MessageSegment.text("\n" + msg),
-        ]))
-    await fortune.finish(Message(msg))
----[3] pyc编译缓存时间 ---
-2026-11-30 01:12:08.960000000 +0800  /root/bot/bot/plugins/__pycache__/fortune.cpython-310.pyc
----[4] 抽签账本尾部(历史每次抽签记录,能看出以前回的是什么) ---
-总长: 1580
-"key": "大吉", "name": "满库"}, {"d": "2026-11-23", "key": "大吉", "name": "满库"}, {"d": "2026-11-24", "key": "凶", "name": "折卡之日"}, {"d": "2026-11-25", "key": "大吉", "name": "破城"}, {"d": "2026-11-26", "key": "小吉", "name": "灯下"}, {"d": "2026-11-27", "key": "未定", "name": "沙上字"}, {"d": "2026-11-28", "key": "平", "name": "旧账"}, {"d": "2026-12-03", "key": "凶", "name": "刀刃"}], "3301654337": [{"d": "2026-11-18", "key": "未定", "name": "沙上字"}], "3327068725": [{"d": "2026-11-19", "key": "吉", "name": "月升"}, {"d": "2026-11-21", "key": "平", "name": "旧账"}, {"d": "2026-11-23", "key": "凶", "name": "折卡之日"}, {"d": "2026-11-28", "key": "未定", "name": "沙上字"}], "3273077048": [{"d": "2026-11-19", "key": "小凶", "name": "黑街雨"}, {"d": "2026-11-21", "key": "小凶", "name": "逆风"}, {"d": "2026-11-23", "key": "大吉", "name": "破城"}, {"d": "2026-11-28", "key": "小凶", "name": "黑街雨"}], "568187738": [{"d": "2026-11-19", "key": "平", "name": "旧账"}], "3174876714": [{"d": "2026-11-19", "key": "未定", "name": "沙上字"}], "2939420548": [{"d": "2026-11-19", "key": "小吉", "name": "灯下"}, {"d": "2026-11-21", "key": "未定", "name": "沙上字"}], "2959186535": [{"d": "2026-11-22", "key": "未定", "name": "沙上字"}, {"d": "2026-11-26", "key": "大吉", "name": "破城"}]}
----[5] bot真身日志尾部(今天抽签的处理记录) ---
-12-03 14:09:40 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-03 14:09:40 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-03 14:09:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-03 14:09:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-03 14:09:43 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.group_recall]: {'time': 1796278183, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'group_recall', 'user_id': 1617095026, 'group_id': 590454333, 'operator_id': 1617095026, 'message_id': 1234278969}
-12-03 14:09:46 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 437456550 from 1617095026@[群:590454333] '你才是南梁tx'
-12-03 14:09:47 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-03 14:09:47 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-03 14:09:47 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-03 14:09:47 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-03 14:09:59 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 589504021 from 1561950850@[群:590454333] '？'
-12-03 14:09:59 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-03 14:09:59 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-03 14:09:59 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-03 14:09:59 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+===== 只读:bot仓库全部未提交差异+重启窗 2026-12-03 14:15:09 =====
+---[1] bot大脑进程启动时间 ---
+12823 Wed Mar 29 00:29:24 2023
+---[2] git工作区未提交文件全列表 ---
+ M bot/data/fortune_log.json
+ M bot/data/memory/1561950850.json
+ M bot/persona/__init__.py
+ M bot/plugins/ai_chat.py
+ M bot/plugins/book_find.py
+ M bot/plugins/chess_game.py
+ M bot/plugins/fortune.py
+ M bot/plugins/games.py
+ M bot/plugins/image_search_multisource.py
+ M bot/plugins/keyword_reply.py
+ M bot/plugins/song_request.py
+ M bot/plugins/weather.py
+?? bot/doudizhu_engine.py
+?? bot/persona/__init__.py.bak_persona_11221323
+?? bot/plugins/ai_chat.py.bak_1123
+?? bot/plugins/ai_chat.py.bak_1126_pre
+?? bot/plugins/ai_chat.py.bak_199_11261640
+?? bot/plugins/ai_chat.py.bak_199v2_11262058
+?? bot/plugins/ai_chat.py.bak_200_before
+?? bot/plugins/ai_chat.py.bak_287391
+?? bot/plugins/ai_chat.py.bak_ac161
+?? bot/plugins/ai_chat.py.bak_quote156_2137
+?? bot/plugins/ai_chat.py.bak_quote159_11212205
+?? bot/plugins/ai_chat.py.bak_quote_2051
+?? bot/plugins/bak_162_0235
+?? bot/plugins/bak_163_0919
+?? bot/plugins/bak_163_v2
+?? bot/plugins/bak_163b
+?? bot/plugins/chess_game.py.bak_0412_1458
+?? bot/plugins/doudizhu.py
+?? bot/plugins/fortune.py.bak_1123
+?? bot/plugins/games.py.bak_1123_dice
+?? bot/plugins/games.py.bak_287385
+?? bot/plugins/games.py.bak_287391
+?? bot/plugins/games.py.bak_dice_1129
+?? bot/plugins/image_search.py
+?? bot/plugins/image_search_multisource.py.bak_1123
+?? bot/plugins/image_see.py
+?? bot/plugins/keyword_reply.py.bak_1123
+?? bot/plugins/keyword_reply.py.bak_1123_kw
+---[3] 未提交差异统计 ---
+ bot/data/fortune_log.json               |    2 +-
+ bot/data/memory/1561950850.json         |    2 +-
+ bot/persona/__init__.py                 |    2 -
+ bot/plugins/ai_chat.py                  | 1538 ++++++++++++++++++++++++++++---
+ bot/plugins/book_find.py                |   56 +-
+ bot/plugins/chess_game.py               |   13 +-
+ bot/plugins/fortune.py                  |  113 +--
+ bot/plugins/games.py                    |   66 +-
+ bot/plugins/image_search_multisource.py |   55 +-
+ bot/plugins/keyword_reply.py            |   69 +-
+ bot/plugins/song_request.py             |  231 ++---
+ bot/plugins/weather.py                  |   92 +-
+ 12 files changed, 1789 insertions(+), 450 deletions(-)
+---[4] 11-11 22:41(部署克隆)之后被动过的bot文件全清单 ---
+/root/bot/bot/config.py
+/root/bot/bot/main.py
+/root/bot/bot/persona/__init__.py
+/root/bot/bot/plugins/ai_chat.py
+/root/bot/bot/plugins/book_find.py
+/root/bot/bot/plugins/chess_game.py
+/root/bot/bot/plugins/fortune.py
+/root/bot/bot/plugins/games.py
+/root/bot/bot/plugins/image_search_multisource.py
+/root/bot/bot/plugins/keyword_reply.py
+/root/bot/bot/plugins/news.py
+/root/bot/bot/plugins/song_request.py
+/root/bot/bot/plugins/weather.py
+/root/bot/bot/plugins/link_probe.py
+/root/bot/bot/plugins/image_search.py
+/root/bot/bot/plugins/doudizhu.py
+/root/bot/bot/plugins/image_see.py
+/root/bot/bot/tests_test_games_full.py
+/root/bot/bot/tests_test_mute_v2.py
+/root/bot/bot/doudizhu_engine.py
+---[5] 每个被动过文件的mtime ---
+2026-11-11 22:41:30.080000000 +0800  /root/bot/bot/config.py
+2026-11-11 22:41:30.100000000 +0800  /root/bot/bot/main.py
+2026-11-11 23:33:15.620000000 +0800  /root/bot/bot/persona/__init__.py
+2026-11-30 01:11:32.220000000 +0800  /root/bot/bot/plugins/ai_chat.py
+2026-11-19 13:40:57.580000000 +0800  /root/bot/bot/plugins/book_find.py
+2026-11-21 14:58:26.110000000 +0800  /root/bot/bot/plugins/chess_game.py
+2026-11-11 23:33:15.630000000 +0800  /root/bot/bot/plugins/fortune.py
+2026-11-29 15:12:12.440000000 +0800  /root/bot/bot/plugins/games.py
+2026-11-23 04:12:20.000000000 +0800  /root/bot/bot/plugins/image_search_multisource.py
+2026-11-23 21:16:55.840000000 +0800  /root/bot/bot/plugins/keyword_reply.py
+2026-11-12 15:01:32.420000000 +0800  /root/bot/bot/plugins/news.py
+2026-11-15 17:45:36.050000000 +0800  /root/bot/bot/plugins/song_request.py
+2026-11-21 15:34:39.500000000 +0800  /root/bot/bot/plugins/weather.py
+2026-11-19 13:03:16.330000000 +0800  /root/bot/bot/plugins/link_probe.py
+2026-11-11 23:33:15.630000000 +0800  /root/bot/bot/plugins/image_search.py
+2026-11-23 04:07:14.470000000 +0800  /root/bot/bot/plugins/doudizhu.py
+2026-11-23 19:53:21.210000000 +0800  /root/bot/bot/plugins/image_see.py
+2026-11-11 22:41:30.130000000 +0800  /root/bot/bot/tests_test_games_full.py
+2026-11-11 22:41:30.130000000 +0800  /root/bot/bot/tests_test_mute_v2.py
+2026-11-23 04:02:06.890000000 +0800  /root/bot/bot/doudizhu_engine.py
+---[6] data目录11-28后变动的文件(行为数据是否被动) ---
+/root/bot/bot/data/fortune_log.json
+/root/bot/bot/data/memory/p1561950850.json
+/root/bot/bot/data/memory/p1561950850.bak
+/root/bot/bot/data/qface_index.json
+/root/bot/bot/data/context/g0_p1561950850.json
+/root/bot/bot/data/reply_sigs.json
+---[7] HEAD各插件最后提交时间对照 ---
+bot/plugins/ai_chat.py => 11-13
+bot/plugins/book_find.py => 11-11
+bot/plugins/chess_game.py => 11-11
+bot/plugins/doudizhu.py => 
+bot/plugins/fortune.py => 11-11
+bot/plugins/games.py => 11-11
+bot/plugins/image_search.py => 
+bot/plugins/image_search_multisource.py => 11-13
+bot/plugins/image_see.py => 
+bot/plugins/keyword_reply.py => 11-12
+bot/plugins/link_probe.py => 
+bot/plugins/news.py => 11-12
+bot/plugins/song_request.py => 11-18
+bot/plugins/weather.py => 11-11
 ===== 完毕 =====
