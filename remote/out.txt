@@ -1,81 +1,65 @@
-<<<task_288075.txt>>>
-===== 任务288075 12-03 20:45:27 =====
+<<<task_288076.txt>>>
+===== 任务288076 12-03 20:50:37 =====
 --- 命令 ---
-echo "===== 功能离线自检 $(date '+%F %T') ====="
-echo "---[1] 天气: wttr.in(主源) ---"
-curl -s --max-time 15 "https://wttr.in/Beijing?format=%C+%t" ; echo ""
-echo "---[2] 天气: open-meteo(兜底) ---"
-curl -s --max-time 15 "https://geocoding-api.open-meteo.com/v1/search?name=Beijing&count=1" | head -c 120; echo ""
-echo "---[3] 点歌: 网易云搜索 ---"
-curl -s --max-time 15 "https://music.163.com/api/search/get?s=%E9%BD%90%E8%B1%AB&type=1&limit=3" | head -c 200; echo ""
-echo "---[4] 点歌: QQ音乐搜索 ---"
-curl -s --max-time 15 "https://c.y.qq.com/soso/fcgi-bin/client_search_cp?w=%E9%BD%90%E8%B1%AB&format=json" | head -c 200; echo ""
-echo "---[5] 点歌: 酷我搜索 ---"
-curl -s --max-time 15 "http://search.kuwo.cn/r.s?all=%E9%BD%90%E8%B1%AB&ft=music&rn=3&format=json" | head -c 200; echo ""
-echo "---[6] 点歌: meting播放链 ---"
-curl -s --max-time 15 "https://api.injahow.cn/meting/?type=song&id=5278950493" | head -c 200; echo ""
-echo "---[7] 找书: 豆瓣联想 ---"
-curl -s --max-time 15 -H "Referer: https://book.douban.com/" "https://book.douban.com/j/subject_suggest?q=%E4%B8%89%E4%BD%93" | head -c 200; echo ""
-echo "---[8] 新闻: topurl(主源) ---"
-curl -s --max-time 15 "https://news.topurl.cn/api" | head -c 150; echo ""
-echo "---[9] 新闻: uapis(备用) ---"
-curl -s --max-time 15 "https://uapis.cn/api/v1/misc/hotboard?type=weibo" | head -c 150; echo ""
-echo "---[10] 斗地主引擎纯逻辑(独立import测试) ---"
-cd /root/bot && /root/bot/venv/bin/python -c "
+echo "===== 功能自检第2轮(插件同款请求) $(date '+%F %T') ====="
+echo "---[1] 抽签字体存在性(PIL渲染依赖) ---"
+ls -l /usr/share/fonts/truetype/wqy/ 2>&1 | head -5
+echo "---[2] QQ音乐搜索(带UA,同插件) ---"
+curl -s --max-time 15 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" "https://c.y.qq.com/soso/fcgi-bin/client_search_cp?w=%E9%BD%90%E8%B1%AB&format=json" | head -c 250; echo ""
+echo "---[3] 酷我搜索(带UA) ---"
+curl -s --max-time 15 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" "http://search.kuwo.cn/r.s?all=%E9%BD%90%E8%B1%AB&ft=music&rn=3&pn=0&format=json" | head -c 150; echo ""
+echo "---[4] meting取流(用真实网易id) ---"
+REALID=$(curl -s --max-time 15 "https://music.163.com/api/search/get?s=%E5%8D%97%E5%B1%B1%E4%B8%8D%E6%98%AF%E6%B5%B7&type=1&limit=1" | python3 -c "import sys,json;print(json.load(sys.stdin)['result']['songs'][0]['id'])" 2>/dev/null)
+echo "真实id=$REALID"
+curl -s --max-time 20 "https://api.injahow.cn/meting/?type=song&id=$REALID" | head -c 200; echo ""
+echo "---[5] 酷我取流antiserver ---"
+curl -s --max-time 15 -A "Mozilla/5.0" "http://antiserver.kuwo.cn/anti.s?type=convert_url&rid=MUSIC_228608&format=mp3" | head -c 150; echo ""
+echo "---[6] PIL可导入+模拟卡面渲染(不动bot数据) ---"
+/root/bot/venv/bin/python -c "
+from PIL import Image, ImageDraw, ImageFont
+f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 24)
+img=Image.new('RGB',(200,100),'white')
+d=ImageDraw.Draw(img); d.text((10,10),'卡面渲染测试',font=f,fill='black')
+print('PIL渲染: OK, 字体加载成功')
+"
+echo "---[7] 斗地主引擎完整一局发牌 ---"
+/root/bot/venv/bin/python -c "
 import sys; sys.path.insert(0,'/root/bot')
 from bot import doudizhu_engine as e
-import inspect
-fns=[n for n,o in inspect.getmembers(e) if inspect.isfunction(o)]
-print('引擎函数:',fns[:8])
+h=e.deal()
+print('发牌成功:',type(h).__name__,'长度',len(h) if hasattr(h,'__len__') else h)
 " 2>&1 | tail -2
-echo "---[11] 抽签卡面资源(字体/模板)存在性 ---"
-cd /root/bot && grep -nE '\.ttf|\.otf|\.png|font|Font' bot/plugins/fortune.py | grep -oE '[A-Za-z0-9_/.-]+\.(ttf|otf|png)' | sort -u | while read r; do f=$(find /root/bot/bot -name "$(basename $r)" 2>/dev/null | head -1); echo "$r => ${f:-缺失!}"; done | head -8
-echo "---[12] book_find的AI配置(只看key是否存在不打印) ---"
-grep -c 'OPENAI_API_KEY\|SILICON' /root/bot/bot/plugins/book_find.py
-echo "===== 自检完毕 ====="
+echo "===== 完毕 ====="
 --- 输出 ---
-===== 功能离线自检 2026-12-03 20:45:28 =====
----[1] 天气: wttr.in(主源) ---
-Smoky haze +3°C
----[2] 天气: open-meteo(兜底) ---
-{"results":[{"id":1816670,"name":"Beijing","latitude":39.9075,"longitude":116.39723,"elevation":49.0,"feature_code":"PPL
----[3] 点歌: 网易云搜索 ---
-{"result":{"songs":[{"album":{"publishTime":881596800000,"size":12,"artist":{"img1v1Url":"https://p2.music.126.net/6y-UleORITEDbvrOLV0Q8A==/5639395138885805.jpg","musicSize":0,"albumSize":0,"img1v1":0
----[4] 点歌: QQ音乐搜索 ---
+===== 功能自检第2轮(插件同款请求) 2026-12-03 20:50:37 =====
+---[1] 抽签字体存在性(PIL渲染依赖) ---
+total 0
+-rw-r--r-- 1 root root 16791251 Mar 11  2010 wqy-zenhei.ttc
+---[2] QQ音乐搜索(带UA,同插件) ---
 
----[5] 点歌: 酷我搜索 ---
+---[3] 酷我搜索(带UA) ---
 RN=3
 PN=0
 Hit=0
 Total=0
 Show=0
 New=0
-HitAll=48
+HitAll=116
 HitSongName=0
-HitArtist=53
-HitAlbum=9
-HitLyrics=16
-HitCaiLing=23
+HitArtist=50
+HitAlbum=53
+HitLyrics=35
+HitCaiLing=28
 hitmode=nores
 mshow=0
-tagsrc=
-ArtistName=
-AlbumName=
-ArtistPic=
 
-
-
----[6] 点歌: meting播放链 ---
-{"error":"unknown song"}
----[7] 找书: 豆瓣联想 ---
-[{"title":"三体","url":"https:\/\/book.douban.com\/subject\/2567698\/","pic":"https://img3.doubanio.com\/view\/subject\/s\/public\/s2768378.jpg","author_name":"刘慈欣","year":"2008","type":"b","i
----[8] 新闻: topurl(主源) ---
-{"code":200,"data":{"_intro":"特性：1、支持传入ip参数,获取指定ip地址所在城市的天气预报. 例如http://news.topurl.cn/api?ip=10
----[9] 新闻: uapis(备用) ---
-{"type":"weibo","update_time":"2026-12-03T12:32:33.014Z","list":[{"index":1,"title":"那威去世","url":"https://s.weibo.com/weibo?q=%E9%82%A3%E5%A8%
----[10] 斗地主引擎纯逻辑(独立import测试) ---
-引擎函数: ['_is_consecutive', '_no_two_no_joker', '_parse_token', 'can_beat', 'classify', 'deal', 'hand_has', 'hint']
----[11] 抽签卡面资源(字体/模板)存在性 ---
----[12] book_find的AI配置(只看key是否存在不打印) ---
-1
-===== 自检完毕 =====
+---[4] meting取流(用真实网易id) ---
+真实id=1883400076
+[{"name":"\u5357\u5c71\u5357 \u66f2\u5fe7\u4f24","artist":"\u540e\u6d77\u4e0d\u662f\u6d77","url":"https:\/\/api.injahow.cn\/meting\/?server=netease&type=url&id=1883400076","pic":"https:\/\/api.injahow
+---[5] 酷我取流antiserver ---
+https://kw-bj.kuwo.cn/1cfd7f7e9fcfa50afb3ba3e8723da704/6b1165bd/rc/resource/n2/1/36/1691227045.mp3
+---[6] PIL可导入+模拟卡面渲染(不动bot数据) ---
+PIL渲染: OK, 字体加载成功
+---[7] 斗地主引擎完整一局发牌 ---
+发牌成功: tuple 长度 2
+===== 完毕 =====
