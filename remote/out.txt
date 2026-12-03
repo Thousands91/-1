@@ -1,66 +1,24 @@
-<<<task_288054.txt>>>
-===== 任务288054 12-03 14:45:16 =====
+<<<task_288055.txt>>>
+===== 任务288055 12-03 14:50:32 =====
 --- 命令 ---
-echo "===== 恢复:抽签纯图版+人设两条规则 $(date '+%F %T') ====="
-echo "---[1] 备份当前版本 ---"
-cp /root/bot/bot/plugins/fortune.py /root/bot/bot/plugins/fortune.py.bak_tuwen_1203
-cp /root/bot/bot/persona/__init__.py /root/bot/bot/persona/__init__.py.bak_1203
-ls -l /root/bot/bot/plugins/fortune.py.bak_tuwen_1203 /root/bot/bot/persona/__init__.py.bak_1203
-echo "---[2] 恢复到git正式版 ---"
-cd /root/bot && git checkout HEAD -- bot/plugins/fortune.py bot/persona/__init__.py && echo "checkout完成"
-echo "---[3] 验证1:两文件已不在未提交名单里 ---"
-git status --short | grep -E 'fortune\.py$|persona/__init__\.py$' || echo "两文件已与git一致(不再显示M)"
-echo "---[4] 验证2:fortune回到坑54纯图版 ---"
-grep -c '坑54' bot/plugins/fortune.py
-grep -n '只回图不回长文' bot/plugins/fortune.py | head -2
-echo "---[5] 验证3:人设两条规则已找回 ---"
-grep -c '空洞彩虹屁是死罪' bot/persona/__init__.py
-grep -c '称呼是对方说了算' bot/persona/__init__.py
-echo "---[6] 查看护拉起大脑的标准命令 ---"
-grep -nE '大脑|main\.py' /root/azar_autoheal.sh | head -8
-echo "---[7] 重启大脑(用看护同款命令,干净env) ---"
-pkill -9 -f 'venv/bin/[p]ython main.py'
-sleep 2
-cd /root/bot/bot
-env -u NAPCAT_QUICK_ACCOUNT -u NAPCAT_QUICK_PASSWORD_MD5 setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null &
-echo "大脑启动PID=$!"
-sleep 15
-echo "---[8] 验证4:新进程在跑且插件加载正常 ---"
+echo "===== 只读:重启后稳定性确认 $(date '+%F %T') ====="
 pgrep -f 'venv/bin/[p]ython main.py' | head -3
-tail -20 /root/bot/bot/bot.log | grep -E 'SUCCESS|ERROR|WARNING|Failed' | tail -12
-echo "===== 恢复完毕 ====="
+echo "--- fortune插件加载 ---"
+grep -E 'load plugin "fortune"|load plugin "ai_chat"' /root/bot/bot/bot.log | tail -2
+echo "--- 本次启动有无ERROR/Traceback ---"
+tail -30 /root/bot/bot/bot.log | grep -iE 'error|traceback|failed' | head -5 || echo "无错误"
+echo "--- 登录态 ---"
+bash /root/logincheck.sh 2>&1 | tail -3
+echo "===== 完毕 ====="
 --- 输出 ---
-===== 恢复:抽签纯图版+人设两条规则 2026-12-03 14:45:17 =====
----[1] 备份当前版本 ---
--rw-r--r-- 1 root root 30507 Dec  3 14:45 /root/bot/bot/persona/__init__.py.bak_1203
--rw-r--r-- 1 root root 20020 Dec  3 14:45 /root/bot/bot/plugins/fortune.py.bak_tuwen_1203
----[2] 恢复到git正式版 ---
-checkout完成
----[3] 验证1:两文件已不在未提交名单里 ---
-两文件已与git一致(不再显示M)
----[4] 验证2:fortune回到坑54纯图版 ---
-4
-511:        # 坑54（用户定稿 2026-11-07）：只回图不回长文，实用信息（建议/宜忌/期限）已画进卡面；
----[5] 验证3:人设两条规则已找回 ---
-1
-1
----[6] 查看护拉起大脑的标准命令 ---
-6:#   ① 进程存活守护：大脑/QQ 进程死了就拉起
-77:    say "大脑进程不在,拉起"
-78:    send_alert "大脑进程异常退出,已自动拉起"
-79:    ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
----[7] 重启大脑(用看护同款命令,干净env) ---
-大脑启动PID=19777
----[8] 验证4:新进程在跑且插件加载正常 ---
+===== 只读:重启后稳定性确认 2026-12-03 14:50:32 =====
 19777
-12-03 14:45:32 [WARNING] nonebot | Duplicated prefix rule "风景"
-12-03 14:45:32 [WARNING] nonebot | Duplicated prefix rule "/风景"
-12-03 14:45:32 [WARNING] nonebot | Duplicated prefix rule "!风景"
-12-03 14:45:32 [WARNING] nonebot | Duplicated prefix rule "！风景"
-12-03 14:45:32 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
-12-03 14:45:32 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
-12-03 14:45:32 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
-12-03 14:45:32 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
-12-03 14:45:32 [SUCCESS] nonebot | Running NoneBot...
-12-03 14:45:32 [SUCCESS] nonebot | Loaded adapters: OneBot V11
-===== 恢复完毕 =====
+--- fortune插件加载 ---
+12-03 14:45:31 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
+12-03 14:45:32 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+--- 本次启动有无ERROR/Traceback ---
+--- 登录态 ---
+[在线] 已登录，一切正常
+阶段: ready
+最近错误: 无
+===== 完毕 =====
