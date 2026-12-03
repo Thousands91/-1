@@ -1,2 +1,67 @@
-<<<ALERT.txt>>>
-2026-12-03 12:46:58 阿萨尔掉线([未登录])! 本次在线?分/距最后发送407890秒/距最后收信407908秒;已自愈,5分钟不恢复需本人扫码
+<<<task_288036.txt>>>
+===== 任务288036 12-03 12:49:04 =====
+--- 命令 ---
+echo "===== 只读诊断6 $(date '+%F %T') ====="
+echo "---[1] qr_status.log 是否存在 ---"
+cat /root/qr_status.log 2>&1
+echo "---[2] 相册码/缓存码时间 ---"
+ls -l --time-style=full-iso /sdcard/DCIM/Camera/asar_qr.png 2>&1
+ls -l --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "---[3] 所有QQ进程: cmd + 账密env条数 ---"
+for p in $(pgrep -f '[o]pt/QQ/qq' | head -20); do echo "PID $p | $(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 100) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
+echo "---[4] 看护进程身份+账密 ---"
+for p in $(pgrep -f '[a]zar_autoheal|[a]zar_guard|[r]ecover_inner|[w]atchdog|[r]emote_ctl' | head -10); do echo "PID $p | $(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 90) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
+echo "---[5] 最近登录相关日志 ---"
+grep -iE '快速登录|密码|二维码|验证|qrcode|quick|登录需要' /root/napcat.log /root/napcat-restart.log 2>/dev/null | tail -25
+echo "===== 诊断6完毕 ====="
+--- 输出 ---
+===== 只读诊断6 2026-12-03 12:49:04 =====
+---[1] qr_status.log 是否存在 ---
+cat: /root/qr_status.log: No such file or directory
+---[2] 相册码/缓存码时间 ---
+-rw-rw---- 1 root aid_everybody 601 2026-11-30 22:51:56.890000000 +0800 /sdcard/DCIM/Camera/asar_qr.png
+-rw-r--r-- 1 root root 596 2026-12-03 12:46:07.620000000 +0800 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+---[3] 所有QQ进程: cmd + 账密env条数 ---
+PID 13364 | /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disab | 账密=2
+PID 13387 | /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disa | 账密=2
+PID 13399 | /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox  | 账密=2
+PID 13400 | /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox  | 账密=2
+PID 13441 | /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox  | 账密=2
+---[4] 看护进程身份+账密 ---
+PID 12750 | /data/data/com.termux/files/usr/bin/proot --kill-on-exit --link2symlink --sysvipc --kernel | 账密=0
+PID 12821 | bash /root/recover_inner.sh  | 账密=0
+PID 12832 | bash /root/recover_inner.sh  | 账密=0
+PID 12836 | bash /root/remote_ctl.sh  | 账密=2
+PID 12841 | bash /root/recover_inner.sh  | 账密=0
+PID 12843 | bash /root/azar_guard.sh  | 账密=2
+PID 12848 | bash /root/recover_inner.sh  | 账密=0
+PID 12855 | bash /root/recover_inner.sh  | 账密=0
+PID 12861 | bash /root/recover_inner.sh  | 账密=0
+PID 12869 | bash /root/recover_inner.sh  | 账密=0
+---[5] 最近登录相关日志 ---
+/root/napcat-restart.log:二维码解码URL: https://txz.qq.com/p?k=ymYcQ5jMzB9bdSOgL1C89gftCbY7v526&f=1600001615
+/root/napcat-restart.log:如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
+/root/napcat-restart.log:12-03 12:41:47 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
+/root/napcat-restart.log:二维码解码URL: https://txz.qq.com/p?k=dzw1-cOWi6y9GNoRe-YVK0kRnWQjG47Q&f=1600001615
+/root/napcat-restart.log:如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
+/root/napcat-restart.log:12-03 12:41:48 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+/root/napcat-restart.log:12-03 12:41:48 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+/root/napcat-restart.log:12-03 12:43:49 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
+/root/napcat-restart.log:二维码解码URL: https://txz.qq.com/p?k=W3grareiHNJfxpbxZ1RxheP8WoY5Oz9-&f=1600001615
+/root/napcat-restart.log:如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
+/root/napcat-restart.log:12-03 12:43:49 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+/root/napcat-restart.log:12-03 12:46:06 [[32minfo[39m] 没有 -q 指令指定快速登录，将使用二维码登录方式
+/root/napcat-restart.log:12-03 12:46:06 [[32minfo[39m] 可用于快速登录 of QQ：
+/root/napcat-restart.log:12-03 12:46:06 [[32minfo[39m] 正在快速登录  3427943187
+/root/napcat-restart.log:[NapCat] [WebUi] 自动快速登录失败: 登录态已失效，请重新登录。
+/root/napcat-restart.log:12-03 12:46:06 [[32minfo[39m] 正在密码登录  3427943187
+/root/napcat-restart.log:12-03 12:46:06 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
+/root/napcat-restart.log:二维码解码URL: https://txz.qq.com/p?k=T0QAGG2kzJzu7YvXky-3asKlSb4otIar&f=1600001615
+/root/napcat-restart.log:如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:12-03 12:46:07 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+/root/napcat-restart.log:12-03 12:46:07 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
+/root/napcat-restart.log:二维码解码URL: https://txz.qq.com/p?k=-sLOtmRktiFI09jyA-ruuBN6ekQ*FrQQ&f=1600001615
+/root/napcat-restart.log:如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
+/root/napcat-restart.log:12-03 12:46:07 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+===== 诊断6完毕 =====
