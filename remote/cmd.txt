@@ -1,20 +1,9 @@
-288038
-echo "===== 修复:干净env重启带账密看护 $(date '+%F %T') ====="
-echo "---[1] 停老看护+带账密QQ ---"
-pkill -9 -f '[a]zar_autoheal.sh' && echo "autoheal已停" || echo "autoheal未运行"
-pkill -9 -f '[a]zar_guard.sh' && echo "guard已停" || echo "guard未运行"
-pkill -9 -f 'opt/QQ/[q]q' && echo "QQ已停" || echo "QQ未运行"
-pkill -9 -x Xvfb 2>/dev/null; echo "Xvfb已清"
-sleep 3
-echo "---[2] 干净env(去账密)重启两看护 ---"
-cd /root
-env -u NAPCAT_QUICK_ACCOUNT -u NAPCAT_QUICK_PASSWORD_MD5 setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal.log 2>&1 < /dev/null &
-echo "autoheal重启PID=$!"
-env -u NAPCAT_QUICK_ACCOUNT -u NAPCAT_QUICK_PASSWORD_MD5 setsid nohup bash /root/azar_guard.sh >> /root/guard.log 2>&1 < /dev/null &
-echo "guard重启PID=$!"
-sleep 10
-echo "---[3] 验证新看护账密已清零 ---"
-for p in $(pgrep -f '[a]zar_autoheal.sh|[a]zar_guard.sh' | head -6); do echo "看护PID $p | 账密条数=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
-echo "---[4] 验证新QQ账密已清零 ---"
-for p in $(pgrep -f '[o]pt/QQ/qq' | head -6); do echo "QQ PID $p | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK) | $(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 55)"; done
-echo "===== 修复完毕 ====="
+288039
+echo "===== 只读查码新鲜度 $(date '+%F %T') ====="
+echo "---[1] 缓存码mtime与大小 ---"
+stat -c '%y  size=%s' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "---[2] 登录态 ---"
+bash /root/logincheck.sh 2>&1 | tail -6
+echo "---[3] NapCat日志登录方式/错误尾 ---"
+grep -iE '快速登录|二维码|登录需要|验证|quick' /root/napcat.log 2>/dev/null | tail -8
+echo "===== 完毕 ====="
