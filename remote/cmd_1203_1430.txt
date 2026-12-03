@@ -1,40 +1,50 @@
-288051
-echo "===== 只读:抽签账本日期分布+记忆小传 $(date '+%F %T') ====="
-echo "---[1] fortune_log.json 全部抽签日期统计 ---"
+288052
+echo "===== 只读:调NapCat历史消息看11-22~28抽签回复形态 $(date '+%F %T') ====="
+echo "---[1] NapCat OneBot端口与token ---"
+PORT=$(grep -rhoE '"port"[[:space:]]*:[[:space:]]*[0-9]+' /root/Napcat/config/onebot11_3427943187.json 2>/dev/null | grep -oE '[0-9]+' | head -1)
+TOKEN=$(grep -rhoE '"token"[[:space:]]*:[[:space:]]*"[^"]+"' /root/Napcat/config/onebot11_3427943187.json 2>/dev/null | head -1 | sed 's/.*"token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
+echo "PORT=$PORT TOKEN长度=${#TOKEN}"
+ls /root/Napcat/config/ 2>/dev/null | head -10
+[ -z "$PORT" ] && PORT=3000
+echo "---[2] 与你的私聊历史: 11-24~11-28 bot发出的消息形态 ---"
+SEQ=$(date -d '2026-11-24 12:00' +%s)
+curl -s "http://127.0.0.1:$PORT/get_friend_msg_history?user_id=1561950850&message_seq=$SEQ&count=200" -H "Authorization: Bearer $TOKEN" > /tmp/hist1.json 2>&1
 python3 - <<'PY'
 import json
-d=json.load(open('/root/bot/bot/data/fortune_log.json'))
-s=json.dumps(d,ensure_ascii=False)
-import re
-# 提取所有日期型键/时间戳
-dates=re.findall(r'2026-1[12]-\d\d',s)
-from collections import Counter
-c=Counter(dates)
-for k in sorted(c): print(k,c[k])
+try:
+    d=json.load(open('/tmp/hist1.json'))
+except Exception as e:
+    print("解析失败:",e); raise SystemExit
+msgs=d.get('data',{}).get('messages',[]) if isinstance(d,dict) else []
+print("取回消息数:",len(msgs))
+for m in msgs:
+    if m.get('user_id')==3427943187:  # bot自己发的
+        t=m.get('time'); import datetime
+        ts=datetime.datetime.fromtimestamp(t).strftime('%m-%d %H:%M') if t else '?'
+        segs=m.get('message',[])
+        types=[s.get('type') for s in segs] if isinstance(segs,list) else [str(segs)[:20]]
+        # 文本摘要
+        txt=''.join(s.get('data',{}).get('text','') for s in segs if isinstance(s,dict) and s.get('type')=='text')[:80]
+        has_sign='命书' in txt or '签' in txt or '宜' in txt
+        print(ts,'|',types,'|',('抽签' if has_sign else ''),'|',txt.replace('\n',' ')[:70])
 PY
-echo "---[2] 11-22前后每条抽签的完整原文(前400字) ---"
+echo "---[3] 若上面为空,试群历史(拿今天抽签回复对比形态) ---"
+SEQ2=$(date -d '2026-12-03 13:25' +%s)
+curl -s "http://127.0.0.1:$PORT/get_friend_msg_history?user_id=1561950850&message_seq=$SEQ2&count=40" -H "Authorization: Bearer $TOKEN" > /tmp/hist2.json 2>&1
 python3 - <<'PY'
-import json
-d=json.load(open('/root/bot/bot/data/fortune_log.json'))
-def walk(o,path=''):
-    if isinstance(o,dict):
-        for k,v in o.items(): walk(v,path+'/'+str(k))
-    elif isinstance(o,list):
-        for i,v in enumerate(o): walk(v,path+'[%d]'%i)
-    else:
-        t=str(o)
-        if '11-2' in t or '2026-11-1' in t:
-            print(path,'=>',t[:300])
-walk(d)
+import json,datetime
+try:
+    d=json.load(open('/tmp/hist2.json'))
+    msgs=d.get('data',{}).get('messages',[])
+    print("今天窗口消息数:",len(msgs))
+    for m in msgs[-15:]:
+        t=m.get('time')
+        ts=datetime.datetime.fromtimestamp(t).strftime('%m-%d %H:%M') if t else '?'
+        segs=m.get('message',[])
+        types=[s.get('type') for s in segs] if isinstance(segs,list) else ['?']
+        txt=''.join(s.get('data',{}).get('text','') for s in segs if isinstance(s,dict) and s.get('type')=='text')[:60]
+        print(ts,'|',m.get('user_id'),'|',types,'|',txt.replace('\n',' ')[:60])
+except Exception as e:
+    print("解析失败:",e)
 PY
-echo "---[3] 记忆小传里抽签相关记录 ---"
-python3 - <<'PY'
-import json,re
-d=json.load(open('/root/bot/bot/data/memory/p1561950850.json'))
-s=json.dumps(d,ensure_ascii=False,indent=1)
-for m in re.finditer(r'[^\n]{0,120}抽签[^\n]{0,160}',s):
-    print(m.group(0))
-PY
-echo "---[4] 有无bot.log旧日志(能看11-22启动时加载的版本) ---"
-ls -l --time-style=long-iso /root/bot/bot/bot.log* /root/bot/*.log* /root/bot.log* 2>/dev/null
 echo "===== 完毕 ====="
