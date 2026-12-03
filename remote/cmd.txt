@@ -1,14 +1,15 @@
-288041
-echo "===== 只读:周六断电重启后新增/改动了什么 $(date '+%F %T') ====="
-echo "---[1] 关键脚本mtime(看是否周六11-28后改过) ---"
-for f in azar_autoheal.sh azar_guard.sh recover_inner.sh remote_ctl.sh logincheck.sh x10_watchdog.sh; do stat -c '%y  %n' /root/$f 2>/dev/null; done
-echo "---[2] 11-28零点后被修改过的所有sh脚本 ---"
-find /root -type f -name '*.sh' -newermt '2026-11-28 00:00' 2>/dev/null | head -40
-echo "---[3] 开机自启链路:cron ---"
-crontab -l 2>/dev/null | grep -v '^#' | head -20; echo "(crontab above)"
-echo "---[4] 开机自启链路:termux boot / rc.local / profile ---"
-ls -l --time-style=long-iso /data/data/com.termux/files/home/.termux/boot/ 2>/dev/null
-for f in /etc/rc.local /root/.bashrc /root/.profile; do echo "## $f"; grep -nE 'recover|autoheal|guard|remote_ctl|xvfb|qq|NAPCAT' "$f" 2>/dev/null | head -15; done
-echo "---[5] 开机自启脚本内容(boot目录里的sh) ---"
-for b in /data/data/com.termux/files/home/.termux/boot/*.sh; do [ -f "$b" ] && { echo "## $b"; cat "$b" 2>/dev/null | head -40; }; done
+288042
+echo "===== 只读:当场验证QQ刷码状态 $(date '+%F %T') ====="
+echo "---[1] 当前时间(对比码mtime用) ---"
+date '+%F %T'
+echo "---[2] 权威登录态 ---"
+bash /root/logincheck.sh 2>&1 | tail -6
+echo "---[3] 码mtime与大小 ---"
+stat -c '%y  size=%s' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "---[4] 当前QQ主进程: 带不带-q + 账密env条数 ---"
+for p in $(pgrep -f 'opt/QQ/[q]q$|opt/QQ/[q]q -q|opt/QQ/[q]q --' | head -6); do echo "PID $p | CMD=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 80) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
+echo "---[5] 12-03当天的napcat日志尾(看快速登录失败后是否落到二维码、有无弹窗类字样) ---"
+grep -E '12-03' /root/napcat.log 2>/dev/null | tail -15
+echo "---[6] 登录台账尾 ---"
+tail -4 /root/login_state.log 2>&1
 echo "===== 完毕 ====="
