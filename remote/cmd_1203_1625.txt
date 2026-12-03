@@ -1,0 +1,12 @@
+288070
+echo "===== 只读:QQ掉线诊断 $(date '+%F %T') ====="
+echo "---[1] QQ进程启动时间 ---"
+for p in $(pgrep -f 'opt/QQ/[q]q' | head -5); do ps -o pid,ppid,cmd -p $p 2>/dev/null | tail -1 | cut -c1-80; done
+echo "---[2] autoheal日志尾(最近QQ拉起) ---"
+tail -8 /root/autoheal.log 2>/dev/null
+echo "---[3] napcat日志尾(登录事件) ---"
+tail -15 /root/napcat.log 2>/dev/null | grep -iE '登录|login|qrcode|下线|掉线|logout|kick' | tail -8
+tail -5 /root/napcat.log 2>/dev/null
+echo "---[4] 登录台账尾 ---"
+tail -4 /root/login_state.log 2>/dev/null
+echo "===== 完毕 ====="
