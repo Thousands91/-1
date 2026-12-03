@@ -1,96 +1,80 @@
-<<<task_288044.txt>>>
-===== 任务288044 12-03 13:41:20 =====
+<<<task_288045.txt>>>
+===== 任务288045 12-03 13:50:13 =====
 --- 命令 ---
-echo "===== 只读:抽签文件改动钉死 $(date '+%F %T') ====="
-echo "---[1] 三个关键插件mtime ---"
-stat -c '%y  %n' /root/bot/bot/plugins/fortune.py /root/bot/bot/plugins/ai_chat.py /root/bot/bot/plugins/games.py 2>&1
-echo "---[2] git工作区状态(未提交改动) ---"
-cd /root/bot && git status --short 2>&1 | head -20
-echo "---[3] git最近提交时间 ---"
-git log -3 --format='%h %ad %s' --date=format:'%m-%d %H:%M' 2>&1
-echo "---[4] games.py与其11-29备份的diff(改了什么) ---"
-diff /root/bot/bot/plugins/games.py.bak_dice_1129 /root/bot/bot/plugins/games.py 2>&1 | head -30
-echo "---[5] ai_chat.py里抽签相关行(只看上下文,确认只是路由) ---"
-grep -n '抽签' /root/bot/bot/plugins/ai_chat.py | head -8
-grep -n '抽签' /root/bot/bot/plugins/fortune.py | head -5
-echo "---[6] fortune.py里签力/命书/五维定义(确认样式字段还在) ---"
-grep -cE '签力|命书|才学|财货|情缘|体魄|见识' /root/bot/bot/plugins/fortune.py
-echo "---[7] 今天13:30后bot是否在处理消息 ---"
-tail -5 /root/bot/bot/bot.log 2>&1
+echo "===== 只读:fortune.py的git版本史 $(date '+%F %T') ====="
+echo "---[1] fortune.py提交历史 ---"
+cd /root/bot && git log --follow --format='%h %ad %s' --date=format:'%m-%d %H:%M' -- bot/plugins/fortune.py 2>&1 | head -15
+echo "---[2] 当前工作区 vs 11-18提交版 的diff规模 ---"
+git diff HEAD --stat -- bot/plugins/fortune.py 2>&1
+echo "---[3] diff内容前60行(看是不是图片版→文字版的演变) ---"
+git diff HEAD -- bot/plugins/fortune.py 2>&1 | head -60
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:抽签文件改动钉死 2026-12-03 13:41:20 =====
----[1] 三个关键插件mtime ---
-2026-11-11 23:33:15.630000000 +0800  /root/bot/bot/plugins/fortune.py
-2026-11-30 01:11:32.220000000 +0800  /root/bot/bot/plugins/ai_chat.py
-2026-11-29 15:12:12.440000000 +0800  /root/bot/bot/plugins/games.py
----[2] git工作区状态(未提交改动) ---
- M bot/data/fortune_log.json
- M bot/data/memory/1561950850.json
- M bot/persona/__init__.py
- M bot/plugins/ai_chat.py
- M bot/plugins/book_find.py
- M bot/plugins/chess_game.py
- M bot/plugins/fortune.py
- M bot/plugins/games.py
- M bot/plugins/image_search_multisource.py
- M bot/plugins/keyword_reply.py
- M bot/plugins/song_request.py
- M bot/plugins/weather.py
-?? bot/doudizhu_engine.py
-?? bot/persona/__init__.py.bak_persona_11221323
-?? bot/plugins/ai_chat.py.bak_1123
-?? bot/plugins/ai_chat.py.bak_1126_pre
-?? bot/plugins/ai_chat.py.bak_199_11261640
-?? bot/plugins/ai_chat.py.bak_199v2_11262058
-?? bot/plugins/ai_chat.py.bak_200_before
-?? bot/plugins/ai_chat.py.bak_287391
----[3] git最近提交时间 ---
-0cb51cd 11-18 09:47 坑124方案:酷狗咪咕接入官方卡(复用网易云搜索拿歌名,代理OIAPI出对应标)
-9907eba 11-18 03:31 坑123翻案:接入OIAPI全平台签名源,酷我官方卡改发music(kuwo)出真酷我音乐标(推翻做不了定案)
-f039dda 11-18 02:29 坑118外篇五:一律先出列表再选歌(取消VIP原曲特判直发),列表选VIP歌改网易云官方卡优先(网易云标,QQ找补降兜底)
----[4] games.py与其11-29备份的diff(改了什么) ---
-75,76c75,77
-<     def roll3() -> int:
-<         return random.randint(1, 6) + random.randint(1, 6) + random.randint(1, 6)
----
->     def roll3():
->         d = (random.randint(1, 6), random.randint(1, 6), random.randint(1, 6))
->         return d, sum(d)
-80,83c81,85
-<         a, b = roll3(), roll3()
-<         # 坑144：决斗用 QQ 原生 @ 标出双方，谁掷的一目了然（不需额外 API，必定显示昵称）
-<         duel = (MessageSegment.at(event.user_id) + f" 你 {a} 点 ⚔ "
-<                 + MessageSegment.at(target) + f" {b} 点——")
----
->         (da, a), (db, b) = roll3(), roll3()
->         # 坑144：决斗用 QQ 原生 @ 标出双方；11-29 用户方案：三颗明细也写全，
->         # 归属+每颗点数直接在消息文本里，AI/引用者一眼看到谁掷了什么
->         duel = (MessageSegment.at(event.user_id) + f" 掷出 {da[0]}+{da[1]}+{da[2]}={a} 点 ⚔ "
->                 + MessageSegment.at(target) + f" 掷出 {db[0]}+{db[1]}+{db[2]}={b} 点——")
-91,92c93,97
-<     a = roll3()
-<     await dice_cmd.finish(f"🎲 三颗骰子求和，共 {a} 点。\n{random.choice(DICE_FLAVOR_WIN)}")
----
->     # 11-29 用户方案：带 @ 发起人 + 三颗明细——谁掷的、各几点直接写在消息里
->     d, a = roll3()
->     await dice_cmd.finish(Message(
->         MessageSegment.at(event.user_id) + f" 掷出 🎲 {d[0]}+{d[1]}+{d[2]} = 共 {a} 点。\n{random.choice(DICE_FLAVOR_WIN)}"
->     ))
----[5] ai_chat.py里抽签相关行(只看上下文,确认只是路由) ---
-94:    r"^(国际象棋|走 |认输|结束棋局|清空记忆|重置记忆|忘了我|菜单|天气|点歌|抽签|找书|新闻|看图|看景|/|!|！)"
-995:    """「你还记得我吗/我是谁」→ 翻记忆和抽签账本，写一段关于这个人的小传。
-2:抽签 —— 阿萨尔替人翻一页命书
-4:命令：/抽签  /运势  /翻书  /折卡
-25:fortune = on_command("抽签", aliases={"运势", "翻书", "折卡"}, rule=to_me(), priority=20, block=True)
-27:# ============ 抽签记账：给「你还记得我吗」的小传提供素材 ============
-44:        pass  # 记账失败不影响抽签
----[6] fortune.py里签力/命书/五维定义(确认样式字段还在) ---
-21
----[7] 今天13:30后bot是否在处理消息 ---
-11-30 01:16:08 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
-11-30 01:16:08 [INFO] __main__ | ==================================================
-11-30 01:16:08 [INFO] uvicorn | Application startup complete.
-11-30 01:16:08 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-python: src/unix/linux.c:1455: uv__io_poll: Assertion `errno == EINTR' failed.
+===== 只读:fortune.py的git版本史 2026-12-03 13:50:14 =====
+---[1] fortune.py提交历史 ---
+c903783 11-11 15:49 点歌v4: 卡片双源择优(网易云163优先/QQ音乐兜底/免费优先)
+---[2] 当前工作区 vs 11-18提交版 的diff规模 ---
+ bot/plugins/fortune.py | 113 +++++++++----------------------------------------
+ 1 file changed, 19 insertions(+), 94 deletions(-)
+---[3] diff内容前60行(看是不是图片版→文字版的演变) ---
+diff --git a/bot/plugins/fortune.py b/bot/plugins/fortune.py
+index b8553a5..b4d2b3d 100644
+--- a/bot/plugins/fortune.py
++++ b/bot/plugins/fortune.py
+@@ -76,44 +76,14 @@ def _mix(c1, c2, t):
+     return tuple(round(a + (b - a) * t) for a, b in zip(c1, c2))
+ 
+ 
+-def _contrast(a, b):
+-    """WCAG 相对亮度对比度（>=4.5 正文清晰，>=3.0 大字/次要文字可辨认）。"""
+-    def _lum(c):
+-        def f(v):
+-            v /= 255
+-            return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+-        r, g, bl = map(f, c)
+-        return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+-    l1, l2 = sorted([_lum(a), _lum(b)], reverse=True)
+-    return (l1 + 0.05) / (l2 + 0.05)
+-
+-
+-_INK = (30, 24, 16)
+-
+-
+-def _readable(bg, color, target):
+-    """文字色向深墨逐步加深，直到它与卡面底色 bg 的对比度达到 target。
+-    坑51b：固定灰 (140,128,110) 在石卡底色上对比度只有 1.11，文字直接隐身；
+-    任何文字色必须按底色自适应加深，不许写死。"""
+-    t = 0.0
+-    while t < 0.9:
+-        c = _mix(color, _INK, t)
+-        if _contrast(c, bg) >= target:
+-            return c
+-        t += 0.05
+-    return _mix(color, _INK, 0.9)
+-
+-
+-def _render_card(sign, card, tier, scores, avg, user, date_str, advice=None):
+-    """把这一签画成一张卡牌图，返回 png 字节；任何一步失败返回 None。
+-    advice（可选）：{"top_label","top_adv","low_dim","low_adv","yi","ji","deadline"}
+-    —— 传入时在五维下方补画建议区（坑54：只回图后，文字签独有的实用信息必须搬进卡面）。"""
++def _render_card(sign, card, tier, scores, avg, user, date_str):
++    """把这一签画成一张卡牌图，返回 png 字节；任何一步失败返回 None。"""
+     try:
+         from PIL import Image, ImageDraw, ImageFont
+         font_path = next((p for p in _CARD_FONT_CANDIDATES if Path(p).exists()), None)
+         if not font_path:
+             return None
+-        W, H = 720, 1240
++        W, H = 720, 1080
+         tc = _TIER_RGB[tier["name"]]
+         tc_deep = _mix(tc, (30, 24, 16), 0.35)       # 边框/进度条用（比底色深才看得见）
+         tc_text = _mix(tc, (30, 24, 16), 0.45)       # 品级色文字用
+@@ -130,82 +100,41 @@ def _render_card(sign, card, tier, scores, avg, user, date_str, advice=None):
+         f_name = ImageFont.truetype(font_path, 96)
+         f_body = ImageFont.truetype(font_path, 31)
+         f_dim = ImageFont.truetype(font_path, 27)
+-        # 顶部戳记（次要信息：对比度 ≥3.0 即可，但必须达标）
++        # 顶部戳记
+         stamp = "阿萨尔书店 · 命书"
+-        c_muted = _readable(bg, (140, 128, 110), 3.0)
 ===== 完毕 =====
