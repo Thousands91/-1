@@ -1,0 +1,9 @@
+288081
+echo "===== 只读:本次启动插件精确核对 $(date '+%F %T') ====="
+echo "--- 本次启动(22:39后)加载的插件清单 ---"
+awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -E 'Succeeded to load' | head -15
+echo "--- 计数 ---"
+awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -cE 'Succeeded to load'
+echo "--- 本次启动有无报错 ---"
+awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -iE 'error|traceback' | head -4 || echo "无错误"
+echo "===== 完毕 ====="
