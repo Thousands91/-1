@@ -1,17 +1,28 @@
-<<<task_288064.txt>>>
-===== 任务288064 12-03 15:58:33 =====
+<<<task_288065.txt>>>
+===== 任务288065 12-03 16:05:02 =====
 --- 命令 ---
-echo "===== 只读:md5对照 $(date '+%F %T') ====="
-for f in bot/plugins/song_request.py bot/plugins/fortune.py bot/persona/__init__.py bot/plugins/image_search.py; do echo "$f | $(stat -c '%y %s' "/root/bot/$f" 2>/dev/null | cut -c1-16,25-) | md5=$(md5sum "/root/bot/$f" 2>/dev/null | cut -c1-8)"; done
-echo "--- bak_vip160b的md5 ---"
-md5sum /root/bot/bot/plugins/song_request.py.bak_vip160b | cut -c1-8
+echo "===== 全量md5对账 $(date '+%F %T') ====="
+cd /root/bot
+for f in bot/config.py bot/main.py bot/persona/__init__.py bot/doudizhu_engine.py bot/plugins/ai_chat.py bot/plugins/book_find.py bot/plugins/chess_game.py bot/plugins/doudizhu.py bot/plugins/fortune.py bot/plugins/games.py bot/plugins/image_search.py bot/plugins/image_search_multisource.py bot/plugins/image_see.py bot/plugins/keyword_reply.py bot/plugins/link_probe.py bot/plugins/news.py bot/plugins/song_request.py bot/plugins/weather.py; do echo "$(md5sum "$f" 2>/dev/null | cut -c1-8)  $f"; done
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:md5对照 2026-12-03 15:58:33 =====
-bot/plugins/song_request.py | 2026-11-15 17:4500000 +0800 40450 | md5=52c9b525
-bot/plugins/fortune.py | 2026-12-03 14:4500000 +0800 23819 | md5=a6604753
-bot/persona/__init__.py | 2026-12-03 14:4500000 +0800 31065 | md5=1b5727cc
-bot/plugins/image_search.py | 2026-11-11 23:3300000 +0800 11683 | md5=b5d34507
---- bak_vip160b的md5 ---
-8afaab3c
+===== 全量md5对账 2026-12-03 16:05:02 =====
+f938bfa2  bot/config.py
+2ce3f1af  bot/main.py
+1b5727cc  bot/persona/__init__.py
+3a2b7c29  bot/doudizhu_engine.py
+b2778667  bot/plugins/ai_chat.py
+dd1bd568  bot/plugins/book_find.py
+6bc51da6  bot/plugins/chess_game.py
+bf112fbc  bot/plugins/doudizhu.py
+a6604753  bot/plugins/fortune.py
+a312dfcc  bot/plugins/games.py
+b5d34507  bot/plugins/image_search.py
+8a708131  bot/plugins/image_search_multisource.py
+730d6e43  bot/plugins/image_see.py
+fd1b9ad9  bot/plugins/keyword_reply.py
+635b50d4  bot/plugins/link_probe.py
+7a66d0bf  bot/plugins/news.py
+52c9b525  bot/plugins/song_request.py
+1b9a270d  bot/plugins/weather.py
 ===== 完毕 =====
