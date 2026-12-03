@@ -1,83 +1,93 @@
-<<<task_288050.txt>>>
-===== 任务288050 12-03 14:27:21 =====
+<<<task_288051.txt>>>
+===== 任务288051 12-03 14:31:36 =====
 --- 命令 ---
-echo "===== 只读:pyc编译时间线=进程加载史 $(date '+%F %T') ====="
-echo "---[1] 全部pyc的mtime(=该插件最后一次被进程加载的时刻) ---"
-for f in /root/bot/bot/plugins/__pycache__/*.pyc /root/bot/bot/__pycache__/*.pyc /root/bot/bot/persona/__pycache__/*.pyc; do [ -f "$f" ] && stat -c '%y  %n' "$f"; done 2>/dev/null | sort | head -40
-echo "---[2] bot进程与看护启动记录(watchdog/守护日志) ---"
-grep -iE '重启|restart|拉起|spawn|start.*main|crash|崩溃' /root/x10_watchdog.log /root/watchdog.log /root/guard.log /root/autoheal.log 2>/dev/null | grep -E '11-1[2-9]|11-2[0-9]|11-30|12-0[1-9]' | tail -25
-echo "---[3] bot.log里11-12~11-30的进程启停痕迹 ---"
-grep -nE '11-(1[2-9]|2[0-9]|30)' /root/bot/bot/bot.log 2>/dev/null | grep -iE '启|start|loaded|nonebot|运行|初始化' | head -15
-head -5 /root/bot/bot/bot.log 2>/dev/null
-echo "---[4] 主进程启动相关的uprecords/last(若有) ---"
-uptime -s 2>/dev/null; last -x reboot 2>/dev/null | head -6
+echo "===== 只读:抽签账本日期分布+记忆小传 $(date '+%F %T') ====="
+echo "---[1] fortune_log.json 全部抽签日期统计 ---"
+python3 - <<'PY'
+import json
+d=json.load(open('/root/bot/bot/data/fortune_log.json'))
+s=json.dumps(d,ensure_ascii=False)
+import re
+# 提取所有日期型键/时间戳
+dates=re.findall(r'2026-1[12]-\d\d',s)
+from collections import Counter
+c=Counter(dates)
+for k in sorted(c): print(k,c[k])
+PY
+echo "---[2] 11-22前后每条抽签的完整原文(前400字) ---"
+python3 - <<'PY'
+import json
+d=json.load(open('/root/bot/bot/data/fortune_log.json'))
+def walk(o,path=''):
+    if isinstance(o,dict):
+        for k,v in o.items(): walk(v,path+'/'+str(k))
+    elif isinstance(o,list):
+        for i,v in enumerate(o): walk(v,path+'[%d]'%i)
+    else:
+        t=str(o)
+        if '11-2' in t or '2026-11-1' in t:
+            print(path,'=>',t[:300])
+walk(d)
+PY
+echo "---[3] 记忆小传里抽签相关记录 ---"
+python3 - <<'PY'
+import json,re
+d=json.load(open('/root/bot/bot/data/memory/p1561950850.json'))
+s=json.dumps(d,ensure_ascii=False,indent=1)
+for m in re.finditer(r'[^\n]{0,120}抽签[^\n]{0,160}',s):
+    print(m.group(0))
+PY
+echo "---[4] 有无bot.log旧日志(能看11-22启动时加载的版本) ---"
+ls -l --time-style=long-iso /root/bot/bot/bot.log* /root/bot/*.log* /root/bot.log* 2>/dev/null
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:pyc编译时间线=进程加载史 2026-12-03 14:27:22 =====
----[1] 全部pyc的mtime(=该插件最后一次被进程加载的时刻) ---
-2026-11-30 01:11:33.910000000 +0800  /root/bot/bot/plugins/__pycache__/ai_chat.cpython-310.pyc
-2026-11-30 01:12:01.940000000 +0800  /root/bot/bot/__pycache__/config.cpython-310.pyc
-2026-11-30 01:12:04.700000000 +0800  /root/bot/bot/plugins/__pycache__/keyword_reply.cpython-310.pyc
-2026-11-30 01:12:06.310000000 +0800  /root/bot/bot/plugins/__pycache__/link_probe.cpython-310.pyc
-2026-11-30 01:12:06.330000000 +0800  /root/bot/bot/plugins/__pycache__/image_search.cpython-310.pyc
-2026-11-30 01:12:07.490000000 +0800  /root/bot/bot/plugins/__pycache__/chess_game.cpython-310.pyc
-2026-11-30 01:12:08.240000000 +0800  /root/bot/bot/plugins/__pycache__/image_see.cpython-310.pyc
-2026-11-30 01:12:08.300000000 +0800  /root/bot/bot/plugins/__pycache__/image_search_multisource.cpython-310.pyc
-2026-11-30 01:12:08.370000000 +0800  /root/bot/bot/plugins/__pycache__/book_find.cpython-310.pyc
-2026-11-30 01:12:08.450000000 +0800  /root/bot/bot/plugins/__pycache__/song_request.cpython-310.pyc
-2026-11-30 01:12:08.500000000 +0800  /root/bot/bot/plugins/__pycache__/weather.cpython-310.pyc
-2026-11-30 01:12:08.550000000 +0800  /root/bot/bot/plugins/__pycache__/doudizhu.cpython-310.pyc
-2026-11-30 01:12:08.580000000 +0800  /root/bot/bot/__pycache__/doudizhu_engine.cpython-310.pyc
-2026-11-30 01:12:08.670000000 +0800  /root/bot/bot/plugins/__pycache__/games.cpython-310.pyc
-2026-11-30 01:12:08.720000000 +0800  /root/bot/bot/plugins/__pycache__/news.cpython-310.pyc
-2026-11-30 01:12:08.750000000 +0800  /root/bot/bot/persona/__pycache__/__init__.cpython-310.pyc
-2026-11-30 01:12:08.960000000 +0800  /root/bot/bot/plugins/__pycache__/fortune.cpython-310.pyc
----[2] bot进程与看护启动记录(watchdog/守护日志) ---
-/root/autoheal.log:[11-20 12:01:49] QQ进程不在,拉起(-q快速登录)
-/root/autoheal.log:[11-20 12:01:49] ALERT: QQ进程异常退出,已自动拉起
-/root/autoheal.log:[11-22 10:20:22] 大脑进程不在,拉起
-/root/autoheal.log:[11-22 10:20:22] ALERT: 大脑进程异常退出,已自动拉起
-/root/autoheal.log:[11-30 01:11:53] 大脑进程不在,拉起
-/root/autoheal.log:[11-30 01:11:53] ALERT: 大脑进程异常退出,已自动拉起
-/root/autoheal.log:[11-30 01:53:55] QQ进程不在,拉起(-q快速登录)
-/root/autoheal.log:[11-30 01:53:55] ALERT: QQ进程异常退出,已自动拉起
-/root/autoheal.log:[11-30 11:42:58] QQ进程不在,拉起(-q快速登录)
-/root/autoheal.log:[11-30 11:42:58] ALERT: QQ进程异常退出,已自动拉起
-/root/autoheal.log:[11-30 22:09:04] QQ进程不在,拉起(-q快速登录)
-/root/autoheal.log:[11-30 22:09:04] ALERT: QQ进程异常退出,已自动拉起
-/root/autoheal.log:[11-30 22:51:37] QQ进程不在,拉起(-q快速登录)
-/root/autoheal.log:[11-30 22:51:37] ALERT: QQ进程异常退出,已自动拉起
-/root/autoheal.log:[12-02 00:43:10] QQ进程不在,拉起(-q快速登录)
-/root/autoheal.log:[12-02 00:43:10] ALERT: QQ进程异常退出,已自动拉起
-/root/autoheal.log:[12-03 12:39:46] QQ进程不在,拉起(-q快速登录)
-/root/autoheal.log:[12-03 12:39:46] ALERT: QQ进程异常退出,已自动拉起
-/root/autoheal.log:[12-03 12:45:43] QQ进程不在,拉起(-q快速登录)
-/root/autoheal.log:[12-03 12:45:43] ALERT: QQ进程异常退出,已自动拉起
-/root/autoheal.log:[12-03 12:55:15] QQ进程不在,拉起(-q快速登录)
-/root/autoheal.log:[12-03 12:55:15] ALERT: QQ进程异常退出,已自动拉起
----[3] bot.log里11-12~11-30的进程启停痕迹 ---
-1:11-30 01:16:01 [SUCCESS] nonebot | NoneBot is initializing...
-2:11-30 01:16:01 [INFO] nonebot | Current Env: prod
-3:11-30 01:16:05 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
-4:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "image_search" from "plugins.image_search"
-5:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
-6:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
-7:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-8:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
-9:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
-10:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
-11:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
-12:11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
-13:11-30 01:16:08 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-14:11-30 01:16:08 [WARNING] nonebot | Duplicated prefix rule "来点色图"
-15:11-30 01:16:08 [WARNING] nonebot | Duplicated prefix rule "/来点色图"
-11-30 01:16:01 [SUCCESS] nonebot | NoneBot is initializing...
-11-30 01:16:01 [INFO] nonebot | Current Env: prod
-11-30 01:16:05 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
-11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "image_search" from "plugins.image_search"
-11-30 01:16:07 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
----[4] 主进程启动相关的uprecords/last(若有) ---
-2026-12-03 14:25:19
-
-wtmp begins Wed Nov 11 23:33:58 2026
+===== 只读:抽签账本日期分布+记忆小传 2026-12-03 14:31:36 =====
+---[1] fortune_log.json 全部抽签日期统计 ---
+2026-11-07 2
+2026-11-08 1
+2026-11-18 2
+2026-11-19 6
+2026-11-20 1
+2026-11-21 4
+2026-11-22 2
+2026-11-23 3
+2026-11-24 1
+2026-11-25 1
+2026-11-26 2
+2026-11-27 1
+2026-11-28 3
+2026-12-03 1
+---[2] 11-22前后每条抽签的完整原文(前400字) ---
+/1561950850[2]/d => 2026-11-18
+/1561950850[3]/d => 2026-11-19
+/1561950850[4]/d => 2026-11-20
+/1561950850[5]/d => 2026-11-21
+/1561950850[6]/d => 2026-11-22
+/1561950850[7]/d => 2026-11-23
+/1561950850[8]/d => 2026-11-24
+/1561950850[9]/d => 2026-11-25
+/1561950850[10]/d => 2026-11-26
+/1561950850[11]/d => 2026-11-27
+/1561950850[12]/d => 2026-11-28
+/3301654337[0]/d => 2026-11-18
+/3327068725[0]/d => 2026-11-19
+/3327068725[1]/d => 2026-11-21
+/3327068725[2]/d => 2026-11-23
+/3327068725[3]/d => 2026-11-28
+/3273077048[0]/d => 2026-11-19
+/3273077048[1]/d => 2026-11-21
+/3273077048[2]/d => 2026-11-23
+/3273077048[3]/d => 2026-11-28
+/568187738[0]/d => 2026-11-19
+/3174876714[0]/d => 2026-11-19
+/2939420548[0]/d => 2026-11-19
+/2939420548[1]/d => 2026-11-21
+/2959186535[0]/d => 2026-11-22
+/2959186535[1]/d => 2026-11-26
+---[3] 记忆小传里抽签相关记录 ---
+---[4] 有无bot.log旧日志(能看11-22启动时加载的版本) ---
+-rw-r--r-- 1 root root 7139021 2026-12-03 14:31 /root/bot.log
+-rw-r--r-- 1 root root    7775 2026-11-18 02:09 /root/bot.log.20261118.bak
+-rw-r--r-- 1 root root    2323 2026-11-23 04:44 /root/bot/bot.log
+-rw-r--r-- 1 root root    4707 2026-11-30 02:04 /root/bot/bot/bot.log
 ===== 完毕 =====
