@@ -1,0 +1,39 @@
+288068
+echo "===== 重铺v2:raw通道 $(date '+%F %T') ====="
+dl() {
+  curl -s --max-time 60 -o "/tmp/dep_$1" "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_1203/$1" 2>/dev/null
+  GOT=$(md5sum "/tmp/dep_$1" 2>/dev/null | cut -c1-8)
+  echo "$1 下载md5=$GOT (期望=$2)"
+  [ "$GOT" = "$2" ]
+}
+echo "---[1] 下载+md5闸门 ---"
+dl fortune.py c86405ec && F1=OK || F1=FAIL
+dl persona_init.py e8232cbd && F2=OK || F2=FAIL
+dl song_request.py 127613dd && F3=OK || F3=FAIL
+echo "闸门: fortune=$F1 persona=$F2 song=$F3"
+if [ "$F1" = "OK" ] && [ "$F2" = "OK" ] && [ "$F3" = "OK" ]; then
+  echo "---[2] 备份+落盘 ---"
+  cp /root/bot/bot/plugins/fortune.py /root/bot/bot/plugins/fortune.py.bak_a6604753
+  cp /root/bot/bot/persona/__init__.py /root/bot/bot/persona/__init__.py.bak_1b5727cc
+  cp /root/bot/bot/plugins/song_request.py /root/bot/bot/plugins/song_request.py.bak_52c9b525
+  cp /tmp/dep_fortune.py /root/bot/bot/plugins/fortune.py
+  cp /tmp/dep_persona_init.py /root/bot/bot/persona/__init__.py
+  cp /tmp/dep_song_request.py /root/bot/bot/plugins/song_request.py
+  md5sum /root/bot/bot/plugins/fortune.py /root/bot/bot/persona/__init__.py /root/bot/bot/plugins/song_request.py | cut -c1-8
+  echo "---[3] 语法编译 ---"
+  /root/bot/venv/bin/python -m py_compile /root/bot/bot/plugins/fortune.py /root/bot/bot/persona/__init__.py /root/bot/bot/plugins/song_request.py && echo "py_compile全过" || echo "编译失败!"
+  echo "---[4] 重启大脑 ---"
+  pkill -9 -f 'venv/bin/[p]ython main.py'
+  sleep 2
+  cd /root/bot/bot
+  env -u NAPCAT_QUICK_ACCOUNT -u NAPCAT_QUICK_PASSWORD_MD5 setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null &
+  echo "新大脑PID=$!"
+  sleep 15
+  pgrep -f 'venv/bin/[p]ython main.py' | head -2
+  tail -25 /root/bot/bot/bot.log | grep -cE 'Succeeded to load'
+  tail -8 /root/bot/bot/bot.log | grep -iE 'error|traceback' | head -3 || echo "无错误"
+  bash /root/logincheck.sh 2>&1 | tail -3
+else
+  echo "闸门未全过,不动任何文件!"
+fi
+echo "===== 完毕 ====="
