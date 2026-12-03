@@ -1,0 +1,19 @@
+288056
+echo "===== 只读:全量终扫-逐文件过目 $(date '+%F %T') ====="
+cd /root/bot
+echo "---[1] weather.py 完整diff(92行,之前没扫出注释,重点) ---"
+git diff HEAD -- bot/plugins/weather.py | head -60
+echo ""
+echo "---[2] song_request.py diff摘要(231行,抽样看性质) ---"
+git diff HEAD -- bot/plugins/song_request.py | grep -E '^[+-][^+-]' | head -30
+echo ""
+echo "---[3] chess_game.py diff剩余部分(13行小改) ---"
+git diff HEAD -- bot/plugins/chess_game.py | grep -E '^[+-][^+-]' | head -15
+echo ""
+echo "---[4] config.py/main.py/.env 是否被动过(mtime应=11-11部署时) ---"
+stat -c '%y  %n' /root/bot/bot/config.py /root/bot/bot/main.py /root/bot/bot/.env 2>/dev/null
+echo "---[5] 除已确认12文件外,还有无其他M ---"
+git status --short | grep -E '^ M' 
+echo "---[6] ai_chat.py diff里搜可疑删改(不是新增防护的) ---"
+git diff HEAD -- bot/plugins/ai_chat.py | grep -E '^-' | grep -vE '^---' | head -15
+echo "===== 终扫完毕 ====="
