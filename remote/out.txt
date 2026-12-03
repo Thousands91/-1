@@ -1,2 +1,101 @@
-<<<ALERT.txt>>>
-2026-12-03 13:30:33 阿萨尔已恢复在线
+<<<task_288043.txt>>>
+===== 任务288043 12-03 13:38:08 =====
+--- 命令 ---
+echo "===== 只读:抽签功能完整性核查 $(date '+%F %T') ====="
+echo "---[1] bot代码目录结构与mtime ---"
+ls -l --time-style=long-iso /root/bot/bot/ 2>/dev/null | head -30
+echo "---[2] 11-28后被改过的bot文件 ---"
+find /root/bot -type f -newermt '2026-11-28 00:00' 2>/dev/null | head -30
+echo "---[3] 抽签功能在哪个文件 ---"
+grep -rlnE '抽签|签力|命书|吉品|金品' /root/bot/bot --include='*.py' --include='*.json' --include='*.txt' 2>/dev/null | head -10
+echo "---[4] 有无git/备份可对比 ---"
+cd /root/bot && git log --oneline -5 2>/dev/null || echo "无git"
+ls -lt /root/bot/*.bak /root/bot/bot/*.bak /root/*.bak 2>/dev/null | head -10
+echo "---[5] 最近抽签处理日志 ---"
+tail -30 /root/bot/bot/bot.log 2>/dev/null | grep -iE '抽签|签|draw|fortune' | tail -8
+tail -15 /root/bot/bot/bot.log 2>/dev/null
+echo "===== 完毕 ====="
+--- 输出 ---
+===== 只读:抽签功能完整性核查 2026-12-03 13:38:09 =====
+---[1] bot代码目录结构与mtime ---
+total 0
+drwxr-xr-x 2 root root  3488 2026-11-30 01:12 __pycache__
+drwxr-xr-x 2 root root  3488 2026-11-11 22:41 assets
+-rw-r--r-- 1 root root  4707 2026-11-30 02:04 bot.log
+-rw-r--r-- 1 root root  2065 2026-11-22 13:32 bot_run.log
+-rw-r--r-- 1 root root   705 2026-11-11 22:41 config.py
+drwxr-xr-x 5 root root  3488 2026-12-03 13:30 data
+-rw-r--r-- 1 root root 15283 2026-11-23 04:02 doudizhu_engine.py
+-rw-r--r-- 1 root root   979 2026-11-11 22:41 main.py
+drwxr-xr-x 3 root root  3488 2026-11-30 01:12 persona
+drwxr-xr-x 3 root root  3488 2026-11-30 01:11 plugins
+-rw-r--r-- 1 root root   461 2026-11-11 22:41 pyproject.toml
+-rw-r--r-- 1 root root  1077 2026-11-13 15:37 requirements.txt
+-rw-r--r-- 1 root root  7540 2026-11-11 22:41 tests_test_games_full.py
+-rw-r--r-- 1 root root  4909 2026-11-11 22:41 tests_test_mute_v2.py
+---[2] 11-28后被改过的bot文件 ---
+/root/bot/bot/data/fortune_log.json
+/root/bot/bot/data/memory/p1561950850.json
+/root/bot/bot/data/memory/p1561950850.bak
+/root/bot/bot/data/qface_index.json
+/root/bot/bot/data/context/g0_p1561950850.json
+/root/bot/bot/data/reply_sigs.json
+/root/bot/bot/persona/__pycache__/__init__.cpython-310.pyc
+/root/bot/bot/plugins/ai_chat.py
+/root/bot/bot/plugins/games.py
+/root/bot/bot/plugins/__pycache__/keyword_reply.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/ai_chat.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/image_search.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/link_probe.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/image_search_multisource.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/chess_game.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/image_see.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/song_request.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/book_find.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/weather.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/doudizhu.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/games.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/news.cpython-310.pyc
+/root/bot/bot/plugins/__pycache__/fortune.cpython-310.pyc
+/root/bot/bot/plugins/games.py.bak_dice_1129
+/root/bot/bot/__pycache__/doudizhu_engine.cpython-310.pyc
+/root/bot/bot/__pycache__/config.cpython-310.pyc
+/root/bot/bot/bot.log
+---[3] 抽签功能在哪个文件 ---
+/root/bot/bot/plugins/ai_chat.py
+/root/bot/bot/plugins/book_find.py
+/root/bot/bot/plugins/fortune.py
+/root/bot/bot/plugins/keyword_reply.py
+---[4] 有无git/备份可对比 ---
+0cb51cd 坑124方案:酷狗咪咕接入官方卡(复用网易云搜索拿歌名,代理OIAPI出对应标)
+9907eba 坑123翻案:接入OIAPI全平台签名源,酷我官方卡改发music(kuwo)出真酷我音乐标(推翻做不了定案)
+f039dda 坑118外篇五:一律先出列表再选歌(取消VIP原曲特判直发),列表选VIP歌改网易云官方卡优先(网易云标,QQ找补降兜底)
+b6237dd 坑118外篇四:VIP歌/拿不到音频也发真卡片(官方卡只是链接不需音频),四处兜底改官方卡优先→custom卡→文字卡
+83da3db 坑118外篇:找补路径优先发原曲163官方卡(用户拍板:能走官方卡就直接走),官方卡失败才落custom卡
+-rwxr-xr-x 1 root root  1326 Nov 19 12:39 /root/offline_watch_v1.bak
+-rw-r--r-- 1 root root 12251 Nov 19 02:26 /root/music_sign_v8.bak
+-rw-r--r-- 1 root root 11821 Nov 19 01:57 /root/music_sign_v7.bak
+-rw-r--r-- 1 root root 10205 Nov 19 01:46 /root/music_sign_v6.bak
+-rw-r--r-- 1 root root  9836 Nov 19 01:14 /root/music_sign_v5.bak
+-rw-r--r-- 1 root root  8667 Nov 19 01:02 /root/music_sign_v4.bak
+-rw-r--r-- 1 root root  7775 Nov 18 02:09 /root/bot.log.20261118.bak
+-rw-r--r-- 1 root root  1013 Nov 16 18:24 /root/health_probe_v3.bak
+-rw-r--r-- 1 root root   880 Nov 16 18:09 /root/health_probe_v2.bak
+-rwxr-xr-x 1 root root   586 Nov 15 14:20 /root/health_probe_v1.bak
+---[5] 最近抽签处理日志 ---
+11-30 01:16:08 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
+11-30 01:16:08 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
+11-30 01:16:08 [SUCCESS] nonebot | Running NoneBot...
+11-30 01:16:08 [SUCCESS] nonebot | Loaded adapters: OneBot V11
+11-30 01:16:08 [INFO] uvicorn | Started server process [22939]
+11-30 01:16:08 [INFO] uvicorn | Waiting for application startup.
+11-30 01:16:08 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
+11-30 01:16:08 [INFO] __main__ | ==================================================
+11-30 01:16:08 [INFO] __main__ | QQ 群机器人启动成功 ✅
+11-30 01:16:08 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
+11-30 01:16:08 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+11-30 01:16:08 [INFO] __main__ | ==================================================
+11-30 01:16:08 [INFO] uvicorn | Application startup complete.
+11-30 01:16:08 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+python: src/unix/linux.c:1455: uv__io_poll: Assertion `errno == EINTR' failed.
+===== 完毕 =====
