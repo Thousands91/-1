@@ -1,0 +1,8 @@
+288077
+echo "===== 功能自检第3轮(逐字复刻插件请求) $(date '+%F %T') ====="
+UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+echo "---[1] QQ音乐搜索(带Referer,同插件) ---"
+curl -s --max-time 15 -A "$UA" -H "Referer: https://y.qq.com/" "https://c.y.qq.com/soso/fcgi-bin/client_search_cp?w=%E9%BD%90%E8%B1%AB&format=json&n=5" | head -c 300; echo ""
+echo "---[2] 酷我搜索(插件原参数) ---"
+curl -s --max-time 15 -A "$UA" "http://search.kuwo.cn/r.s?all=%E9%BD%90%E8%B1%AB&ft=music&itemset=web_2013&client=mp3&p2p=1&rformat=json&encoding=utf8&pn=0&rn=12" | head -c 300; echo ""
+echo "===== 完毕 ====="
