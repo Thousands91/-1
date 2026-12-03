@@ -1,59 +1,66 @@
-<<<task_288053.txt>>>
-===== 任务288053 12-03 14:36:42 =====
+<<<task_288054.txt>>>
+===== 任务288054 12-03 14:45:16 =====
 --- 命令 ---
-echo "===== 只读:找NapCat OneBot端口/凭证 $(date '+%F %T') ====="
-echo "---[1] NapCat config 目录实况 ---"
-find /root/Napcat -maxdepth 3 -name '*.json' -path '*config*' 2>/dev/null | head -10
-ls -la /root/Napcat/config 2>/dev/null | head -15
-echo "---[2] bot连接配置(.env) ---"
-for f in /root/bot/.env /root/bot/.env.prod /root/bot/bot/.env*; do [ -f "$f" ] && { echo "## $f"; grep -vE 'SECRET|KEY|PASSWORD' "$f" | head -20; }; done
-echo "---[3] 监听端口 ---"
-netstat -tlnp 2>/dev/null | grep -E 'QQ|napcat|6099|3000|3001|8080|5700' | head -10
-netstat -tln 2>/dev/null | head -20
-echo "---[4] webui.json ---"
-cat /root/Napcat/config/webui.json 2>/dev/null
-echo ""
-echo "===== 完毕 ====="
+echo "===== 恢复:抽签纯图版+人设两条规则 $(date '+%F %T') ====="
+echo "---[1] 备份当前版本 ---"
+cp /root/bot/bot/plugins/fortune.py /root/bot/bot/plugins/fortune.py.bak_tuwen_1203
+cp /root/bot/bot/persona/__init__.py /root/bot/bot/persona/__init__.py.bak_1203
+ls -l /root/bot/bot/plugins/fortune.py.bak_tuwen_1203 /root/bot/bot/persona/__init__.py.bak_1203
+echo "---[2] 恢复到git正式版 ---"
+cd /root/bot && git checkout HEAD -- bot/plugins/fortune.py bot/persona/__init__.py && echo "checkout完成"
+echo "---[3] 验证1:两文件已不在未提交名单里 ---"
+git status --short | grep -E 'fortune\.py$|persona/__init__\.py$' || echo "两文件已与git一致(不再显示M)"
+echo "---[4] 验证2:fortune回到坑54纯图版 ---"
+grep -c '坑54' bot/plugins/fortune.py
+grep -n '只回图不回长文' bot/plugins/fortune.py | head -2
+echo "---[5] 验证3:人设两条规则已找回 ---"
+grep -c '空洞彩虹屁是死罪' bot/persona/__init__.py
+grep -c '称呼是对方说了算' bot/persona/__init__.py
+echo "---[6] 查看护拉起大脑的标准命令 ---"
+grep -nE '大脑|main\.py' /root/azar_autoheal.sh | head -8
+echo "---[7] 重启大脑(用看护同款命令,干净env) ---"
+pkill -9 -f 'venv/bin/[p]ython main.py'
+sleep 2
+cd /root/bot/bot
+env -u NAPCAT_QUICK_ACCOUNT -u NAPCAT_QUICK_PASSWORD_MD5 setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null &
+echo "大脑启动PID=$!"
+sleep 15
+echo "---[8] 验证4:新进程在跑且插件加载正常 ---"
+pgrep -f 'venv/bin/[p]ython main.py' | head -3
+tail -20 /root/bot/bot/bot.log | grep -E 'SUCCESS|ERROR|WARNING|Failed' | tail -12
+echo "===== 恢复完毕 ====="
 --- 输出 ---
-===== 只读:找NapCat OneBot端口/凭证 2026-12-03 14:36:42 =====
----[1] NapCat config 目录实况 ---
----[2] bot连接配置(.env) ---
-## /root/bot/bot/.env
-
-# 命令前缀：空串让命令裸词也能触发（菜单里写的「天气」「看景」没带斜杠）
-COMMAND_START=["", "/", "!", "！"]
-
-# ============== AI 大模型 ==============
-OPENAI_BASE_URL=https://open.bigmodel.cn/api/paas/v4
-OPENAI_MODEL=glm-4.7-flash
-ENABLE_AI_CHAT=true
-
-HOST=0.0.0.0
-PORT=8080
-## /root/bot/bot/.env.example
-# ============== NoneBot ==============
-ENVIRONMENT=prod
-
-# ============== OneBot (go-cqhttp) 连接 ==============
-# 需与 cqhttp/config.yml 的反向 WS 地址一致
-ONEBOT_WS_URL=ws://127.0.0.1:8080/onebot/v11/ws
-
-# ============== 超级用户 / Bot 自身 QQ ==============
-# 机器人 QQ 号（小号），可留空
-BOT_QQ=
-
-# ============== AI 大模型（阿萨尔人格的大脑） ==============
-# 推荐 硅基流动 https://cloud.siliconflow.cn 注册送额度
-# 其它：DeepSeek / 智谱 / 豆包 / 月之暗面（只改 BASE_URL 与 MODEL 即可）
-OPENAI_BASE_URL=https://api.siliconflow.cn/v1
-OPENAI_MODEL=Qwen/Qwen2.5-7B-Instruct
-
-# 阿萨尔话不多，500 足够；想让他多说可调高
-AI_MAX_TOKENS=500
-# 上下文保留条数（6 = 3 轮对话）
----[3] 监听端口 ---
-Active Internet connections (only servers)
-Proto Recv-Q Send-Q Local Address           Foreign Address         State      
----[4] webui.json ---
-
-===== 完毕 =====
+===== 恢复:抽签纯图版+人设两条规则 2026-12-03 14:45:17 =====
+---[1] 备份当前版本 ---
+-rw-r--r-- 1 root root 30507 Dec  3 14:45 /root/bot/bot/persona/__init__.py.bak_1203
+-rw-r--r-- 1 root root 20020 Dec  3 14:45 /root/bot/bot/plugins/fortune.py.bak_tuwen_1203
+---[2] 恢复到git正式版 ---
+checkout完成
+---[3] 验证1:两文件已不在未提交名单里 ---
+两文件已与git一致(不再显示M)
+---[4] 验证2:fortune回到坑54纯图版 ---
+4
+511:        # 坑54（用户定稿 2026-11-07）：只回图不回长文，实用信息（建议/宜忌/期限）已画进卡面；
+---[5] 验证3:人设两条规则已找回 ---
+1
+1
+---[6] 查看护拉起大脑的标准命令 ---
+6:#   ① 进程存活守护：大脑/QQ 进程死了就拉起
+77:    say "大脑进程不在,拉起"
+78:    send_alert "大脑进程异常退出,已自动拉起"
+79:    ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
+---[7] 重启大脑(用看护同款命令,干净env) ---
+大脑启动PID=19777
+---[8] 验证4:新进程在跑且插件加载正常 ---
+19777
+12-03 14:45:32 [WARNING] nonebot | Duplicated prefix rule "风景"
+12-03 14:45:32 [WARNING] nonebot | Duplicated prefix rule "/风景"
+12-03 14:45:32 [WARNING] nonebot | Duplicated prefix rule "!风景"
+12-03 14:45:32 [WARNING] nonebot | Duplicated prefix rule "！风景"
+12-03 14:45:32 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
+12-03 14:45:32 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
+12-03 14:45:32 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
+12-03 14:45:32 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
+12-03 14:45:32 [SUCCESS] nonebot | Running NoneBot...
+12-03 14:45:32 [SUCCESS] nonebot | Loaded adapters: OneBot V11
+===== 恢复完毕 =====
