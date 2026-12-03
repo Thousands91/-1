@@ -1,14 +1,11 @@
-288036
-echo "===== 只读诊断6 $(date '+%F %T') ====="
-echo "---[1] qr_status.log 是否存在 ---"
-cat /root/qr_status.log 2>&1
-echo "---[2] 相册码/缓存码时间 ---"
-ls -l --time-style=full-iso /sdcard/DCIM/Camera/asar_qr.png 2>&1
-ls -l --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-echo "---[3] 所有QQ进程: cmd + 账密env条数 ---"
-for p in $(pgrep -f '[o]pt/QQ/qq' | head -20); do echo "PID $p | $(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 100) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
-echo "---[4] 看护进程身份+账密 ---"
-for p in $(pgrep -f '[a]zar_autoheal|[a]zar_guard|[r]ecover_inner|[w]atchdog|[r]emote_ctl' | head -10); do echo "PID $p | $(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 90) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
-echo "---[5] 最近登录相关日志 ---"
-grep -iE '快速登录|密码|二维码|验证|qrcode|quick|登录需要' /root/napcat.log /root/napcat-restart.log 2>/dev/null | tail -25
-echo "===== 诊断6完毕 ====="
+288037
+echo "===== 只读诊断7 $(date '+%F %T') ====="
+echo "---[1] QQ主进程13387的父链(谁拉起的) ---"
+p=13387; for i in 1 2 3 4 5; do [ -z "$p" ] || [ "$p" = "0" ] && break; echo "  PID $p PPID=$(awk '{print $4}' /proc/$p/stat 2>/dev/null) CMD=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 90)"; p=$(awk '{print $4}' /proc/$p/stat 2>/dev/null); done
+echo "---[2] 三个看护脚本里拉QQ的命令 ---"
+grep -nE 'xvfb-run|[q]q --|start_nap|start_qq|nohup.*qq' /root/azar_guard.sh /root/recover_inner.sh /root/remote_ctl.sh 2>/dev/null | head -30
+echo "---[3] guard/remote_ctl 是否带-q账密拉起 ---"
+grep -nE '\-q |NAPCAT_QUICK|\-q\$|3427943187' /root/azar_guard.sh /root/remote_ctl.sh /root/recover_inner.sh 2>/dev/null | head -20
+echo "---[4] 各账户下QQ进程总数 ---"
+pgrep -f '[o]pt/QQ/qq' | wc -l
+echo "===== 诊断7完毕 ====="
