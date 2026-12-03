@@ -1,19 +1,17 @@
-288047
-echo "===== 只读:今天抽签为何变图文 $(date '+%F %T') ====="
-echo "---[1] 当前bot大脑进程启动时间(定死内存代码版本) ---"
-for p in $(pgrep -f 'venv/bin/[p]ython main.py' | head -3); do ps -o pid,lstart,cmd -p $p | tail -1; done
-echo "---[2] fortune.py 回复段完整代码(420-445行) ---"
-sed -n '420,445p' /root/bot/bot/plugins/fortune.py
-echo "---[3] pyc编译缓存时间 ---"
-stat -c '%y  %n' /root/bot/bot/plugins/__pycache__/fortune.cpython-310.pyc 2>&1
-echo "---[4] 抽签账本尾部(历史每次抽签记录,能看出以前回的是什么) ---"
-python3 - <<'PY'
-import json
-d=json.load(open('/root/bot/bot/data/fortune_log.json'))
-s=json.dumps(d,ensure_ascii=False)
-print("总长:",len(s))
-print(s[-1200:])
-PY
-echo "---[5] bot真身日志尾部(今天抽签的处理记录) ---"
-tail -25 /root/bot.log 2>/dev/null | grep -vE '^$' | tail -15
+288048
+echo "===== 只读:bot仓库全部未提交差异+重启窗 $(date '+%F %T') ====="
+echo "---[1] bot大脑进程启动时间 ---"
+for p in $(pgrep -f 'venv/bin/[p]ython main.py' | head -3); do ps -o pid,lstart -p $p | tail -1; done
+echo "---[2] git工作区未提交文件全列表 ---"
+cd /root/bot && git status --short 2>&1 | head -40
+echo "---[3] 未提交差异统计 ---"
+git diff HEAD --stat 2>&1 | tail -20
+echo "---[4] 11-11 22:41(部署克隆)之后被动过的bot文件全清单 ---"
+find /root/bot/bot -type f -name '*.py' -newermt '2026-11-11 22:41' 2>/dev/null | head -30
+echo "---[5] 每个被动过文件的mtime ---"
+for f in $(find /root/bot/bot -type f -name '*.py' -newermt '2026-11-11 22:41' 2>/dev/null | head -30); do stat -c '%y  %n' "$f"; done
+echo "---[6] data目录11-28后变动的文件(行为数据是否被动) ---"
+find /root/bot/bot/data -type f -newermt '2026-11-28 00:00' 2>/dev/null | head -20
+echo "---[7] HEAD各插件最后提交时间对照 ---"
+for f in bot/plugins/*.py; do echo "$f => $(git log -1 --format='%ad' --date=format:'%m-%d' -- "$f" 2>/dev/null)"; done | head -30
 echo "===== 完毕 ====="
