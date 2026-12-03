@@ -1,14 +1,29 @@
-288053
-echo "===== 只读:找NapCat OneBot端口/凭证 $(date '+%F %T') ====="
-echo "---[1] NapCat config 目录实况 ---"
-find /root/Napcat -maxdepth 3 -name '*.json' -path '*config*' 2>/dev/null | head -10
-ls -la /root/Napcat/config 2>/dev/null | head -15
-echo "---[2] bot连接配置(.env) ---"
-for f in /root/bot/.env /root/bot/.env.prod /root/bot/bot/.env*; do [ -f "$f" ] && { echo "## $f"; grep -vE 'SECRET|KEY|PASSWORD' "$f" | head -20; }; done
-echo "---[3] 监听端口 ---"
-netstat -tlnp 2>/dev/null | grep -E 'QQ|napcat|6099|3000|3001|8080|5700' | head -10
-netstat -tln 2>/dev/null | head -20
-echo "---[4] webui.json ---"
-cat /root/Napcat/config/webui.json 2>/dev/null
-echo ""
-echo "===== 完毕 ====="
+288054
+echo "===== 恢复:抽签纯图版+人设两条规则 $(date '+%F %T') ====="
+echo "---[1] 备份当前版本 ---"
+cp /root/bot/bot/plugins/fortune.py /root/bot/bot/plugins/fortune.py.bak_tuwen_1203
+cp /root/bot/bot/persona/__init__.py /root/bot/bot/persona/__init__.py.bak_1203
+ls -l /root/bot/bot/plugins/fortune.py.bak_tuwen_1203 /root/bot/bot/persona/__init__.py.bak_1203
+echo "---[2] 恢复到git正式版 ---"
+cd /root/bot && git checkout HEAD -- bot/plugins/fortune.py bot/persona/__init__.py && echo "checkout完成"
+echo "---[3] 验证1:两文件已不在未提交名单里 ---"
+git status --short | grep -E 'fortune\.py$|persona/__init__\.py$' || echo "两文件已与git一致(不再显示M)"
+echo "---[4] 验证2:fortune回到坑54纯图版 ---"
+grep -c '坑54' bot/plugins/fortune.py
+grep -n '只回图不回长文' bot/plugins/fortune.py | head -2
+echo "---[5] 验证3:人设两条规则已找回 ---"
+grep -c '空洞彩虹屁是死罪' bot/persona/__init__.py
+grep -c '称呼是对方说了算' bot/persona/__init__.py
+echo "---[6] 查看护拉起大脑的标准命令 ---"
+grep -nE '大脑|main\.py' /root/azar_autoheal.sh | head -8
+echo "---[7] 重启大脑(用看护同款命令,干净env) ---"
+pkill -9 -f 'venv/bin/[p]ython main.py'
+sleep 2
+cd /root/bot/bot
+env -u NAPCAT_QUICK_ACCOUNT -u NAPCAT_QUICK_PASSWORD_MD5 setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null &
+echo "大脑启动PID=$!"
+sleep 15
+echo "---[8] 验证4:新进程在跑且插件加载正常 ---"
+pgrep -f 'venv/bin/[p]ython main.py' | head -3
+tail -20 /root/bot/bot/bot.log | grep -E 'SUCCESS|ERROR|WARNING|Failed' | tail -12
+echo "===== 恢复完毕 ====="
