@@ -1,27 +1,31 @@
-<<<task_288033.txt>>>
-===== 任务288033 12-03 12:36:39 =====
+<<<task_288034.txt>>>
+===== 任务288034 12-03 12:39:29 =====
 --- 命令 ---
-echo "===== 只读诊断3 $(date '+%F %T') ====="
-echo "---[1] napcat-restart.log 带时间戳的登录错误尾 ---"
-tail -40 /root/napcat-restart.log 2>&1 | grep -E '2026|登录|验证|二维码|密码|快速|错误' | tail -15
-echo "---[2] QQ主进程启动时刻 ---"
-ps -o pid,lstart,cmd -p 5549 2>&1 | tail -2
-echo "---[3] QQ主进程env里有无账密(空=没有) ---"
-tr '\0' '\n' < /proc/5549/environ 2>/dev/null | grep -E 'NAPCAT_QUICK' || echo "无NAPCAT_QUICK变量"
-echo "---[4] 两张码是否同一张(前24字符) ---"
-echo -n "相册码:"; base64 -w0 /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null | head -c 24; echo
-echo -n "缓存码:"; base64 -w0 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null | head -c 24; echo
-echo "===== 诊断3完毕 ====="
+echo "===== 只读诊断4 $(date '+%F %T') ====="
+echo "---[1] 账密env在哪些文件里还活着(全局grep,排除注释行) ---"
+grep -rnE '^[^#]*NAPCAT_QUICK_(ACCOUNT|PASSWORD)' /root --include='*.sh' --include='.bashrc' --include='.profile' 2>/dev/null | head -30
+echo "---[2] bashrc/profile里有无账密 ---"
+grep -nE 'NAPCAT_QUICK' /root/.bashrc /root/.profile /etc/profile 2>/dev/null || echo "登录profile无账密"
+echo "---[3] 看护进程env有无账密(autoheal/guard/recover) ---"
+for p in $(pgrep -f '[a]zar_autoheal|[a]zar_guard|[r]ecover_inner' | head -5); do echo "PID $p: $(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK) 条账密"; done
+echo "---[4] xvfb-run壳5536的env有无账密 ---"
+tr '\0' '\n' < /proc/5536/environ 2>/dev/null | grep NAPCAT_QUICK || echo "壳无账密"
+echo "---[5] 当前在线判断(最后一条ALERT时间) ---"
+tail -2 /root/alert.txt 2>/dev/null
+echo "===== 诊断4完毕 ====="
 --- 输出 ---
-===== 只读诊断3 2026-12-03 12:36:39 =====
----[1] napcat-restart.log 带时间戳的登录错误尾 ---
----[2] QQ主进程启动时刻 ---
-  PID                  STARTED CMD
- 5549 Fri Mar 31 14:06:38 2023 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
----[3] QQ主进程env里有无账密(空=没有) ---
-NAPCAT_QUICK_ACCOUNT=3427943187
+===== 只读诊断4 2026-12-03 12:39:29 =====
+---[1] 账密env在哪些文件里还活着(全局grep,排除注释行) ---
+---[2] bashrc/profile里有无账密 ---
+登录profile无账密
+---[3] 看护进程env有无账密(autoheal/guard/recover) ---
+PID 5534: 2 条账密
+PID 12750: 0 条账密
+PID 12821: 0 条账密
+PID 12832: 0 条账密
+PID 12841: 0 条账密
+---[4] xvfb-run壳5536的env有无账密 ---
 NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
----[4] 两张码是否同一张(前24字符) ---
-相册码:iVBORw0KGgoAAAANSUhEUgAA
-缓存码:iVBORw0KGgoAAAANSUhEUgAA
-===== 诊断3完毕 =====
+NAPCAT_QUICK_ACCOUNT=3427943187
+---[5] 当前在线判断(最后一条ALERT时间) ---
+===== 诊断4完毕 =====
