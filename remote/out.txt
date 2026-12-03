@@ -1,58 +1,27 @@
-<<<task_288032.txt>>>
-===== 任务288032 12-03 12:34:08 =====
+<<<task_288033.txt>>>
+===== 任务288033 12-03 12:36:39 =====
 --- 命令 ---
-echo "===== 只读诊断2 $(date '+%F %T') ====="
-echo "---[1] qr_status.log 内容 ---"
-cat /root/qr_status.log 2>&1
-echo "---[2] 相册码与NapCat缓存码时间戳 ---"
-ls -l --time-style=full-iso /sdcard/DCIM/Camera/asar_qr.png 2>&1
-ls -l --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-echo "---[3] WebUI状态台账尾 ---"
-tail -5 /root/webui_state.log 2>&1
-echo "---[4] 登录相关台账/日志的验证弹窗线索 ---"
-grep -riE '验证成功|一键登录|needCaptcha|needNewDevice|手Q验证|新设备|登录需要' /root/napcat*.log /root/*login*.log 2>/dev/null | tail -20
-echo "---[5] login_state台账 ---"
-tail -6 /root/login_state.log 2>&1
-echo "===== 诊断2完毕 ====="
+echo "===== 只读诊断3 $(date '+%F %T') ====="
+echo "---[1] napcat-restart.log 带时间戳的登录错误尾 ---"
+tail -40 /root/napcat-restart.log 2>&1 | grep -E '2026|登录|验证|二维码|密码|快速|错误' | tail -15
+echo "---[2] QQ主进程启动时刻 ---"
+ps -o pid,lstart,cmd -p 5549 2>&1 | tail -2
+echo "---[3] QQ主进程env里有无账密(空=没有) ---"
+tr '\0' '\n' < /proc/5549/environ 2>/dev/null | grep -E 'NAPCAT_QUICK' || echo "无NAPCAT_QUICK变量"
+echo "---[4] 两张码是否同一张(前24字符) ---"
+echo -n "相册码:"; base64 -w0 /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null | head -c 24; echo
+echo -n "缓存码:"; base64 -w0 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null | head -c 24; echo
+echo "===== 诊断3完毕 ====="
 --- 输出 ---
-===== 只读诊断2 2026-12-03 12:34:09 =====
----[1] qr_status.log 内容 ---
-cat: /root/qr_status.log: No such file or directory
----[2] 相册码与NapCat缓存码时间戳 ---
--rw-rw---- 1 root aid_everybody 601 2026-11-30 22:51:56.890000000 +0800 /sdcard/DCIM/Camera/asar_qr.png
--rw-r--r-- 1 root root 596 2026-12-03 12:29:03.220000000 +0800 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
----[3] WebUI状态台账尾 ---
-2026-12-03 12:29:22 phase=waiting_qrcode login=False offline=False core=False qr=False err=''
-2026-12-03 12:30:24 phase=waiting_qrcode login=False offline=False core=False qr=False err=''
-2026-12-03 12:31:27 phase=waiting_qrcode login=False offline=False core=False qr=False err=''
-2026-12-03 12:32:29 phase=waiting_qrcode login=False offline=False core=False qr=False err=''
-2026-12-03 12:33:31 phase=waiting_qrcode login=False offline=False core=False qr=False err=''
----[4] 登录相关台账/日志的验证弹窗线索 ---
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
-/root/napcat.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
----[5] login_state台账 ---
-2026-12-03 12:05:32 [未登录]
-2026-12-03 12:10:33 [未登录]
-2026-12-03 12:15:34 [未登录]
-2026-12-03 12:20:36 [未登录]
-2026-12-03 12:25:37 [未登录]
-2026-12-03 12:30:38 [未登录]
-===== 诊断2完毕 =====
+===== 只读诊断3 2026-12-03 12:36:39 =====
+---[1] napcat-restart.log 带时间戳的登录错误尾 ---
+---[2] QQ主进程启动时刻 ---
+  PID                  STARTED CMD
+ 5549 Fri Mar 31 14:06:38 2023 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+---[3] QQ主进程env里有无账密(空=没有) ---
+NAPCAT_QUICK_ACCOUNT=3427943187
+NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
+---[4] 两张码是否同一张(前24字符) ---
+相册码:iVBORw0KGgoAAAANSUhEUgAA
+缓存码:iVBORw0KGgoAAAANSUhEUgAA
+===== 诊断3完毕 =====
