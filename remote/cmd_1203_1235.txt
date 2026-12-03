@@ -1,0 +1,12 @@
+288033
+echo "===== 只读诊断3 $(date '+%F %T') ====="
+echo "---[1] napcat-restart.log 带时间戳的登录错误尾 ---"
+tail -40 /root/napcat-restart.log 2>&1 | grep -E '2026|登录|验证|二维码|密码|快速|错误' | tail -15
+echo "---[2] QQ主进程启动时刻 ---"
+ps -o pid,lstart,cmd -p 5549 2>&1 | tail -2
+echo "---[3] QQ主进程env里有无账密(空=没有) ---"
+tr '\0' '\n' < /proc/5549/environ 2>/dev/null | grep -E 'NAPCAT_QUICK' || echo "无NAPCAT_QUICK变量"
+echo "---[4] 两张码是否同一张(前24字符) ---"
+echo -n "相册码:"; base64 -w0 /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null | head -c 24; echo
+echo -n "缓存码:"; base64 -w0 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null | head -c 24; echo
+echo "===== 诊断3完毕 ====="
