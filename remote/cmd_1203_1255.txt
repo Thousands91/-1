@@ -1,0 +1,9 @@
+288039
+echo "===== 只读查码新鲜度 $(date '+%F %T') ====="
+echo "---[1] 缓存码mtime与大小 ---"
+stat -c '%y  size=%s' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "---[2] 登录态 ---"
+bash /root/logincheck.sh 2>&1 | tail -6
+echo "---[3] NapCat日志登录方式/错误尾 ---"
+grep -iE '快速登录|二维码|登录需要|验证|quick' /root/napcat.log 2>/dev/null | tail -8
+echo "===== 完毕 ====="
