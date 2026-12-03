@@ -1,56 +1,26 @@
-<<<task_288066.txt>>>
-===== 任务288066 12-03 16:15:53 =====
+<<<task_288067.txt>>>
+===== 任务288067 12-03 16:21:08 =====
 --- 命令 ---
-echo "===== 重铺3个被回退文件 $(date '+%F %T') ====="
-TOK=$(grep -ohE 'ghp_[A-Za-z0-9_]*|github_pat_[A-Za-z0-9_]*' /root/remote_ctl.sh /root/remote_ctl*.sh 2>/dev/null | head -1)
-echo "设备token长度: ${#TOK}"
-dl() {
-  URL="https://api.github.com/repos/Thousands91/-1/contents/code/deploy_1203/$1"
-  curl -s --max-time 60 -H "Authorization: token $TOK" -H "Accept: application/vnd.github.raw" "$URL" -o "/tmp/dep_$1" 2>/dev/null
-  GOT=$(md5sum "/tmp/dep_$1" 2>/dev/null | cut -c1-8)
-  echo "$1 下载md5=$GOT (期望=$2)"
-  [ "$GOT" = "$2" ]
-}
-echo "---[1] 下载+三道md5闸门 ---"
-dl fortune.py c86405ec && F1=OK || F1=FAIL
-dl persona_init.py e8232cbd && F2=OK || F2=FAIL
-dl song_request.py 127613dd && F3=OK || F3=FAIL
-echo "闸门: fortune=$F1 persona=$F2 song=$F3"
-echo "---[2] 全过才落盘(先备份) ---"
-if [ "$F1" = "OK" ] && [ "$F2" = "OK" ] && [ "$F3" = "OK" ]; then
-  cp /root/bot/bot/plugins/fortune.py /root/bot/bot/plugins/fortune.py.bak_a6604753
-  cp /root/bot/bot/persona/__init__.py /root/bot/bot/persona/__init__.py.bak_1b5727cc
-  cp /root/bot/bot/plugins/song_request.py /root/bot/bot/plugins/song_request.py.bak_52c9b525
-  cp /tmp/dep_fortune.py /root/bot/bot/plugins/fortune.py
-  cp /tmp/dep_persona_init.py /root/bot/bot/persona/__init__.py
-  cp /tmp/dep_song_request.py /root/bot/bot/plugins/song_request.py
-  echo "落盘完成,复核md5:"
-  md5sum /root/bot/bot/plugins/fortune.py /root/bot/bot/persona/__init__.py /root/bot/bot/plugins/song_request.py | cut -c1-8
-  echo "---[3] 语法编译 ---"
-  /root/bot/venv/bin/python -m py_compile /root/bot/bot/plugins/fortune.py /root/bot/bot/persona/__init__.py /root/bot/bot/plugins/song_request.py && echo "py_compile全过" || echo "编译失败!"
-  echo "---[4] 重启大脑 ---"
-  pkill -9 -f 'venv/bin/[p]ython main.py'
-  sleep 2
-  cd /root/bot/bot
-  env -u NAPCAT_QUICK_ACCOUNT -u NAPCAT_QUICK_PASSWORD_MD5 setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null &
-  echo "新大脑PID=$!"
-  sleep 15
-  pgrep -f 'venv/bin/[p]ython main.py' | head -2
-  tail -20 /root/bot/bot/bot.log | grep -cE 'Succeeded to load'
-  tail -5 /root/bot/bot/bot.log | grep -iE 'error|traceback' | head -3 || echo "无错误"
-  bash /root/logincheck.sh 2>&1 | tail -3
-else
-  echo "闸门未全过,不动任何文件!"
-fi
+echo "===== 只读:下载通道探测 $(date '+%F %T') ====="
+echo "---[1] remote_ctl里token怎么写的 ---"
+grep -nE 'TOKEN|Authorization|ghp_|token' /root/remote_ctl.sh 2>/dev/null | head -6
+echo "---[2] 方法A: raw匿名下载 ---"
+curl -s --max-time 40 -o /tmp/dlA_fortune.py "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_1203/fortune.py" 2>/dev/null
+echo "A: $(md5sum /tmp/dlA_fortune.py 2>/dev/null | cut -c1-8) size=$(stat -c%s /tmp/dlA_fortune.py 2>/dev/null)"
+echo "---[3] 方法B: 从remote_ctl提取token变量的原始赋值行 ---"
+grep -E '^TOK|^TOKEN|TOKEN=' /root/remote_ctl.sh 2>/dev/null | head -4 | sed 's/=.\{10\}.*/=<前10位隐藏>/'
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 重铺3个被回退文件 2026-12-03 16:15:53 =====
-设备token长度: 4
----[1] 下载+三道md5闸门 ---
-fortune.py 下载md5=ddbe839e (期望=c86405ec)
-persona_init.py 下载md5=ddbe839e (期望=e8232cbd)
-song_request.py 下载md5=ddbe839e (期望=127613dd)
-闸门: fortune=FAIL persona=FAIL song=FAIL
----[2] 全过才落盘(先备份) ---
-闸门未全过,不动任何文件!
+===== 只读:下载通道探测 2026-12-03 16:21:08 =====
+---[1] remote_ctl里token怎么写的 ---
+21:[ -n "$TOK" ] || TOK=$(grep -oE 'ghp_[A-Za-z0-9]+' /root/.git-credentials 2>/dev/null | head -1)
+48:  [ -n "$TOK" ] || { echo "[$(date '+%m-%d %H:%M')] report:无token,留待下轮" >> "$LOG"; return 1; }
+49:  SHA=$(timeout 30 curl -s -H "Authorization: token $TOK" "$OUT_URL?cb=$(date +%s)" | tr -d ' ' | grep -o '"sha":"[^"]*"' | head -1 | cut -d'"' -f4)
+51:  R=$(timeout 60 curl -s -X PUT -H "Authorization: token $TOK" -d "{\"message\":\"遥控输出(API) $(date '+%m-%d %H:%M')\",\"content\":\"$B64\"${SHA:+,\"sha\":\"$SHA\"}}" "$OUT_URL")
+94:  SHA=$(timeout 30 curl -s -H "Authorization: token $TOK" "$BASE/status.txt" | tr -d ' ' | grep -o '"sha":"[^"]*"' | head -1 | cut -d'"' -f4)
+96:  R=$(timeout 60 curl -s -X PUT -H "Authorization: token $TOK" -d "{\"message\":\"status\",\"content\":\"$B64S\"${SHA:+,\"sha\":\"$SHA\"}}" "$BASE/status.txt")
+---[2] 方法A: raw匿名下载 ---
+A: c86405ec size=24012
+---[3] 方法B: 从remote_ctl提取token变量的原始赋值行 ---
+TOK=<前10位隐藏>
 ===== 完毕 =====
