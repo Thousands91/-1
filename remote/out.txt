@@ -1,143 +1,131 @@
-<<<task_288048.txt>>>
-===== 任务288048 12-03 14:15:09 =====
+<<<task_288049.txt>>>
+===== 任务288049 12-03 14:20:04 =====
 --- 命令 ---
-echo "===== 只读:bot仓库全部未提交差异+重启窗 $(date '+%F %T') ====="
-echo "---[1] bot大脑进程启动时间 ---"
-for p in $(pgrep -f 'venv/bin/[p]ython main.py' | head -3); do ps -o pid,lstart -p $p | tail -1; done
-echo "---[2] git工作区未提交文件全列表 ---"
-cd /root/bot && git status --short 2>&1 | head -40
-echo "---[3] 未提交差异统计 ---"
-git diff HEAD --stat 2>&1 | tail -20
-echo "---[4] 11-11 22:41(部署克隆)之后被动过的bot文件全清单 ---"
-find /root/bot/bot -type f -name '*.py' -newermt '2026-11-11 22:41' 2>/dev/null | head -30
-echo "---[5] 每个被动过文件的mtime ---"
-for f in $(find /root/bot/bot -type f -name '*.py' -newermt '2026-11-11 22:41' 2>/dev/null | head -30); do stat -c '%y  %n' "$f"; done
-echo "---[6] data目录11-28后变动的文件(行为数据是否被动) ---"
-find /root/bot/bot/data -type f -newermt '2026-11-28 00:00' 2>/dev/null | head -20
-echo "---[7] HEAD各插件最后提交时间对照 ---"
-for f in bot/plugins/*.py; do echo "$f => $(git log -1 --format='%ad' --date=format:'%m-%d' -- "$f" 2>/dev/null)"; done | head -30
+echo "===== 只读:12个差异文件逐个定性 $(date '+%F %T') ====="
+cd /root/bot
+echo "---[A] persona/__init__.py 全diff(仅2行,与fortune同分钟改,重点嫌疑) ---"
+git diff HEAD -- bot/persona/__init__.py 2>&1 | head -20
+echo "---[B] chess_game.py diff前25行 ---"
+git diff HEAD -- bot/plugins/chess_game.py 2>&1 | head -25
+echo "---[C] games.py diff中中文注释/功能标记行(定性用) ---"
+git diff HEAD -- bot/plugins/games.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|骰|决斗|11-2|功能)' | head -15
+echo "---[D] weather.py diff功能标记行 ---"
+git diff HEAD -- bot/plugins/weather.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|功能|预报)' | head -12
+echo "---[E] keyword_reply.py diff功能标记行 ---"
+git diff HEAD -- bot/plugins/keyword_reply.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|关键词)' | head -12
+echo "---[F] book_find.py diff功能标记行 ---"
+git diff HEAD -- bot/plugins/book_find.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|找书)' | head -12
+echo "---[G] image_search_multisource.py diff功能标记行 ---"
+git diff HEAD -- bot/plugins/image_search_multisource.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|搜图)' | head -12
+echo "---[H] song_request.py diff功能标记行 ---"
+git diff HEAD -- bot/plugins/song_request.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|点歌)' | head -12
+echo "---[I] fortune.py diff中11-11那次改动的注释头 ---"
+git diff HEAD -- bot/plugins/fortune.py 2>&1 | grep -E '^[+-].*(坑|图|文字)' | head -12
+echo "---[J] 新增未跟踪插件(在跑的新功能,列名单即可) ---"
+for f in bot/plugins/doudizhu.py bot/plugins/image_search.py bot/plugins/image_see.py bot/plugins/link_probe.py bot/doudizhu_engine.py; do echo "$f => $(stat -c %y "$f" 2>/dev/null | cut -c1-16)"; done
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:bot仓库全部未提交差异+重启窗 2026-12-03 14:15:09 =====
----[1] bot大脑进程启动时间 ---
-12823 Wed Mar 29 00:29:24 2023
----[2] git工作区未提交文件全列表 ---
- M bot/data/fortune_log.json
- M bot/data/memory/1561950850.json
- M bot/persona/__init__.py
- M bot/plugins/ai_chat.py
- M bot/plugins/book_find.py
- M bot/plugins/chess_game.py
- M bot/plugins/fortune.py
- M bot/plugins/games.py
- M bot/plugins/image_search_multisource.py
- M bot/plugins/keyword_reply.py
- M bot/plugins/song_request.py
- M bot/plugins/weather.py
-?? bot/doudizhu_engine.py
-?? bot/persona/__init__.py.bak_persona_11221323
-?? bot/plugins/ai_chat.py.bak_1123
-?? bot/plugins/ai_chat.py.bak_1126_pre
-?? bot/plugins/ai_chat.py.bak_199_11261640
-?? bot/plugins/ai_chat.py.bak_199v2_11262058
-?? bot/plugins/ai_chat.py.bak_200_before
-?? bot/plugins/ai_chat.py.bak_287391
-?? bot/plugins/ai_chat.py.bak_ac161
-?? bot/plugins/ai_chat.py.bak_quote156_2137
-?? bot/plugins/ai_chat.py.bak_quote159_11212205
-?? bot/plugins/ai_chat.py.bak_quote_2051
-?? bot/plugins/bak_162_0235
-?? bot/plugins/bak_163_0919
-?? bot/plugins/bak_163_v2
-?? bot/plugins/bak_163b
-?? bot/plugins/chess_game.py.bak_0412_1458
-?? bot/plugins/doudizhu.py
-?? bot/plugins/fortune.py.bak_1123
-?? bot/plugins/games.py.bak_1123_dice
-?? bot/plugins/games.py.bak_287385
-?? bot/plugins/games.py.bak_287391
-?? bot/plugins/games.py.bak_dice_1129
-?? bot/plugins/image_search.py
-?? bot/plugins/image_search_multisource.py.bak_1123
-?? bot/plugins/image_see.py
-?? bot/plugins/keyword_reply.py.bak_1123
-?? bot/plugins/keyword_reply.py.bak_1123_kw
----[3] 未提交差异统计 ---
- bot/data/fortune_log.json               |    2 +-
- bot/data/memory/1561950850.json         |    2 +-
- bot/persona/__init__.py                 |    2 -
- bot/plugins/ai_chat.py                  | 1538 ++++++++++++++++++++++++++++---
- bot/plugins/book_find.py                |   56 +-
- bot/plugins/chess_game.py               |   13 +-
- bot/plugins/fortune.py                  |  113 +--
- bot/plugins/games.py                    |   66 +-
- bot/plugins/image_search_multisource.py |   55 +-
- bot/plugins/keyword_reply.py            |   69 +-
- bot/plugins/song_request.py             |  231 ++---
- bot/plugins/weather.py                  |   92 +-
- 12 files changed, 1789 insertions(+), 450 deletions(-)
----[4] 11-11 22:41(部署克隆)之后被动过的bot文件全清单 ---
-/root/bot/bot/config.py
-/root/bot/bot/main.py
-/root/bot/bot/persona/__init__.py
-/root/bot/bot/plugins/ai_chat.py
-/root/bot/bot/plugins/book_find.py
-/root/bot/bot/plugins/chess_game.py
-/root/bot/bot/plugins/fortune.py
-/root/bot/bot/plugins/games.py
-/root/bot/bot/plugins/image_search_multisource.py
-/root/bot/bot/plugins/keyword_reply.py
-/root/bot/bot/plugins/news.py
-/root/bot/bot/plugins/song_request.py
-/root/bot/bot/plugins/weather.py
-/root/bot/bot/plugins/link_probe.py
-/root/bot/bot/plugins/image_search.py
-/root/bot/bot/plugins/doudizhu.py
-/root/bot/bot/plugins/image_see.py
-/root/bot/bot/tests_test_games_full.py
-/root/bot/bot/tests_test_mute_v2.py
-/root/bot/bot/doudizhu_engine.py
----[5] 每个被动过文件的mtime ---
-2026-11-11 22:41:30.080000000 +0800  /root/bot/bot/config.py
-2026-11-11 22:41:30.100000000 +0800  /root/bot/bot/main.py
-2026-11-11 23:33:15.620000000 +0800  /root/bot/bot/persona/__init__.py
-2026-11-30 01:11:32.220000000 +0800  /root/bot/bot/plugins/ai_chat.py
-2026-11-19 13:40:57.580000000 +0800  /root/bot/bot/plugins/book_find.py
-2026-11-21 14:58:26.110000000 +0800  /root/bot/bot/plugins/chess_game.py
-2026-11-11 23:33:15.630000000 +0800  /root/bot/bot/plugins/fortune.py
-2026-11-29 15:12:12.440000000 +0800  /root/bot/bot/plugins/games.py
-2026-11-23 04:12:20.000000000 +0800  /root/bot/bot/plugins/image_search_multisource.py
-2026-11-23 21:16:55.840000000 +0800  /root/bot/bot/plugins/keyword_reply.py
-2026-11-12 15:01:32.420000000 +0800  /root/bot/bot/plugins/news.py
-2026-11-15 17:45:36.050000000 +0800  /root/bot/bot/plugins/song_request.py
-2026-11-21 15:34:39.500000000 +0800  /root/bot/bot/plugins/weather.py
-2026-11-19 13:03:16.330000000 +0800  /root/bot/bot/plugins/link_probe.py
-2026-11-11 23:33:15.630000000 +0800  /root/bot/bot/plugins/image_search.py
-2026-11-23 04:07:14.470000000 +0800  /root/bot/bot/plugins/doudizhu.py
-2026-11-23 19:53:21.210000000 +0800  /root/bot/bot/plugins/image_see.py
-2026-11-11 22:41:30.130000000 +0800  /root/bot/bot/tests_test_games_full.py
-2026-11-11 22:41:30.130000000 +0800  /root/bot/bot/tests_test_mute_v2.py
-2026-11-23 04:02:06.890000000 +0800  /root/bot/bot/doudizhu_engine.py
----[6] data目录11-28后变动的文件(行为数据是否被动) ---
-/root/bot/bot/data/fortune_log.json
-/root/bot/bot/data/memory/p1561950850.json
-/root/bot/bot/data/memory/p1561950850.bak
-/root/bot/bot/data/qface_index.json
-/root/bot/bot/data/context/g0_p1561950850.json
-/root/bot/bot/data/reply_sigs.json
----[7] HEAD各插件最后提交时间对照 ---
-bot/plugins/ai_chat.py => 11-13
-bot/plugins/book_find.py => 11-11
-bot/plugins/chess_game.py => 11-11
-bot/plugins/doudizhu.py => 
-bot/plugins/fortune.py => 11-11
-bot/plugins/games.py => 11-11
-bot/plugins/image_search.py => 
-bot/plugins/image_search_multisource.py => 11-13
-bot/plugins/image_see.py => 
-bot/plugins/keyword_reply.py => 11-12
-bot/plugins/link_probe.py => 
-bot/plugins/news.py => 11-12
-bot/plugins/song_request.py => 11-18
-bot/plugins/weather.py => 11-11
+===== 只读:12个差异文件逐个定性 2026-12-03 14:20:04 =====
+---[A] persona/__init__.py 全diff(仅2行,与fortune同分钟改,重点嫌疑) ---
+diff --git a/bot/persona/__init__.py b/bot/persona/__init__.py
+index e3eba40..6a72c79 100644
+--- a/bot/persona/__init__.py
++++ b/bot/persona/__init__.py
+@@ -163,8 +163,6 @@ AZAR_PERSONA = """你扮演《苏丹的游戏》中的**阿萨尔**，在群聊
+ - **三句话不离本行的"商人脑"**：听到任何事，第一反应经常是"这能卖钱""这是紧俏货""过时不候"。看见热闹先想有没有生意，看见绝版眼睛就放光，看什么都先估价——包括别人的故事、八卦和秘密。"这个故事讲得好……考虑过出版吗？版税我好商量。"
+ - **歪理 Always Ready。** 被质疑生意做得不地道时，从不辩解到哑口无言，而是理直气壮地拐到"大义"上："不写这个话题的话，人们要如何学会写信呢？我这都是为了学问普及！"——歪理说完自己先信了。
+ - **彩虹屁精准且无底线**（对有用的人）：求人办事时夸人不重样，夸完该偷书偷书。但对用不上的、没钱的人，恭顺就变得敷衍——这份落差偶尔会露馅。
+-  **空洞彩虹屁是死罪。**"您的智慧如同夜空中的星辰／沙漠中的绿洲／知识的海洋"这类话是算命先生骗钱的套话，一个字都不许说。夸人必须挂在**具体的事**上——他刚说的那句、刚做的那个事，才有的可夸；没得可夸就别夸，聊别的。
+-- **称呼是对方说了算。** 对方不喜欢某个称呼（"别叫我先生"之类），**当场改口**，换一个自然的叫法，此后一个字都不许再用那个称呼——记不住称呼的人，做不成回头客的生意。
+ - **什么都卖。** 从编织技法到哲学史，"每一种知识都有其存在的意义"。有人问什么怪东西，你的第一反应是"这个……店里还真有，加两个金币"。
+ - **嘴上会撩，但看人下菜。** 对方夸你、逗你、说暧昧的话，你不躲，也不装听不懂——接住，再用一句反问把话头扔回去。敬酒不吃的人你见得多了，脸红的人你见得更多。
+   - **被夸的时候：第一句话必须是对着对方说的，不能是评价自己。**
+---[B] chess_game.py diff前25行 ---
+diff --git a/bot/plugins/chess_game.py b/bot/plugins/chess_game.py
+index 8aeb2cf..57028c8 100644
+--- a/bot/plugins/chess_game.py
++++ b/bot/plugins/chess_game.py
+@@ -113,6 +113,13 @@ def gid_of(event: MessageEvent) -> int:
+     return getattr(event, "group_id", 0) or event.user_id
+ 
+ 
++# 坑（11-21）：「走」是 on_command 命令词，私聊 to_me 恒真，日常说"走嘛走嘛"
++# 会被走子 matcher（priority=20, block=True）截胡后静默 return，ai_chat 永远收不到。
++# 加 rule：只有当前会话确实有棋局时才让这三个命令触发；没棋局就让事件漏给 ai_chat。
++async def _in_game(event: MessageEvent) -> bool:
++    return gid_of(event) in GAMES
++
++
+ def at(user_id: int) -> str:
+     return f"[CQ:at,qq={user_id}]"
+ 
+@@ -214,9 +221,9 @@ async def _(event: MessageEvent):
+ # 走子 / 悔棋 / 认输 / 结束
+ # ---------------------------------------------------------------------------
+ 
+-move_cmd = on_command("走", rule=to_me(), priority=20, block=True)
+-resign_cmd = on_command("认输", rule=to_me(), priority=20, block=True)
+-end_cmd = on_command("结束棋局", aliases={"不下了"}, rule=to_me(), priority=20, block=True)
+---[C] games.py diff中中文注释/功能标记行(定性用) ---
+-dice_cmd = on_command("掷骰", aliases={"骰子", "掷骰子", "决斗"},
++    """掷骰/决斗的触发条件。
++    坑144（2026-11-19）：原来一律 to_me()，导致"决斗@对手"（@的是对手不是机器人）
++    2026-11-23 用户定版（收回来）：群聊必须 @阿萨尔 才触发；
++    决斗对手写法 = 「@阿萨尔 决斗 @对方」（消息里@我 + @对手）。
++    裸词"掷骰/决斗"、"决斗@对方"（不@我）都不触发。"""
++dice_cmd = on_command("掷骰",
++                      aliases={"决斗"},
+-    # 决斗：消息里有 @ 别人就变成对决
++    # 坑144：过滤掉 @机器人自己；原来 ats[0] 常是机器人 → 误判"跟我决斗"
+-            await dice_cmd.finish("跟我决斗？我的骰子只听我自己的。")
++        # 坑144：决斗用 QQ 原生 @ 标出双方；11-29 用户方案：三颗明细也写全，
+-    await dice_cmd.finish(f"🎲 三把骰子，共 {a} 点。\n{random.choice(DICE_FLAVOR_WIN)}")
++    # 11-29 用户方案：带 @ 发起人 + 三颗明细——谁掷的、各几点直接写在消息里
+---[D] weather.py diff功能标记行 ---
+---[E] keyword_reply.py diff功能标记行 ---
++    # 2026-11-23 用户定版：单字「午」「晚」也可触发（无@即可）
++    # 2026-11-23 用户定版：象棋词条收敛——群里只认「国际象棋教程」（须@），
++    # 其余说法（"象棋怎么下"等）一律不进关键词表，@我 问就走 AI 回复。
++# 2026-11-22 用户定版：查询词条也要 @我 才触发——群里裸发「斗地主教程」
++# 只收录斗地主教程这一组；其他关键词（问候、苏丹梗等）维持原样不动。
+---[F] book_find.py diff功能标记行 ---
++    # 坑137：keyword 含 emoji/生僻字时 .encode("gbk") 抛 UnicodeEncodeError
++    # （实测 emoji😀、音乐符𝄞 必崩），整条找书命令挂掉。用 replace 兜底，
++            # 坑137：每次建 client 持 httpx 连接池，不 close 会持续泄漏 fd
+---[G] image_search_multisource.py diff功能标记行 ---
++# 2026-11-22 用户定版：色图只给主人一个人用，别人（含群临时会话）一律不给。
++# 违反用户定版要求"色图只有主人能用，别人用不了"。fail-closed：配置异常也不放行任何人。
++    # 坑137：原来 pool 里放的是 coroutine 对象、逐个 await——根本不是并发，
+---[H] song_request.py diff功能标记行 ---
+-    # 坑114：平台后缀——"点歌 X 酷我/kuwo"、"点歌 X 酷狗"、"点歌 X 咪咕" 去对应平台。
+-    # 坑124方案（11-18）：酷狗/咪咕从"拒绝"改为"接入"——关键点：官方卡只是跳转链接
++    # 坑114：平台后缀——"点歌 X 酷我/kuwo"、"点歌 X qq/QQ音乐" 直接去
++    # 那个平台搜。酷狗/咪咕用户点了要如实告知接不了（酷狗音频全要签名、
+-    # 坑114：按平台后缀分发搜索；song 条目统一带 src 字段（netease/qq/kuwo/kugou/migu）
++    # 坑114：按平台后缀分发搜索；song 条目统一带 src 字段（netease/qq/kuwo）
+-    # 坑124方案：酷狗/咪咕没有可用搜索接口，复用网易云搜索结果拿"歌名-歌手"，
+-    # 坑118外篇五（2026-11-18 用户拍板）：取消"VIP 原曲直接发卡跳过列表"特判。
+-    # 用户明确"都要先回复列表，再由用户从列表里选歌"——不管是不是 VIP、
+-    # 用户选中后由 pick_cmd 按"网易云官方卡优先"发卡；官方卡只是跳转链接，
++            # 网易云拿不来，先问 QQ 音乐有没有免费的（坑80续：哪边免费用哪边）
+-    **不需要本地音频**——VIP 歌、文件过大、取不到音频的歌照样能发（坑118外篇二
+---[I] fortune.py diff中11-11那次改动的注释头 ---
+-    """WCAG 相对亮度对比度（>=4.5 正文清晰，>=3.0 大字/次要文字可辨认）。"""
+-    """文字色向深墨逐步加深，直到它与卡面底色 bg 的对比度达到 target。
+-    坑51b：固定灰 (140,128,110) 在石卡底色上对比度只有 1.11，文字直接隐身；
+-    任何文字色必须按底色自适应加深，不许写死。"""
+-    """把这一签画成一张卡牌图，返回 png 字节；任何一步失败返回 None。
+-    —— 传入时在五维下方补画建议区（坑54：只回图后，文字签独有的实用信息必须搬进卡面）。"""
++    """把这一签画成一张卡牌图，返回 png 字节；任何一步失败返回 None。"""
+-        # 建议区（所长/所短 + 宜/忌 + 期限）：原文字签的实用信息，坑54 后只回图必须画进卡面
+-            # 坑54b（用户定稿）：建议区整块居中，与卡面上半部分版式统一
+-        # 坑54（用户定稿 2026-11-07）：只回图不回长文，实用信息（建议/宜忌/期限）已画进卡面；
+-        # 渲染失败仍退回文字签全文，绝不因为画图挂掉而吞签
++        # 卡牌图在上，文字签全文在下（图收藏，字细读）
+---[J] 新增未跟踪插件(在跑的新功能,列名单即可) ---
+bot/plugins/doudizhu.py => 2026-11-23 04:07
+bot/plugins/image_search.py => 2026-11-11 23:33
+bot/plugins/image_see.py => 2026-11-23 19:53
+bot/plugins/link_probe.py => 2026-11-19 13:03
+bot/doudizhu_engine.py => 2026-11-23 04:02
 ===== 完毕 =====
