@@ -1,16 +1,14 @@
-288040
-echo "===== 只读核查:重启后新改动 vs 历史命令 $(date '+%F %T') ====="
-echo "---[1] 当前QQ进程: 命令行(带不带-q) + 账密env条数 ---"
-for p in $(pgrep -f '[o]pt/QQ/qq' | head -20); do echo "PID $p | CMD=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 130) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
-echo "---[2] 当前看护进程: cmdline + 账密env条数 ---"
-for p in $(pgrep -f '[a]zar_autoheal|[a]zar_guard|[r]ecover_inner|[r]emote_ctl|[w]atchdog' | head -12); do echo "PID $p | CMD=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 95) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
-echo "---[3] 看护脚本拉QQ命令原文(带不带-q) ---"
-grep -nE 'xvfb-run|opt/QQ/qq|\-q |NAPCAT_QUICK|nohup' /root/azar_autoheal.sh /root/azar_guard.sh /root/recover_inner.sh /root/remote_ctl.sh 2>/dev/null | head -40
-echo "---[4] 磁盘是否还有活跃账密export(排除注释) ---"
-grep -rnE '^[[:space:]]*export[[:space:]]+NAPCAT_QUICK|^[[:space:]]*NAPCAT_QUICK=' /root --include='*.sh' --include='.bashrc' --include='.profile' 2>/dev/null | head -20 || echo "磁盘无活跃账密export"
-echo "---[5] 登录态 + 当前码新鲜度 ---"
-bash /root/logincheck.sh 2>&1 | tail -6
-stat -c '码mtime=%y size=%s' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-echo "---[6] NapCat日志最近登录方式 ---"
-grep -iE '快速登录|二维码|登录需要|验证|没有.*-q|qrcode|指定' /root/napcat.log 2>/dev/null | tail -12
-echo "===== 核查完毕 ====="
+288041
+echo "===== 只读:周六断电重启后新增/改动了什么 $(date '+%F %T') ====="
+echo "---[1] 关键脚本mtime(看是否周六11-28后改过) ---"
+for f in azar_autoheal.sh azar_guard.sh recover_inner.sh remote_ctl.sh logincheck.sh x10_watchdog.sh; do stat -c '%y  %n' /root/$f 2>/dev/null; done
+echo "---[2] 11-28零点后被修改过的所有sh脚本 ---"
+find /root -type f -name '*.sh' -newermt '2026-11-28 00:00' 2>/dev/null | head -40
+echo "---[3] 开机自启链路:cron ---"
+crontab -l 2>/dev/null | grep -v '^#' | head -20; echo "(crontab above)"
+echo "---[4] 开机自启链路:termux boot / rc.local / profile ---"
+ls -l --time-style=long-iso /data/data/com.termux/files/home/.termux/boot/ 2>/dev/null
+for f in /etc/rc.local /root/.bashrc /root/.profile; do echo "## $f"; grep -nE 'recover|autoheal|guard|remote_ctl|xvfb|qq|NAPCAT' "$f" 2>/dev/null | head -15; done
+echo "---[5] 开机自启脚本内容(boot目录里的sh) ---"
+for b in /data/data/com.termux/files/home/.termux/boot/*.sh; do [ -f "$b" ] && { echo "## $b"; cat "$b" 2>/dev/null | head -40; }; done
+echo "===== 完毕 ====="
