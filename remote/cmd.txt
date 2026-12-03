@@ -1,7 +1,9 @@
-288080
-echo "===== 只读:整合版大脑加载复查 $(date '+%F %T') ====="
-pgrep -f 'venv/bin/[p]ython main.py' | head -2
-grep -cE 'Succeeded to load' /root/bot/bot/bot.log
-tail -30 /root/bot/bot/bot.log | grep -iE 'error|traceback|failed' | head -4 || echo "无错误"
-bash /root/logincheck.sh 2>&1 | tail -3
+288081
+echo "===== 只读:本次启动插件精确核对 $(date '+%F %T') ====="
+echo "--- 本次启动(22:39后)加载的插件清单 ---"
+awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -E 'Succeeded to load' | head -15
+echo "--- 计数 ---"
+awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -cE 'Succeeded to load'
+echo "--- 本次启动有无报错 ---"
+awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -iE 'error|traceback' | head -4 || echo "无错误"
 echo "===== 完毕 ====="
