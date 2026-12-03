@@ -1,52 +1,17 @@
-<<<task_288063.txt>>>
-===== 任务288063 12-03 15:54:20 =====
+<<<task_288064.txt>>>
+===== 任务288064 12-03 15:58:33 =====
 --- 命令 ---
-echo "===== 只读:今天14:57点歌的实际路径 $(date '+%F %T') ====="
-echo "---[1] bot.log 14:56~15:00 点歌相关行 ---"
-grep -nE '14:5[6-9]|点歌|飞鸟与鱼|song|pick' /root/bot/bot/bot.log | grep -E '14:5[6-9]|飞鸟与鱼' | head -25
-echo "---[2] 本地签名代理进程/端口 ---"
-ps -ef | grep -iE '[s]ign|[p]roxy|[m]eting|8787|8899' | grep -v grep | head -8
-grep -nE 'SIGN|PROXY|8787|localhost|127.0.0.1' /root/bot/bot/plugins/song_request.py | head -8
-echo "---[3] bak_vip160b版本标记(是不是坑124-era新版) ---"
-head -15 /root/bot/bot/plugins/song_request.py.bak_vip160b | grep -E 'v[0-9]|坑|发送策略' 
-grep -c 'kugou\|咪咕' /root/bot/bot/plugins/song_request.py.bak_vip160b
-echo "---[4] 当前版同位置对照 ---"
-head -15 /root/bot/bot/plugins/song_request.py | grep -E 'v[0-9]|坑|发送策略'
-grep -c 'kugou\|咪咕' /root/bot/bot/plugins/song_request.py
+echo "===== 只读:md5对照 $(date '+%F %T') ====="
+for f in bot/plugins/song_request.py bot/plugins/fortune.py bot/persona/__init__.py bot/plugins/image_search.py; do echo "$f | $(stat -c '%y %s' "/root/bot/$f" 2>/dev/null | cut -c1-16,25-) | md5=$(md5sum "/root/bot/$f" 2>/dev/null | cut -c1-8)"; done
+echo "--- bak_vip160b的md5 ---"
+md5sum /root/bot/bot/plugins/song_request.py.bak_vip160b | cut -c1-8
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:今天14:57点歌的实际路径 2026-12-03 15:54:20 =====
----[1] bot.log 14:56~15:00 点歌相关行 ---
-234:12-03 14:56:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 868659444 from 3819642626@[群:590454333] "[reply:id=1056434909][at:qq=1062461846] [face:id=118,raw={'faceIndex': 118, 'faceText': None, 'faceType': 1, 'packId': None,...]"
-235:12-03 14:56:04 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-236:12-03 14:56:04 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-237:12-03 14:56:04 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-238:12-03 14:56:04 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-239:12-03 14:56:13 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-240:12-03 14:56:13 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-241:12-03 14:56:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-242:12-03 14:56:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-243:12-03 14:57:13 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-244:12-03 14:57:13 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-245:12-03 14:57:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-246:12-03 14:57:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-247:12-03 14:57:50 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796281070, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 1}
-248:12-03 14:57:52 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796281072, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
-249:12-03 14:57:52 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796281072, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
-250:12-03 14:57:52 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 543763227 from 1561950850 '点歌 齐豫'
-251:12-03 14:57:52 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.song_request, lineno=42)
-252:12-03 14:57:59 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796281079, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 2}
-253:12-03 14:58:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796281086, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
-254:12-03 14:58:06 [INFO] nonebot | Matcher(type='message', module=plugins.song_request, lineno=42) running complete
-255:12-03 14:58:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 996349004 from 1106690331@[群:590454333] '这样子'
-256:12-03 14:58:07 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-257:12-03 14:58:07 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-258:12-03 14:58:07 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
----[2] 本地签名代理进程/端口 ---
----[3] bak_vip160b版本标记(是不是坑124-era新版) ---
-发送策略（2026-11-11 v4，见手册坑80续）：
-22
----[4] 当前版同位置对照 ---
-发送策略（2026-11-11 v4，见手册坑80续）：
-6
+===== 只读:md5对照 2026-12-03 15:58:33 =====
+bot/plugins/song_request.py | 2026-11-15 17:4500000 +0800 40450 | md5=52c9b525
+bot/plugins/fortune.py | 2026-12-03 14:4500000 +0800 23819 | md5=a6604753
+bot/persona/__init__.py | 2026-12-03 14:4500000 +0800 31065 | md5=1b5727cc
+bot/plugins/image_search.py | 2026-11-11 23:3300000 +0800 11683 | md5=b5d34507
+--- bak_vip160b的md5 ---
+8afaab3c
 ===== 完毕 =====
