@@ -1,114 +1,81 @@
-<<<task_288074.txt>>>
-===== 任务288074 12-03 19:40:14 =====
+<<<task_288075.txt>>>
+===== 任务288075 12-03 20:45:27 =====
 --- 命令 ---
-echo "===== 只读:深度审计 $(date '+%F %T') ====="
-echo "---[1] recover_inner.sh 全文(找恢复/覆盖逻辑) ---"
-cat /root/recover_inner.sh 2>/dev/null | head -50
-echo ""
-echo "---[2] autoheal/guard 里有无 tar/cp/checkout 类恢复动作 ---"
-grep -nE 'tar |cp -|checkout|restore|备份' /root/azar_autoheal.sh /root/azar_guard.sh /root/x10_watchdog.sh 2>/dev/null | head -15
-echo ""
-echo "---[3] OOM/内核杀进程证据(18:11 QQ为何退出) ---"
-dmesg 2>/dev/null | grep -iE 'oom|killed process' | tail -6 || echo "dmesg不可读"
-grep -iE 'oom|killed' /root/napcat-restart.log /root/napcat.log 2>/dev/null | grep -E '12-02|12-03' | tail -5
-echo ""
-echo "---[4] 全部py文件md5(全量,不留死角) ---"
-cd /root/bot && find bot -name '*.py' | sort | while read f; do echo "$(md5sum "$f" | cut -c1-8)  $f"; done
-echo ""
-echo "---[5] 全部py编译自检(离线功能测试第1步) ---"
-/root/bot/venv/bin/python -m py_compile $(find bot -name '*.py') && echo "全部编译通过" || echo "有编译失败!"
-echo ""
-echo "---[6] /root脚本mtime ---"
-for f in recover_inner.sh azar_autoheal.sh azar_guard.sh remote_ctl.sh logincheck.sh x10_watchdog.sh; do stat -c '%y  %n' /root/$f 2>/dev/null; done
-echo ""
-echo "---[7] data目录文件(确认是运行数据非代码,11-28后变动属正常) ---"
-find /root/bot/bot/data -type f -newermt '2026-12-01' 2>/dev/null | head -10
-echo "===== 完毕 ====="
+echo "===== 功能离线自检 $(date '+%F %T') ====="
+echo "---[1] 天气: wttr.in(主源) ---"
+curl -s --max-time 15 "https://wttr.in/Beijing?format=%C+%t" ; echo ""
+echo "---[2] 天气: open-meteo(兜底) ---"
+curl -s --max-time 15 "https://geocoding-api.open-meteo.com/v1/search?name=Beijing&count=1" | head -c 120; echo ""
+echo "---[3] 点歌: 网易云搜索 ---"
+curl -s --max-time 15 "https://music.163.com/api/search/get?s=%E9%BD%90%E8%B1%AB&type=1&limit=3" | head -c 200; echo ""
+echo "---[4] 点歌: QQ音乐搜索 ---"
+curl -s --max-time 15 "https://c.y.qq.com/soso/fcgi-bin/client_search_cp?w=%E9%BD%90%E8%B1%AB&format=json" | head -c 200; echo ""
+echo "---[5] 点歌: 酷我搜索 ---"
+curl -s --max-time 15 "http://search.kuwo.cn/r.s?all=%E9%BD%90%E8%B1%AB&ft=music&rn=3&format=json" | head -c 200; echo ""
+echo "---[6] 点歌: meting播放链 ---"
+curl -s --max-time 15 "https://api.injahow.cn/meting/?type=song&id=5278950493" | head -c 200; echo ""
+echo "---[7] 找书: 豆瓣联想 ---"
+curl -s --max-time 15 -H "Referer: https://book.douban.com/" "https://book.douban.com/j/subject_suggest?q=%E4%B8%89%E4%BD%93" | head -c 200; echo ""
+echo "---[8] 新闻: topurl(主源) ---"
+curl -s --max-time 15 "https://news.topurl.cn/api" | head -c 150; echo ""
+echo "---[9] 新闻: uapis(备用) ---"
+curl -s --max-time 15 "https://uapis.cn/api/v1/misc/hotboard?type=weibo" | head -c 150; echo ""
+echo "---[10] 斗地主引擎纯逻辑(独立import测试) ---"
+cd /root/bot && /root/bot/venv/bin/python -c "
+import sys; sys.path.insert(0,'/root/bot')
+from bot import doudizhu_engine as e
+import inspect
+fns=[n for n,o in inspect.getmembers(e) if inspect.isfunction(o)]
+print('引擎函数:',fns[:8])
+" 2>&1 | tail -2
+echo "---[11] 抽签卡面资源(字体/模板)存在性 ---"
+cd /root/bot && grep -nE '\.ttf|\.otf|\.png|font|Font' bot/plugins/fortune.py | grep -oE '[A-Za-z0-9_/.-]+\.(ttf|otf|png)' | sort -u | while read r; do f=$(find /root/bot/bot -name "$(basename $r)" 2>/dev/null | head -1); echo "$r => ${f:-缺失!}"; done | head -8
+echo "---[12] book_find的AI配置(只看key是否存在不打印) ---"
+grep -c 'OPENAI_API_KEY\|SILICON' /root/bot/bot/plugins/book_find.py
+echo "===== 自检完毕 ====="
 --- 输出 ---
-===== 只读:深度审计 2026-12-03 19:40:14 =====
----[1] recover_inner.sh 全文(找恢复/覆盖逻辑) ---
-#!/bin/bash
-# recover_inner.sh — 容器内唯一幂等启动入口（开机自启 asar_boot.sh + 手动 asar_recover.sh 共用）
-# 坑208铁律：幂等不重复fork、单实例、账本压28线、sleep infinity 钉住会话
-# 坑4209：账密回退 env（快速登录失败自动回退账密，再退二维码）——原 boot 脚本内嵌，2026-11-30 合并迁入
-#export NAPCAT_QUICK_ACCOUNT=3427943187
-#export NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
-LOG=/root/asar_recover_inner.log
-echo "--- 容器恢复 $(date '+%F %T') ---" >> $LOG
-# 大脑（venv 路径，方括号防自匹配）
-if pgrep -f "venv/bin/[p]ython main.py" >/dev/null; then echo "大脑 已在跑" >> $LOG; else ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & ); echo "大脑 已拉起" >> $LOG; fi
-# NapCat（正牌 -q，单实例，方括号防自匹配）
-if pgrep -f "/root/Napcat/opt/QQ/qq -[q]" >/dev/null; then echo "NapCat 已在跑" >> $LOG; else ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat.log 2>&1 < /dev/null & ); echo "NapCat 已拉起" >> $LOG; fi
-# 遥控 worker（新token已在凭据文件）
-if pgrep -f "[r]emote_ctl" >/dev/null; then echo "worker 已在跑" >> $LOG; else ( cd /root && setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null & ); echo "worker 已拉起" >> $LOG; fi
-# 看护与仪器（全部幂等）
-pgrep -f "[a]zar_guard" >/dev/null || ( cd /root && setsid nohup bash /root/azar_guard.sh >> /root/guard_run.log 2>&1 < /dev/null & )
-pgrep -f "[t]ick.sh" >/dev/null || ( cd /root && setsid nohup /root/tick.sh >/dev/null 2>&1 < /dev/null & )
-pgrep -f "[h]ealth_probe" >/dev/null || ( cd /root && setsid nohup bash /root/health_probe.sh >/dev/null 2>&1 < /dev/null & )
-pgrep -f "[n]etmon" >/dev/null || ( cd /root && setsid nohup bash /root/netmon.sh >/dev/null 2>&1 < /dev/null & )
-pgrep -f "[l]ogin_watch" >/dev/null || ( cd /root && setsid nohup bash /root/login_watch.sh >/dev/null 2>&1 < /dev/null & )
-pgrep -f "[i]pwatch" >/dev/null || ( cd /root && setsid nohup bash /root/ipwatch.sh >/dev/null 2>&1 < /dev/null & )
-pgrep -f "[a]zar_autoheal" >/dev/null || ( cd /root && setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal_run.log 2>&1 < /dev/null & )
-pgrep -f "[x]10_watchdog" >/dev/null || ( cd /root && setsid nohup bash /root/x10_watchdog.sh >> /root/watchdog.log 2>&1 < /dev/null & )
-pgrep -f "[p]ower_report" >/dev/null || ( cd /root && setsid nohup bash /root/power_report.sh >> /root/power_report.log 2>&1 < /dev/null & )
-echo "[3] 等待20秒让进程站住..." >> $LOG
-sleep 20
-TOTAL=$(ps -e | wc -l)
-echo "[4] 自检: 容器总进程=$TOTAL（判据：跑前跑后账本应一致，暴涨才是重复fork）" >> $LOG
-echo "    worker=$(pgrep -fc '[r]emote_ctl') bot=$(pgrep -fc 'venv/bin/[p]ython main.py') qq=$(pgrep -fc 'opt/QQ/qq')" >> $LOG
-Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-if [ -f "$Q" ]; then cp "$Q" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null && echo "[5] 新鲜二维码已入相册 $(stat -c %y "$Q"|cut -c12-19)" >> $LOG; else echo "[5] 二维码未生成，等NapCat出码" >> $LOG; fi
-# 回传诊断到GitHub（设备新token）
-TOK=$(grep -oE 'github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
-if [ -n "$TOK" ]; then
-  SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/recover_report.txt" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
-  B=$(printf 'recover %s total=%s worker=%s bot=%s qq=%s' "$(date '+%m-%d %H:%M')" "$TOTAL" "$(pgrep -fc '[r]emote_ctl')" "$(pgrep -fc 'venv/bin/[p]ython main.py')" "$(pgrep -fc 'opt/QQ/qq')" | base64 -w0)
-  P=$(python3 -c "import json,sys;print(json.dumps({'message':'recover','content':sys.argv[1],**({'sha':sys.argv[2]} if len(sys.argv)>2 and sys.argv[2] else {}),'branch':'main'}))" "$B" "$SHA")
-  curl -s --max-time 20 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/recover_report.txt" -d "$P" -o /dev/null -w "报告PUT:%{http_code}\n" >> $LOG
-fi
-echo "[6] 完成，会话保持（sleep infinity 保活锚），按Home切走" >> $LOG
-exec sleep infinity
+===== 功能离线自检 2026-12-03 20:45:28 =====
+---[1] 天气: wttr.in(主源) ---
+Smoky haze +3°C
+---[2] 天气: open-meteo(兜底) ---
+{"results":[{"id":1816670,"name":"Beijing","latitude":39.9075,"longitude":116.39723,"elevation":49.0,"feature_code":"PPL
+---[3] 点歌: 网易云搜索 ---
+{"result":{"songs":[{"album":{"publishTime":881596800000,"size":12,"artist":{"img1v1Url":"https://p2.music.126.net/6y-UleORITEDbvrOLV0Q8A==/5639395138885805.jpg","musicSize":0,"albumSize":0,"img1v1":0
+---[4] 点歌: QQ音乐搜索 ---
 
----[2] autoheal/guard 里有无 tar/cp/checkout 类恢复动作 ---
+---[5] 点歌: 酷我搜索 ---
+RN=3
+PN=0
+Hit=0
+Total=0
+Show=0
+New=0
+HitAll=48
+HitSongName=0
+HitArtist=53
+HitAlbum=9
+HitLyrics=16
+HitCaiLing=23
+hitmode=nores
+mshow=0
+tagsrc=
+ArtistName=
+AlbumName=
+ArtistPic=
 
----[3] OOM/内核杀进程证据(18:11 QQ为何退出) ---
 
----[4] 全部py文件md5(全量,不留死角) ---
-f938bfa2  bot/config.py
-3a2b7c29  bot/doudizhu_engine.py
-2ce3f1af  bot/main.py
-e8232cbd  bot/persona/__init__.py
-b2778667  bot/plugins/ai_chat.py
-dd1bd568  bot/plugins/book_find.py
-6bc51da6  bot/plugins/chess_game.py
-bf112fbc  bot/plugins/doudizhu.py
-c86405ec  bot/plugins/fortune.py
-a312dfcc  bot/plugins/games.py
-b5d34507  bot/plugins/image_search.py
-8a708131  bot/plugins/image_search_multisource.py
-730d6e43  bot/plugins/image_see.py
-fd1b9ad9  bot/plugins/keyword_reply.py
-635b50d4  bot/plugins/link_probe.py
-7a66d0bf  bot/plugins/news.py
-127613dd  bot/plugins/song_request.py
-1b9a270d  bot/plugins/weather.py
-0e7c8400  bot/tests_test_games_full.py
-c34edb2c  bot/tests_test_mute_v2.py
 
----[5] 全部py编译自检(离线功能测试第1步) ---
-全部编译通过
-
----[6] /root脚本mtime ---
-2026-12-02 01:45:22.630000000 +0800  /root/recover_inner.sh
-2026-12-02 01:45:21.610000000 +0800  /root/azar_autoheal.sh
-2026-12-02 01:45:22.130000000 +0800  /root/azar_guard.sh
-2026-11-28 14:15:37.530000000 +0800  /root/remote_ctl.sh
-2026-11-01 01:23:22.000000000 +0800  /root/logincheck.sh
-2026-11-29 15:39:54.620000000 +0800  /root/x10_watchdog.sh
-
----[7] data目录文件(确认是运行数据非代码,11-28后变动属正常) ---
-/root/bot/bot/data/fortune_log.json
-/root/bot/bot/data/memory/p1561950850.json
-/root/bot/bot/data/context/g0_p1561950850.json
-/root/bot/bot/data/reply_sigs.json
-===== 完毕 =====
+---[6] 点歌: meting播放链 ---
+{"error":"unknown song"}
+---[7] 找书: 豆瓣联想 ---
+[{"title":"三体","url":"https:\/\/book.douban.com\/subject\/2567698\/","pic":"https://img3.doubanio.com\/view\/subject\/s\/public\/s2768378.jpg","author_name":"刘慈欣","year":"2008","type":"b","i
+---[8] 新闻: topurl(主源) ---
+{"code":200,"data":{"_intro":"特性：1、支持传入ip参数,获取指定ip地址所在城市的天气预报. 例如http://news.topurl.cn/api?ip=10
+---[9] 新闻: uapis(备用) ---
+{"type":"weibo","update_time":"2026-12-03T12:32:33.014Z","list":[{"index":1,"title":"那威去世","url":"https://s.weibo.com/weibo?q=%E9%82%A3%E5%A8%
+---[10] 斗地主引擎纯逻辑(独立import测试) ---
+引擎函数: ['_is_consecutive', '_no_two_no_joker', '_parse_token', 'can_beat', 'classify', 'deal', 'hand_has', 'hint']
+---[11] 抽签卡面资源(字体/模板)存在性 ---
+---[12] book_find的AI配置(只看key是否存在不打印) ---
+1
+===== 自检完毕 =====
