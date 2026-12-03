@@ -1,11 +1,14 @@
-288035
-echo "===== 只读诊断5 $(date '+%F %T') ====="
-echo "---[1] 带账密看护5534完整身份 ---"
-ps -o pid,ppid,lstart,cmd -p 5534 2>&1 | tail -2
-echo "---[2] QQ进程链父子关系 ---"
-ps -eo pid,ppid,cmd | grep -E '5534|5536|5549|[x]vfb-run|[o]pt/QQ/qq' | head -20
-echo "---[3] 其他4个干净看护实例身份 ---"
-for p in 12750 12821 12832 12841; do ps -o pid,ppid,cmd -p $p 2>/dev/null | tail -1; done
-echo "---[4] 看护脚本里QQ拉起方式与账密引用 ---"
-grep -nE 'xvfb-run|start_qq|NAPCAT_QUICK|nohup.*qq' /root/azar_autoheal.sh /root/azar_guard.sh /root/recover_inner.sh 2>/dev/null | head -25
-echo "===== 诊断5完毕 ====="
+288036
+echo "===== 只读诊断6 $(date '+%F %T') ====="
+echo "---[1] qr_status.log 是否存在 ---"
+cat /root/qr_status.log 2>&1
+echo "---[2] 相册码/缓存码时间 ---"
+ls -l --time-style=full-iso /sdcard/DCIM/Camera/asar_qr.png 2>&1
+ls -l --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "---[3] 所有QQ进程: cmd + 账密env条数 ---"
+for p in $(pgrep -f '[o]pt/QQ/qq' | head -20); do echo "PID $p | $(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 100) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
+echo "---[4] 看护进程身份+账密 ---"
+for p in $(pgrep -f '[a]zar_autoheal|[a]zar_guard|[r]ecover_inner|[w]atchdog|[r]emote_ctl' | head -10); do echo "PID $p | $(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 90) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
+echo "---[5] 最近登录相关日志 ---"
+grep -iE '快速登录|密码|二维码|验证|qrcode|quick|登录需要' /root/napcat.log /root/napcat-restart.log 2>/dev/null | tail -25
+echo "===== 诊断6完毕 ====="
