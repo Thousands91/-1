@@ -1,0 +1,11 @@
+288035
+echo "===== 只读诊断5 $(date '+%F %T') ====="
+echo "---[1] 带账密看护5534完整身份 ---"
+ps -o pid,ppid,lstart,cmd -p 5534 2>&1 | tail -2
+echo "---[2] QQ进程链父子关系 ---"
+ps -eo pid,ppid,cmd | grep -E '5534|5536|5549|[x]vfb-run|[o]pt/QQ/qq' | head -20
+echo "---[3] 其他4个干净看护实例身份 ---"
+for p in 12750 12821 12832 12841; do ps -o pid,ppid,cmd -p $p 2>/dev/null | tail -1; done
+echo "---[4] 看护脚本里QQ拉起方式与账密引用 ---"
+grep -nE 'xvfb-run|start_qq|NAPCAT_QUICK|nohup.*qq' /root/azar_autoheal.sh /root/azar_guard.sh /root/recover_inner.sh 2>/dev/null | head -25
+echo "===== 诊断5完毕 ====="
