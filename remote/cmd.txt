@@ -1,12 +1,8 @@
-288070
-echo "===== 只读:QQ掉线诊断 $(date '+%F %T') ====="
-echo "---[1] QQ进程启动时间 ---"
-for p in $(pgrep -f 'opt/QQ/[q]q' | head -5); do ps -o pid,ppid,cmd -p $p 2>/dev/null | tail -1 | cut -c1-80; done
-echo "---[2] autoheal日志尾(最近QQ拉起) ---"
-tail -8 /root/autoheal.log 2>/dev/null
-echo "---[3] napcat日志尾(登录事件) ---"
-tail -15 /root/napcat.log 2>/dev/null | grep -iE '登录|login|qrcode|下线|掉线|logout|kick' | tail -8
-tail -5 /root/napcat.log 2>/dev/null
-echo "---[4] 登录台账尾 ---"
-tail -4 /root/login_state.log 2>/dev/null
+288071
+echo "===== 封版v2:正轨版入库 $(date '+%F %T') ====="
+cd /root/bot
+git add bot/plugins/fortune.py bot/persona/__init__.py bot/plugins/song_request.py
+git commit -m "12-03 封版v2: 修正3个被旧版覆盖的文件至11-22~27部署正轨(fortune c86405ec原子写/persona e8232cbd原作补全/song_request 127613dd vip160)" && echo COMMIT_OK
+git log --oneline -2
+git status --short | grep -E 'fortune\.py$|persona|song_request\.py$' || echo "三文件已与HEAD一致"
 echo "===== 完毕 ====="
