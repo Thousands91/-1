@@ -1,0 +1,9 @@
+288045
+echo "===== 只读:fortune.py的git版本史 $(date '+%F %T') ====="
+echo "---[1] fortune.py提交历史 ---"
+cd /root/bot && git log --follow --format='%h %ad %s' --date=format:'%m-%d %H:%M' -- bot/plugins/fortune.py 2>&1 | head -15
+echo "---[2] 当前工作区 vs 11-18提交版 的diff规模 ---"
+git diff HEAD --stat -- bot/plugins/fortune.py 2>&1
+echo "---[3] diff内容前60行(看是不是图片版→文字版的演变) ---"
+git diff HEAD -- bot/plugins/fortune.py 2>&1 | head -60
+echo "===== 完毕 ====="
