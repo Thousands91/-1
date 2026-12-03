@@ -1,0 +1,11 @@
+288031
+echo "===== 只读诊断 $(date '+%F %T') 不出码不重启 ====="
+echo "---[1] logincheck 当前登录态 ---"
+bash /root/logincheck.sh 2>&1 | tail -25
+echo "---[2] 三脚本账密env现状(注释掉=已撤) ---"
+for f in /root/recover_inner.sh /root/azar_autoheal.sh /root/azar_guard.sh; do echo "## $f"; grep -nE 'NAPCAT_QUICK_(ACCOUNT|PASSWORD)' "$f" 2>&1; done
+echo "---[3] QQ进程 ---"
+ps -ef | grep -E '[x]vfb-run|[o]pt/QQ/qq' | head -12
+echo "---[4] 登录日志尾(napcat.log / napcat-run.log) ---"
+for f in /root/napcat.log /root/napcat-run.log; do echo "## $f"; tail -20 "$f" 2>&1; done
+echo "===== 只读诊断完毕 ====="
