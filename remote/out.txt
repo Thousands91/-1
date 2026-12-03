@@ -1,42 +1,74 @@
-<<<task_288078.txt>>>
-===== 任务288078 12-03 22:05:22 =====
+<<<task_288079.txt>>>
+===== 任务288079 12-03 22:39:59 =====
 --- 命令 ---
-echo "===== 点歌三平台真实调用测试 $(date '+%F %T') ====="
-cat > /tmp/song_degrade_test.py <<'PY'
+echo "===== 部署:点歌搜索整合版 $(date '+%F %T') ====="
+echo "---[1] 下载+md5闸门 ---"
+curl -s --max-time 60 -o /tmp/dep_song2.py "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_1203b/song_request.py"
+GOT=$(md5sum /tmp/dep_song2.py | cut -c1-8)
+echo "下载md5=$GOT (期望=25d6f80b)"
+if [ "$GOT" != "25d6f80b" ]; then echo "闸门未过,不动任何文件!"; exit 0; fi
+echo "---[2] 备份+落盘 ---"
+cp /root/bot/bot/plugins/song_request.py /root/bot/bot/plugins/song_request.py.bak_127613dd
+cp /tmp/dep_song2.py /root/bot/bot/plugins/song_request.py
+md5sum /root/bot/bot/plugins/song_request.py | cut -c1-8
+echo "---[3] 编译检查 ---"
+/root/bot/venv/bin/python -m py_compile /root/bot/bot/plugins/song_request.py && echo "编译OK" || { echo "编译失败!回滚"; cp /root/bot/bot/plugins/song_request.py.bak_127613dd /root/bot/bot/plugins/song_request.py; exit 0; }
+echo "---[4] 真实网络验证search_all(重启前先测) ---"
+cat > /tmp/test_searchall.py <<'PY'
 import os, sys, asyncio
-os.chdir('/root/bot/bot')
-sys.path.insert(0, '/root/bot')
-import nonebot
-nonebot.init()
+os.chdir('/root/bot/bot'); sys.path.insert(0,'/root/bot')
+import nonebot; nonebot.init()
 import importlib.util
-spec = importlib.util.spec_from_file_location('song_request_t', '/root/bot/bot/plugins/song_request.py')
-m = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(m)
-
+spec = importlib.util.spec_from_file_location('sr_t', '/root/bot/bot/plugins/song_request.py')
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 async def main():
-    try:
-        ne = await m.search('齐豫')
-        print(f'网易云(默认路径): {len(ne)} 条, 首条: {ne[0]["name"]} - {ne[0].get("artists","")}' if ne else '网易云: 空')
-    except Exception as e:
-        print('网易云: 异常', repr(e))
-    try:
-        kwo = await m.search_kuwo('齐豫')
-        print(f'酷我: {len(kwo)} 条, 首条: {kwo[0]["name"]} - {kwo[0].get("artists","")}' if kwo else '酷我: 空')
-    except Exception as e:
-        print('酷我: 异常', repr(e))
-    try:
-        qq = await m.search_qq('齐豫')
-        print(f'QQ(接口500): {len(qq)} 条 — 返回空但未崩溃,插件不会报错' if not qq else f'QQ: {len(qq)} 条')
-    except Exception as e:
-        print('QQ: 异常(会崩!)', repr(e))
-
+    out = await m.search_all('齐豫')
+    srcs = {}
+    for s in out: srcs[s.get('src','netease')] = srcs.get(s.get('src','netease'),0)+1
+    print(f'合并歌单共 {len(out)} 条, 来源分布: {srcs}')
+    for s in out[:6]: print('  -', s['name'], '-', s.get('artists',''))
 asyncio.run(main())
 PY
-/root/bot/venv/bin/python /tmp/song_degrade_test.py 2>&1 | grep -vE '^\[|WARNING|SUCCESS|Succeeded|nonebot|Notice' | tail -6
+/root/bot/venv/bin/python /tmp/test_searchall.py 2>&1 | grep -vE '^\[|WARNING|Succeeded|Notice|nonebot' | tail -9
+echo "---[5] 重启大脑 ---"
+pkill -9 -f 'venv/bin/[p]ython main.py'
+sleep 2
+cd /root/bot/bot
+env -u NAPCAT_QUICK_ACCOUNT -u NAPCAT_QUICK_PASSWORD_MD5 setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null &
+echo "新大脑PID=$!"
+sleep 15
+pgrep -f 'venv/bin/[p]ython main.py' | head -2
+tail -25 /root/bot/bot/bot.log | grep -cE 'Succeeded to load'
+tail -8 /root/bot/bot/bot.log | grep -iE 'error|traceback' | head -3 || echo "无错误"
+echo "---[6] git封版v3 ---"
+cd /root/bot
+git add bot/plugins/song_request.py
+git commit -m "12-03 点歌搜索整合(用户拍板): 默认并发搜网易云+酷我+QQ合并歌单, 同曲去重, 不标平台, 后缀功能保留, 发送找补不变" && echo COMMIT_OK
+git log --oneline -1
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 点歌三平台真实调用测试 2026-12-03 22:05:22 =====
-网易云(默认路径): 10 条, 首条: 幸福 - 齐豫
-酷我: 12 条, 首条: 观世音菩萨发愿偈(大悲咒) - 齐豫
-QQ(接口500): 0 条 — 返回空但未崩溃,插件不会报错
+===== 部署:点歌搜索整合版 2026-12-03 22:39:59 =====
+---[1] 下载+md5闸门 ---
+下载md5=25d6f80b (期望=25d6f80b)
+---[2] 备份+落盘 ---
+25d6f80b
+---[3] 编译检查 ---
+编译OK
+---[4] 真实网络验证search_all(重启前先测) ---
+合并歌单共 20 条, 来源分布: {'netease': 10, 'kuwo': 10}
+  - 幸福 - 齐豫
+  - 橄榄树 - 齐豫
+  - 飞鸟与鱼 - 齐豫/齐秦
+  - 大海 (live) - 齐豫
+  - 天下有情人 - 周华健/齐豫
+  - 神话·情话 - 周华健/齐豫
+---[5] 重启大脑 ---
+新大脑PID=7247
+7247
+4
+---[6] git封版v3 ---
+[main 0747e5b] 12-03 点歌搜索整合(用户拍板): 默认并发搜网易云+酷我+QQ合并歌单, 同曲去重, 不标平台, 后缀功能保留, 发送找补不变
+ 1 file changed, 25 insertions(+), 5 deletions(-)
+COMMIT_OK
+0747e5b 12-03 点歌搜索整合(用户拍板): 默认并发搜网易云+酷我+QQ合并歌单, 同曲去重, 不标平台, 后缀功能保留, 发送找补不变
 ===== 完毕 =====
