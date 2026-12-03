@@ -1,18 +1,49 @@
-<<<task_288081.txt>>>
-===== 任务288081 12-03 22:45:54 =====
+<<<task_288082.txt>>>
+===== 任务288082 12-03 22:50:16 =====
 --- 命令 ---
-echo "===== 只读:本次启动插件精确核对 $(date '+%F %T') ====="
-echo "--- 本次启动(22:39后)加载的插件清单 ---"
-awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -E 'Succeeded to load' | head -15
-echo "--- 计数 ---"
-awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -cE 'Succeeded to load'
-echo "--- 本次启动有无报错 ---"
-awk '/22:39:/,0' /root/bot/bot/bot.log 2>/dev/null | grep -iE 'error|traceback' | head -4 || echo "无错误"
+echo "===== 只读:bot.log原文尾40行 $(date '+%F %T') ====="
+tail -40 /root/bot/bot/bot.log
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:本次启动插件精确核对 2026-12-03 22:45:54 =====
---- 本次启动(22:39后)加载的插件清单 ---
---- 计数 ---
-0
---- 本次启动有无报错 ---
+===== 只读:bot.log原文尾40行 2026-12-03 22:50:16 =====
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "色图"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/色图"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！色图"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!色图"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "看景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/看景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！看景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!看景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "看风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/看风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！看风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!看风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "来点风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/来点风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！来点风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!来点风景"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "摄影"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "/摄影"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "！摄影"
+12-03 22:40:37 [WARNING] nonebot | Duplicated prefix rule "!摄影"
+12-03 22:40:37 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
+12-03 22:40:37 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+12-03 22:40:37 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
+12-03 22:40:37 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
+12-03 22:40:37 [SUCCESS] nonebot | Running NoneBot...
+12-03 22:40:37 [SUCCESS] nonebot | Loaded adapters: OneBot V11
+12-03 22:40:38 [INFO] uvicorn | Started server process [7247]
+12-03 22:40:38 [INFO] uvicorn | Waiting for application startup.
+12-03 22:40:38 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
+12-03 22:40:38 [INFO] __main__ | ==================================================
+12-03 22:40:38 [INFO] __main__ | QQ 群机器人启动成功 ✅
+12-03 22:40:38 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
+12-03 22:40:38 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+12-03 22:40:38 [INFO] __main__ | ==================================================
+12-03 22:40:38 [INFO] uvicorn | Application startup complete.
+12-03 22:40:38 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 ===== 完毕 =====
