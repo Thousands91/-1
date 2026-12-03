@@ -1,44 +1,70 @@
-<<<task_288046.txt>>>
-===== 任务288046 12-03 13:59:15 =====
+<<<task_288047.txt>>>
+===== 任务288047 12-03 14:10:05 =====
 --- 命令 ---
-echo "===== 只读:fortune两版回复逻辑与clone记录 $(date '+%F %T') ====="
-echo "---[1] git reflog(克隆与初始HEAD) ---"
-cd /root/bot && git reflog --date=iso 2>&1 | tail -6
-echo "---[2] HEAD版(c903783=11-11 15:49提交)的回复段 ---"
-git show c903783:bot/plugins/fortune.py 2>/dev/null | grep -nE '坑54|只回图|finish|MessageSegment\.image' | head -10
-echo "---[3] 工作区版(当前在跑)的回复段与注释 ---"
-grep -nE '坑|只回图|长文|finish|MessageSegment\.image|解读' bot/plugins/fortune.py | tail -15
-echo "---[4] 工作区版文件头注释 ---"
-head -8 bot/plugins/fortune.py
+echo "===== 只读:今天抽签为何变图文 $(date '+%F %T') ====="
+echo "---[1] 当前bot大脑进程启动时间(定死内存代码版本) ---"
+for p in $(pgrep -f 'venv/bin/[p]ython main.py' | head -3); do ps -o pid,lstart,cmd -p $p | tail -1; done
+echo "---[2] fortune.py 回复段完整代码(420-445行) ---"
+sed -n '420,445p' /root/bot/bot/plugins/fortune.py
+echo "---[3] pyc编译缓存时间 ---"
+stat -c '%y  %n' /root/bot/bot/plugins/__pycache__/fortune.cpython-310.pyc 2>&1
+echo "---[4] 抽签账本尾部(历史每次抽签记录,能看出以前回的是什么) ---"
+python3 - <<'PY'
+import json
+d=json.load(open('/root/bot/bot/data/fortune_log.json'))
+s=json.dumps(d,ensure_ascii=False)
+print("总长:",len(s))
+print(s[-1200:])
+PY
+echo "---[5] bot真身日志尾部(今天抽签的处理记录) ---"
+tail -25 /root/bot.log 2>/dev/null | grep -vE '^$' | tail -15
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:fortune两版回复逻辑与clone记录 2026-12-03 13:59:15 =====
----[1] git reflog(克隆与初始HEAD) ---
-6bb6b42 HEAD@{2026-11-12 15:26:12 +0800}: reset: moving to origin/main
-495d5cb HEAD@{2026-11-12 15:01:54 +0800}: reset: moving to origin/main
-495d5cb HEAD@{2026-11-12 15:01:32 +0800}: reset: moving to origin/main
-7db75fc HEAD@{2026-11-12 14:23:05 +0800}: reset: moving to origin/main
-7db75fc HEAD@{2026-11-12 14:22:36 +0800}: reset: moving to origin/main
-c903783 HEAD@{2026-11-11 22:41:29 +0800}: clone: from https://github.com/Thousands91/qq-bot.git
----[2] HEAD版(c903783=11-11 15:49提交)的回复段 ---
-110:    —— 传入时在五维下方补画建议区（坑54：只回图后，文字签独有的实用信息必须搬进卡面）。"""
-171:        # 建议区（所长/所短 + 宜/忌 + 期限）：原文字签的实用信息，坑54 后只回图必须画进卡面
-189:            # 坑54b（用户定稿）：建议区整块居中，与卡面上半部分版式统一
-511:        # 坑54（用户定稿 2026-11-07）：只回图不回长文，实用信息（建议/宜忌/期限）已画进卡面；
-513:        await fortune.finish(Message(
-514:            MessageSegment.image("base64://" + _b64.b64encode(card_png).decode()),
-516:    await fortune.finish(Message(msg))
----[3] 工作区版(当前在跑)的回复段与注释 ---
-437:        await fortune.finish(Message([
-438:            MessageSegment.image("base64://" + _b64.b64encode(card_png).decode()),
-441:    await fortune.finish(Message(msg))
----[4] 工作区版文件头注释 ---
-"""
-抽签 —— 阿萨尔替人翻一页命书
+===== 只读:今天抽签为何变图文 2026-12-03 14:10:05 =====
+---[1] 当前bot大脑进程启动时间(定死内存代码版本) ---
+12823 Wed Mar 29 00:29:24 2023 /root/bot/venv/bin/python main.py
+---[2] fortune.py 回复段完整代码(420-445行) ---
+        f"{tier['mark']}{tier['name']}品 · {card['mark']}{sign['card']}卡"
+        f" · 应在{card['realm']}　签力 {int(avg)}\n\n"
+        f"{sign['line']}\n"
+        f"{sign['note']}\n\n"
+        f"五维　{score_line}\n"
+        f"　　　{score_line2}\n\n"
+        f"{top_label}　{top_dim} — {top_adv}\n"
+        f"所短　{low_dim} — {low_adv}\n\n"
+        f"{deadline}\n"
+        f"宜　{yi}\n"
+        f"忌　{ji}"
+    )
 
-命令：/抽签  /运势  /翻书  /折卡
-
-设计要点
-1. 签筒就是苏丹的卡组：4 类卡 × 4 品级 = 16 种牌面，
-   每张牌面配一张签诗，共 16 张签。
+    _log_draw(event.user_id, sign)
+    card_png = _render_card(sign, card, tier, scores, avg, user, today.strftime('%m月%d日'))
+    if card_png:
+        # 卡牌图在上，文字签全文在下（图收藏，字细读）
+        await fortune.finish(Message([
+            MessageSegment.image("base64://" + _b64.b64encode(card_png).decode()),
+            MessageSegment.text("\n" + msg),
+        ]))
+    await fortune.finish(Message(msg))
+---[3] pyc编译缓存时间 ---
+2026-11-30 01:12:08.960000000 +0800  /root/bot/bot/plugins/__pycache__/fortune.cpython-310.pyc
+---[4] 抽签账本尾部(历史每次抽签记录,能看出以前回的是什么) ---
+总长: 1580
+"key": "大吉", "name": "满库"}, {"d": "2026-11-23", "key": "大吉", "name": "满库"}, {"d": "2026-11-24", "key": "凶", "name": "折卡之日"}, {"d": "2026-11-25", "key": "大吉", "name": "破城"}, {"d": "2026-11-26", "key": "小吉", "name": "灯下"}, {"d": "2026-11-27", "key": "未定", "name": "沙上字"}, {"d": "2026-11-28", "key": "平", "name": "旧账"}, {"d": "2026-12-03", "key": "凶", "name": "刀刃"}], "3301654337": [{"d": "2026-11-18", "key": "未定", "name": "沙上字"}], "3327068725": [{"d": "2026-11-19", "key": "吉", "name": "月升"}, {"d": "2026-11-21", "key": "平", "name": "旧账"}, {"d": "2026-11-23", "key": "凶", "name": "折卡之日"}, {"d": "2026-11-28", "key": "未定", "name": "沙上字"}], "3273077048": [{"d": "2026-11-19", "key": "小凶", "name": "黑街雨"}, {"d": "2026-11-21", "key": "小凶", "name": "逆风"}, {"d": "2026-11-23", "key": "大吉", "name": "破城"}, {"d": "2026-11-28", "key": "小凶", "name": "黑街雨"}], "568187738": [{"d": "2026-11-19", "key": "平", "name": "旧账"}], "3174876714": [{"d": "2026-11-19", "key": "未定", "name": "沙上字"}], "2939420548": [{"d": "2026-11-19", "key": "小吉", "name": "灯下"}, {"d": "2026-11-21", "key": "未定", "name": "沙上字"}], "2959186535": [{"d": "2026-11-22", "key": "未定", "name": "沙上字"}, {"d": "2026-11-26", "key": "大吉", "name": "破城"}]}
+---[5] bot真身日志尾部(今天抽签的处理记录) ---
+12-03 14:09:40 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-03 14:09:40 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-03 14:09:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-03 14:09:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-03 14:09:43 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.group_recall]: {'time': 1796278183, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'group_recall', 'user_id': 1617095026, 'group_id': 590454333, 'operator_id': 1617095026, 'message_id': 1234278969}
+12-03 14:09:46 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 437456550 from 1617095026@[群:590454333] '你才是南梁tx'
+12-03 14:09:47 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-03 14:09:47 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-03 14:09:47 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-03 14:09:47 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-03 14:09:59 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 589504021 from 1561950850@[群:590454333] '？'
+12-03 14:09:59 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-03 14:09:59 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-03 14:09:59 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-03 14:09:59 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
 ===== 完毕 =====
