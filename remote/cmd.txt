@@ -1,4 +1,10 @@
-288082
-echo "===== 只读:bot.log原文尾40行 $(date '+%F %T') ====="
-tail -40 /root/bot/bot/bot.log
+288083
+echo "===== 只读:终核 $(date '+%F %T') ====="
+echo "---[1] 本次(22:40)启动加载的插件数与清单 ---"
+grep '12-03 22:40' /root/bot/bot/bot.log | grep -cE 'Succeeded to load'
+grep '12-03 22:40' /root/bot/bot/bot.log | grep -E 'Succeeded to load' | grep -oE '"[a-z_]+"' | head -15
+echo "---[2] Duplicated prefix 警告是否历史就有(查12-03 16:xx上次启动) ---"
+grep 'Duplicated prefix rule "色图"' /root/bot/bot/bot.log | awk '{print $1,$2}' | sort -u | head -8
+echo "---[3] 本次启动error/traceback ---"
+grep '12-03 22:4[0-9]' /root/bot/bot/bot.log | grep -icE 'error|traceback' || echo "0条"
 echo "===== 完毕 ====="
