@@ -1,39 +1,44 @@
-<<<task_288083.txt>>>
-===== 任务288083 12-03 22:55:26 =====
+<<<task_288084.txt>>>
+===== 任务288084 12-03 23:22:20 =====
 --- 命令 ---
-echo "===== 只读:终核 $(date '+%F %T') ====="
-echo "---[1] 本次(22:40)启动加载的插件数与清单 ---"
-grep '12-03 22:40' /root/bot/bot/bot.log | grep -cE 'Succeeded to load'
-grep '12-03 22:40' /root/bot/bot/bot.log | grep -E 'Succeeded to load' | grep -oE '"[a-z_]+"' | head -15
-echo "---[2] Duplicated prefix 警告是否历史就有(查12-03 16:xx上次启动) ---"
-grep 'Duplicated prefix rule "色图"' /root/bot/bot/bot.log | awk '{print $1,$2}' | sort -u | head -8
-echo "---[3] 本次启动error/traceback ---"
-grep '12-03 22:4[0-9]' /root/bot/bot/bot.log | grep -icE 'error|traceback' || echo "0条"
-echo "===== 完毕 ====="
+echo "===部署deploy_1203c: song_request.py 坑191修复(酷狗咪咕分发链) $(date '+%F %T') ==="
+cd /root/bot/plugins
+echo "---[0]当前在役版本留档---"
+md5sum song_request.py
+cp song_request.py song_request.py.bak_25d6f80b_1203c
+echo "---[1]匿名raw下载---"
+curl -sL --max-time 90 -o song_request.py.new "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_1203c/song_request.py?cb=$(date +%s%N)" && echo 下载OK || echo 下载FAIL
+GOT=$(md5sum song_request.py.new 2>/dev/null | cut -d" " -f1)
+echo "实收md5: $GOT"
+echo "期望md5: 36141b9ceb2e8829aa31e21a9b26869f"
+if [ "$GOT" != "36141b9ceb2e8829aa31e21a9b26869f" ]; then echo "★md5闸门拦截,零损伤,不换文件★"; rm -f song_request.py.new; else
+mv song_request.py.new song_request.py
+echo "---[2]py_compile---"
+python3 -m py_compile song_request.py && echo "py_compile OK" || echo "py_compile FAIL"
+echo "---[3]关键行抽查(分发链)---"
+grep -n "kugou\", \"migu" song_request.py | head -3
+echo "---[4]不重启大脑:QQ正在等扫码,改动等下次重启自然生效---"
+md5sum song_request.py
+echo "===部署收尾 $(date '+%T') ==="
+fi
+echo "<<<任务回传结束"
 --- 输出 ---
-===== 只读:终核 2026-12-03 22:55:26 =====
----[1] 本次(22:40)启动加载的插件数与清单 ---
-14
-"fortune"
-"weather"
-"chess_game"
-"news"
-"games"
-"song_request"
-"ai_chat"
-"keyword_reply"
-"doudizhu"
-"image_search"
-"image_search_multisource"
-"image_see"
-"link_probe"
-"book_find"
----[2] Duplicated prefix 警告是否历史就有(查12-03 16:xx上次启动) ---
-11-30 01:16:08
-12-03 14:45:32
-12-03 16:23:22
-12-03 22:40:37
----[3] 本次启动error/traceback ---
-0
-0条
-===== 完毕 =====
+===部署deploy_1203c: song_request.py 坑191修复(酷狗咪咕分发链) 2026-12-03 23:22:20 ===
+bash: line 2: cd: /root/bot/plugins: No such file or directory
+---[0]当前在役版本留档---
+md5sum: song_request.py: No such file or directory
+cp: cannot stat 'song_request.py': No such file or directory
+---[1]匿名raw下载---
+下载OK
+实收md5: 36141b9ceb2e8829aa31e21a9b26869f
+期望md5: 36141b9ceb2e8829aa31e21a9b26869f
+---[2]py_compile---
+py_compile OK
+---[3]关键行抽查(分发链)---
+114:             else await search(kw) if src in ("kugou", "migu")
+119:    if src in ("kugou", "migu"):
+192:        elif src in ("kugou", "migu"):
+---[4]不重启大脑:QQ正在等扫码,改动等下次重启自然生效---
+36141b9ceb2e8829aa31e21a9b26869f  song_request.py
+===部署收尾 23:22:23 ===
+<<<任务回传结束
