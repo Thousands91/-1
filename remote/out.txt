@@ -1,49 +1,44 @@
-<<<task_288069.txt>>>
-===== 任务288069 12-03 16:26:30 =====
+<<<task_288070.txt>>>
+===== 任务288070 12-03 16:28:52 =====
 --- 命令 ---
-echo "===== 只读:重铺后全面复查 $(date '+%F %T') ====="
-echo "---[1] 本次启动插件加载数 ---"
-grep 'Succeeded to load' /root/bot/bot/bot.log | tail -13
-echo "---[2] 启动有无报错 ---"
-tail -40 /root/bot/bot/bot.log | grep -iE 'error|traceback|failed' | head -4 || echo "无错误"
-echo "---[3] QQ/NapCat进程 ---"
-pgrep -f 'opt/QQ/[q]q' | head -3
-pgrep -f '[x]vfb-run' | head -2
-echo "---[4] 登录态 ---"
-bash /root/logincheck.sh 2>&1 | tail -4
-echo "---[5] 磁盘三文件最终md5 ---"
-md5sum /root/bot/bot/plugins/fortune.py /root/bot/bot/persona/__init__.py /root/bot/bot/plugins/song_request.py | cut -c1-8
+echo "===== 只读:QQ掉线诊断 $(date '+%F %T') ====="
+echo "---[1] QQ进程启动时间 ---"
+for p in $(pgrep -f 'opt/QQ/[q]q' | head -5); do ps -o pid,ppid,cmd -p $p 2>/dev/null | tail -1 | cut -c1-80; done
+echo "---[2] autoheal日志尾(最近QQ拉起) ---"
+tail -8 /root/autoheal.log 2>/dev/null
+echo "---[3] napcat日志尾(登录事件) ---"
+tail -15 /root/napcat.log 2>/dev/null | grep -iE '登录|login|qrcode|下线|掉线|logout|kick' | tail -8
+tail -5 /root/napcat.log 2>/dev/null
+echo "---[4] 登录台账尾 ---"
+tail -4 /root/login_state.log 2>/dev/null
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:重铺后全面复查 2026-12-03 16:26:30 =====
----[1] 本次启动插件加载数 ---
-12-03 16:23:21 [SUCCESS] nonebot | Succeeded to load plugin "image_search" from "plugins.image_search"
-12-03 16:23:21 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
-12-03 16:23:22 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
-12-03 16:23:22 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-12-03 16:23:22 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
-12-03 16:23:22 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
-12-03 16:23:22 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
-12-03 16:23:22 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
-12-03 16:23:22 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
-12-03 16:23:22 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
-12-03 16:23:22 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-12-03 16:23:22 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
-12-03 16:23:22 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
----[2] 启动有无报错 ---
----[3] QQ/NapCat进程 ---
-7593
-16306
-16341
-16306
-16324
----[4] 登录态 ---
-=== 登录状态（权威判定）===
-[未登录] 当前没有有效会话
-阶段: waiting_qrcode
-最近错误: 无
----[5] 磁盘三文件最终md5 ---
-c86405ec
-e8232cbd
-127613dd
+===== 只读:QQ掉线诊断 2026-12-03 16:28:52 =====
+---[1] QQ进程启动时间 ---
+ 7593 16346 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbo
+16306 16304 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --
+16341 16306 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --di
+16346 16341 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbo
+16347 16341 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
+---[2] autoheal日志尾(最近QQ拉起) ---
+[12-03 13:27:23] ALERT: 阿萨尔掉线([未登录])! 本次在线?分/距最后发送410314秒/距最后收信410333秒;已自愈,5分钟不恢复需本人扫码
+[12-03 13:27:26] 告警:已推送GitHub
+[12-03 13:30:33] 登录态: [未登录] -> [在线]
+[12-03 13:30:33] ALERT: 阿萨尔已恢复在线
+[12-03 13:30:38] 告警:已推送GitHub
+[12-03 15:52:20] 登录态: [在线] -> [未登录]
+[12-03 15:52:23] ALERT: 阿萨尔掉线([未登录])! 本次在线142分/距最后发送419015秒/距最后收信419033秒;已自愈,5分钟不恢复需本人扫码
+[12-03 15:52:36] 告警:已推送GitHub
+---[3] napcat日志尾(登录事件) ---
+12-01 02:17:37 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
+[13036:1201/121308.010799:ERROR:content/common/zygote/zygote_communication_linux.cc:293] Failed to send GetTerminationStatus message to zygote
+[13036:1201/121308.026162:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[13036:1201/121308.034672:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[13036:1201/121308.043324:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[13036:1201/121308.043496:FATAL:content/browser/gpu/gpu_data_manager_impl_private.cc:415] GPU process isn't usable. Goodbye.
+---[4] 登录台账尾 ---
+2026-12-03 16:13:11 [未登录]
+2026-12-03 16:18:12 [未登录]
+2026-12-03 16:23:13 [未登录]
+2026-12-03 16:28:14 [未登录]
 ===== 完毕 =====
