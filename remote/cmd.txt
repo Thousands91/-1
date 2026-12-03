@@ -1,11 +1,19 @@
-288046
-echo "===== 只读:fortune两版回复逻辑与clone记录 $(date '+%F %T') ====="
-echo "---[1] git reflog(克隆与初始HEAD) ---"
-cd /root/bot && git reflog --date=iso 2>&1 | tail -6
-echo "---[2] HEAD版(c903783=11-11 15:49提交)的回复段 ---"
-git show c903783:bot/plugins/fortune.py 2>/dev/null | grep -nE '坑54|只回图|finish|MessageSegment\.image' | head -10
-echo "---[3] 工作区版(当前在跑)的回复段与注释 ---"
-grep -nE '坑|只回图|长文|finish|MessageSegment\.image|解读' bot/plugins/fortune.py | tail -15
-echo "---[4] 工作区版文件头注释 ---"
-head -8 bot/plugins/fortune.py
+288047
+echo "===== 只读:今天抽签为何变图文 $(date '+%F %T') ====="
+echo "---[1] 当前bot大脑进程启动时间(定死内存代码版本) ---"
+for p in $(pgrep -f 'venv/bin/[p]ython main.py' | head -3); do ps -o pid,lstart,cmd -p $p | tail -1; done
+echo "---[2] fortune.py 回复段完整代码(420-445行) ---"
+sed -n '420,445p' /root/bot/bot/plugins/fortune.py
+echo "---[3] pyc编译缓存时间 ---"
+stat -c '%y  %n' /root/bot/bot/plugins/__pycache__/fortune.cpython-310.pyc 2>&1
+echo "---[4] 抽签账本尾部(历史每次抽签记录,能看出以前回的是什么) ---"
+python3 - <<'PY'
+import json
+d=json.load(open('/root/bot/bot/data/fortune_log.json'))
+s=json.dumps(d,ensure_ascii=False)
+print("总长:",len(s))
+print(s[-1200:])
+PY
+echo "---[5] bot真身日志尾部(今天抽签的处理记录) ---"
+tail -25 /root/bot.log 2>/dev/null | grep -vE '^$' | tail -15
 echo "===== 完毕 ====="
