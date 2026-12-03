@@ -1,46 +1,7 @@
-288079
-echo "===== 部署:点歌搜索整合版 $(date '+%F %T') ====="
-echo "---[1] 下载+md5闸门 ---"
-curl -s --max-time 60 -o /tmp/dep_song2.py "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_1203b/song_request.py"
-GOT=$(md5sum /tmp/dep_song2.py | cut -c1-8)
-echo "下载md5=$GOT (期望=25d6f80b)"
-if [ "$GOT" != "25d6f80b" ]; then echo "闸门未过,不动任何文件!"; exit 0; fi
-echo "---[2] 备份+落盘 ---"
-cp /root/bot/bot/plugins/song_request.py /root/bot/bot/plugins/song_request.py.bak_127613dd
-cp /tmp/dep_song2.py /root/bot/bot/plugins/song_request.py
-md5sum /root/bot/bot/plugins/song_request.py | cut -c1-8
-echo "---[3] 编译检查 ---"
-/root/bot/venv/bin/python -m py_compile /root/bot/bot/plugins/song_request.py && echo "编译OK" || { echo "编译失败!回滚"; cp /root/bot/bot/plugins/song_request.py.bak_127613dd /root/bot/bot/plugins/song_request.py; exit 0; }
-echo "---[4] 真实网络验证search_all(重启前先测) ---"
-cat > /tmp/test_searchall.py <<'PY'
-import os, sys, asyncio
-os.chdir('/root/bot/bot'); sys.path.insert(0,'/root/bot')
-import nonebot; nonebot.init()
-import importlib.util
-spec = importlib.util.spec_from_file_location('sr_t', '/root/bot/bot/plugins/song_request.py')
-m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-async def main():
-    out = await m.search_all('齐豫')
-    srcs = {}
-    for s in out: srcs[s.get('src','netease')] = srcs.get(s.get('src','netease'),0)+1
-    print(f'合并歌单共 {len(out)} 条, 来源分布: {srcs}')
-    for s in out[:6]: print('  -', s['name'], '-', s.get('artists',''))
-asyncio.run(main())
-PY
-/root/bot/venv/bin/python /tmp/test_searchall.py 2>&1 | grep -vE '^\[|WARNING|Succeeded|Notice|nonebot' | tail -9
-echo "---[5] 重启大脑 ---"
-pkill -9 -f 'venv/bin/[p]ython main.py'
-sleep 2
-cd /root/bot/bot
-env -u NAPCAT_QUICK_ACCOUNT -u NAPCAT_QUICK_PASSWORD_MD5 setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null &
-echo "新大脑PID=$!"
-sleep 15
+288080
+echo "===== 只读:整合版大脑加载复查 $(date '+%F %T') ====="
 pgrep -f 'venv/bin/[p]ython main.py' | head -2
-tail -25 /root/bot/bot/bot.log | grep -cE 'Succeeded to load'
-tail -8 /root/bot/bot/bot.log | grep -iE 'error|traceback' | head -3 || echo "无错误"
-echo "---[6] git封版v3 ---"
-cd /root/bot
-git add bot/plugins/song_request.py
-git commit -m "12-03 点歌搜索整合(用户拍板): 默认并发搜网易云+酷我+QQ合并歌单, 同曲去重, 不标平台, 后缀功能保留, 发送找补不变" && echo COMMIT_OK
-git log --oneline -1
+grep -cE 'Succeeded to load' /root/bot/bot/bot.log
+tail -30 /root/bot/bot/bot.log | grep -iE 'error|traceback|failed' | head -4 || echo "无错误"
+bash /root/logincheck.sh 2>&1 | tail -3
 echo "===== 完毕 ====="
