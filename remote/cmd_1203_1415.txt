@@ -1,0 +1,24 @@
+288049
+echo "===== 只读:12个差异文件逐个定性 $(date '+%F %T') ====="
+cd /root/bot
+echo "---[A] persona/__init__.py 全diff(仅2行,与fortune同分钟改,重点嫌疑) ---"
+git diff HEAD -- bot/persona/__init__.py 2>&1 | head -20
+echo "---[B] chess_game.py diff前25行 ---"
+git diff HEAD -- bot/plugins/chess_game.py 2>&1 | head -25
+echo "---[C] games.py diff中中文注释/功能标记行(定性用) ---"
+git diff HEAD -- bot/plugins/games.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|骰|决斗|11-2|功能)' | head -15
+echo "---[D] weather.py diff功能标记行 ---"
+git diff HEAD -- bot/plugins/weather.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|功能|预报)' | head -12
+echo "---[E] keyword_reply.py diff功能标记行 ---"
+git diff HEAD -- bot/plugins/keyword_reply.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|关键词)' | head -12
+echo "---[F] book_find.py diff功能标记行 ---"
+git diff HEAD -- bot/plugins/book_find.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|找书)' | head -12
+echo "---[G] image_search_multisource.py diff功能标记行 ---"
+git diff HEAD -- bot/plugins/image_search_multisource.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|搜图)' | head -12
+echo "---[H] song_request.py diff功能标记行 ---"
+git diff HEAD -- bot/plugins/song_request.py 2>&1 | grep -E '^[+-].*(坑|用户|定稿|新增|点歌)' | head -12
+echo "---[I] fortune.py diff中11-11那次改动的注释头 ---"
+git diff HEAD -- bot/plugins/fortune.py 2>&1 | grep -E '^[+-].*(坑|图|文字)' | head -12
+echo "---[J] 新增未跟踪插件(在跑的新功能,列名单即可) ---"
+for f in bot/plugins/doudizhu.py bot/plugins/image_search.py bot/plugins/image_see.py bot/plugins/link_probe.py bot/doudizhu_engine.py; do echo "$f => $(stat -c %y "$f" 2>/dev/null | cut -c1-16)"; done
+echo "===== 完毕 ====="
