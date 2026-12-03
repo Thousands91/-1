@@ -1,54 +1,41 @@
-<<<task_288041.txt>>>
-===== 任务288041 12-03 13:11:38 =====
+<<<task_288042.txt>>>
+===== 任务288042 12-03 13:22:12 =====
 --- 命令 ---
-echo "===== 只读:周六断电重启后新增/改动了什么 $(date '+%F %T') ====="
-echo "---[1] 关键脚本mtime(看是否周六11-28后改过) ---"
-for f in azar_autoheal.sh azar_guard.sh recover_inner.sh remote_ctl.sh logincheck.sh x10_watchdog.sh; do stat -c '%y  %n' /root/$f 2>/dev/null; done
-echo "---[2] 11-28零点后被修改过的所有sh脚本 ---"
-find /root -type f -name '*.sh' -newermt '2026-11-28 00:00' 2>/dev/null | head -40
-echo "---[3] 开机自启链路:cron ---"
-crontab -l 2>/dev/null | grep -v '^#' | head -20; echo "(crontab above)"
-echo "---[4] 开机自启链路:termux boot / rc.local / profile ---"
-ls -l --time-style=long-iso /data/data/com.termux/files/home/.termux/boot/ 2>/dev/null
-for f in /etc/rc.local /root/.bashrc /root/.profile; do echo "## $f"; grep -nE 'recover|autoheal|guard|remote_ctl|xvfb|qq|NAPCAT' "$f" 2>/dev/null | head -15; done
-echo "---[5] 开机自启脚本内容(boot目录里的sh) ---"
-for b in /data/data/com.termux/files/home/.termux/boot/*.sh; do [ -f "$b" ] && { echo "## $b"; cat "$b" 2>/dev/null | head -40; }; done
+echo "===== 只读:当场验证QQ刷码状态 $(date '+%F %T') ====="
+echo "---[1] 当前时间(对比码mtime用) ---"
+date '+%F %T'
+echo "---[2] 权威登录态 ---"
+bash /root/logincheck.sh 2>&1 | tail -6
+echo "---[3] 码mtime与大小 ---"
+stat -c '%y  size=%s' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "---[4] 当前QQ主进程: 带不带-q + 账密env条数 ---"
+for p in $(pgrep -f 'opt/QQ/[q]q$|opt/QQ/[q]q -q|opt/QQ/[q]q --' | head -6); do echo "PID $p | CMD=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 80) | 账密=$(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
+echo "---[5] 12-03当天的napcat日志尾(看快速登录失败后是否落到二维码、有无弹窗类字样) ---"
+grep -E '12-03' /root/napcat.log 2>/dev/null | tail -15
+echo "---[6] 登录台账尾 ---"
+tail -4 /root/login_state.log 2>&1
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 只读:周六断电重启后新增/改动了什么 2026-12-03 13:11:38 =====
----[1] 关键脚本mtime(看是否周六11-28后改过) ---
-2026-12-02 01:45:21.610000000 +0800  /root/azar_autoheal.sh
-2026-12-02 01:45:22.130000000 +0800  /root/azar_guard.sh
-2026-12-02 01:45:22.630000000 +0800  /root/recover_inner.sh
-2026-11-28 14:15:37.530000000 +0800  /root/remote_ctl.sh
-2026-11-01 01:23:22.000000000 +0800  /root/logincheck.sh
-2026-11-29 15:39:54.620000000 +0800  /root/x10_watchdog.sh
----[2] 11-28零点后被修改过的所有sh脚本 ---
-/root/azar_guard.sh
-/root/remote_ctl.sh
-/root/azar_autoheal.sh
-/root/x10_watchdog.sh
-/root/power_report.sh
-/root/qr_refresh.sh
-/root/recover_inner.sh
----[3] 开机自启链路:cron ---
-(crontab above)
----[4] 开机自启链路:termux boot / rc.local / profile ---
-total 0
--rwxr-xr-x 1 root root 813 2026-11-30 12:56 asar_boot.sh
-## /etc/rc.local
-## /root/.bashrc
-## /root/.profile
----[5] 开机自启脚本内容(boot目录里的sh) ---
-## /data/data/com.termux/files/home/.termux/boot/asar_boot.sh
-#!/data/data/com.termux/files/usr/bin/bash
-# asar_boot.sh — X10 开机自启唯一入口（坑180/208/209）
-# 2026-11-30 改造：容器内启动逻辑统一收敛到 /root/recover_inner.sh（幂等、防双开、带账密回退env）。
-# 本脚本只做 Termux 层的事：等网络→唤醒锁→常驻通知→调用幂等入口。
-# 严禁在线时手动跑（会与现有服务抢启动）；只在开机由 Termux:Boot 自动触发。
-sleep 25
-/data/data/com.termux/files/usr/bin/termux-wake-lock
-/data/data/com.termux/files/usr/bin/termux-notification --ongoing --id 1000 --title "阿萨尔" --content "保活中" 2>/dev/null &
-echo "boot自启已触发 $(date)" >> "$HOME/asar_boot.log"
-setsid nohup proot-distro login ubuntu -- bash /root/recover_inner.sh >> "$HOME/asar_boot.log" 2>&1 < /dev/null &
+===== 只读:当场验证QQ刷码状态 2026-12-03 13:22:12 =====
+---[1] 当前时间(对比码mtime用) ---
+2026-12-03 13:22:12
+---[2] 权威登录态 ---
+=== 登录状态（权威判定）===
+[未登录] 当前没有有效会话
+阶段: waiting_qrcode
+最近错误: 无
+---[3] 码mtime与大小 ---
+2026-12-03 13:20:20.210000000 +0800  size=604
+---[4] 当前QQ主进程: 带不带-q + 账密env条数 ---
+PID 16306 | CMD=/bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox - | 账密=0
+PID 16341 | CMD=/root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-softwa | 账密=0
+PID 16346 | CMD=/root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox  | 账密=0
+PID 16347 | CMD=/root/Napcat/opt/QQ/qq --type=zygote --no-sandbox  | 账密=0
+PID 16436 | CMD=/root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox  | 账密=0
+---[5] 12-03当天的napcat日志尾(看快速登录失败后是否落到二维码、有无弹窗类字样) ---
+---[6] 登录台账尾 ---
+2026-12-03 13:06:51 [未登录]
+2026-12-03 13:11:57 [未登录]
+2026-12-03 13:16:58 [未登录]
+2026-12-03 13:21:59 [未登录]
 ===== 完毕 =====
