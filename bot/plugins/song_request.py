@@ -104,7 +104,9 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, arg: Messa
     await song_cmd.send(f"翻柜子找「{kw}」，稍等一下……")
 
     # 坑114：按平台后缀分发搜索；song 条目统一带 src 字段（netease/qq/kuwo/kugou/migu）
-    songs = await search(kw) if src == "netease" else (
+    # 12-03 方案（用户拍板）：默认并发搜网易云+酷我+QQ，合并去重成一个歌单，
+    # 歌单不标平台——群友不用知道平台这回事；明确后缀时仍只搜指定平台。
+    songs = await search_all(kw) if src == "netease" else (
         await search_kuwo(kw) if src == "kuwo" else await search_qq(kw))
     # 坑124方案：酷狗/咪咕没有可用搜索接口，复用网易云搜索结果拿"歌名-歌手"，
     # 再把歌名塞进 id（签名代理拿它当 song 喂 OIAPI 出对应平台标），打上 src 标记。
@@ -140,10 +142,7 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, arg: Messa
         f"{i + 1}. {s['name']} - {s['artists'] or '佚名'}"
         + ("（VIP）" if s.get("fee") == 1 else "")
         + (f" 《{s['album']}》" if s.get("album") else "")
-        + ("" if s.get("src", "netease") == "netease"
-           else "〔酷我〕" if s["src"] == "kuwo"
-           else "〔酷狗〕" if s["src"] == "kugou"
-           else "〔咪咕〕" if s["src"] == "migu" else "〔QQ〕")
+        # 12-03 用户拍板：歌单不再标平台（〔酷我〕〔QQ〕等），平台对听歌的人不可见
         for i, s in enumerate(picks)
     ]
     _now = time.time()
@@ -701,6 +700,27 @@ async def search(keyword: str) -> list:
     except Exception as e:
         logger.warning(f"[点歌] 搜索「{keyword}」异常: {e!r}")
         return []
+
+
+async def search_all(kw: str) -> list:
+    """12-03 方案（用户拍板）：并发搜网易云+酷我+QQ，合并成一个歌单。
+
+    - 网易云结果排前；同一首歌（歌名+主唱归一化相同）只保留一条；
+    - 某家接口挂/超时按空结果处理，不拖垮整体（QQ 12-03 实测 500 也不影响）；
+    - 条目保留各自 src，发送阶段照常按平台取音频/发卡，行为不变。"""
+    rs = await asyncio.gather(search(kw), search_kuwo(kw), search_qq(kw),
+                              return_exceptions=True)
+    merged, seen = [], set()
+    for lst in rs:
+        if not isinstance(lst, list):
+            continue  # 单家异常 → 当空结果跳过
+        for s in lst:
+            key = _norm(s.get("name", "")) + "|" + _norm((s.get("artists") or "").split("/")[0])
+            if not s.get("name") or key in seen:
+                continue
+            seen.add(key)
+            merged.append(s)
+    return merged
 
 
 def _norm(t: str) -> str:
