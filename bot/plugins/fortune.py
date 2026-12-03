@@ -39,7 +39,10 @@ def _log_draw(uid: int, sign: dict) -> None:
         if not arr or arr[-1].get("d") != today:
             arr.append({"d": today, "key": sign["key"], "name": sign["name"]})
             data[str(uid)] = arr[-200:]  # 防膨胀：只留最近200天
-            FORTUNE_LOG.write_text(_json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            # 坑166：原子写，防掉线/冻结时写一半留烂 JSON（记忆小传也读这个文件）
+            _tmp = FORTUNE_LOG.with_suffix(".tmp")
+            _tmp.write_text(_json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            _tmp.replace(FORTUNE_LOG)
     except Exception:
         pass  # 记账失败不影响抽签
 
