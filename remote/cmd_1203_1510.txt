@@ -1,0 +1,5 @@
+288061
+echo "SEALB64_START2"
+tail -c +46001 /tmp/seal.b64
+echo ""
+echo "SEALB64_CHUNK2_END"
