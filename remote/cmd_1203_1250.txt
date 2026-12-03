@@ -1,0 +1,11 @@
+288037
+echo "===== 只读诊断7 $(date '+%F %T') ====="
+echo "---[1] QQ主进程13387的父链(谁拉起的) ---"
+p=13387; for i in 1 2 3 4 5; do [ -z "$p" ] || [ "$p" = "0" ] && break; echo "  PID $p PPID=$(awk '{print $4}' /proc/$p/stat 2>/dev/null) CMD=$(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | head -c 90)"; p=$(awk '{print $4}' /proc/$p/stat 2>/dev/null); done
+echo "---[2] 三个看护脚本里拉QQ的命令 ---"
+grep -nE 'xvfb-run|[q]q --|start_nap|start_qq|nohup.*qq' /root/azar_guard.sh /root/recover_inner.sh /root/remote_ctl.sh 2>/dev/null | head -30
+echo "---[3] guard/remote_ctl 是否带-q账密拉起 ---"
+grep -nE '\-q |NAPCAT_QUICK|\-q\$|3427943187' /root/azar_guard.sh /root/remote_ctl.sh /root/recover_inner.sh 2>/dev/null | head -20
+echo "---[4] 各账户下QQ进程总数 ---"
+pgrep -f '[o]pt/QQ/qq' | wc -l
+echo "===== 诊断7完毕 ====="
