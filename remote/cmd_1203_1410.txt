@@ -1,0 +1,17 @@
+288048
+echo "===== 只读:bot仓库全部未提交差异+重启窗 $(date '+%F %T') ====="
+echo "---[1] bot大脑进程启动时间 ---"
+for p in $(pgrep -f 'venv/bin/[p]ython main.py' | head -3); do ps -o pid,lstart -p $p | tail -1; done
+echo "---[2] git工作区未提交文件全列表 ---"
+cd /root/bot && git status --short 2>&1 | head -40
+echo "---[3] 未提交差异统计 ---"
+git diff HEAD --stat 2>&1 | tail -20
+echo "---[4] 11-11 22:41(部署克隆)之后被动过的bot文件全清单 ---"
+find /root/bot/bot -type f -name '*.py' -newermt '2026-11-11 22:41' 2>/dev/null | head -30
+echo "---[5] 每个被动过文件的mtime ---"
+for f in $(find /root/bot/bot -type f -name '*.py' -newermt '2026-11-11 22:41' 2>/dev/null | head -30); do stat -c '%y  %n' "$f"; done
+echo "---[6] data目录11-28后变动的文件(行为数据是否被动) ---"
+find /root/bot/bot/data -type f -newermt '2026-11-28 00:00' 2>/dev/null | head -20
+echo "---[7] HEAD各插件最后提交时间对照 ---"
+for f in bot/plugins/*.py; do echo "$f => $(git log -1 --format='%ad' --date=format:'%m-%d' -- "$f" 2>/dev/null)"; done | head -30
+echo "===== 完毕 ====="
