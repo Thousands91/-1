@@ -1,65 +1,17 @@
-<<<task_288076.txt>>>
-===== 任务288076 12-03 20:50:37 =====
+<<<task_288077.txt>>>
+===== 任务288077 12-03 20:55:30 =====
 --- 命令 ---
-echo "===== 功能自检第2轮(插件同款请求) $(date '+%F %T') ====="
-echo "---[1] 抽签字体存在性(PIL渲染依赖) ---"
-ls -l /usr/share/fonts/truetype/wqy/ 2>&1 | head -5
-echo "---[2] QQ音乐搜索(带UA,同插件) ---"
-curl -s --max-time 15 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" "https://c.y.qq.com/soso/fcgi-bin/client_search_cp?w=%E9%BD%90%E8%B1%AB&format=json" | head -c 250; echo ""
-echo "---[3] 酷我搜索(带UA) ---"
-curl -s --max-time 15 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" "http://search.kuwo.cn/r.s?all=%E9%BD%90%E8%B1%AB&ft=music&rn=3&pn=0&format=json" | head -c 150; echo ""
-echo "---[4] meting取流(用真实网易id) ---"
-REALID=$(curl -s --max-time 15 "https://music.163.com/api/search/get?s=%E5%8D%97%E5%B1%B1%E4%B8%8D%E6%98%AF%E6%B5%B7&type=1&limit=1" | python3 -c "import sys,json;print(json.load(sys.stdin)['result']['songs'][0]['id'])" 2>/dev/null)
-echo "真实id=$REALID"
-curl -s --max-time 20 "https://api.injahow.cn/meting/?type=song&id=$REALID" | head -c 200; echo ""
-echo "---[5] 酷我取流antiserver ---"
-curl -s --max-time 15 -A "Mozilla/5.0" "http://antiserver.kuwo.cn/anti.s?type=convert_url&rid=MUSIC_228608&format=mp3" | head -c 150; echo ""
-echo "---[6] PIL可导入+模拟卡面渲染(不动bot数据) ---"
-/root/bot/venv/bin/python -c "
-from PIL import Image, ImageDraw, ImageFont
-f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', 24)
-img=Image.new('RGB',(200,100),'white')
-d=ImageDraw.Draw(img); d.text((10,10),'卡面渲染测试',font=f,fill='black')
-print('PIL渲染: OK, 字体加载成功')
-"
-echo "---[7] 斗地主引擎完整一局发牌 ---"
-/root/bot/venv/bin/python -c "
-import sys; sys.path.insert(0,'/root/bot')
-from bot import doudizhu_engine as e
-h=e.deal()
-print('发牌成功:',type(h).__name__,'长度',len(h) if hasattr(h,'__len__') else h)
-" 2>&1 | tail -2
+echo "===== 功能自检第3轮(逐字复刻插件请求) $(date '+%F %T') ====="
+UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+echo "---[1] QQ音乐搜索(带Referer,同插件) ---"
+curl -s --max-time 15 -A "$UA" -H "Referer: https://y.qq.com/" "https://c.y.qq.com/soso/fcgi-bin/client_search_cp?w=%E9%BD%90%E8%B1%AB&format=json&n=5" | head -c 300; echo ""
+echo "---[2] 酷我搜索(插件原参数) ---"
+curl -s --max-time 15 -A "$UA" "http://search.kuwo.cn/r.s?all=%E9%BD%90%E8%B1%AB&ft=music&itemset=web_2013&client=mp3&p2p=1&rformat=json&encoding=utf8&pn=0&rn=12" | head -c 300; echo ""
 echo "===== 完毕 ====="
 --- 输出 ---
-===== 功能自检第2轮(插件同款请求) 2026-12-03 20:50:37 =====
----[1] 抽签字体存在性(PIL渲染依赖) ---
-total 0
--rw-r--r-- 1 root root 16791251 Mar 11  2010 wqy-zenhei.ttc
----[2] QQ音乐搜索(带UA,同插件) ---
+===== 功能自检第3轮(逐字复刻插件请求) 2026-12-03 20:55:30 =====
+---[1] QQ音乐搜索(带Referer,同插件) ---
 
----[3] 酷我搜索(带UA) ---
-RN=3
-PN=0
-Hit=0
-Total=0
-Show=0
-New=0
-HitAll=116
-HitSongName=0
-HitArtist=50
-HitAlbum=53
-HitLyrics=35
-HitCaiLing=28
-hitmode=nores
-mshow=0
-
----[4] meting取流(用真实网易id) ---
-真实id=1883400076
-[{"name":"\u5357\u5c71\u5357 \u66f2\u5fe7\u4f24","artist":"\u540e\u6d77\u4e0d\u662f\u6d77","url":"https:\/\/api.injahow.cn\/meting\/?server=netease&type=url&id=1883400076","pic":"https:\/\/api.injahow
----[5] 酷我取流antiserver ---
-https://kw-bj.kuwo.cn/1cfd7f7e9fcfa50afb3ba3e8723da704/6b1165bd/rc/resource/n2/1/36/1691227045.mp3
----[6] PIL可导入+模拟卡面渲染(不动bot数据) ---
-PIL渲染: OK, 字体加载成功
----[7] 斗地主引擎完整一局发牌 ---
-发牌成功: tuple 长度 2
+---[2] 酷我搜索(插件原参数) ---
+{'ARTISTPIC':'','HIT':'273','HITMODE':'song','HIT_BUT_OFFLINE':'0','MSHOW':'0','NEW':'0','PN':'0','RN':'12','SHOW':'12','TOTAL':'273','UK':'bc4791c5-b58a-42ac-9dd4-17d01ad12679','abslist':[{'AARTIST':'Chyi&nbsp;Yu','ALBUM':'佛心','ALBUMID':'17864','ARTIST':'齐豫','ARTISTID':'1574','COPYRIGHT':'0
 ===== 完毕 =====
