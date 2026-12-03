@@ -1,0 +1,8 @@
+288071
+echo "===== 封版v2:正轨版入库 $(date '+%F %T') ====="
+cd /root/bot
+git add bot/plugins/fortune.py bot/persona/__init__.py bot/plugins/song_request.py
+git commit -m "12-03 封版v2: 修正3个被旧版覆盖的文件至11-22~27部署正轨(fortune c86405ec原子写/persona e8232cbd原作补全/song_request 127613dd vip160)" && echo COMMIT_OK
+git log --oneline -2
+git status --short | grep -E 'fortune\.py$|persona|song_request\.py$' || echo "三文件已与HEAD一致"
+echo "===== 完毕 ====="
