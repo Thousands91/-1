@@ -1,18 +1,9 @@
-288044
-echo "===== 只读:抽签文件改动钉死 $(date '+%F %T') ====="
-echo "---[1] 三个关键插件mtime ---"
-stat -c '%y  %n' /root/bot/bot/plugins/fortune.py /root/bot/bot/plugins/ai_chat.py /root/bot/bot/plugins/games.py 2>&1
-echo "---[2] git工作区状态(未提交改动) ---"
-cd /root/bot && git status --short 2>&1 | head -20
-echo "---[3] git最近提交时间 ---"
-git log -3 --format='%h %ad %s' --date=format:'%m-%d %H:%M' 2>&1
-echo "---[4] games.py与其11-29备份的diff(改了什么) ---"
-diff /root/bot/bot/plugins/games.py.bak_dice_1129 /root/bot/bot/plugins/games.py 2>&1 | head -30
-echo "---[5] ai_chat.py里抽签相关行(只看上下文,确认只是路由) ---"
-grep -n '抽签' /root/bot/bot/plugins/ai_chat.py | head -8
-grep -n '抽签' /root/bot/bot/plugins/fortune.py | head -5
-echo "---[6] fortune.py里签力/命书/五维定义(确认样式字段还在) ---"
-grep -cE '签力|命书|才学|财货|情缘|体魄|见识' /root/bot/bot/plugins/fortune.py
-echo "---[7] 今天13:30后bot是否在处理消息 ---"
-tail -5 /root/bot/bot/bot.log 2>&1
+288045
+echo "===== 只读:fortune.py的git版本史 $(date '+%F %T') ====="
+echo "---[1] fortune.py提交历史 ---"
+cd /root/bot && git log --follow --format='%h %ad %s' --date=format:'%m-%d %H:%M' -- bot/plugins/fortune.py 2>&1 | head -15
+echo "---[2] 当前工作区 vs 11-18提交版 的diff规模 ---"
+git diff HEAD --stat -- bot/plugins/fortune.py 2>&1
+echo "---[3] diff内容前60行(看是不是图片版→文字版的演变) ---"
+git diff HEAD -- bot/plugins/fortune.py 2>&1 | head -60
 echo "===== 完毕 ====="
