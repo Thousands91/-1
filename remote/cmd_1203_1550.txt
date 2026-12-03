@@ -1,0 +1,14 @@
+288063
+echo "===== 只读:今天14:57点歌的实际路径 $(date '+%F %T') ====="
+echo "---[1] bot.log 14:56~15:00 点歌相关行 ---"
+grep -nE '14:5[6-9]|点歌|飞鸟与鱼|song|pick' /root/bot/bot/bot.log | grep -E '14:5[6-9]|飞鸟与鱼' | head -25
+echo "---[2] 本地签名代理进程/端口 ---"
+ps -ef | grep -iE '[s]ign|[p]roxy|[m]eting|8787|8899' | grep -v grep | head -8
+grep -nE 'SIGN|PROXY|8787|localhost|127.0.0.1' /root/bot/bot/plugins/song_request.py | head -8
+echo "---[3] bak_vip160b版本标记(是不是坑124-era新版) ---"
+head -15 /root/bot/bot/plugins/song_request.py.bak_vip160b | grep -E 'v[0-9]|坑|发送策略' 
+grep -c 'kugou\|咪咕' /root/bot/bot/plugins/song_request.py.bak_vip160b
+echo "---[4] 当前版同位置对照 ---"
+head -15 /root/bot/bot/plugins/song_request.py | grep -E 'v[0-9]|坑|发送策略'
+grep -c 'kugou\|咪咕' /root/bot/bot/plugins/song_request.py
+echo "===== 完毕 ====="
