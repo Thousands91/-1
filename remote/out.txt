@@ -1,21 +1,2 @@
-<<<task_288071.txt>>>
-===== 任务288071 12-03 16:32:46 =====
---- 命令 ---
-echo "===== 封版v2:正轨版入库 $(date '+%F %T') ====="
-cd /root/bot
-git add bot/plugins/fortune.py bot/persona/__init__.py bot/plugins/song_request.py
-git commit -m "12-03 封版v2: 修正3个被旧版覆盖的文件至11-22~27部署正轨(fortune c86405ec原子写/persona e8232cbd原作补全/song_request 127613dd vip160)" && echo COMMIT_OK
-git log --oneline -2
-git status --short | grep -E 'fortune\.py$|persona|song_request\.py$' || echo "三文件已与HEAD一致"
-echo "===== 完毕 ====="
---- 输出 ---
-===== 封版v2:正轨版入库 2026-12-03 16:32:46 =====
-[main 399bf6f] 12-03 封版v2: 修正3个被旧版覆盖的文件至11-22~27部署正轨(fortune c86405ec原子写/persona e8232cbd原作补全/song_request 127613dd vip160)
- 3 files changed, 297 insertions(+), 80 deletions(-)
-COMMIT_OK
-399bf6f 12-03 封版v2: 修正3个被旧版覆盖的文件至11-22~27部署正轨(fortune c86405ec原子写/persona e8232cbd原作补全/song_request 127613dd vip160)
-dfb138e 12-03 封版: 抽签恢复坑54纯图版+人设补回11-05两规则(空洞彩虹屁禁令/称呼改口); 入库11-12~11-30用户定版功能(骰子三颗明细/关键词午晚/色图仅主人/看图/斗地主/17层防护/weather wttr.in/chess走字修复/book_find坑137), 消除磁盘与仓库差异
-?? bot/persona/__init__.py.bak_1203
-?? bot/persona/__init__.py.bak_1b5727cc
-?? bot/persona/__init__.py.bak_persona_11221323
-===== 完毕 =====
+<<<ALERT.txt>>>
+2026-12-03 18:11:11 QQ进程异常退出,已自动拉起
