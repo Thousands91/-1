@@ -1,2 +1,30 @@
-<<<ALERT.txt>>>
-2026-12-03 12:56:28 阿萨尔掉线([未登录])! 本次在线?分/距最后发送408459秒/距最后收信408478秒;已自愈,5分钟不恢复需本人扫码
+<<<task_288039.txt>>>
+===== 任务288039 12-03 12:57:44 =====
+--- 命令 ---
+echo "===== 只读查码新鲜度 $(date '+%F %T') ====="
+echo "---[1] 缓存码mtime与大小 ---"
+stat -c '%y  size=%s' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "---[2] 登录态 ---"
+bash /root/logincheck.sh 2>&1 | tail -6
+echo "---[3] NapCat日志登录方式/错误尾 ---"
+grep -iE '快速登录|二维码|登录需要|验证|quick' /root/napcat.log 2>/dev/null | tail -8
+echo "===== 完毕 ====="
+--- 输出 ---
+===== 只读查码新鲜度 2026-12-03 12:57:44 =====
+---[1] 缓存码mtime与大小 ---
+2026-12-03 12:57:36.290000000 +0800  size=596
+---[2] 登录态 ---
+=== 登录状态（权威判定）===
+[未登录] 当前没有有效会话
+阶段: waiting_qrcode
+最近错误: 无
+---[3] NapCat日志登录方式/错误尾 ---
+如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
+11-30 22:51:54 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+12-01 02:15:24 [[33mwarn[39m] [Core] [Login] 登录服务已断开，将允许重新获取二维码
+12-01 02:15:35 [[33mwarn[39m] [Core] [Login] 登录服务重连完成，正在获取二维码 {"requested":true,"msfStatus":1}
+12-01 02:15:35 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
+二维码解码URL: https://txz.qq.com/p?k=*QFjIOGW0Z8U8kzb-dUYN0WL3DXq42AV&f=1600001615
+如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
+12-01 02:15:36 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+===== 完毕 =====
