@@ -1,0 +1,19 @@
+288088
+echo "===部署deploy_1204:坑166免费优先于VIP(12-04拍板) $(date '+%F %T') ==="
+cd /root/bot/bot/plugins || exit 1
+echo "---[1]在役版本留档---"
+md5sum song_request.py
+cp song_request.py song_request.py.bak_36141b9c_1204
+echo "---[2]匿名raw下载+md5闸门---"
+curl -sL --max-time 90 -o song_request.py.new "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_1204/song_request.py?cb=$(date +%s%N)" || echo 下载FAIL
+GOT=$(md5sum song_request.py.new 2>/dev/null | cut -d" " -f1)
+echo "实收: $GOT"
+if [ "$GOT" != "3d624cc41948cf5b3c5a0edd6ee61914" ]; then echo "★md5闸门拦截,零损伤★"; rm -f song_request.py.new; else
+mv song_request.py.new song_request.py
+python3 -m py_compile song_request.py && echo "py_compile OK" || echo "py_compile FAIL"
+echo "---[3]在役版本应为3d624cc4---"
+md5sum song_request.py
+grep -n "免费版顶上" song_request.py | head -1
+echo "不重启大脑:等扫码登录后下次重启自然生效"
+fi
+echo "===落位收尾 $(date '+%T') ==="
