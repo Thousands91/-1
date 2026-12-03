@@ -1,10 +1,19 @@
-288055
-echo "===== 只读:重启后稳定性确认 $(date '+%F %T') ====="
-pgrep -f 'venv/bin/[p]ython main.py' | head -3
-echo "--- fortune插件加载 ---"
-grep -E 'load plugin "fortune"|load plugin "ai_chat"' /root/bot/bot/bot.log | tail -2
-echo "--- 本次启动有无ERROR/Traceback ---"
-tail -30 /root/bot/bot/bot.log | grep -iE 'error|traceback|failed' | head -5 || echo "无错误"
-echo "--- 登录态 ---"
-bash /root/logincheck.sh 2>&1 | tail -3
-echo "===== 完毕 ====="
+288056
+echo "===== 只读:全量终扫-逐文件过目 $(date '+%F %T') ====="
+cd /root/bot
+echo "---[1] weather.py 完整diff(92行,之前没扫出注释,重点) ---"
+git diff HEAD -- bot/plugins/weather.py | head -60
+echo ""
+echo "---[2] song_request.py diff摘要(231行,抽样看性质) ---"
+git diff HEAD -- bot/plugins/song_request.py | grep -E '^[+-][^+-]' | head -30
+echo ""
+echo "---[3] chess_game.py diff剩余部分(13行小改) ---"
+git diff HEAD -- bot/plugins/chess_game.py | grep -E '^[+-][^+-]' | head -15
+echo ""
+echo "---[4] config.py/main.py/.env 是否被动过(mtime应=11-11部署时) ---"
+stat -c '%y  %n' /root/bot/bot/config.py /root/bot/bot/main.py /root/bot/bot/.env 2>/dev/null
+echo "---[5] 除已确认12文件外,还有无其他M ---"
+git status --short | grep -E '^ M' 
+echo "---[6] ai_chat.py diff里搜可疑删改(不是新增防护的) ---"
+git diff HEAD -- bot/plugins/ai_chat.py | grep -E '^-' | grep -vE '^---' | head -15
+echo "===== 终扫完毕 ====="
