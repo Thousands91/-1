@@ -1,5 +1,10 @@
-288061
-echo "SEALB64_START2"
-tail -c +46001 /tmp/seal.b64
-echo ""
-echo "SEALB64_CHUNK2_END"
+288062
+echo "===== 只读:点歌11-15版考古 $(date '+%F %T') ====="
+cd /root/bot
+echo "---[1] song_request相关备份文件 ---"
+ls -l --time-style=long-iso bot/plugins/song_request* bot/plugins/bak_song* 2>/dev/null
+echo "---[2] 当前版关键逻辑:选歌后怎么发卡 ---"
+grep -nE '坑80|坑114|发卡|official|官方卡|music\.163|QQ音乐|qq音乐|finish' bot/plugins/song_request.py | head -30
+echo "---[3] 备份版(若有)的对应逻辑,做对比 ---"
+for b in bot/plugins/song_request.py.bak*; do [ -f "$b" ] && { echo "## $b"; grep -nE '坑80|坑114|发卡|官方卡|哪边免费|finish' "$b" | head -12; }; done
+echo "===== 完毕 ====="
