@@ -1,0 +1,33 @@
+288075
+echo "===== 功能离线自检 $(date '+%F %T') ====="
+echo "---[1] 天气: wttr.in(主源) ---"
+curl -s --max-time 15 "https://wttr.in/Beijing?format=%C+%t" ; echo ""
+echo "---[2] 天气: open-meteo(兜底) ---"
+curl -s --max-time 15 "https://geocoding-api.open-meteo.com/v1/search?name=Beijing&count=1" | head -c 120; echo ""
+echo "---[3] 点歌: 网易云搜索 ---"
+curl -s --max-time 15 "https://music.163.com/api/search/get?s=%E9%BD%90%E8%B1%AB&type=1&limit=3" | head -c 200; echo ""
+echo "---[4] 点歌: QQ音乐搜索 ---"
+curl -s --max-time 15 "https://c.y.qq.com/soso/fcgi-bin/client_search_cp?w=%E9%BD%90%E8%B1%AB&format=json" | head -c 200; echo ""
+echo "---[5] 点歌: 酷我搜索 ---"
+curl -s --max-time 15 "http://search.kuwo.cn/r.s?all=%E9%BD%90%E8%B1%AB&ft=music&rn=3&format=json" | head -c 200; echo ""
+echo "---[6] 点歌: meting播放链 ---"
+curl -s --max-time 15 "https://api.injahow.cn/meting/?type=song&id=5278950493" | head -c 200; echo ""
+echo "---[7] 找书: 豆瓣联想 ---"
+curl -s --max-time 15 -H "Referer: https://book.douban.com/" "https://book.douban.com/j/subject_suggest?q=%E4%B8%89%E4%BD%93" | head -c 200; echo ""
+echo "---[8] 新闻: topurl(主源) ---"
+curl -s --max-time 15 "https://news.topurl.cn/api" | head -c 150; echo ""
+echo "---[9] 新闻: uapis(备用) ---"
+curl -s --max-time 15 "https://uapis.cn/api/v1/misc/hotboard?type=weibo" | head -c 150; echo ""
+echo "---[10] 斗地主引擎纯逻辑(独立import测试) ---"
+cd /root/bot && /root/bot/venv/bin/python -c "
+import sys; sys.path.insert(0,'/root/bot')
+from bot import doudizhu_engine as e
+import inspect
+fns=[n for n,o in inspect.getmembers(e) if inspect.isfunction(o)]
+print('引擎函数:',fns[:8])
+" 2>&1 | tail -2
+echo "---[11] 抽签卡面资源(字体/模板)存在性 ---"
+cd /root/bot && grep -nE '\.ttf|\.otf|\.png|font|Font' bot/plugins/fortune.py | grep -oE '[A-Za-z0-9_/.-]+\.(ttf|otf|png)' | sort -u | while read r; do f=$(find /root/bot/bot -name "$(basename $r)" 2>/dev/null | head -1); echo "$r => ${f:-缺失!}"; done | head -8
+echo "---[12] book_find的AI配置(只看key是否存在不打印) ---"
+grep -c 'OPENAI_API_KEY\|SILICON' /root/bot/bot/plugins/book_find.py
+echo "===== 自检完毕 ====="
