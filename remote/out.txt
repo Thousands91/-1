@@ -1,62 +1,58 @@
-<<<task_288031.txt>>>
-===== 任务288031 12-03 12:31:22 =====
+<<<task_288032.txt>>>
+===== 任务288032 12-03 12:34:08 =====
 --- 命令 ---
-echo "===== 只读诊断 $(date '+%F %T') 不出码不重启 ====="
-echo "---[1] logincheck 当前登录态 ---"
-bash /root/logincheck.sh 2>&1 | tail -25
-echo "---[2] 三脚本账密env现状(注释掉=已撤) ---"
-for f in /root/recover_inner.sh /root/azar_autoheal.sh /root/azar_guard.sh; do echo "## $f"; grep -nE 'NAPCAT_QUICK_(ACCOUNT|PASSWORD)' "$f" 2>&1; done
-echo "---[3] QQ进程 ---"
-ps -ef | grep -E '[x]vfb-run|[o]pt/QQ/qq' | head -12
-echo "---[4] 登录日志尾(napcat.log / napcat-run.log) ---"
-for f in /root/napcat.log /root/napcat-run.log; do echo "## $f"; tail -20 "$f" 2>&1; done
-echo "===== 只读诊断完毕 ====="
+echo "===== 只读诊断2 $(date '+%F %T') ====="
+echo "---[1] qr_status.log 内容 ---"
+cat /root/qr_status.log 2>&1
+echo "---[2] 相册码与NapCat缓存码时间戳 ---"
+ls -l --time-style=full-iso /sdcard/DCIM/Camera/asar_qr.png 2>&1
+ls -l --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "---[3] WebUI状态台账尾 ---"
+tail -5 /root/webui_state.log 2>&1
+echo "---[4] 登录相关台账/日志的验证弹窗线索 ---"
+grep -riE '验证成功|一键登录|needCaptcha|needNewDevice|手Q验证|新设备|登录需要' /root/napcat*.log /root/*login*.log 2>/dev/null | tail -20
+echo "---[5] login_state台账 ---"
+tail -6 /root/login_state.log 2>&1
+echo "===== 诊断2完毕 ====="
 --- 输出 ---
-===== 只读诊断 2026-12-03 12:31:23 不出码不重启 =====
----[1] logincheck 当前登录态 ---
-=== 登录状态（权威判定）===
-[未登录] 当前没有有效会话
-阶段: waiting_qrcode
-最近错误: 无
----[2] 三脚本账密env现状(注释掉=已撤) ---
-## /root/recover_inner.sh
-5:#export NAPCAT_QUICK_ACCOUNT=3427943187
-6:#export NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
-## /root/azar_autoheal.sh
-44:#export NAPCAT_QUICK_ACCOUNT=3427943187
-45:#export NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
-## /root/azar_guard.sh
-33:#export NAPCAT_QUICK_ACCOUNT=3427943187
-34:#export NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
----[3] QQ进程 ---
-aid_u0_+  5536  5534  0  2023 ?        00:00:00 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-aid_u0_+  5546  5536  0  2023 ?        00:00:00 Xvfb :190 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.z9cnJq/Xauthority
-aid_u0_+  5549  5536  0  2023 ?        00:00:07 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-aid_u0_+  5551  5549  0  2023 ?        00:00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-aid_u0_+  5552  5549  0  2023 ?        00:00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
-aid_u0_+  5633  5551  0  2023 ?        00:00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
----[4] 登录日志尾(napcat.log / napcat-run.log) ---
-## /root/napcat.log
-[13036][12448528138]LongTask(12): duration=1638ms, container=Browser
-b7311bfeef2bd9d873c351264017f17ea6d7d8a027f366d16348ee40f9eeb961
-eea01727d19db66ce59684619a50be681dcb2f553bfae760f4d78dc54649be50
-cb1ae4cb45d81db056f4d37e781e3edb7447ccfcad732b3fd9bb8ef0e3dad393
-e40a28551f015c4c6021798b2027490133d9ed1a6bf74c485205290ae2039531
-43742ef23c8ea2db703764e90fcaefc1602c4334ea285089448bcd663466cfc9
-631b3b5783b84db203959ccb54cd34d0868284af74253ac2949dccbbd68c9f7f
-7c00289876b5193b148bebbbaafa8a7b8f41a260ae7da60513842cc7f6c70ae3
-3f86a94be43aab99cc945b6d7f20fac4f93076b319d5354a657ace945ad47293
-ce8d583d6d07dd45725d760f253537448d4fd319800b305596c433600068bc30
-be62598609274c72bb63f6efaeaf3debf5e32d41fbac376b653e4f6eb673bf05
-0d2eade587208083c51cef841c170227eb20a3657c2a490890dd94b4060958e0
-550a0ca15f1ba9e3047528bf13f20cf30ed121f84ac17405c173f0b5ef3c0616
-[13036][12469893933]LongTask(14): duration=1297ms, container=Browser
-12-01 02:17:37 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
-[13036:1201/121308.010799:ERROR:content/common/zygote/zygote_communication_linux.cc:293] Failed to send GetTerminationStatus message to zygote
-[13036:1201/121308.026162:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.034672:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.043324:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.043496:FATAL:content/browser/gpu/gpu_data_manager_impl_private.cc:415] GPU process isn't usable. Goodbye.
-## /root/napcat-run.log
-tail: cannot open '/root/napcat-run.log' for reading: No such file or directory
-===== 只读诊断完毕 =====
+===== 只读诊断2 2026-12-03 12:34:09 =====
+---[1] qr_status.log 内容 ---
+cat: /root/qr_status.log: No such file or directory
+---[2] 相册码与NapCat缓存码时间戳 ---
+-rw-rw---- 1 root aid_everybody 601 2026-11-30 22:51:56.890000000 +0800 /sdcard/DCIM/Camera/asar_qr.png
+-rw-r--r-- 1 root root 596 2026-12-03 12:29:03.220000000 +0800 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+---[3] WebUI状态台账尾 ---
+2026-12-03 12:29:22 phase=waiting_qrcode login=False offline=False core=False qr=False err=''
+2026-12-03 12:30:24 phase=waiting_qrcode login=False offline=False core=False qr=False err=''
+2026-12-03 12:31:27 phase=waiting_qrcode login=False offline=False core=False qr=False err=''
+2026-12-03 12:32:29 phase=waiting_qrcode login=False offline=False core=False qr=False err=''
+2026-12-03 12:33:31 phase=waiting_qrcode login=False offline=False core=False qr=False err=''
+---[4] 登录相关台账/日志的验证弹窗线索 ---
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat-restart.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+/root/napcat.log:[NapCat] [WebUi] 自动密码回退登录失败: 登录需要手Q验证。
+---[5] login_state台账 ---
+2026-12-03 12:05:32 [未登录]
+2026-12-03 12:10:33 [未登录]
+2026-12-03 12:15:34 [未登录]
+2026-12-03 12:20:36 [未登录]
+2026-12-03 12:25:37 [未登录]
+2026-12-03 12:30:38 [未登录]
+===== 诊断2完毕 =====
