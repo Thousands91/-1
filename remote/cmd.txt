@@ -1,8 +1,34 @@
-288077
-echo "===== 功能自检第3轮(逐字复刻插件请求) $(date '+%F %T') ====="
-UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-echo "---[1] QQ音乐搜索(带Referer,同插件) ---"
-curl -s --max-time 15 -A "$UA" -H "Referer: https://y.qq.com/" "https://c.y.qq.com/soso/fcgi-bin/client_search_cp?w=%E9%BD%90%E8%B1%AB&format=json&n=5" | head -c 300; echo ""
-echo "---[2] 酷我搜索(插件原参数) ---"
-curl -s --max-time 15 -A "$UA" "http://search.kuwo.cn/r.s?all=%E9%BD%90%E8%B1%AB&ft=music&itemset=web_2013&client=mp3&p2p=1&rformat=json&encoding=utf8&pn=0&rn=12" | head -c 300; echo ""
+288078
+echo "===== 点歌三平台真实调用测试 $(date '+%F %T') ====="
+cat > /tmp/song_degrade_test.py <<'PY'
+import os, sys, asyncio
+os.chdir('/root/bot/bot')
+sys.path.insert(0, '/root/bot')
+import nonebot
+nonebot.init()
+import importlib.util
+spec = importlib.util.spec_from_file_location('song_request_t', '/root/bot/bot/plugins/song_request.py')
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+
+async def main():
+    try:
+        ne = await m.search('齐豫')
+        print(f'网易云(默认路径): {len(ne)} 条, 首条: {ne[0]["name"]} - {ne[0].get("artists","")}' if ne else '网易云: 空')
+    except Exception as e:
+        print('网易云: 异常', repr(e))
+    try:
+        kwo = await m.search_kuwo('齐豫')
+        print(f'酷我: {len(kwo)} 条, 首条: {kwo[0]["name"]} - {kwo[0].get("artists","")}' if kwo else '酷我: 空')
+    except Exception as e:
+        print('酷我: 异常', repr(e))
+    try:
+        qq = await m.search_qq('齐豫')
+        print(f'QQ(接口500): {len(qq)} 条 — 返回空但未崩溃,插件不会报错' if not qq else f'QQ: {len(qq)} 条')
+    except Exception as e:
+        print('QQ: 异常(会崩!)', repr(e))
+
+asyncio.run(main())
+PY
+/root/bot/venv/bin/python /tmp/song_degrade_test.py 2>&1 | grep -vE '^\[|WARNING|SUCCESS|Succeeded|nonebot|Notice' | tail -6
 echo "===== 完毕 ====="
