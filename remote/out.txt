@@ -1,2 +1,47 @@
-<<<ALERT.txt>>>
-2026-12-05 03:24:47 阿萨尔掉线([未登录])! 本次在线49分/距最后发送546959秒/距最后收信546977秒;已自愈,5分钟不恢复需本人扫码
+<<<task_288106.txt>>>
+===== 任务288106 12-05 03:28:02 =====
+--- 命令 ---
+echo "===补查:Termux层全部脚本的账密状态 $(date '+%F %T') ==="
+echo "---[1]全目录扫描(含boot/子目录)---"
+FOUND=$(find /data/data/com.termux/files/home -name "*.sh" -type f 2>/dev/null | head -40)
+HIT=0
+for f in $FOUND; do
+  C=$(grep -c "NAPCAT_QUICK" "$f" 2>/dev/null)
+  if [ "$C" != "0" ] && [ -n "$C" ]; then
+    HIT=$((HIT+1))
+    echo "★$f: ${C}处"
+    grep -n "NAPCAT_QUICK" "$f" | head -3 | sed 's/PASSWORD_MD5=.*/PASSWORD_MD5=<隐藏>/'
+  fi
+done
+echo "(HIT=$HIT, 0=Termux层全干净)"
+echo "---[2]asar_boot.sh定位与账密行状态---"
+for f in $(find /data/data/com.termux/files/home -name "asar_boot*" -o -name "*boot*.sh" 2>/dev/null | grep -v ".git" | head -6); do
+  echo "文件: $f"
+  grep -n "NAPCAT_QUICK\|export.*QUICK" "$f" 2>/dev/null | sed 's/PASSWORD_MD5=.*/PASSWORD_MD5=<隐藏>/' | head -4
+  echo "  (无输出=该文件零账密)"
+done
+echo "---[3]autoheal拉起QQ姿势确认(上轮被截断)---"
+grep -n "qq -q\|start_qq\|xvfb-run" /root/azar_autoheal.sh | head -4
+echo "===补查完==="
+--- 输出 ---
+===补查:Termux层全部脚本的账密状态 2026-12-05 03:28:02 ===
+---[1]全目录扫描(含boot/子目录)---
+(HIT=0, 0=Termux层全干净)
+---[2]asar_boot.sh定位与账密行状态---
+文件: /data/data/com.termux/files/home/.termux/boot/asar_boot.sh
+  (无输出=该文件零账密)
+文件: /data/data/com.termux/files/home/asar_boot.log
+  (无输出=该文件零账密)
+文件: /data/data/com.termux/files/home/.termux_boot_disabled/asar_boot.sh.bak_bootapi_1129
+  (无输出=该文件零账密)
+文件: /data/data/com.termux/files/home/.termux_boot_disabled/asar_boot.sh.bak_opta2_1128
+  (无输出=该文件零账密)
+文件: /data/data/com.termux/files/home/.termux_boot_disabled/asar_boot.sh.bak_premerge_1130
+10:export NAPCAT_QUICK_ACCOUNT=3427943187
+11:export NAPCAT_QUICK_PASSWORD_MD5=<隐藏>
+  (无输出=该文件零账密)
+文件: /data/data/com.termux/files/home/.termux_boot_disabled/asar_boot.sh.bak_pwdenv_1129
+  (无输出=该文件零账密)
+---[3]autoheal拉起QQ姿势确认(上轮被截断)---
+84:    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
+===补查完===
