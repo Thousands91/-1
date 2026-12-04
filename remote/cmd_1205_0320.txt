@@ -1,0 +1,27 @@
+288105
+unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
+echo "===修复v2:unset断根后干净拉起 $(date '+%F %T') ==="
+echo "[自检]本任务环境账密残留=$(env | grep -c NAPCAT_QUICK)处 (应为0)"
+echo "---[1]杀QQ全家+残留Xvfb---"
+for P in $(pgrep -f "opt/QQ"); do kill $P 2>/dev/null; done
+sleep 3
+for P in $(pgrep -x Xvfb); do kill $P 2>/dev/null && echo "清残留Xvfb PID=$P"; done
+sleep 2
+echo "---[2]干净env拉起QQ---"
+cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null &
+echo "已拉起,等50秒出新码..."
+sleep 50
+QPID=$(pgrep -f "opt/QQ/qq" | head -1)
+echo "---[3]QQ验证---"
+echo "QQ PID=$QPID"
+echo "内存账密=$(tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep -c NAPCAT_QUICK)处 (必须为0)"
+echo "cmdline: $(tr '\0' ' ' < /proc/$QPID/cmdline 2>/dev/null | head -c 120)"
+echo "码mtime: $(stat -c %y /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null | cut -c1-19) / 现在 $(date +%T)"
+echo "---[4]watchdog/remote_ctl是否含拉QQ逻辑(判断残留传染路径)---"
+echo "x10_watchdog.sh 引用QQ/napcat: $(grep -c "opt/QQ\|napcat\|Napcat" /root/x10_watchdog.sh)处"
+echo "remote_ctl.sh 引用QQ/napcat: $(grep -c "opt/QQ\|napcat\|Napcat" /root/remote_ctl.sh)处"
+grep -n "opt/QQ\|napcat" /root/x10_watchdog.sh /root/remote_ctl.sh 2>/dev/null | head -4
+echo "---[5]autoheal/guard的QQ拉起姿势(它们是QQ的守护者,必须干净)---"
+grep -n "qq -q\|start_qq\|xvfb-run" /root/azar_autoheal.sh | head -4
+echo "autoheal账密=$(tr '\0' '\n' < /proc/$(pgrep -f '^bash /root/azar_autoheal[.]sh' | head -1)/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "===修复v2完==="
