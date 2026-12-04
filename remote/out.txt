@@ -1,18 +1,21 @@
-<<<task_288089.txt>>>
-===== 任务288089 12-04 11:00:39 =====
+<<<task_288090.txt>>>
+===== 任务288090 12-04 11:03:37 =====
 --- 命令 ---
-TOK=$(grep -oE 'ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
-IPW=$(pgrep -f "[i]pwatch" | head -1)
-CTL=$(pgrep -f "[r]emote_ctl" | head -1)
-BOT=$(pgrep -f "[m]ain.py" | head -1)
-QQP=$(pgrep -f "[o]pt/QQ/qq" | head -1)
-IPL=$(tail -1 /root/ip.log 2>/dev/null)
-BMD5=$(md5sum /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>/dev/null | cut -d' ' -f1)
-NOW=$(date '+%m-%d %H:%M:%S')
-R="time=$NOW | remote_ctl=$CTL | bot=$BOT | napcat=$QQP | ipwatch=$IPW | ip.log末=$IPL | boot_md5=$BMD5"
-B=$(echo -n "$R" | base64 -w0)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/hb_verify.txt?cb=$(date +%s%N)" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
-if [ -n "$SHA" ]; then PAYLOAD="{\"message\":\"probe\",\"content\":\"$B\",\"sha\":\"$SHA\",\"branch\":\"main\"}"; else PAYLOAD="{\"message\":\"probe\",\"content\":\"$B\",\"branch\":\"main\"}"; fi
-curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/hb_verify.txt" -d "$PAYLOAD" -o /dev/null -w "PUT:%{http_code}\n"
+echo "===只读查证:坑166落位与登录态 $(date '+%F %T') ==="
+md5sum /root/bot/bot/plugins/song_request.py
+grep -n "免费版顶上" /root/bot/bot/plugins/song_request.py | head -1
+grep -n "kugou\", \"migu" /root/bot/bot/plugins/song_request.py | head -2
+ls /root/bot/bot/plugins/song_request.py.bak_* 2>/dev/null | tail -3
+echo "---登录态---"
+tail -2 /root/status_upload.log 2>/dev/null || tail -2 /root/asar-sync/status.log 2>/dev/null
+echo "===查证完==="
 --- 输出 ---
-PUT:200
+===只读查证:坑166落位与登录态 2026-12-04 11:03:38 ===
+36141b9ceb2e8829aa31e21a9b26869f  /root/bot/bot/plugins/song_request.py
+114:             else await search(kw) if src in ("kugou", "migu")
+119:    if src in ("kugou", "migu"):
+/root/bot/bot/plugins/song_request.py.bak_52c9b525
+/root/bot/bot/plugins/song_request.py.bak_vip160_11212227
+/root/bot/bot/plugins/song_request.py.bak_vip160b
+---登录态---
+===查证完===
