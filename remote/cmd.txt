@@ -1,16 +1,18 @@
-288098
-echo "===扫码前置查证v2(容器内直查) $(date '+%F %T') ==="
-echo "---[1]二维码文件实况---"
+288099
+echo "===NapCat重启生成新码 $(date '+%F %T') ==="
+echo "---[0]重启前日志状态(找真实日志)---"
+find /root/Napcat -name "*.log" -mmin -360 2>/dev/null | head -3
+L=$(ls -t $(find /root/Napcat -name "*.log" 2>/dev/null) 2>/dev/null | head -1)
+echo "最新日志: $L"; tail -5 "$L" 2>/dev/null
+echo "---[1]kill NapCat---"
+kill 32269 32299 2>/dev/null; pgrep -af "qq -q" | head -1 || echo "已退出"
+sleep 5
+echo "---[2]autoheal同款命令拉起---"
+( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
+sleep 30
+echo "---[3]进程回来?---"
+pgrep -af "qq -q" | head -2 || echo "!!未拉起"
+echo "---[4]新二维码生成?---"
 ls -la --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-echo "---[2]cache目录近况---"
-ls -la --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/ 2>/dev/null | tail -6
-echo "---[3]二维码是否还在刷新(隔8秒两次mtime)---"
-M1=$(stat -c %Y /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null || echo 0)
-sleep 8
-M2=$(stat -c %Y /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null || echo 0)
-echo "mtime前=$M1 后=$M2 (相同=码稳定等扫/变化=正在刷新周期)"
-echo "---[4]NapCat最新日志(登录状态)---"
-ls -t /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/logs/*.log 2>/dev/null | head -1 | xargs tail -8 2>/dev/null
-echo "---[5]相册可写复验---"
-touch /sdcard/DCIM/Camera/.wtest 2>&1 && echo "相册可写OK" && rm -f /sdcard/DCIM/Camera/.wtest
-echo "===查证完 $(date '+%T') ==="
+date '+现在: %T'
+echo "===重启完 $(date '+%T') ==="
