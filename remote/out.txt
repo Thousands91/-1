@@ -1,39 +1,18 @@
-<<<task_288087.txt>>>
-===== 任务288087 12-03 23:34:57 =====
+<<<task_288089.txt>>>
+===== 任务288089 12-04 11:00:39 =====
 --- 命令 ---
-echo "===部署落位(正确路径/root/bot/bot/plugins) $(date '+%F %T') ==="
-echo "---[0]清散落文件(上次下载进了worker目录asar-sync)---"
-ls -la /root/asar-sync/song_request.py 2>/dev/null && rm -f /root/asar-sync/song_request.py && echo 已清理 || echo 无散落
-cd /root/bot/bot/plugins || exit 1
-echo "---[1]在役版本留档---"
-md5sum song_request.py
-cp song_request.py song_request.py.bak_25d6f80b_1203c
-echo "---[2]匿名raw下载+md5闸门---"
-curl -sL --max-time 90 -o song_request.py.new "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_1203c/song_request.py?cb=$(date +%s%N)" || echo 下载FAIL
-GOT=$(md5sum song_request.py.new 2>/dev/null | cut -d" " -f1)
-echo "实收: $GOT"
-if [ "$GOT" != "36141b9ceb2e8829aa31e21a9b26869f" ]; then echo "★md5闸门拦截,零损伤★"; rm -f song_request.py.new; else
-mv song_request.py.new song_request.py
-python3 -m py_compile song_request.py && echo "py_compile OK" || echo "py_compile FAIL"
-echo "---[3]在役版本应为36141b9c---"
-md5sum song_request.py
-grep -n "kugou\", \"migu" song_request.py | head -2
-echo "不重启大脑:等扫码登录后下次重启自然生效"
-fi
-echo "===落位收尾 $(date '+%T') ==="
+TOK=$(grep -oE 'ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
+IPW=$(pgrep -f "[i]pwatch" | head -1)
+CTL=$(pgrep -f "[r]emote_ctl" | head -1)
+BOT=$(pgrep -f "[m]ain.py" | head -1)
+QQP=$(pgrep -f "[o]pt/QQ/qq" | head -1)
+IPL=$(tail -1 /root/ip.log 2>/dev/null)
+BMD5=$(md5sum /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>/dev/null | cut -d' ' -f1)
+NOW=$(date '+%m-%d %H:%M:%S')
+R="time=$NOW | remote_ctl=$CTL | bot=$BOT | napcat=$QQP | ipwatch=$IPW | ip.log末=$IPL | boot_md5=$BMD5"
+B=$(echo -n "$R" | base64 -w0)
+SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/hb_verify.txt?cb=$(date +%s%N)" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
+if [ -n "$SHA" ]; then PAYLOAD="{\"message\":\"probe\",\"content\":\"$B\",\"sha\":\"$SHA\",\"branch\":\"main\"}"; else PAYLOAD="{\"message\":\"probe\",\"content\":\"$B\",\"branch\":\"main\"}"; fi
+curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/hb_verify.txt" -d "$PAYLOAD" -o /dev/null -w "PUT:%{http_code}\n"
 --- 输出 ---
-===部署落位(正确路径/root/bot/bot/plugins) 2026-12-03 23:34:57 ===
----[0]清散落文件(上次下载进了worker目录asar-sync)---
--rw-r--r-- 1 root root 56157 Dec  3 23:22 /root/asar-sync/song_request.py
-已清理
----[1]在役版本留档---
-25d6f80b8dd055df9a96c5a8d699c3b4  song_request.py
----[2]匿名raw下载+md5闸门---
-实收: 36141b9ceb2e8829aa31e21a9b26869f
-py_compile OK
----[3]在役版本应为36141b9c---
-36141b9ceb2e8829aa31e21a9b26869f  song_request.py
-114:             else await search(kw) if src in ("kugou", "migu")
-119:    if src in ("kugou", "migu"):
-不重启大脑:等扫码登录后下次重启自然生效
-===落位收尾 23:35:06 ===
+PUT:200
