@@ -1,0 +1,23 @@
+288106
+echo "===补查:Termux层全部脚本的账密状态 $(date '+%F %T') ==="
+echo "---[1]全目录扫描(含boot/子目录)---"
+FOUND=$(find /data/data/com.termux/files/home -name "*.sh" -type f 2>/dev/null | head -40)
+HIT=0
+for f in $FOUND; do
+  C=$(grep -c "NAPCAT_QUICK" "$f" 2>/dev/null)
+  if [ "$C" != "0" ] && [ -n "$C" ]; then
+    HIT=$((HIT+1))
+    echo "★$f: ${C}处"
+    grep -n "NAPCAT_QUICK" "$f" | head -3 | sed 's/PASSWORD_MD5=.*/PASSWORD_MD5=<隐藏>/'
+  fi
+done
+echo "(HIT=$HIT, 0=Termux层全干净)"
+echo "---[2]asar_boot.sh定位与账密行状态---"
+for f in $(find /data/data/com.termux/files/home -name "asar_boot*" -o -name "*boot*.sh" 2>/dev/null | grep -v ".git" | head -6); do
+  echo "文件: $f"
+  grep -n "NAPCAT_QUICK\|export.*QUICK" "$f" 2>/dev/null | sed 's/PASSWORD_MD5=.*/PASSWORD_MD5=<隐藏>/' | head -4
+  echo "  (无输出=该文件零账密)"
+done
+echo "---[3]autoheal拉起QQ姿势确认(上轮被截断)---"
+grep -n "qq -q\|start_qq\|xvfb-run" /root/azar_autoheal.sh | head -4
+echo "===补查完==="
