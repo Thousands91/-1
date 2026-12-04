@@ -1,2 +1,52 @@
-<<<ALERT.txt>>>
-2026-12-04 19:10:39 大脑进程异常退出,已自动拉起
+<<<task_288096.txt>>>
+===== 任务288096 12-04 19:12:14 =====
+--- 命令 ---
+echo "===重启终态查证 $(date '+%F %T') ==="
+echo "---[1]bot进程数与PID---"
+pgrep -f "python.*main.py" | wc -l; pgrep -f "python.*main.py"
+echo "---[2]残留移出确认---"
+ls /root/bot/bot/plugins/image_search.py 2>&1 | head -1
+ls -la /root/image_search.py.bak_1204_removal 2>/dev/null
+echo "---[3]最新加载清单(本次重启)---"
+grep -E "Succeeded to load|Failed to load|Duplicated" /root/bot/bot.log 2>/dev/null | tail -16
+echo "---[4]插件计数---"
+grep -E "Succeeded to load" /root/bot/bot.log 2>/dev/null | tail -16 | wc -l
+echo "---[5]NapCat/QQ状态---"
+pgrep -f "qq -q" | head -1 && echo "NapCat进程在" || echo "NapCat进程不在"
+tail -3 /root/bot/logincheck.log 2>/dev/null || ls /root/bot/*.log 2>/dev/null | head -5
+echo "---[6]在役md5(抽查)---"
+cd /root/bot/bot && md5sum plugins/games.py plugins/song_request.py plugins/image_see.py plugins/image_search.py 2>&1
+echo "===任务完 $(date '+%T') ==="
+--- 输出 ---
+===重启终态查证 2026-12-04 19:12:14 ===
+---[1]bot进程数与PID---
+1
+12616
+---[2]残留移出确认---
+ls: cannot access '/root/bot/bot/plugins/image_search.py': No such file or directory
+-rw-r--r-- 1 root root 11683 Nov 11 23:33 /root/image_search.py.bak_1204_removal
+---[3]最新加载清单(本次重启)---
+11-23 04:43:56 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
+11-23 04:43:58 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
+11-23 04:43:58 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
+---[4]插件计数---
+12
+---[5]NapCat/QQ状态---
+21555
+NapCat进程在
+/root/bot/bot.log
+---[6]在役md5(抽查)---
+a312dfcc8e1445dcafa12a9b6499cdda  plugins/games.py
+3d624cc41948cf5b3c5a0edd6ee61914  plugins/song_request.py
+730d6e432958814b2b9123bbbd85fff7  plugins/image_see.py
+md5sum: plugins/image_search.py: No such file or directory
+===任务完 19:12:15 ===
