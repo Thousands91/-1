@@ -711,20 +711,27 @@ async def search_all(kw: str) -> list:
     """12-03 方案（用户拍板）：并发搜网易云+酷我+QQ，合并成一个歌单。
 
     - 网易云结果排前；同一首歌（歌名+主唱归一化相同）只保留一条；
+    - 坑166（12-04 用户拍板）：**任何时候免费优先于 VIP**——同曲去重时，
+      先收到的若是 VIP、后面平台有免费版，就原位替换成免费版
+      （位置不动保平台顺位；反过来免费在前不动，VIP 不抢位置）；
     - 某家接口挂/超时按空结果处理，不拖垮整体（QQ 12-03 实测 500 也不影响）；
     - 条目保留各自 src，发送阶段照常按平台取音频/发卡，行为不变。"""
     rs = await asyncio.gather(search(kw), search_kuwo(kw), search_qq(kw),
                               return_exceptions=True)
-    merged, seen = [], set()
+    merged, seen = [], {}
     for lst in rs:
         if not isinstance(lst, list):
             continue  # 单家异常 → 当空结果跳过
         for s in lst:
             key = _norm(s.get("name", "")) + "|" + _norm((s.get("artists") or "").split("/")[0])
-            if not s.get("name") or key in seen:
+            if not s.get("name"):
                 continue
-            seen.add(key)
-            merged.append(s)
+            i = seen.get(key)
+            if i is None:
+                seen[key] = len(merged)
+                merged.append(s)
+            elif merged[i].get("fee") == 1 and s.get("fee") != 1:
+                merged[i] = s  # 已存的是VIP、这条免费 → 免费版顶上
     return merged
 
 
