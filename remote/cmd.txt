@@ -1,42 +1,46 @@
-288102
-echo "===只读查证:弹窗根因(账密env)是否根除 $(date '+%F %T') ==="
-echo "---[1]容器内脚本账密残留(活行=未注释)---"
-for f in /root/azar_autoheal.sh /root/asar_boot.sh /root/asar_guard.sh /root/x10_watchdog.sh /root/remote_ctl.sh; do
-  if [ -f "$f" ]; then
-    HIT=$(grep -n "NAPCAT_QUICK" "$f" | grep -v "^\s*[0-9]*:#" | grep -cv "^\s*$")
-    ALL=$(grep -c "NAPCAT_QUICK" "$f" 2>/dev/null)
-    echo "$f: NAPCAT_QUICK出现${ALL}处,其中未注释${HIT}处"
-    grep -n "NAPCAT_QUICK" "$f" | head -3 | sed 's/PASSWORD_MD5=.*/PASSWORD_MD5=<隐藏>/'
-  else
-    echo "$f: 不存在"
-  fi
+288103
+echo "===修复:根除弹窗根因(内存账密env) $(date '+%F %T') ==="
+echo "---[0]修复前留档---"
+for p in x10_watchdog remote_ctl; do
+  PID=$(pgrep -f "$p" | head -1)
+  [ -n "$PID" ] && echo "$p PID=$PID 内存账密=$(tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
 done
-echo "---[2]运行中看护进程内存environ是否带账密---"
-for name in azar_autoheal asar_guard x10_watchdog remote_ctl asar_boot; do
-  PID=$(pgrep -f "$name" | head -1)
-  if [ -n "$PID" ]; then
-    HAS=$(tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -c "NAPCAT_QUICK")
-    echo "$name(PID $PID): environ中NAPCAT_QUICK=${HAS}处 $([ "$HAS" = "0" ] && echo '干净✅' || echo '★带账密★')"
-  else
-    echo "$name: 进程未运行"
-  fi
-done
-echo "---[3]QQ进程environ---"
 QPID=$(pgrep -f "opt/QQ" | head -1)
-if [ -n "$QPID" ]; then
-  HAS=$(tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep -c "NAPCAT_QUICK")
-  echo "QQ(PID $QPID): environ中NAPCAT_QUICK=${HAS}处"
-  tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep "NAPCAT_QUICK" | sed 's/=.*MD5.*/=<隐藏>/' | head -2
-  CMDLINE=$(tr '\0' ' ' < /proc/$QPID/cmdline | head -c 150)
-  echo "QQ启动命令行: $CMDLINE"
-else
-  echo "QQ: 进程未运行"
+[ -n "$QPID" ] && echo "QQ PID=$QPID 内存账密=$(tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "---[1]干净env重启x10_watchdog(脚本文件已干净,重启即干净)---"
+WD=$(pgrep -f "x10_watchdog" | head -1)
+[ -n "$WD" ] && kill $WD && echo "已杀旧watchdog PID=$WD"
+sleep 2
+cd /root && setsid nohup bash /root/x10_watchdog.sh >> /root/x10_watchdog.log 2>&1 < /dev/null &
+sleep 4
+WD2=$(pgrep -f "x10_watchdog" | head -1)
+echo "新watchdog PID=$WD2 内存账密=$(tr '\0' '\n' < /proc/$WD2/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "---[2]remote_ctl:杀掉看watchdog是否自动拉起,20秒兜底---"
+RC=$(pgrep -f "remote_ctl" | head -1)
+[ -n "$RC" ] && kill $RC && echo "已杀旧remote_ctl PID=$RC"
+sleep 20
+RC2=$(pgrep -f "remote_ctl" | head -1)
+if [ -z "$RC2" ]; then
+  echo "watchdog未自动拉起,手动干净env拉起"
+  cd /root && setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null &
+  sleep 5
+  RC2=$(pgrep -f "remote_ctl" | head -1)
 fi
-echo "---[4]Termux层脚本(Termux rootfs视角)---"
-for f in /data/data/com.termux/files/home/*.sh; do
-  [ -f "$f" ] || continue
-  ALL=$(grep -c "NAPCAT_QUICK" "$f" 2>/dev/null)
-  [ "$ALL" != "0" ] && echo "$f: NAPCAT_QUICK ${ALL}处" && grep -n "NAPCAT_QUICK" "$f" | head -2
+echo "新remote_ctl PID=$RC2 内存账密=$(tr '\0' '\n' < /proc/$RC2/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "---[3]QQ:干净env重启(保留-q兼容guard,账密env彻底断掉)---"
+for P in $(pgrep -f "opt/QQ"); do kill $P 2>/dev/null; done
+sleep 3
+cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null &
+echo "已拉起,等45秒出新码..."
+sleep 45
+QPID2=$(pgrep -f "opt/QQ/qq" | head -1)
+echo "新QQ PID=$QPID2"
+echo "内存账密=$(tr '\0' '\n' < /proc/$QPID2/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "cmdline: $(tr '\0' ' ' < /proc/$QPID2/cmdline 2>/dev/null | head -c 130)"
+echo "码mtime: $(stat -c %y /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null | cut -c1-19) (现在 $(date +%T))"
+echo "---[4]终态对账---"
+for p in azar_autoheal x10_watchdog remote_ctl; do
+  PID=$(pgrep -f "$p" | head -1)
+  [ -n "$PID" ] && echo "$p(PID $PID): 账密=$(tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
 done
-echo "(无输出=Termux层脚本零账密)"
-echo "===查证完==="
+echo "===修复完==="
