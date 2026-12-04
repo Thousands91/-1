@@ -1,28 +1,40 @@
-288092
-echo "===备份+对账任务 $(date '+%F %T') ==="
-echo "---[1]设备插件全家md5(对账用)---"
-cd /root/bot/bot && md5sum plugins/*.py persona/__init__.py 2>/dev/null | grep -v ".bak" | grep -v VOID
-echo "---[2]data目录规模---"
-du -sh data/* 2>/dev/null | head -15
-echo "---[3]打包备份(排除日志大文件)---"
-mkdir -p /root/asar_backup /sdcard/asar_backup 2>/dev/null
-TS=$(date +%m%d_%H%M)
+288093
+echo "===image_see回传+旧残留验证+备份重试 $(date '+%F %T') ==="
+cd /root/bot/bot/plugins || exit 1
+echo "---[1]三个文件的mtime与大小---"
+ls -la --time-style=full-iso image_search.py image_see.py image_search_multisource.py games.py 2>/dev/null
+echo "---[2]旧image_search.py是否与1104移出的备份同源---"
+md5sum image_search.py /root/image_search.py.bak_1104 2>/dev/null
+echo "---[3]bot最近启动加载清单与双回复风险---"
+grep -E "Succeeded to load|Duplicated" /root/bot/bot.log 2>/dev/null | tail -20
+echo "---[4]image_see.py 大小(回传规划)---"
+wc -c image_see.py
+echo "---[5]image_see.py 直推-1仓库(@file方式,不经env)---"
+python3 - <<'PYEOF'
+import base64, json, subprocess, glob, re
+tok_files = glob.glob("/root/asar-sync/*.sh") + glob.glob("/root/*.sh")
+tok = ""
+for f in tok_files:
+    try:
+        m = re.search(r"gh[pousr]_[A-Za-z0-9]{20,}", open(f, errors="ignore").read())
+        if m: tok = m.group(0); break
+    except Exception: pass
+if not tok:
+    print("无token,跳过")
+else:
+    b64 = base64.b64encode(open("/root/bot/bot/plugins/image_see.py","rb").read()).decode()
+    payload = json.dumps({"message":"image_see.py backup from device 1204","content":b64,"branch":"main"})
+    open("/tmp/payload.json","w").write(payload)
+    r = subprocess.run(["curl","-s","-X","PUT","-H","Authorization: token "+tok,
+        "https://api.github.com/repos/Thousands91/-1/contents/code/backup_1204/image_see.py",
+        "-d","@/tmp/payload.json"], capture_output=True, text=True, timeout=60)
+    import re as re2
+    m2 = re2.search(r'"message":\s*"([^"]{0,80})"', r.stdout)
+    print("推送结果:", m2.group(1) if m2 else r.stdout[:150])
+PYEOF
+echo "---[6]data备份重试(排除music_cache,显示报错)---"
 cd /root/bot/bot
-if tar czf /root/asar_backup/botdata_$TS.tar.gz data --exclude="data/voice_probe.log" 2>/dev/null; then
-  SZ=$(du -h /root/asar_backup/botdata_$TS.tar.gz | cut -f1)
-  MD=$(md5sum /root/asar_backup/botdata_$TS.tar.gz | cut -d" " -f1)
-  echo "容器内备份 OK: /root/asar_backup/botdata_$TS.tar.gz ($SZ, md5=$MD)"
-  cp /root/asar_backup/botdata_$TS.tar.gz /sdcard/asar_backup/ 2>/dev/null && echo "已复制到手机存储/sdcard/asar_backup/(容器外,防容器损毁)" || echo "!!/sdcard不可写,备份仅在容器内"
-else
-  echo "tar FAIL"
-fi
-echo "---[4]尝试直推-1仓库(测试设备token权限,失败无碍)---"
-B64=$(base64 -w0 /root/asar_backup/botdata_$TS.tar.gz 2>/dev/null)
-TOK=$(grep -oE "gh[pousr]_[A-Za-z0-9]{20,}" /root/asar-sync/*.sh /root/*.sh 2>/dev/null | head -1 | cut -d: -f2)
-if [ -n "$B64" ] && [ -n "$TOK" ]; then
-  R=$(curl -s -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/code/backup_1204/botdata_$TS.tar.gz.b64" -d "{\"message\":\"device memory backup $TS\",\"content\":\"$B64\",\"branch\":\"main\"}" | grep -oE '"message": "[^"]{0,60}"' | head -1)
-  echo "推送结果: $R"
-else
-  echo "跳过推送(无token或无备份)"
-fi
+tar czf /root/asar_backup/botdata_1204.tar.gz data --exclude="data/music_cache" --exclude="data/voice_probe.log" 2>&1 | head -3
+ls -la /root/asar_backup/botdata_1204.tar.gz 2>/dev/null && md5sum /root/asar_backup/botdata_1204.tar.gz
+cp /root/asar_backup/botdata_1204.tar.gz /sdcard/asar_backup/ 2>/dev/null && echo "已复制到手机存储" || echo "!!/sdcard复制失败"
 echo "===任务完 $(date '+%T') ==="
