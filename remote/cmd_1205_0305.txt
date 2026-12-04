@@ -1,0 +1,42 @@
+288102
+echo "===只读查证:弹窗根因(账密env)是否根除 $(date '+%F %T') ==="
+echo "---[1]容器内脚本账密残留(活行=未注释)---"
+for f in /root/azar_autoheal.sh /root/asar_boot.sh /root/asar_guard.sh /root/x10_watchdog.sh /root/remote_ctl.sh; do
+  if [ -f "$f" ]; then
+    HIT=$(grep -n "NAPCAT_QUICK" "$f" | grep -v "^\s*[0-9]*:#" | grep -cv "^\s*$")
+    ALL=$(grep -c "NAPCAT_QUICK" "$f" 2>/dev/null)
+    echo "$f: NAPCAT_QUICK出现${ALL}处,其中未注释${HIT}处"
+    grep -n "NAPCAT_QUICK" "$f" | head -3 | sed 's/PASSWORD_MD5=.*/PASSWORD_MD5=<隐藏>/'
+  else
+    echo "$f: 不存在"
+  fi
+done
+echo "---[2]运行中看护进程内存environ是否带账密---"
+for name in azar_autoheal asar_guard x10_watchdog remote_ctl asar_boot; do
+  PID=$(pgrep -f "$name" | head -1)
+  if [ -n "$PID" ]; then
+    HAS=$(tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -c "NAPCAT_QUICK")
+    echo "$name(PID $PID): environ中NAPCAT_QUICK=${HAS}处 $([ "$HAS" = "0" ] && echo '干净✅' || echo '★带账密★')"
+  else
+    echo "$name: 进程未运行"
+  fi
+done
+echo "---[3]QQ进程environ---"
+QPID=$(pgrep -f "opt/QQ" | head -1)
+if [ -n "$QPID" ]; then
+  HAS=$(tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep -c "NAPCAT_QUICK")
+  echo "QQ(PID $QPID): environ中NAPCAT_QUICK=${HAS}处"
+  tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep "NAPCAT_QUICK" | sed 's/=.*MD5.*/=<隐藏>/' | head -2
+  CMDLINE=$(tr '\0' ' ' < /proc/$QPID/cmdline | head -c 150)
+  echo "QQ启动命令行: $CMDLINE"
+else
+  echo "QQ: 进程未运行"
+fi
+echo "---[4]Termux层脚本(Termux rootfs视角)---"
+for f in /data/data/com.termux/files/home/*.sh; do
+  [ -f "$f" ] || continue
+  ALL=$(grep -c "NAPCAT_QUICK" "$f" 2>/dev/null)
+  [ "$ALL" != "0" ] && echo "$f: NAPCAT_QUICK ${ALL}处" && grep -n "NAPCAT_QUICK" "$f" | head -2
+done
+echo "(无输出=Termux层脚本零账密)"
+echo "===查证完==="
