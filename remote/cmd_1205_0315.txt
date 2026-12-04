@@ -1,0 +1,34 @@
+288104
+echo "===精确诊断:全进程账密扫描+壳识别+QQ现状 $(date '+%F %T') ==="
+echo "---[1]全进程账密扫描(区分壳/真身)---"
+for d in /proc/[0-9]*; do
+  PID=${d#/proc/}
+  CNT=$(tr '\0' '\n' < $d/environ 2>/dev/null | grep -c NAPCAT_QUICK)
+  if [ "$CNT" != "0" ] && [ -n "$CNT" ]; then
+    CMD=$(tr '\0' ' ' < $d/cmdline 2>/dev/null | head -c 110)
+    PPID_=$(awk '/^PPid:/{print $2}' $d/status 2>/dev/null)
+    PCMD=$(tr '\0' ' ' < /proc/$PPID_/cmdline 2>/dev/null | head -c 60)
+    CLEN=$(stat -c %s $d/cmdline 2>/dev/null)
+    echo "PID=$PID 账密=${CNT}处 cmdline长度=${CLEN}B 父=$PPID_($PCMD)"
+    echo "   cmd: $CMD"
+  fi
+done
+echo "(无输出=全系统零账密)"
+echo "---[2]真身watchdog/remote_ctl(精确锚定)---"
+pgrep -af "^bash /root/x10_watchdog[.]sh" 2>/dev/null || echo "watchdog真身:未按此模式运行"
+pgrep -af "^bash /root/remote_ctl[.]sh" 2>/dev/null || echo "remote_ctl真身:未按此模式运行"
+ps aux 2>/dev/null | grep -E "x10_watchdog|remote_ctl" | grep -v grep | head -6
+echo "---[3]QQ现状---"
+QPID=$(pgrep -f "opt/QQ/qq" | head -1)
+if [ -n "$QPID" ]; then
+  echo "QQ PID=$QPID 内存账密=$(tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+  echo "cmdline: $(tr '\0' ' ' < /proc/$QPID/cmdline 2>/dev/null | head -c 130)"
+  echo "码mtime: $(stat -c %y /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null | cut -c1-19) (现在 $(date +%T))"
+else
+  echo "QQ进程:未运行(可能被修复任务的kill杀了但没拉起来,或自动heal正在拉)"
+  echo "napcat-restart.log尾部:"; tail -5 /root/napcat-restart.log 2>/dev/null
+fi
+echo "---[4]autoheal状态(它是干净的吗)---"
+A=$(pgrep -f "^bash /root/azar_autoheal[.]sh" | head -1)
+[ -n "$A" ] && echo "autoheal PID=$A 账密=$(tr '\0' '\n' < /proc/$A/environ 2>/dev/null | grep -c NAPCAT_QUICK)处" || echo "autoheal真身:未按锚定模式匹配到"
+echo "===诊断完==="
