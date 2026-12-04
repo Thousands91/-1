@@ -1,20 +1,17 @@
-288095
-echo "===移出旧残留+重启bot $(date '+%F %T') ==="
-cd /root/bot/bot/plugins || exit 1
-echo "---[1]移出11-11旧残留image_search.py(坑52复发风险,11-04先例)---"
-mv image_search.py /root/image_search.py.bak_1204_removal && echo "已移出到/root/image_search.py.bak_1204_removal" || echo "移动失败"
-ls image_search.py 2>&1 | head -1
-echo "---[2]重启bot(重启不影响NapCat扫码登录态,当前掉线等扫码=安全窗口)---"
-cd /root/bot
-PGID=$(pgrep -f "python.*main.py" | head -1)
-echo "旧bot PID: $PGID"
-kill $PGID 2>/dev/null; sleep 3
-setsid nohup python3 main.py >> /root/bot.log 2>&1 < /dev/null &
-sleep 12
-NEWPID=$(pgrep -f "python.*main.py" | head -1)
-echo "新bot PID: $NEWPID"
-echo "---[3]新启动加载清单---"
-grep -E "Succeeded to load|Failed to load" /root/bot/bot.log 2>/dev/null | tail -16
-echo "---[4]在役文件终态md5---"
-cd /root/bot/bot && md5sum plugins/*.py persona/__init__.py 2>/dev/null | grep -v ".bak" | grep -v VOID
+288096
+echo "===重启终态查证 $(date '+%F %T') ==="
+echo "---[1]bot进程数与PID---"
+pgrep -f "python.*main.py" | wc -l; pgrep -f "python.*main.py"
+echo "---[2]残留移出确认---"
+ls /root/bot/bot/plugins/image_search.py 2>&1 | head -1
+ls -la /root/image_search.py.bak_1204_removal 2>/dev/null
+echo "---[3]最新加载清单(本次重启)---"
+grep -E "Succeeded to load|Failed to load|Duplicated" /root/bot/bot.log 2>/dev/null | tail -16
+echo "---[4]插件计数---"
+grep -E "Succeeded to load" /root/bot/bot.log 2>/dev/null | tail -16 | wc -l
+echo "---[5]NapCat/QQ状态---"
+pgrep -f "qq -q" | head -1 && echo "NapCat进程在" || echo "NapCat进程不在"
+tail -3 /root/bot/logincheck.log 2>/dev/null || ls /root/bot/*.log 2>/dev/null | head -5
+echo "---[6]在役md5(抽查)---"
+cd /root/bot/bot && md5sum plugins/games.py plugins/song_request.py plugins/image_see.py plugins/image_search.py 2>&1
 echo "===任务完 $(date '+%T') ==="
