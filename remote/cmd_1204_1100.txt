@@ -1,0 +1,9 @@
+288090
+echo "===只读查证:坑166落位与登录态 $(date '+%F %T') ==="
+md5sum /root/bot/bot/plugins/song_request.py
+grep -n "免费版顶上" /root/bot/bot/plugins/song_request.py | head -1
+grep -n "kugou\", \"migu" /root/bot/bot/plugins/song_request.py | head -2
+ls /root/bot/bot/plugins/song_request.py.bak_* 2>/dev/null | tail -3
+echo "---登录态---"
+tail -2 /root/status_upload.log 2>/dev/null || tail -2 /root/asar-sync/status.log 2>/dev/null
+echo "===查证完==="
