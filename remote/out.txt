@@ -1,112 +1,64 @@
-<<<task_288104.txt>>>
-===== 任务288104 12-05 03:20:14 =====
+<<<task_288105.txt>>>
+===== 任务288105 12-05 03:23:39 =====
 --- 命令 ---
-echo "===精确诊断:全进程账密扫描+壳识别+QQ现状 $(date '+%F %T') ==="
-echo "---[1]全进程账密扫描(区分壳/真身)---"
-for d in /proc/[0-9]*; do
-  PID=${d#/proc/}
-  CNT=$(tr '\0' '\n' < $d/environ 2>/dev/null | grep -c NAPCAT_QUICK)
-  if [ "$CNT" != "0" ] && [ -n "$CNT" ]; then
-    CMD=$(tr '\0' ' ' < $d/cmdline 2>/dev/null | head -c 110)
-    PPID_=$(awk '/^PPid:/{print $2}' $d/status 2>/dev/null)
-    PCMD=$(tr '\0' ' ' < /proc/$PPID_/cmdline 2>/dev/null | head -c 60)
-    CLEN=$(stat -c %s $d/cmdline 2>/dev/null)
-    echo "PID=$PID 账密=${CNT}处 cmdline长度=${CLEN}B 父=$PPID_($PCMD)"
-    echo "   cmd: $CMD"
-  fi
-done
-echo "(无输出=全系统零账密)"
-echo "---[2]真身watchdog/remote_ctl(精确锚定)---"
-pgrep -af "^bash /root/x10_watchdog[.]sh" 2>/dev/null || echo "watchdog真身:未按此模式运行"
-pgrep -af "^bash /root/remote_ctl[.]sh" 2>/dev/null || echo "remote_ctl真身:未按此模式运行"
-ps aux 2>/dev/null | grep -E "x10_watchdog|remote_ctl" | grep -v grep | head -6
-echo "---[3]QQ现状---"
+unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
+echo "===修复v2:unset断根后干净拉起 $(date '+%F %T') ==="
+echo "[自检]本任务环境账密残留=$(env | grep -c NAPCAT_QUICK)处 (应为0)"
+echo "---[1]杀QQ全家+残留Xvfb---"
+for P in $(pgrep -f "opt/QQ"); do kill $P 2>/dev/null; done
+sleep 3
+for P in $(pgrep -x Xvfb); do kill $P 2>/dev/null && echo "清残留Xvfb PID=$P"; done
+sleep 2
+echo "---[2]干净env拉起QQ---"
+cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null &
+echo "已拉起,等50秒出新码..."
+sleep 50
 QPID=$(pgrep -f "opt/QQ/qq" | head -1)
-if [ -n "$QPID" ]; then
-  echo "QQ PID=$QPID 内存账密=$(tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
-  echo "cmdline: $(tr '\0' ' ' < /proc/$QPID/cmdline 2>/dev/null | head -c 130)"
-  echo "码mtime: $(stat -c %y /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null | cut -c1-19) (现在 $(date +%T))"
-else
-  echo "QQ进程:未运行(可能被修复任务的kill杀了但没拉起来,或自动heal正在拉)"
-  echo "napcat-restart.log尾部:"; tail -5 /root/napcat-restart.log 2>/dev/null
-fi
-echo "---[4]autoheal状态(它是干净的吗)---"
-A=$(pgrep -f "^bash /root/azar_autoheal[.]sh" | head -1)
-[ -n "$A" ] && echo "autoheal PID=$A 账密=$(tr '\0' '\n' < /proc/$A/environ 2>/dev/null | grep -c NAPCAT_QUICK)处" || echo "autoheal真身:未按锚定模式匹配到"
-echo "===诊断完==="
+echo "---[3]QQ验证---"
+echo "QQ PID=$QPID"
+echo "内存账密=$(tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep -c NAPCAT_QUICK)处 (必须为0)"
+echo "cmdline: $(tr '\0' ' ' < /proc/$QPID/cmdline 2>/dev/null | head -c 120)"
+echo "码mtime: $(stat -c %y /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null | cut -c1-19) / 现在 $(date +%T)"
+echo "---[4]watchdog/remote_ctl是否含拉QQ逻辑(判断残留传染路径)---"
+echo "x10_watchdog.sh 引用QQ/napcat: $(grep -c "opt/QQ\|napcat\|Napcat" /root/x10_watchdog.sh)处"
+echo "remote_ctl.sh 引用QQ/napcat: $(grep -c "opt/QQ\|napcat\|Napcat" /root/remote_ctl.sh)处"
+grep -n "opt/QQ\|napcat" /root/x10_watchdog.sh /root/remote_ctl.sh 2>/dev/null | head -4
+echo "---[5]autoheal/guard的QQ拉起姿势(它们是QQ的守护者,必须干净)---"
+grep -n "qq -q\|start_qq\|xvfb-run" /root/azar_autoheal.sh | head -4
+echo "autoheal账密=$(tr '\0' '\n' < /proc/$(pgrep -f '^bash /root/azar_autoheal[.]sh' | head -1)/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "===修复v2完==="
 --- 输出 ---
-===精确诊断:全进程账密扫描+壳识别+QQ现状 2026-12-05 03:20:14 ===
----[1]全进程账密扫描(区分壳/真身)---
-PID=12817 账密=2处 cmdline长度=0B 父=12750(/data/data/com.termux/files/usr/bin/proot --kill-on-exit --l)
-   cmd: sleep infinity 
-PID=12850 账密=2处 cmdline长度=0B 父=12848(bash /root/recover_inner.sh )
-   cmd: /bin/bash /root/tick.sh 
-PID=12857 账密=2处 cmdline长度=0B 父=12855(bash /root/recover_inner.sh )
-   cmd: bash /root/health_probe.sh 
-PID=12864 账密=2处 cmdline长度=0B 父=12861(bash /root/recover_inner.sh )
-   cmd: bash /root/netmon.sh 
-PID=12874 账密=2处 cmdline长度=0B 父=12869(bash /root/recover_inner.sh )
-   cmd: bash /root/login_watch.sh 
-PID=12882 账密=2处 cmdline长度=0B 父=12880(bash /root/recover_inner.sh )
-   cmd: bash /root/ipwatch.sh 
-PID=12916 账密=2处 cmdline长度=0B 父=12915(bash /root/recover_inner.sh )
-   cmd: bash /root/power_report.sh 
-bash: line 9: /proc/1/cmdline: No such file or directory
-PID=12929 账密=2处 cmdline长度=0B 父=1()
-   cmd: bash /root/x10_watchdog.sh 
-bash: line 9: /proc/1/cmdline: No such file or directory
-PID=13030 账密=2处 cmdline长度=0B 父=1()
-   cmd: /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-softwar
-PID=13043 账密=2处 cmdline长度=0B 父=13030(/bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 34279)
-   cmd: Xvfb :205 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.mxMzkv/Xauthority 
-PID=13050 账密=2处 cmdline长度=0B 父=13030(/bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 34279)
-   cmd: /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-sh
-PID=13058 账密=2处 cmdline长度=0B 父=13050(/root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-)
-   cmd: /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox 
-PID=13059 账密=2处 cmdline长度=0B 父=13050(/root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-)
-   cmd: /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox 
-PID=13149 账密=2处 cmdline长度=0B 父=13058(/root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --n)
-   cmd: /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox 
-PID=13159 账密=2处 cmdline长度=0B 父=13050(/root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-)
-   cmd: /proc/self/exe --type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US --service-sandbox-type=no
-PID=13160 账密=2处 cmdline长度=0B 父=13050(/root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-)
-   cmd: /proc/self/exe --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-t
-bash: line 5: /proc/13554/environ: Permission denied
-PID=13853 账密=2处 cmdline长度=0B 父=12850(/bin/bash /root/tick.sh )
-   cmd: sleep 60 
-PID=13894 账密=2处 cmdline长度=0B 父=12929(bash /root/x10_watchdog.sh )
-   cmd: sleep 60 
-bash: line 5: /proc/13916/environ: Permission denied
-bash: line 9: /proc/1/cmdline: No such file or directory
-PID=14062 账密=2处 cmdline长度=0B 父=1()
-   cmd: Xvfb :195 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.cklGit/Xauthority 
-bash: line 9: /proc/1/cmdline: No such file or directory
-PID=21215 账密=2处 cmdline长度=0B 父=1()
-   cmd: Xvfb :199 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.6BaLQX/Xauthority 
-bash: line 9: /proc/1/cmdline: No such file or directory
-PID=23457 账密=2处 cmdline长度=0B 父=1()
-   cmd: Xvfb :197 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.6p0V2g/Xauthority 
-bash: line 9: /proc/1/cmdline: No such file or directory
-PID=32266 账密=2处 cmdline长度=0B 父=1()
-   cmd: Xvfb :201 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.rtsNv3/Xauthority 
-bash: line 9: /proc/1/cmdline: No such file or directory
-PID=7248 账密=2处 cmdline长度=0B 父=1()
-   cmd: Xvfb :203 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.D1zfgp/Xauthority 
-bash: line 9: /proc/1/cmdline: No such file or directory
-PID=7509 账密=2处 cmdline长度=0B 父=1()
-   cmd: Xvfb :204 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.3f6IWO/Xauthority 
-PID=9861 账密=2处 cmdline长度=0B 父=12882(bash /root/ipwatch.sh )
-   cmd: sleep 3600 
-(无输出=全系统零账密)
----[2]真身watchdog/remote_ctl(精确锚定)---
-12929 bash /root/x10_watchdog.sh
-13472 bash /root/remote_ctl.sh
-aid_u0_+ 12929  0.0  0.0   3888  2828 ?        S<s   2023   0:00 bash /root/x10_watchdog.sh
-aid_u0_+ 13472  0.0  0.0   4128  3012 ?        S<s   2023   0:00 bash /root/remote_ctl.sh
----[3]QQ现状---
-QQ PID=13030 内存账密=2处
-cmdline: /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disab
-码mtime: 2026-12-05 03:19:18 (现在 03:20:19)
----[4]autoheal状态(它是干净的吗)---
-autoheal PID=12615 账密=0处
-===诊断完===
+===修复v2:unset断根后干净拉起 2026-12-05 03:23:39 ===
+[自检]本任务环境账密残留=0处 (应为0)
+---[1]杀QQ全家+残留Xvfb---
+清残留Xvfb PID=7248
+清残留Xvfb PID=7509
+清残留Xvfb PID=13043
+清残留Xvfb PID=13091
+清残留Xvfb PID=14062
+清残留Xvfb PID=14383
+清残留Xvfb PID=16324
+清残留Xvfb PID=21215
+清残留Xvfb PID=21573
+清残留Xvfb PID=23457
+清残留Xvfb PID=23760
+清残留Xvfb PID=32266
+清残留Xvfb PID=32282
+---[2]干净env拉起QQ---
+已拉起,等50秒出新码...
+---[3]QQ验证---
+QQ PID=15693
+内存账密=0处 (必须为0)
+cmdline: /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasteriz
+码mtime: 2026-12-05 03:24:08 / 现在 03:24:35
+---[4]watchdog/remote_ctl是否含拉QQ逻辑(判断残留传染路径)---
+x10_watchdog.sh 引用QQ/napcat: 0处
+remote_ctl.sh 引用QQ/napcat: 8处
+/root/remote_ctl.sh:5:QR=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+/root/remote_ctl.sh:60:NAP_FUSE=/root/.napcat_pulls
+/root/remote_ctl.sh:61:restart_napcat() {
+/root/remote_ctl.sh:75:  pkill -f "opt/QQ/qq" 2>/dev/null; sleep 3
+---[5]autoheal/guard的QQ拉起姿势(它们是QQ的守护者,必须干净)---
+84:    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
+autoheal账密=0处
+===修复v2完===
