@@ -1,39 +1,17 @@
-<<<task_288099.txt>>>
-===== 任务288099 12-05 00:30:49 =====
+<<<task_288100.txt>>>
+===== 任务288100 12-05 00:36:25 =====
 --- 命令 ---
-echo "===NapCat重启生成新码 $(date '+%F %T') ==="
-echo "---[0]重启前日志状态(找真实日志)---"
-find /root/Napcat -name "*.log" -mmin -360 2>/dev/null | head -3
-L=$(ls -t $(find /root/Napcat -name "*.log" 2>/dev/null) 2>/dev/null | head -1)
-echo "最新日志: $L"; tail -5 "$L" 2>/dev/null
-echo "---[1]kill NapCat---"
-kill 32269 32299 2>/dev/null; pgrep -af "qq -q" | head -1 || echo "已退出"
-sleep 5
-echo "---[2]autoheal同款命令拉起---"
-( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
-sleep 30
-echo "---[3]进程回来?---"
-pgrep -af "qq -q" | head -2 || echo "!!未拉起"
-echo "---[4]新二维码生成?---"
-ls -la --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-date '+现在: %T'
-echo "===重启完 $(date '+%T') ==="
+echo "===二维码刷新周期实测 $(date '+%F %T') ==="
+Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+M1=$(stat -c %y "$Q" 2>/dev/null)
+echo "第一次mtime: $M1"
+sleep 130
+M2=$(stat -c %y "$Q" 2>/dev/null)
+echo "130秒后mtime: $M2"
+if [ "$M1" != "$M2" ]; then echo "★结论:码已刷新(刷新机制在工作)"; else echo "★结论:130秒内未刷新"; fi
+echo "---[2]NapCat启动输出日志(看它自述)---"
+tail -25 /root/napcat-restart.log 2>/dev/null | grep -vE "^\s*$" | tail -18
+echo "===实测完 $(date '+%T') ==="
 --- 输出 ---
-===NapCat重启生成新码 2026-12-05 00:30:49 ===
----[0]重启前日志状态(找真实日志)---
-最新日志: /root/Napcat/opt/QQ/resources/app/rsds.log
-
-Displaying notes found in: .note.gnu.build-id
-  Owner                Data size 	Description
-  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)
-    Build ID: 9ed6c88068f83f022cc75400c784224e765fbfe7
----[1]kill NapCat---
-32269 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
----[2]autoheal同款命令拉起---
----[3]进程回来?---
-7234 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-7254 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
----[4]新二维码生成?---
--rw-r--r-- 1 root root 599 2026-12-05 00:31:24.050000000 +0800 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-现在: 00:31:26
-===重启完 00:31:26 ===
+===二维码刷新周期实测 2026-12-05 00:36:32 ===
+第一次mtime: 2026-12-05 00:36:06.100000000 +0800
