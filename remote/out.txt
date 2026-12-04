@@ -1,41 +1,68 @@
-<<<task_288101.txt>>>
-===== 任务288101 12-05 02:59:53 =====
+<<<task_288102.txt>>>
+===== 任务288102 12-05 03:10:56 =====
 --- 命令 ---
-echo "===重出码全链实测 $(date '+%F %T') ==="
-Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-OLD=$(stat -c %Y "$Q" 2>/dev/null || echo 0)
-echo "旧码时间戳: $OLD ($(stat -c %y "$Q" 2>/dev/null | cut -c1-19))"
-echo "---[1]重启NapCat---"
-pkill -f "QQ/qq -q" 2>/dev/null; sleep 3
-pgrep -f "QQ/qq -q" >/dev/null && echo "!!还有残留" || echo "已全部退出"
-( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
-echo "---[2]等新码(最多70秒)---"
-NEW=$OLD
-for i in $(seq 1 35); do
-  sleep 2
-  NEW=$(stat -c %Y "$Q" 2>/dev/null || echo 0)
-  [ "$NEW" -gt "$OLD" ] && break
+echo "===只读查证:弹窗根因(账密env)是否根除 $(date '+%F %T') ==="
+echo "---[1]容器内脚本账密残留(活行=未注释)---"
+for f in /root/azar_autoheal.sh /root/asar_boot.sh /root/asar_guard.sh /root/x10_watchdog.sh /root/remote_ctl.sh; do
+  if [ -f "$f" ]; then
+    HIT=$(grep -n "NAPCAT_QUICK" "$f" | grep -v "^\s*[0-9]*:#" | grep -cv "^\s*$")
+    ALL=$(grep -c "NAPCAT_QUICK" "$f" 2>/dev/null)
+    echo "$f: NAPCAT_QUICK出现${ALL}处,其中未注释${HIT}处"
+    grep -n "NAPCAT_QUICK" "$f" | head -3 | sed 's/PASSWORD_MD5=.*/PASSWORD_MD5=<隐藏>/'
+  else
+    echo "$f: 不存在"
+  fi
 done
-if [ "$NEW" -gt "$OLD" ]; then
-  echo "★新码已生成: $(stat -c %y "$Q" | cut -c1-19) (等待$((i*2))秒)"
-  mkdir -p /sdcard/DCIM/Camera
-  cp "$Q" /sdcard/DCIM/Camera/asar_qr.png && echo "★已拷进相册 asar_qr.png"
+echo "---[2]运行中看护进程内存environ是否带账密---"
+for name in azar_autoheal asar_guard x10_watchdog remote_ctl asar_boot; do
+  PID=$(pgrep -f "$name" | head -1)
+  if [ -n "$PID" ]; then
+    HAS=$(tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -c "NAPCAT_QUICK")
+    echo "$name(PID $PID): environ中NAPCAT_QUICK=${HAS}处 $([ "$HAS" = "0" ] && echo '干净✅' || echo '★带账密★')"
+  else
+    echo "$name: 进程未运行"
+  fi
+done
+echo "---[3]QQ进程environ---"
+QPID=$(pgrep -f "opt/QQ" | head -1)
+if [ -n "$QPID" ]; then
+  HAS=$(tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep -c "NAPCAT_QUICK")
+  echo "QQ(PID $QPID): environ中NAPCAT_QUICK=${HAS}处"
+  tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep "NAPCAT_QUICK" | sed 's/=.*MD5.*/=<隐藏>/' | head -2
+  CMDLINE=$(tr '\0' ' ' < /proc/$QPID/cmdline | head -c 150)
+  echo "QQ启动命令行: $CMDLINE"
 else
-  echo "!!70秒未见新码,仍拷当前码备用"
-  cp "$Q" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
+  echo "QQ: 进程未运行"
 fi
-echo "---[3]NapCat进程终态---"
-pgrep -f "QQ/qq -q" | head -2
-echo "===实测完 $(date '+%T') ==="
+echo "---[4]Termux层脚本(Termux rootfs视角)---"
+for f in /data/data/com.termux/files/home/*.sh; do
+  [ -f "$f" ] || continue
+  ALL=$(grep -c "NAPCAT_QUICK" "$f" 2>/dev/null)
+  [ "$ALL" != "0" ] && echo "$f: NAPCAT_QUICK ${ALL}处" && grep -n "NAPCAT_QUICK" "$f" | head -2
+done
+echo "(无输出=Termux层脚本零账密)"
+echo "===查证完==="
 --- 输出 ---
-===重出码全链实测 2026-12-05 02:59:53 ===
-旧码时间戳: 1796410789 (2026-12-05 02:59:49)
----[1]重启NapCat---
-已全部退出
----[2]等新码(最多70秒)---
-★新码已生成: 2026-12-05 03:00:13 (等待18秒)
-★已拷进相册 asar_qr.png
----[3]NapCat进程终态---
-7498
-7512
-===实测完 03:00:16 ===
+===只读查证:弹窗根因(账密env)是否根除 2026-12-05 03:10:57 ===
+---[1]容器内脚本账密残留(活行=未注释)---
+/root/azar_autoheal.sh: NAPCAT_QUICK出现2处,其中未注释0处
+44:#export NAPCAT_QUICK_ACCOUNT=3427943187
+45:#export NAPCAT_QUICK_PASSWORD_MD5=<隐藏>
+/root/asar_boot.sh: 不存在
+/root/asar_guard.sh: 不存在
+/root/x10_watchdog.sh: NAPCAT_QUICK出现0处,其中未注释0处
+/root/remote_ctl.sh: NAPCAT_QUICK出现0处,其中未注释0处
+---[2]运行中看护进程内存environ是否带账密---
+azar_autoheal(PID 12615): environ中NAPCAT_QUICK=0处 干净✅
+asar_guard: 进程未运行
+x10_watchdog(PID 12905): environ中NAPCAT_QUICK=2处 ★带账密★
+remote_ctl(PID 12836): environ中NAPCAT_QUICK=2处 ★带账密★
+asar_boot: 进程未运行
+---[3]QQ进程environ---
+QQ(PID 7498): environ中NAPCAT_QUICK=2处
+NAPCAT_QUICK_PASSWORD_MD5=3cac25caecf5c7c16ac0f64afeea78d2
+NAPCAT_QUICK_ACCOUNT=3427943187
+QQ启动命令行: /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --j
+---[4]Termux层脚本(Termux rootfs视角)---
+(无输出=Termux层脚本零账密)
+===查证完===
