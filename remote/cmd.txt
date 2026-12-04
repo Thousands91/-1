@@ -1,16 +1,20 @@
-288094
-echo "===最新启动加载清单+image_see回传 $(date '+%F %T') ==="
-echo "---[1]bot最近一次启动的加载清单---"
-awk '/Started parent process|Running on nb|Uvicorn running|Application startup/{n=NR} {a[NR]=$0} END{for(i=n;i<=NR;i++) print a[i]}' /root/bot/bot.log 2>/dev/null | grep -E "Succeeded|Failed|Duplicated" | head -20
-echo "---[1b]加载插件计数---"
-grep -E "Succeeded to load" /root/bot/bot.log 2>/dev/null | tail -14
-echo "---[2]image_search/image_see 在最近启动中?---"
-grep -E "Succeeded to load plugin \"(image_search|image_see)\"|Failed to load plugin \"(image_search|image_see)\"" /root/bot/bot.log 2>/dev/null | tail -4
-echo "---[3]Duplicated计数---"
-grep -c "Duplicated" /root/bot/bot.log 2>/dev/null
-echo "---[4]image_see.py base64回传(9KB)---"
-base64 -w0 /root/bot/bot/plugins/image_see.py
-echo ""
-echo "---[5]image_see.py md5---"
-md5sum /root/bot/bot/plugins/image_see.py
+288095
+echo "===移出旧残留+重启bot $(date '+%F %T') ==="
+cd /root/bot/bot/plugins || exit 1
+echo "---[1]移出11-11旧残留image_search.py(坑52复发风险,11-04先例)---"
+mv image_search.py /root/image_search.py.bak_1204_removal && echo "已移出到/root/image_search.py.bak_1204_removal" || echo "移动失败"
+ls image_search.py 2>&1 | head -1
+echo "---[2]重启bot(重启不影响NapCat扫码登录态,当前掉线等扫码=安全窗口)---"
+cd /root/bot
+PGID=$(pgrep -f "python.*main.py" | head -1)
+echo "旧bot PID: $PGID"
+kill $PGID 2>/dev/null; sleep 3
+setsid nohup python3 main.py >> /root/bot.log 2>&1 < /dev/null &
+sleep 12
+NEWPID=$(pgrep -f "python.*main.py" | head -1)
+echo "新bot PID: $NEWPID"
+echo "---[3]新启动加载清单---"
+grep -E "Succeeded to load|Failed to load" /root/bot/bot.log 2>/dev/null | tail -16
+echo "---[4]在役文件终态md5---"
+cd /root/bot/bot && md5sum plugins/*.py persona/__init__.py 2>/dev/null | grep -v ".bak" | grep -v VOID
 echo "===任务完 $(date '+%T') ==="
