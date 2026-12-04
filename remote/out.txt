@@ -1,17 +1,2 @@
-<<<task_288100.txt>>>
-===== 任务288100 12-05 00:36:25 =====
---- 命令 ---
-echo "===二维码刷新周期实测 $(date '+%F %T') ==="
-Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-M1=$(stat -c %y "$Q" 2>/dev/null)
-echo "第一次mtime: $M1"
-sleep 130
-M2=$(stat -c %y "$Q" 2>/dev/null)
-echo "130秒后mtime: $M2"
-if [ "$M1" != "$M2" ]; then echo "★结论:码已刷新(刷新机制在工作)"; else echo "★结论:130秒内未刷新"; fi
-echo "---[2]NapCat启动输出日志(看它自述)---"
-tail -25 /root/napcat-restart.log 2>/dev/null | grep -vE "^\s*$" | tail -18
-echo "===实测完 $(date '+%T') ==="
---- 输出 ---
-===二维码刷新周期实测 2026-12-05 00:36:32 ===
-第一次mtime: 2026-12-05 00:36:06.100000000 +0800
+<<<ALERT.txt>>>
+2026-12-05 00:43:19 阿萨尔掉线([未登录])! 本次在线474分/距最后发送537271秒/距最后收信537289秒;已自愈,5分钟不恢复需本人扫码
