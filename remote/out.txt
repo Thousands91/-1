@@ -1,2 +1,29 @@
-<<<ALERT.txt>>>
-2026-12-04 22:30:53 阿萨尔掉线([未登录])! 本次在线342分/距最后发送529325秒/距最后收信529343秒;已自愈,5分钟不恢复需本人扫码
+<<<task_288097.txt>>>
+===== 任务288097 12-05 00:28:21 =====
+--- 命令 ---
+echo "===扫码前置查证 $(date '+%F %T') ==="
+echo "---[1]NapCat进程在?---"
+pgrep -af "qq -q" | head -2 || echo "!!NapCat进程不在"
+echo "---[2]二维码文件实况---"
+proot-distro login ubuntu -- ls -la --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "---[3]二维码目录近况(有无刷新动作)---"
+proot-distro login ubuntu -- bash -c 'ls -la --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/ 2>/dev/null | tail -6'
+echo "---[4]QQ登录态---"
+proot-distro login ubuntu -- bash -c 'tail -5 /root/bot/logincheck.log 2>/dev/null; tail -3 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/logs/*.log 2>/dev/null | tail -6'
+echo "---[5]SD卡相册路径可写?---"
+proot-distro login ubuntu -- bash -c 'touch /sdcard/DCIM/Camera/.write_test 2>&1 && echo "相册可写OK" && rm -f /sdcard/DCIM/Camera/.write_test'
+echo "===查证完 $(date '+%T') ==="
+--- 输出 ---
+===扫码前置查证 2026-12-05 00:28:21 ===
+---[1]NapCat进程在?---
+32269 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+32299 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+---[2]二维码文件实况---
+Error: attempted to run proot-distro in a proot session. Please check your system configuration to ensure that this program does not run under any other proot instance. Additionally check the target container to ensure it does not invoke proot-distro on a loop basis. With 100% confidence this is not a mistake. Do not send bug reports!
+---[3]二维码目录近况(有无刷新动作)---
+Error: attempted to run proot-distro in a proot session. Please check your system configuration to ensure that this program does not run under any other proot instance. Additionally check the target container to ensure it does not invoke proot-distro on a loop basis. With 100% confidence this is not a mistake. Do not send bug reports!
+---[4]QQ登录态---
+Error: attempted to run proot-distro in a proot session. Please check your system configuration to ensure that this program does not run under any other proot instance. Additionally check the target container to ensure it does not invoke proot-distro on a loop basis. With 100% confidence this is not a mistake. Do not send bug reports!
+---[5]SD卡相册路径可写?---
+Error: attempted to run proot-distro in a proot session. Please check your system configuration to ensure that this program does not run under any other proot instance. Additionally check the target container to ensure it does not invoke proot-distro on a loop basis. With 100% confidence this is not a mistake. Do not send bug reports!
+===查证完 00:28:35 ===
