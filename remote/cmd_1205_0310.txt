@@ -1,0 +1,46 @@
+288103
+echo "===修复:根除弹窗根因(内存账密env) $(date '+%F %T') ==="
+echo "---[0]修复前留档---"
+for p in x10_watchdog remote_ctl; do
+  PID=$(pgrep -f "$p" | head -1)
+  [ -n "$PID" ] && echo "$p PID=$PID 内存账密=$(tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+done
+QPID=$(pgrep -f "opt/QQ" | head -1)
+[ -n "$QPID" ] && echo "QQ PID=$QPID 内存账密=$(tr '\0' '\n' < /proc/$QPID/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "---[1]干净env重启x10_watchdog(脚本文件已干净,重启即干净)---"
+WD=$(pgrep -f "x10_watchdog" | head -1)
+[ -n "$WD" ] && kill $WD && echo "已杀旧watchdog PID=$WD"
+sleep 2
+cd /root && setsid nohup bash /root/x10_watchdog.sh >> /root/x10_watchdog.log 2>&1 < /dev/null &
+sleep 4
+WD2=$(pgrep -f "x10_watchdog" | head -1)
+echo "新watchdog PID=$WD2 内存账密=$(tr '\0' '\n' < /proc/$WD2/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "---[2]remote_ctl:杀掉看watchdog是否自动拉起,20秒兜底---"
+RC=$(pgrep -f "remote_ctl" | head -1)
+[ -n "$RC" ] && kill $RC && echo "已杀旧remote_ctl PID=$RC"
+sleep 20
+RC2=$(pgrep -f "remote_ctl" | head -1)
+if [ -z "$RC2" ]; then
+  echo "watchdog未自动拉起,手动干净env拉起"
+  cd /root && setsid nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 < /dev/null &
+  sleep 5
+  RC2=$(pgrep -f "remote_ctl" | head -1)
+fi
+echo "新remote_ctl PID=$RC2 内存账密=$(tr '\0' '\n' < /proc/$RC2/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "---[3]QQ:干净env重启(保留-q兼容guard,账密env彻底断掉)---"
+for P in $(pgrep -f "opt/QQ"); do kill $P 2>/dev/null; done
+sleep 3
+cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null &
+echo "已拉起,等45秒出新码..."
+sleep 45
+QPID2=$(pgrep -f "opt/QQ/qq" | head -1)
+echo "新QQ PID=$QPID2"
+echo "内存账密=$(tr '\0' '\n' < /proc/$QPID2/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "cmdline: $(tr '\0' ' ' < /proc/$QPID2/cmdline 2>/dev/null | head -c 130)"
+echo "码mtime: $(stat -c %y /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null | cut -c1-19) (现在 $(date +%T))"
+echo "---[4]终态对账---"
+for p in azar_autoheal x10_watchdog remote_ctl; do
+  PID=$(pgrep -f "$p" | head -1)
+  [ -n "$PID" ] && echo "$p(PID $PID): 账密=$(tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+done
+echo "===修复完==="
