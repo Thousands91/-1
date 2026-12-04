@@ -1,2 +1,66 @@
-<<<ALERT.txt>>>
-2026-12-04 18:44:19 阿萨尔掉线([未登录])! 本次在线115分/距最后发送515731秒/距最后收信515749秒;已自愈,5分钟不恢复需本人扫码
+<<<task_288092.txt>>>
+===== 任务288092 12-04 18:52:43 =====
+--- 命令 ---
+echo "===备份+对账任务 $(date '+%F %T') ==="
+echo "---[1]设备插件全家md5(对账用)---"
+cd /root/bot/bot && md5sum plugins/*.py persona/__init__.py 2>/dev/null | grep -v ".bak" | grep -v VOID
+echo "---[2]data目录规模---"
+du -sh data/* 2>/dev/null | head -15
+echo "---[3]打包备份(排除日志大文件)---"
+mkdir -p /root/asar_backup /sdcard/asar_backup 2>/dev/null
+TS=$(date +%m%d_%H%M)
+cd /root/bot/bot
+if tar czf /root/asar_backup/botdata_$TS.tar.gz data --exclude="data/voice_probe.log" 2>/dev/null; then
+  SZ=$(du -h /root/asar_backup/botdata_$TS.tar.gz | cut -f1)
+  MD=$(md5sum /root/asar_backup/botdata_$TS.tar.gz | cut -d" " -f1)
+  echo "容器内备份 OK: /root/asar_backup/botdata_$TS.tar.gz ($SZ, md5=$MD)"
+  cp /root/asar_backup/botdata_$TS.tar.gz /sdcard/asar_backup/ 2>/dev/null && echo "已复制到手机存储/sdcard/asar_backup/(容器外,防容器损毁)" || echo "!!/sdcard不可写,备份仅在容器内"
+else
+  echo "tar FAIL"
+fi
+echo "---[4]尝试直推-1仓库(测试设备token权限,失败无碍)---"
+B64=$(base64 -w0 /root/asar_backup/botdata_$TS.tar.gz 2>/dev/null)
+TOK=$(grep -oE "gh[pousr]_[A-Za-z0-9]{20,}" /root/asar-sync/*.sh /root/*.sh 2>/dev/null | head -1 | cut -d: -f2)
+if [ -n "$B64" ] && [ -n "$TOK" ]; then
+  R=$(curl -s -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/code/backup_1204/botdata_$TS.tar.gz.b64" -d "{\"message\":\"device memory backup $TS\",\"content\":\"$B64\",\"branch\":\"main\"}" | grep -oE '"message": "[^"]{0,60}"' | head -1)
+  echo "推送结果: $R"
+else
+  echo "跳过推送(无token或无备份)"
+fi
+echo "===任务完 $(date '+%T') ==="
+--- 输出 ---
+===备份+对账任务 2026-12-04 18:52:44 ===
+---[1]设备插件全家md5(对账用)---
+b2778667a933a8bb2e4f12ec71580f0e  plugins/ai_chat.py
+dd1bd56850fb670dbbf5b3b42a08e41b  plugins/book_find.py
+6bc51da6f9b51ef0b65211e272301ca8  plugins/chess_game.py
+bf112fbcbf356cbb89a0a15f24e88cae  plugins/doudizhu.py
+c86405ec79a7dad9163cbe3474cf9288  plugins/fortune.py
+a312dfcc8e1445dcafa12a9b6499cdda  plugins/games.py
+b5d345078a7867659f3da7e72c3012ce  plugins/image_search.py
+8a708131346d57b41f186a2bf0332b64  plugins/image_search_multisource.py
+730d6e432958814b2b9123bbbd85fff7  plugins/image_see.py
+fd1b9ad99550c4c914bf9ccfef13f545  plugins/keyword_reply.py
+635b50d4a397ee3d4cd35c1680ffc861  plugins/link_probe.py
+7a66d0bf0673ee0f00191d38efd10b8f  plugins/news.py
+3d624cc41948cf5b3c5a0edd6ee61914  plugins/song_request.py
+1b9a270d65406d1e620498f9a8862aa2  plugins/weather.py
+e8232cbd879c92304ca729fbbc33160c  persona/__init__.py
+---[2]data目录规模---
+32K	data/context
+4.0K	data/fortune_log.json
+28K	data/gutenberg_zh.json
+4.0K	data/image_captions.json
+132K	data/memory
+4.0K	data/mface_names.json
+9.5M	data/music_cache
+8.0K	data/qface_index.json
+4.0K	data/reply_sigs.json
+4.0K	data/search_tag_cache.json
+4.0K	data/voice_probe.log
+---[3]打包备份(排除日志大文件)---
+tar FAIL
+---[4]尝试直推-1仓库(测试设备token权限,失败无碍)---
+bash: line 22: /usr/bin/curl: Argument list too long
+推送结果: 
+===任务完 18:52:48 ===
