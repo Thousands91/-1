@@ -1,0 +1,27 @@
+288101
+echo "===重出码全链实测 $(date '+%F %T') ==="
+Q=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+OLD=$(stat -c %Y "$Q" 2>/dev/null || echo 0)
+echo "旧码时间戳: $OLD ($(stat -c %y "$Q" 2>/dev/null | cut -c1-19))"
+echo "---[1]重启NapCat---"
+pkill -f "QQ/qq -q" 2>/dev/null; sleep 3
+pgrep -f "QQ/qq -q" >/dev/null && echo "!!还有残留" || echo "已全部退出"
+( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
+echo "---[2]等新码(最多70秒)---"
+NEW=$OLD
+for i in $(seq 1 35); do
+  sleep 2
+  NEW=$(stat -c %Y "$Q" 2>/dev/null || echo 0)
+  [ "$NEW" -gt "$OLD" ] && break
+done
+if [ "$NEW" -gt "$OLD" ]; then
+  echo "★新码已生成: $(stat -c %y "$Q" | cut -c1-19) (等待$((i*2))秒)"
+  mkdir -p /sdcard/DCIM/Camera
+  cp "$Q" /sdcard/DCIM/Camera/asar_qr.png && echo "★已拷进相册 asar_qr.png"
+else
+  echo "!!70秒未见新码,仍拷当前码备用"
+  cp "$Q" /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
+fi
+echo "---[3]NapCat进程终态---"
+pgrep -f "QQ/qq -q" | head -2
+echo "===实测完 $(date '+%T') ==="
