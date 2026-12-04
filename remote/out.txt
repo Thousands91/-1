@@ -1,29 +1,33 @@
-<<<task_288097.txt>>>
-===== 任务288097 12-05 00:28:21 =====
+<<<task_288098.txt>>>
+===== 任务288098 12-05 00:29:22 =====
 --- 命令 ---
-echo "===扫码前置查证 $(date '+%F %T') ==="
-echo "---[1]NapCat进程在?---"
-pgrep -af "qq -q" | head -2 || echo "!!NapCat进程不在"
-echo "---[2]二维码文件实况---"
-proot-distro login ubuntu -- ls -la --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-echo "---[3]二维码目录近况(有无刷新动作)---"
-proot-distro login ubuntu -- bash -c 'ls -la --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/ 2>/dev/null | tail -6'
-echo "---[4]QQ登录态---"
-proot-distro login ubuntu -- bash -c 'tail -5 /root/bot/logincheck.log 2>/dev/null; tail -3 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/logs/*.log 2>/dev/null | tail -6'
-echo "---[5]SD卡相册路径可写?---"
-proot-distro login ubuntu -- bash -c 'touch /sdcard/DCIM/Camera/.write_test 2>&1 && echo "相册可写OK" && rm -f /sdcard/DCIM/Camera/.write_test'
+echo "===扫码前置查证v2(容器内直查) $(date '+%F %T') ==="
+echo "---[1]二维码文件实况---"
+ls -la --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "---[2]cache目录近况---"
+ls -la --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/ 2>/dev/null | tail -6
+echo "---[3]二维码是否还在刷新(隔8秒两次mtime)---"
+M1=$(stat -c %Y /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null || echo 0)
+sleep 8
+M2=$(stat -c %Y /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null || echo 0)
+echo "mtime前=$M1 后=$M2 (相同=码稳定等扫/变化=正在刷新周期)"
+echo "---[4]NapCat最新日志(登录状态)---"
+ls -t /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/logs/*.log 2>/dev/null | head -1 | xargs tail -8 2>/dev/null
+echo "---[5]相册可写复验---"
+touch /sdcard/DCIM/Camera/.wtest 2>&1 && echo "相册可写OK" && rm -f /sdcard/DCIM/Camera/.wtest
 echo "===查证完 $(date '+%T') ==="
 --- 输出 ---
-===扫码前置查证 2026-12-05 00:28:21 ===
----[1]NapCat进程在?---
-32269 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-32299 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
----[2]二维码文件实况---
-Error: attempted to run proot-distro in a proot session. Please check your system configuration to ensure that this program does not run under any other proot instance. Additionally check the target container to ensure it does not invoke proot-distro on a loop basis. With 100% confidence this is not a mistake. Do not send bug reports!
----[3]二维码目录近况(有无刷新动作)---
-Error: attempted to run proot-distro in a proot session. Please check your system configuration to ensure that this program does not run under any other proot instance. Additionally check the target container to ensure it does not invoke proot-distro on a loop basis. With 100% confidence this is not a mistake. Do not send bug reports!
----[4]QQ登录态---
-Error: attempted to run proot-distro in a proot session. Please check your system configuration to ensure that this program does not run under any other proot instance. Additionally check the target container to ensure it does not invoke proot-distro on a loop basis. With 100% confidence this is not a mistake. Do not send bug reports!
----[5]SD卡相册路径可写?---
-Error: attempted to run proot-distro in a proot session. Please check your system configuration to ensure that this program does not run under any other proot instance. Additionally check the target container to ensure it does not invoke proot-distro on a loop basis. With 100% confidence this is not a mistake. Do not send bug reports!
-===查证完 00:28:35 ===
+===扫码前置查证v2(容器内直查) 2026-12-05 00:29:22 ===
+---[1]二维码文件实况---
+-rw-r--r-- 1 root root 596 2026-12-04 23:00:07.660000000 +0800 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+---[2]cache目录近况---
+total 0
+drwxr-xr-x 2 root root 3488 2026-11-19 11:44:55.830000000 +0800 .
+drwxr-xr-x 9 root root 3488 2026-11-27 12:54:35.960000000 +0800 ..
+-rw-r--r-- 1 root root  596 2026-12-04 23:00:07.660000000 +0800 qrcode.png
+---[3]二维码是否还在刷新(隔8秒两次mtime)---
+mtime前=1796396407 后=1796396407 (相同=码稳定等扫/变化=正在刷新周期)
+---[4]NapCat最新日志(登录状态)---
+---[5]相册可写复验---
+相册可写OK
+===查证完 00:29:31 ===
