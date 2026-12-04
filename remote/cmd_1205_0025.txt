@@ -1,0 +1,13 @@
+288097
+echo "===扫码前置查证 $(date '+%F %T') ==="
+echo "---[1]NapCat进程在?---"
+pgrep -af "qq -q" | head -2 || echo "!!NapCat进程不在"
+echo "---[2]二维码文件实况---"
+proot-distro login ubuntu -- ls -la --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "---[3]二维码目录近况(有无刷新动作)---"
+proot-distro login ubuntu -- bash -c 'ls -la --time-style=full-iso /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/ 2>/dev/null | tail -6'
+echo "---[4]QQ登录态---"
+proot-distro login ubuntu -- bash -c 'tail -5 /root/bot/logincheck.log 2>/dev/null; tail -3 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/logs/*.log 2>/dev/null | tail -6'
+echo "---[5]SD卡相册路径可写?---"
+proot-distro login ubuntu -- bash -c 'touch /sdcard/DCIM/Camera/.write_test 2>&1 && echo "相册可写OK" && rm -f /sdcard/DCIM/Camera/.write_test'
+echo "===查证完 $(date '+%T') ==="
