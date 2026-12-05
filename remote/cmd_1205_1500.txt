@@ -1,0 +1,8 @@
+288129
+unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
+pgrep -f "log_archive.[s]h" >/dev/null && echo already || { setsid nohup bash /root/log_archive.sh > /root/logs/la_stdout.log 2>&1 < /dev/null & sleep 2; }
+sleep 1
+echo "== proc =="; pgrep -f "log_archive.[s]h" | head -2
+ps -o pid,etime,args -p $(pgrep -f "log_archive.[s]h" | head -1) 2>/dev/null
+echo "== la_stdout =="; cat /root/logs/la_stdout.log 2>/dev/null | head -3
+echo "== bot.log still growing =="; ls -la /root/bot/bot/bot.log
