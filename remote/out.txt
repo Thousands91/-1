@@ -1,71 +1,38 @@
-<<<task_288122.txt>>>
-===== 任务288122 12-05 14:08:47 =====
+<<<task_288123.txt>>>
+===== 任务288123 12-05 14:10:17 =====
 --- 命令 ---
-sed -n '1805,1835p' /root/bot/bot/bot.log
-echo "====="
-sed -n '1866,1896p' /root/bot/bot/bot.log | tail -20
-echo "== ai_chat failed tb =="
-sed -n "$(grep -an '13:56:12 \[ERROR\]' /root/bot/bot/bot.log | cut -d: -f1),+30p" /root/bot/bot/bot.log | tail -25
+sed -n '1836,1862p' /root/bot/bot/bot.log
+echo "== ai_chat 13:56 tb tail =="
+L=$(grep -an '13:56:12 \[ERROR\]' /root/bot/bot/bot.log | cut -d: -f1); sed -n "$((L+12)),$((L+45))p" /root/bot/bot/bot.log
 --- 输出 ---
-12-05 13:12:20 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
-Traceback (most recent call last):
-  File "/root/bot/bot/main.py", line 42, in <module>
-    run()
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/__init__.py", line 337, in run
-    get_driver().run(*args, **kwargs)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/drivers/fastapi.py", line 187, in run
-    uvicorn.run(
-  File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/main.py", line 632, in run
-    server.run()
-  File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/server.py", line 86, in run
-    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
-  File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/_compat.py", line 60, in asyncio_run
-    return loop.run_until_complete(main)
-  File "/root/bot/venv/lib/python3.10/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
-    retval = await self._coro
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/utils.py", line 328, in run_coro_with_shield
-    return await coro
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 509, in check_and_run_matcher
-    await _run_matcher(
-> File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 461, in _run_matcher
-    await matcher.run(bot, event, state, stack, dependency_cache)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 916, in run
-    await self.simple_run(bot, event, state, stack, dependency_cache)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 855, in simple_run
-    await handler(
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/dependencies/__init__.py", line 113, in __call__
-    return await cast(Callable[..., Awaitable[R]], self.call)(**values)
-  File "/root/bot/bot/plugins/fortune.py", line 516, in _
-    await fortune.finish(Message(
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 584, in finish
-=====
-    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
-  File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/_compat.py", line 60, in asyncio_run
-    return loop.run_until_complete(main)
-  File "/root/bot/venv/lib/python3.10/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
-    retval = await self._coro
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/utils.py", line 328, in run_coro_with_shield
-    return await coro
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 509, in check_and_run_matcher
-    await _run_matcher(
-> File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 461, in _run_matcher
-    await matcher.run(bot, event, state, stack, dependency_cache)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 916, in run
-    await self.simple_run(bot, event, state, stack, dependency_cache)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 855, in simple_run
-    await handler(
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/dependencies/__init__.py", line 113, in __call__
-    return await cast(Callable[..., Awaitable[R]], self.call)(**values)
-  File "/root/bot/bot/plugins/fortune.py", line 516, in _
-    await fortune.finish(Message(
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 584, in finish
-== ai_chat failed tb ==
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/drivers/fastapi.py", line 187, in run
-    uvicorn.run(
-  File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/main.py", line 632, in run
-    server.run()
-  File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/server.py", line 86, in run
-    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+    await cls.send(message, **kwargs)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 568, in send
+    return await bot.send(event=event, message=_message, **kwargs)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/bot.py", line 237, in send
+    return await self.__class__.send_handler(self, event, message, **kwargs)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/bot.py", line 190, in send
+    return await bot.send_msg(**params)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/adapter/bot.py", line 176, in call_api
+    raise exception
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/adapter/bot.py", line 128, in call_api
+    result = await self.adapter._call_api(self, api, **data)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/adapter.py", line 177, in _call_api
+    raise NetworkError(f"WebSocket call api {api} timeout") from None
+nonebot.adapters.onebot.v11.exception.NetworkError: NetWorkError(message='WebSocket call api send_msg timeout')
+12-05 13:12:22 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
+12-05 13:12:32 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1762626634 from 553414459@[群:1109952783] '[at:qq=3427943187] 抽签'
+12-05 13:12:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2130637812 from 2959186535@[群:1109952783] '不行'
+12-05 13:12:33 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
+12-05 13:12:37 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:12:37 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:12:37 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:12:37 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:12:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 543686525 from 1561950850@[群:1109952783] '等会儿吧'
+12-05 13:12:43 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:12:43 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:12:43 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:12:43 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+== ai_chat 13:56 tb tail ==
   File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/_compat.py", line 60, in asyncio_run
     return loop.run_until_complete(main)
   File "/root/bot/venv/lib/python3.10/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
@@ -85,3 +52,18 @@ Traceback (most recent call last):
   File "/root/bot/bot/plugins/ai_chat.py", line 2863, in _
     await ai_chat.finish(_with_quote(event, _out if _pos else Message(answer)))
   File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 584, in finish
+    await cls.send(message, **kwargs)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 568, in send
+    return await bot.send(event=event, message=_message, **kwargs)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/bot.py", line 237, in send
+    return await self.__class__.send_handler(self, event, message, **kwargs)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/bot.py", line 190, in send
+    return await bot.send_msg(**params)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/adapter/bot.py", line 176, in call_api
+    raise exception
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/adapter/bot.py", line 128, in call_api
+    result = await self.adapter._call_api(self, api, **data)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/adapter.py", line 175, in _call_api
+    return handle_api_result(await self._result_store.fetch(seq, timeout))
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/utils.py", line 58, in handle_api_result
+    raise ActionFailed(**result)
