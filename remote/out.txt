@@ -1,33 +1,40 @@
-<<<task_288142.txt>>>
-===== 任务288142 12-05 18:14:46 =====
+<<<task_288143.txt>>>
+===== 任务288143 12-05 18:19:08 =====
 --- 命令 ---
-echo "== 最近 fortune 事件与耗时 =="
-grep -aE "fortune" /root/bot.log | grep -aE "Event will be handled|running complete" | tail -10
-echo "== 最近 NetworkError =="
-grep -ac "NetworkError" /root/bot.log
-grep -a "NetworkError" /root/bot.log | tail -3
-echo "== 抽签渲染/发送相关 =="
-grep -aE "抽签|fortune" /root/bot.log | grep -avE "Event will|running complete|input_status|link_probe" | tail -6
-date "+now: %H:%M:%S"
+echo "== 记忆文件列表 =="
+ls -la /root/bot/bot/data/memory/ 2>/dev/null | head -10
+echo "== 1561950850 的记忆 =="
+F=/root/bot/bot/data/memory/1561950850.json
+[ -f "$F" ] && wc -c "$F" || ls /root/bot/bot/data/memory/ | grep -i 1561
+echo "== 搜哈比卜 =="
+grep -ao "哈比卜[^\"]\{0,60\}" "$F" 2>/dev/null | head -6
+echo "== 搜灯下/沙上字 =="
+grep -ao "灯下[^\"]\{0,40\}" "$F" 2>/dev/null | head -3
+grep -ao "沙上字[^\"]\{0,40\}" "$F" 2>/dev/null | head -3
+echo "== 搜外卖 =="
+grep -ao "外卖[^\"]\{0,50\}" "$F" 2>/dev/null | head -6
+echo "== 我是谁处理器 =="
+grep -n "我是谁" /root/bot/bot/plugins/ai_chat.py | head -5
 --- 输出 ---
-== 最近 fortune 事件与耗时 ==
-12-03 13:30:41 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
-12-03 13:30:46 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
-12-03 14:05:24 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
-12-03 14:05:30 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
-12-05 16:28:11 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
-12-05 16:28:15 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
-12-05 16:28:31 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
-12-05 16:28:49 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
-12-05 18:13:14 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=27)
-12-05 18:13:17 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=27) running complete
-== 最近 NetworkError ==
-0
-== 抽签渲染/发送相关 ==
-12-05 16:28:30 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 690376268 from 1561950850@[群:590454333] '[at:qq=3427943187] 抽签'
-12-05 16:28:49 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
-  File "/root/bot/bot/plugins/fortune.py", line 516, in _
-    await fortune.finish(Message(
-12-05 16:50:41 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
-12-05 18:13:14 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 705085084 from 1561950850@[群:562796842] '[at:qq=3427943187] 抽签'
-now: 18:14:46
+== 记忆文件列表 ==
+total 0
+drwxr-xr-x 2 root root  3488 Dec  5 13:59 .
+drwxr-xr-x 5 root root  3488 Dec  5 13:59 ..
+-rw-r--r-- 1 root root    85 Nov 12 14:22 1062461846.json
+-rw-r--r-- 1 root root   160 Nov 19 20:24 1179127036.json
+-rw-r--r-- 1 root root 10029 Nov 22 13:14 1561950850.json
+-rw-r--r-- 1 root root 19254 Nov 12 14:22 1561950850.json.bak_1108手术前
+-rw-r--r-- 1 root root 13481 Nov 12 14:00 1561950850.json.bak_1112手术前
+-rw-r--r-- 1 root root   133 Nov 12 14:22 22222.json
+-rw-r--r-- 1 root root  3846 Nov 12 14:22 2419770062.json
+== 1561950850 的记忆 ==
+10029 /root/bot/bot/data/memory/1561950850.json
+== 搜哈比卜 ==
+== 搜灯下/沙上字 ==
+== 搜外卖 ==
+== 我是谁处理器 ==
+67:# ②掉线重登后"需要时能续旧话题、不需要时自动开新段"；③长期记忆(我是谁/记你说过的话)全程不受影响。
+983:# 坑164（2026-11-22 用户："我是谁这功能我从没用过"）：原触发只认"记得我吗"三种固定问法，
+984:# 用户自然问法"我是谁/你知道我是谁吗/我叫什么/我是干嘛的"全漏掉——"是谁"还被 _FACT_RE
+988:    r"我是谁|我叫什么|我是(?:什么人|干嘛|干什么|做什么)|我是什么人|"
+995:    """「你还记得我吗/我是谁」→ 翻记忆和抽签账本，写一段关于这个人的小传。
