@@ -1,18 +1,78 @@
-<<<task_288129.txt>>>
-===== 任务288129 12-05 15:01:18 =====
+<<<task_288130.txt>>>
+===== 任务288130 12-05 15:08:45 =====
 --- 命令 ---
-unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
-pgrep -f "log_archive.[s]h" >/dev/null && echo already || { setsid nohup bash /root/log_archive.sh > /root/logs/la_stdout.log 2>&1 < /dev/null & sleep 2; }
-sleep 1
-echo "== proc =="; pgrep -f "log_archive.[s]h" | head -2
-ps -o pid,etime,args -p $(pgrep -f "log_archive.[s]h" | head -1) 2>/dev/null
-echo "== la_stdout =="; cat /root/logs/la_stdout.log 2>/dev/null | head -3
-echo "== bot.log still growing =="; ls -la /root/bot/bot/bot.log
+echo "===== 1.系统资源 ====="
+free -m | head -3; cat /proc/meminfo | grep MemAvailable; uptime; df -h /root /sdcard 2>/dev/null | tail -3
+echo "===== 2.三进程存活 ====="
+for p in "main.py" "opt/QQ/qq"; do pgrep -f "$p" | head -3; done
+echo "===== 3.登录态与心跳 ====="
+tail -2 /root/login_state.log; tail -2 /root/tick.log; tail -3 /root/health.log
+echo "===== 4.电量(遥测) ====="
+tail -3 /root/power.txt 2>/dev/null || echo power.txt无
+echo "===== 5.napcat保险丝24h拉起次数 ====="
+wc -l < "$(grep -o 'NAP_FUSE=.*' /root/remote_ctl.sh | head -1 | cut -d= -f2 | tr -d '\"')" 2>/dev/null || echo fuse未知; tail -3 /root/remote_ctl.log 2>/dev/null | head -3
+echo "===== 6.备份三层现状 ====="
+ls -la /sdcard/asar_backup/ 2>/dev/null | head -8; ls /root/logs/ 2>/dev/null; ls /root/code 2>/dev/null | head -5
+echo "===== 7.日志归档守护 ====="
+pgrep -f "log_archive.[s]h" | head -1
+echo "===== 8.带账密env的进程(弹窗隐患) ====="
+for pid in $(pgrep -f "opt/QQ/qq" | head -2); do tr '\0' '\n' < /proc/$pid/environ 2>/dev/null | grep -c "NAPCAT_QUICK"; done
+echo "===== 9.带-q的启动脚本清单 ====="
+grep -ln -- "-q 3427943187" /root/*.sh /root/bot/*.sh 2>/dev/null
+echo "===== 10.今日错误统计 ====="
+grep -a "\[ERROR\]" /root/bot/bot/bot.log | grep -ac "^12-05"
+echo "===== 11.网络出口 ====="
+tail -1 /root/ip.log 2>/dev/null
 --- 输出 ---
-== proc ==
+===== 1.系统资源 =====
+               total        used        free      shared  buff/cache   available
+Mem:            5571        3123         249          11        2197        2126
+Swap:           2799        1566        1233
+MemAvailable:    2177956 kB
+ 15:08:45 up 2 min,  0 users,  load average: 0.12, 0.07, 0.02
+Filesystem                   Size  Used Avail Use% Mounted on
+/dev/block/by-name/userdata  111G  102G  8.8G  93% /
+/storage/emulated/0          111G  102G  8.8G  93% /sdcard
+===== 2.三进程存活 =====
+18157
+15693
+15706
+15708
+===== 3.登录态与心跳 =====
+2026-12-05 14:58:52 [在线]
+2026-12-05 15:03:53 [在线]
+2026-12-05 15:07:17
+2026-12-05 15:08:17
+12-05 15:06:43 elapsed=60s ip=192.168.31.142 if=无
+12-05 15:07:43 elapsed=60s ip=192.168.31.142 if=无
+12-05 15:08:44 elapsed=61s ip=192.168.31.142 if=无
+===== 4.电量(遥测) =====
+power.txt无
+===== 5.napcat保险丝24h拉起次数 =====
+3
+[12-05 15:04] intake:槽位=1205_1500/1205_1455 命中ID=288129
+[12-05 15:06] intake:槽位=1205_1505/1205_1500 命中ID=288129
+[12-05 15:08] intake:槽位=1205_1505/1205_1500 命中ID=288130
+===== 6.备份三层现状 =====
+total 0
+drwxrwx---   3 root aid_everybody    3488 Dec  5 14:56 .
+drwxrwx--- 138 root aid_everybody   20480 Dec  5 14:19 ..
+-rw-rw----   1 root aid_everybody 9889061 Dec  4 19:01 botdata_1204.tar.gz
+drwxrwx---   2 root aid_everybody    3488 Dec  5 14:56 logs
+bot_20261130_1205_full.log.gz
+la_stdout.log
+===== 7.日志归档守护 =====
 15316
-  PID     ELAPSED COMMAND
-15316       00:00 bash /root/log_archive.sh
-== la_stdout ==
-== bot.log still growing ==
--rw-r--r-- 1 root root 439438 Dec  5 15:00 /root/bot/bot/bot.log
+===== 8.带账密env的进程(弹窗隐患) =====
+0
+0
+===== 9.带-q的启动脚本清单 =====
+/root/azar_autoheal.sh
+/root/azar_guard.sh
+/root/azar_session_heal.sh
+/root/recover_inner.sh
+/root/remote_ctl_v6.sh
+===== 10.今日错误统计 =====
+6
+===== 11.网络出口 =====
+2026-12-05 15:07:49 14.19.177.57
