@@ -1,0 +1,13 @@
+288148
+echo "== 记忆写入/上限相关行 =="
+grep -n "100\]\|\[-100\|MAX_MEM\|\[:.*100\]\|\[-8:\]\|\[-5:\]" /root/bot/bot/plugins/ai_chat.py | head -10
+echo "== 记忆保存函数(定位) =="
+grep -n "def _save_memory\|def _mem_add\|def _remember\|def _memory_path" /root/bot/bot/plugins/ai_chat.py | head -5
+echo "== 保存函数体(base64) =="
+L=$(grep -n "def _save_memory" /root/bot/bot/plugins/ai_chat.py | head -1 | cut -d: -f1)
+[ -n "$L" ] && sed -n "${L},$((L+30))p" /root/bot/bot/plugins/ai_chat.py | base64 -w0
+echo ""
+echo "== legacy合并判定: _memory_path 函数 =="
+L2=$(grep -n "def _memory_path" /root/bot/bot/plugins/ai_chat.py | head -1 | cut -d: -f1)
+sed -n "${L2},$((L2+15))p" /root/bot/bot/plugins/ai_chat.py | base64 -w0
+echo ""
