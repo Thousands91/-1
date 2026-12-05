@@ -1,0 +1,4 @@
+288123
+sed -n '1836,1862p' /root/bot/bot/bot.log
+echo "== ai_chat 13:56 tb tail =="
+L=$(grep -an '13:56:12 \[ERROR\]' /root/bot/bot/bot.log | cut -d: -f1); sed -n "$((L+12)),$((L+45))p" /root/bot/bot/bot.log
