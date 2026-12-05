@@ -1,39 +1,49 @@
-<<<task_288108.txt>>>
-===== 任务288108 12-05 12:48:23 =====
+<<<task_288109.txt>>>
+===== 任务288109 12-05 13:05:39 =====
 --- 命令 ---
-echo "===最新收发状态 $(date '+%F %T') ==="
-echo "---napcat-restart.log 最后20行---"
-tail -20 /root/napcat-restart.log 2>/dev/null
-echo "---检查发送成功率(今天12:40后)---"
-grep "12-05 1[2-9]:" /root/napcat-restart.log 2>/dev/null | grep -c "发送" && echo "条发送记录↑"
-grep "12-05 1[2-9]:" /root/napcat-restart.log 2>/dev/null | grep -c "接收" && echo "条接收记录↑"
-echo "===完==="
+echo "===部署deploy_1205:色图提速版+重启大脑生效 $(date '+%F %T') ==="
+cd /root/bot/bot/plugins || { echo "★路径不存在★"; exit 1; }
+echo "---[0]留档---"
+md5sum image_search_multisource.py
+cp image_search_multisource.py image_search_multisource.py.bak_pre169_1205
+echo "---[1]下载+闸门---"
+curl -sL --max-time 90 -o img.new "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_1205/image_search_multisource.py?cb=$(date +%s%N)" || echo 下载FAIL
+GOT=$(md5sum img.new 2>/dev/null | cut -d" " -f1)
+echo "实收: $GOT"
+if [ "$GOT" != "4cd896d11d29e77077ffd44df0733101" ]; then
+  echo "★md5闸门拦截,零损伤★"; rm -f img.new
+else
+  mv img.new image_search_multisource.py
+  python3 -m py_compile image_search_multisource.py && echo "py_compile OK" || echo "py_compile FAIL"
+  echo "---[2]重启大脑(kill后等看护自动拉起,NapCat不动)---"
+  BOTPID=$(pgrep -f "venv/bin/python main.py" | head -1)
+  [ -n "$BOTPID" ] && kill $BOTPID && echo "已kill大脑 PID=$BOTPID,等看护拉起"
+  sleep 25
+  NEWPID=$(pgrep -f "venv/bin/python main.py" | head -1)
+  echo "大脑新PID: $NEWPID $([ -n "$NEWPID" ] && echo 已拉起✅ || echo ★未拉起★)"
+  echo "---[3]插件装载验证---"
+  sleep 10
+  tail -25 /root/bot.log 2>/dev/null | grep -E "Succeeded|Failed|loaded" | tail -18
+  echo "---[4]NapCat连接恢复---"
+  sleep 8
+  grep "12-05 1" /root/napcat-restart.log 2>/dev/null | tail -3
+  md5sum image_search_multisource.py
+fi
+echo "===部署收尾 $(date '+%T') ==="
 --- 输出 ---
-===最新收发状态 2026-12-05 12:48:23 ===
----napcat-restart.log 最后20行---
-12-05 12:45:40 [[32minfo[39m] 阿萨尔 | 发送 -> 私聊 (1561950850) [图片]
-fd13a7d20526be3ccc87cbf7c5ca9a92d3aba8ee7de1ab9945a464b4b296cd40
-12-05 12:45:51 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 对方正在输入...
-12-05 12:45:55 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 
-12-05 12:45:55 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 
-12-05 12:45:55 [[32minfo[39m] 阿萨尔 | 接收 <- 私聊 (1561950850) 色图 绿色
-12-05 12:45:56 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 对方正在输入...
-12-05 12:45:56 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 
-12-05 12:46:08 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [爱上齐豫是我的福报(1561950850)] 666
-12-05 12:46:14 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [爱上齐豫是我的福报(1561950850)] [回复消息 [oOvOa(3361875175)] [图片]] @oOvOa (3361875175)   @阿萨尔 (3427943187)  
-12-05 12:46:23 [[32minfo[39m] 阿萨尔 | 发送 -> 群聊 [相亲相爱一家人(590454333)] [阿萨尔(3427943187)] [回复消息 [爱上齐豫是我的福报(1561950850)] @oOvOa (3361875175)   @阿萨尔 (3427943187)  ] 煎蛋倒是做得到，只是这城里除了哈比卜，没人舍得拿鸡蛋做这般精细的功夫，这便是您想要的妙处了。
-21b165607d2c02ad6e37490ba087aeaab83e18b6357d5ec42a862751c31da1c6
-12-05 12:47:21 [[32minfo[39m] 阿萨尔 | 发送 -> 私聊 (1561950850) [图片]
-99c7e770f2a62c0a3a522a8015d2f893a0537a138291b0874d0c531fa8b7993c
-12-05 12:47:41 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 对方正在输入...
-12-05 12:47:44 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 
-12-05 12:47:44 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 
-12-05 12:47:44 [[32minfo[39m] 阿萨尔 | 接收 <- 私聊 (1561950850) 色图 彩虹
-12-05 12:47:46 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 对方正在输入...
-12-05 12:47:46 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 
----检查发送成功率(今天12:40后)---
-5
-条发送记录↑
-101
-条接收记录↑
-===完===
+===部署deploy_1205:色图提速版+重启大脑生效 2026-12-05 13:05:39 ===
+---[0]留档---
+8a708131346d57b41f186a2bf0332b64  image_search_multisource.py
+---[1]下载+闸门---
+实收: 4cd896d11d29e77077ffd44df0733101
+py_compile OK
+---[2]重启大脑(kill后等看护自动拉起,NapCat不动)---
+已kill大脑 PID=12616,等看护拉起
+大脑新PID:  ★未拉起★
+---[3]插件装载验证---
+---[4]NapCat连接恢复---
+12-05 13:06:17 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:06:22 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:06:22 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+4cd896d11d29e77077ffd44df0733101  image_search_multisource.py
+===部署收尾 13:06:26 ===
