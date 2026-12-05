@@ -1,85 +1,175 @@
-<<<task_288113.txt>>>
-===== 任务288113 12-05 13:26:35 =====
+<<<task_288114.txt>>>
+===== 任务288114 12-05 13:29:55 =====
 --- 命令 ---
-echo "== uptime real =="; cat /proc/uptime; who -b 2>/dev/null; date
-echo "== proc 18157 start =="; ls -ld /proc/18157 /proc/15693; stat -c "%Y %n" /proc/18157 /proc/15693 2>/dev/null
-echo "== napcat alive check =="; ls -la /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/ 2>/dev/null | head; ps aux 2>/dev/null | grep -E "qq|main.py" | grep -v grep | head -10
-echo "== find recent logs =="; find /root -name "*.log" -mmin -120 2>/dev/null | head -10
-echo "== bot stdout log =="; ls -la /root/bot/*.log /root/nohup.out /root/bot/nohup.out 2>/dev/null
-echo "== napcat.log tail =="; tail -c 3000 /root/napcat.log
+echo "== login_state =="; tail -c 2000 /root/login_state.log
+echo "== napcat-restart.log =="; tail -c 1500 /root/napcat-restart.log
+echo "== bot real log tail =="; ls -la /root/bot/bot/bot.log; tail -c 8000 /root/bot/bot/bot.log
+echo "== health.log =="; tail -c 1000 /root/health.log
+echo "== tick tail =="; tail -3 /root/tick.log; date +%s; awk '{print int(($1)*1)}' /proc/uptime
+echo "== napcat cmdline env check =="; tr '\0' '\n' < /proc/15706/environ 2>/dev/null | grep -E "ACCOUNT|PASSWORD" | head -4
 --- 输出 ---
-== uptime real ==
-124.08 932.76
-Sat Dec  5 13:26:35 CST 2026
-== proc 18157 start ==
-dr-xr-xr-x 9 root root 0 Dec  5 12:53 /proc/15693
-dr-xr-xr-x 9 root root 0 Dec  5 13:06 /proc/18157
-1796447193 /proc/18157
-1796446414 /proc/15693
-== napcat alive check ==
-total 0
-drwxr-xr-x 2 root root 3488 Nov 19 11:44 .
-drwxr-xr-x 9 root root 3488 Nov 27 12:54 ..
--rw-r--r-- 1 root root  588 Dec  5 12:43 qrcode.png
-aid_u0_+ 15693  0.0  0.0   2340  1300 ?        S<s   2023   0:00 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-aid_u0_+ 15706  0.0  0.3 205515368 19440 ?     S<l   2023   7:27 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-aid_u0_+ 15708  0.0  0.1 50703292 6032 ?       S<    2023   0:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-aid_u0_+ 15709  0.0  0.0 50703288 2756 ?       S<    2023   0:00 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
-aid_u0_+ 15735  0.0  0.1 50744960 6652 ?       S<l   2023   0:13 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-aid_u0_+ 18157  0.0  1.5 709440 90596 ?        S<l   2023   0:35 /root/bot/venv/bin/python main.py
-== find recent logs ==
-/root/bot/bot/data/voice_probe.log
-/root/bot/bot/bot.log
-/root/remote_ctl.log
-/root/napcat-restart.log
-/root/tick.log
-/root/ip.log
-/root/login_state.log
-/root/health.log
-/root/netmon.log
-/root/autoheal.log
-== bot stdout log ==
--rw-r--r-- 1 root root 2323 Nov 23 04:44 /root/bot/bot.log
-== napcat.log tail ==
-092
-d63a4fc8715ad3ff1e8fb67e643fabaa583b0972abcfd01caff9b61d26fdd2f3
-8ea8281be668b15679e5df865c4bc6284cd97f7397c9ceedf8d002fce4cff737
-5e35797fb0d710284cca4c49c3cf754a078391811415bf4aa72012bd479d91d4
-30e3afd21d10cbb6bac5069ed323c4c2431dfa7bbcca35597c7ed15ac07aaef3
-3415933c52916dface2f0a11f3abfccd587cc1075225ba8f461fcf8e9f5b3bcc
-213afcdc1554a044b234ea25f85928bb7f816926f0242a357f9935125be6859d
-5344832c19e249a8a3c9080ee90b75ad7ca6bc2f9d2bcb5e714333b0e4acb225
-8fe5c1ef47df2fedad4c5565c5ff1d8624ea4ffc1d005d7456e917e8071582a2
-e69e649b735091dcb219e0bbc2f612f59dc1724ed67d1eeca4888b87e74a2268
-12cb4593f6a93cae27a8ee4019dbeed0f3b11f7bdc22c03853ac1c3c02e789a5
-a944456718d811a4c93a86782d131d4d204ec8ad7d715bc233393979e097f25b
-5b672cc0d9f0175a2a602e07628327fcf59c0bb0e42e23b82929367b406091fe
-6f8166bc4f9e8aa59a7a14f3a16c96bdf9b853918955929c83be0c96948dca6d
-c7e966fbc1f0ca29b0d997645fba7f916a0ee72fe8517ead66a8edba9110a779
-dcfeadc6bca548f5495386f88ea4c3784e4abb9fbc4a88a4b418d9f039a240f8
-ff60d6a9c6bd499243763ed8086f787acf6d5f0a7eb0d7bc5ef54a6487b9566e
-2ac2b6dbe706cddb97dec3a1135dfea3966b2f2ec2757e206a70cac8e8dd87ad
-eee0d50230db2050765fc4096b58dcbcc05771c2c1dcc4228bfcd2962a6e0f46
-4672c556993b9bb6379e1da05ed25e70756084d8fd6c44cc32372c1adf3ff4d5
-7a69c2dfe8830ec63c7b8fa1fd8efa678c391a19cd795a941f7fee0a67b3acc4
-17f7a5823676eccfefaa677db90c6f00fd72b5c2b6b1cf6c69c2dba693cfd4b6
-[13036][12448528138]LongTask(12): duration=1638ms, container=Browser
-b7311bfeef2bd9d873c351264017f17ea6d7d8a027f366d16348ee40f9eeb961
-eea01727d19db66ce59684619a50be681dcb2f553bfae760f4d78dc54649be50
-cb1ae4cb45d81db056f4d37e781e3edb7447ccfcad732b3fd9bb8ef0e3dad393
-e40a28551f015c4c6021798b2027490133d9ed1a6bf74c485205290ae2039531
-43742ef23c8ea2db703764e90fcaefc1602c4334ea285089448bcd663466cfc9
-631b3b5783b84db203959ccb54cd34d0868284af74253ac2949dccbbd68c9f7f
-7c00289876b5193b148bebbbaafa8a7b8f41a260ae7da60513842cc7f6c70ae3
-3f86a94be43aab99cc945b6d7f20fac4f93076b319d5354a657ace945ad47293
-ce8d583d6d07dd45725d760f253537448d4fd319800b305596c433600068bc30
-be62598609274c72bb63f6efaeaf3debf5e32d41fbac376b653e4f6eb673bf05
-0d2eade587208083c51cef841c170227eb20a3657c2a490890dd94b4060958e0
-550a0ca15f1ba9e3047528bf13f20cf30ed121f84ac17405c173f0b5ef3c0616
-[13036][12469893933]LongTask(14): duration=1297ms, container=Browser
-12-01 02:17:37 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
-[13036:1201/121308.010799:ERROR:content/common/zygote/zygote_communication_linux.cc:293] Failed to send GetTerminationStatus message to zygote
-[13036:1201/121308.026162:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.034672:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.043324:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.043496:FATAL:content/browser/gpu/gpu_data_manager_impl_private.cc:415] GPU process isn't usable. Goodbye.
+== login_state ==
+26-12-05 08:26:47 [未登录]
+2026-12-05 08:31:48 [未登录]
+2026-12-05 08:36:49 [未登录]
+2026-12-05 08:41:51 [未登录]
+2026-12-05 08:46:52 [未登录]
+2026-12-05 08:51:53 [未登录]
+2026-12-05 08:56:54 [未登录]
+2026-12-05 09:01:55 [未登录]
+2026-12-05 09:06:56 [未登录]
+2026-12-05 09:11:58 [未登录]
+2026-12-05 09:16:59 [未登录]
+2026-12-05 09:22:00 [未登录]
+2026-12-05 09:27:01 [未登录]
+2026-12-05 09:32:02 [未登录]
+2026-12-05 09:37:04 [未登录]
+2026-12-05 09:42:05 [未登录]
+2026-12-05 09:47:06 [未登录]
+2026-12-05 09:52:07 [未登录]
+2026-12-05 09:57:08 [未登录]
+2026-12-05 10:02:09 [未登录]
+2026-12-05 10:07:10 [未登录]
+2026-12-05 10:12:11 [未登录]
+2026-12-05 10:17:12 [未登录]
+2026-12-05 10:22:13 [未登录]
+2026-12-05 10:27:14 [未登录]
+2026-12-05 10:32:16 [未登录]
+2026-12-05 10:37:17 [未登录]
+2026-12-05 10:42:18 [未登录]
+2026-12-05 10:47:19 [未登录]
+2026-12-05 10:52:20 [未登录]
+2026-12-05 10:57:21 [未登录]
+2026-12-05 11:02:23 [未登录]
+2026-12-05 11:07:24 [未登录]
+2026-12-05 11:12:25 [未登录]
+2026-12-05 11:17:27 [未登录]
+2026-12-05 11:22:28 [未登录]
+2026-12-05 11:27:30 [未登录]
+2026-12-05 11:32:31 [未登录]
+2026-12-05 11:37:32 [未登录]
+2026-12-05 11:42:33 [未登录]
+2026-12-05 11:47:34 [未登录]
+2026-12-05 11:52:36 [未登录]
+2026-12-05 11:57:37 [未登录]
+2026-12-05 12:02:38 [未登录]
+2026-12-05 12:07:39 [未登录]
+2026-12-05 12:12:41 [未登录]
+2026-12-05 12:17:42 [未登录]
+2026-12-05 12:22:43 [未登录]
+2026-12-05 12:27:44 [未登录]
+2026-12-05 12:32:46 [未登录]
+2026-12-05 12:37:47 [未登录]
+2026-12-05 12:42:49 [未登录]
+2026-12-05 12:47:50 状态变化: [未登录] -> [在线]
+2026-12-05 12:52:51 [在线]
+2026-12-05 12:57:52 [在线]
+2026-12-05 13:02:54 [在线]
+2026-12-05 13:07:55 [在线]
+2026-12-05 13:13:04 状态变化: [在线] -> 未知
+2026-12-05 13:18:05 状态变化: 初始 -> [在线]
+2026-12-05 13:23:06 [在线]
+2026-12-05 13:28:07 [在线]
+== napcat-restart.log ==
+��拉(553414459)] 这个没名字了
+12-05 13:14:44 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [快乐的基友在一起🌱(1109952783)] [吃了雌二醇才发现青梅不是拉拉(553414459)] 哈！
+7e33acf6dd2001a1e6a0504ee16129d86c732ba51c3bb8eaa32c90573e8206ce
+12-05 13:27:05 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [绫若羽(1106690331)] [回复消息 [冉要当烟酒生(1062461846)] [图片]] @冉要当烟酒生 (1062461846)  掼蛋吗
+12-05 13:28:01 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [(ง •冉•)ง(3819642626)] 无需怀疑
+12-05 13:28:06 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [(ง •冉•)ง(3819642626)] 就是掼蛋
+12-05 13:28:07 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [绫若羽(1106690331)] [回复消息 [七嘻ttl(3552275152)] [图片]] @七嘻ttl (3552275152)  是小黄帽
+12-05 13:28:30 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [七嘻ttl(3552275152)] 是滴
+12-05 13:28:34 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [七嘻ttl(3552275152)] [图片]
+12-05 13:29:00 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [绫若羽(1106690331)] [语音 4s]
+12-05 13:29:15 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [绫若羽(1106690331)] [语音 4s]
+== bot real log tail ==
+-rw-r--r-- 1 root root 259235 Dec  5 13:29 /root/bot/bot/bot.log
+| Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 13:25:20 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 13:25:20 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 13:25:50 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 13:25:50 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 13:26:20 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 13:26:20 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 13:26:50 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 13:26:50 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 13:27:05 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 214082958 from 1106690331@[群:590454333] '[reply:id=1645366686][at:qq=1062461846] 掼蛋吗'
+12-05 13:27:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:27:05 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:27:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:27:05 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:27:20 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 13:27:20 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 13:27:50 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 13:27:50 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 13:28:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 52288520 from 3819642626@[群:590454333] '无需怀疑'
+12-05 13:28:02 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:28:02 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:28:02 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:28:02 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:28:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2046877411 from 3819642626@[群:590454333] '就是掼蛋'
+12-05 13:28:06 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:28:06 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:28:06 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:28:06 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:28:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2075686488 from 1106690331@[群:590454333] '[reply:id=833014005][at:qq=3552275152] 是小黄帽'
+12-05 13:28:07 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:28:07 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:28:07 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:28:07 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:28:20 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 13:28:20 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 13:28:30 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 346783758 from 3552275152@[群:590454333] '是滴'
+12-05 13:28:31 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:28:31 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:28:31 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:28:31 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:28:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1790355520 from 3552275152@[群:590454333] '[image:summary=[动画表情],file=D2343CBAA7C04335E562A8702CBFACFC.jpg,sub_type=1,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhSGyzVs...,file_size=21924]'
+12-05 13:28:34 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:28:34 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:28:34 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:28:34 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:28:50 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 13:28:50 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 13:29:00 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1477865896 from 1106690331@[群:590454333] '[record:file=66c38b56cfe84cba9928f387aa15c0e0.amr,path=/root/.config/QQ/nt_qq_f31de70269f5ae9ebeb8d47e85491317/nt_data/Ptt...,url=/root/.config/QQ/nt_qq_f31de70269f5ae9ebeb8d47e85491317/nt_data/Ptt...,file_size=7398]'
+12-05 13:29:01 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:29:01 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:29:01 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:29:01 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:29:15 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2049546866 from 1106690331@[群:590454333] '[record:file=cfc451edd55f1158baf7074156943557.amr,path=/root/.config/QQ/nt_qq_f31de70269f5ae9ebeb8d47e85491317/nt_data/Ptt...,url=/root/.config/QQ/nt_qq_f31de70269f5ae9ebeb8d47e85491317/nt_data/Ptt...,file_size=6314]'
+12-05 13:29:15 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:29:15 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:29:15 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:29:15 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:29:20 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 13:29:20 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 13:29:50 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 13:29:50 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+== health.log ==
+.142 if=无
+12-05 13:10:39 elapsed=72s ip=192.168.31.142 if=无
+12-05 13:11:45 elapsed=67s ip=192.168.31.142 if=无
+12-05 13:12:53 elapsed=66s ip=192.168.31.142 if=无
+12-05 13:14:03 elapsed=72s ip=192.168.31.142 if=无
+12-05 13:15:04 elapsed=61s ip=192.168.31.142 if=无
+12-05 13:16:04 elapsed=60s ip=192.168.31.142 if=无
+12-05 13:17:04 elapsed=60s ip=192.168.31.142 if=无
+12-05 13:18:05 elapsed=61s ip=192.168.31.142 if=无
+12-05 13:19:05 elapsed=60s ip=192.168.31.142 if=无
+12-05 13:20:05 elapsed=60s ip=192.168.31.142 if=无
+12-05 13:21:06 elapsed=61s ip=192.168.31.142 if=无
+12-05 13:22:06 elapsed=60s ip=192.168.31.142 if=无
+12-05 13:23:06 elapsed=60s ip=192.168.31.142 if=无
+12-05 13:24:07 elapsed=61s ip=192.168.31.142 if=无
+12-05 13:25:07 elapsed=60s ip=192.168.31.142 if=无
+12-05 13:26:08 elapsed=61s ip=192.168.31.142 if=无
+12-05 13:27:08 elapsed=60s ip=192.168.31.142 if=无
+12-05 13:28:09 elapsed=61s ip=192.168.31.142 if=无
+12-05 13:29:09 elapsed=60s ip=192.168.31.142 if=无
+== tick tail ==
+2026-12-05 13:27:20
+2026-12-05 13:28:20
+2026-12-05 13:29:20
+1796448595
+124
+== napcat cmdline env check ==
