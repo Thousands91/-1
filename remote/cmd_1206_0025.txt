@@ -1,0 +1,11 @@
+288162
+echo "===装载验证 $(date '+%F %T') ==="
+echo "---[大脑PID]---"
+pgrep -f "venv/bin/python main.py"
+echo "---[启动/加载日志]---"
+grep -E "Succeeded|Failed to load" /root/bot.log 2>/dev/null | tail -8
+echo "---[WS连接]---"
+grep -iE "websocket|connected" /root/bot.log 2>/dev/null | tail -5
+echo "---[今夜报错扫描]---"
+grep -E "12-06 00" /root/bot.log 2>/dev/null | grep -iE "error|traceback|exception" | tail -5
+echo "===验证收尾 $(date '+%T') ==="
