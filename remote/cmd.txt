@@ -1,16 +1,16 @@
-288157
-unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
-D=/root/bot/bot/plugins/ai_chat.py
-cp "$D" "$D.bak_preTO_1205" && md5sum "$D.bak_preTO_1205"
-curl -s --max-time 90 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_to_1205/ai_chat.py" -o /tmp/a_new5.py
-M=$(md5sum /tmp/a_new5.py | cut -d" " -f1)
-echo "downloaded md5=$M"
-[ "$M" = "2c73ce7e55917f6f66c3b93b11d66ffd" ] || { echo MD5_MISMATCH_ABORT; exit 1; }
-cp /tmp/a_new5.py "$D"
-/root/bot/venv/bin/python -m py_compile "$D" && echo COMPILE_OK
-pkill -f "main.[p]y"; sleep 2
-cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
-sleep 22
-echo "== proc =="; pgrep -f "main.[p]y" | head -1
-echo "== deployed md5 =="; md5sum "$D"
-echo "== ws =="; grep -a "Bot 3427943187 connected" /root/bot.log | tail -1
+288158
+echo "== 账上查鸡下巴/布缇娜/老公 =="
+python3 -c "
+import json
+cur = json.load(open('/root/bot/bot/data/memory/p1561950850.json'))
+leg = json.load(open('/root/bot/bot/data/memory/1561950850.json'))
+import datetime
+def ts(t): return datetime.datetime.fromtimestamp(t).strftime('%m-%d %H:%M')
+for tag in ('鸡下巴','布缇娜','老公','下棋','哈比卜'):
+    hits = [(ts(e['t']), e['m'][:50]) for e in cur+leg if tag in e.get('m','')]
+    print(tag, len(hits))
+    for h in hits[:4]: print('  ', h[0], h[1])
+" | base64 -w0
+echo ""
+echo "== 23:3x-23:4x 小传是否成功 =="
+grep -aE "^12-05 23:[34]" /root/bot.log | grep -aE "小传|模型降级|biography" | head -8
