@@ -1,23 +1,17 @@
-288106
-echo "===补查:Termux层全部脚本的账密状态 $(date '+%F %T') ==="
-echo "---[1]全目录扫描(含boot/子目录)---"
-FOUND=$(find /data/data/com.termux/files/home -name "*.sh" -type f 2>/dev/null | head -40)
-HIT=0
-for f in $FOUND; do
-  C=$(grep -c "NAPCAT_QUICK" "$f" 2>/dev/null)
-  if [ "$C" != "0" ] && [ -n "$C" ]; then
-    HIT=$((HIT+1))
-    echo "★$f: ${C}处"
-    grep -n "NAPCAT_QUICK" "$f" | head -3 | sed 's/PASSWORD_MD5=.*/PASSWORD_MD5=<隐藏>/'
-  fi
-done
-echo "(HIT=$HIT, 0=Termux层全干净)"
-echo "---[2]asar_boot.sh定位与账密行状态---"
-for f in $(find /data/data/com.termux/files/home -name "asar_boot*" -o -name "*boot*.sh" 2>/dev/null | grep -v ".git" | head -6); do
-  echo "文件: $f"
-  grep -n "NAPCAT_QUICK\|export.*QUICK" "$f" 2>/dev/null | sed 's/PASSWORD_MD5=.*/PASSWORD_MD5=<隐藏>/' | head -4
-  echo "  (无输出=该文件零账密)"
-done
-echo "---[3]autoheal拉起QQ姿势确认(上轮被截断)---"
-grep -n "qq -q\|start_qq\|xvfb-run" /root/azar_autoheal.sh | head -4
-echo "===补查完==="
+288107
+echo "===扫码后诊断:登录态/大脑/WS链路 $(date '+%F %T') ==="
+echo "---[1]QQ与大脑进程---"
+pgrep -af "opt/QQ/qq" | head -2 || echo "QQ进程:无"
+pgrep -af "main[.]py" | head -3 || echo "大脑进程:无"
+echo "---[2]bot.log 尾部(WS连接/掉线标记)---"
+tail -15 /root/bot.log 2>/dev/null || echo "bot.log不存在"
+echo "---[3]napcat.log 尾部(登录结果)---"
+tail -12 /root/napcat.log 2>/dev/null | grep -vE "^$" || echo "napcat.log空"
+echo "---[4]napcat-restart.log 尾部---"
+tail -8 /root/napcat-restart.log 2>/dev/null
+echo "---[5]guard状态---"
+cat /root/guard_status.txt 2>/dev/null | tail -6
+echo "---[6]QQ进程账密复查(应为0)---"
+Q=$(pgrep -f "opt/QQ/qq" | head -1)
+[ -n "$Q" ] && echo "QQ PID=$Q 账密=$(tr '\0' '\n' < /proc/$Q/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "===诊断完==="
