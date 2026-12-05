@@ -1,22 +1,38 @@
-<<<task_288139.txt>>>
-===== 任务288139 12-05 16:26:46 =====
+<<<task_288140.txt>>>
+===== 任务288140 12-05 16:50:19 =====
 --- 命令 ---
 unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
-B64=$(cat <<'B64EOF'
-IyEvYmluL2Jhc2gKIyDlnZExNzBhIHYzOuaXpeW/l+W9kuaho+a6kOaUueS4uuWPjOaWh+S7tihib3Tov5vnqItzdGRvdXTnjrDokL3lpJblsYIvcm9vdC9ib3QubG9nLOWOhuWPsuWcqOWGheWxgikKdW5zZXQgTkFQQ0FUX1FVSUNLX0FDQ09VTlQgTkFQQ0FUX1FVSUNLX1BBU1NXT1JEX01ENQpTMT0vcm9vdC9ib3QubG9nClMyPS9yb290L2JvdC9ib3QvYm90LmxvZwpCRD0vcm9vdC9ib3QvYm90L2RhdGEKRDE9L3Jvb3QvbG9ncwpEMj0vc2RjYXJkL2FzYXJfYmFja3VwL2xvZ3MKREI9L3NkY2FyZC9hc2FyX2JhY2t1cApta2RpciAtcCAiJEQxIiAiJEQyIiAiJERCIgpMQVNUPSQoZGF0ZSArJVklbSVkKQp3aGlsZSB0cnVlOyBkbwogIHNsZWVwIDYwMAogIFRPREFZPSQoZGF0ZSArJVklbSVkKQogIFsgIiRUT0RBWSIgPSAiJExBU1QiIF0gJiYgY29udGludWUKICBMQVNUPSIkVE9EQVkiCiAgVFM9JChkYXRlIC1kIHllc3RlcmRheSArJVklbSVkKQogIGlmIFsgLXMgIiRTMSIgXTsgdGhlbgogICAgZ3ppcCAtYyAiJFMxIiA+ICIkRDEvYm90XyR7VFN9LmxvZy5neiIgJiYgY3AgIiREMS9ib3RfJHtUU30ubG9nLmd6IiAiJEQyL2JvdF8ke1RTfS5sb2cuZ3oiCiAgICA6ID4gIiRTMSIKICAgIGVjaG8gIlskKGRhdGUgJyslbS0lZCAlSDolTScpXSBhcmNoaXZlZCBib3RfJHtUU30ubG9nLmd6IChzdGRvdXQpIiA+PiAiJEQxL2FyY2hpdmUubG9nIgogIGZpCiAgaWYgWyAtcyAiJFMyIiBdOyB0aGVuCiAgICBnemlwIC1jICIkUzIiID4gIiREMi9ib3RfaW5uZXJfJHtUU30ubG9nLmd6IgogICAgOiA+ICIkUzIiCiAgICBlY2hvICJbJChkYXRlICcrJW0tJWQgJUg6JU0nKV0gYXJjaGl2ZWQgYm90X2lubmVyXyR7VFN9LmxvZy5neiIgPj4gIiREMS9hcmNoaXZlLmxvZyIKICBmaQogIGlmIFsgLWQgIiRCRCIgXTsgdGhlbgogICAgdGFyIC1jemYgIiREQi9ib3RkYXRhXyR7VFN9LnRhci5neiIgLUMgL3Jvb3QvYm90L2JvdCBkYXRhIDI+L2Rldi9udWxsCiAgICBlY2hvICJbJChkYXRlICcrJW0tJWQgJUg6JU0nKV0gYm90ZGF0YV8ke1RTfS50YXIuZ3oiID4+ICIkRDEvYXJjaGl2ZS5sb2ciCiAgICBscyAtMXQgIiREQiIvYm90ZGF0YV8qLnRhci5neiAyPi9kZXYvbnVsbCB8IHRhaWwgLW4gKzggfCB3aGlsZSByZWFkIC1yIG9sZDsgZG8gcm0gLWYgIiRvbGQiOyBkb25lCiAgZmkKICBmb3IgZiBpbiAvcm9vdC9uYXBjYXQtcmVzdGFydC5sb2cgL3Jvb3QvaGVhbHRoLmxvZyAvcm9vdC9sb2dpbl9zdGF0ZS5sb2cgL3Jvb3QvYXV0b2hlYWwubG9nIC9yb290L3JlbW90ZV9jdGwubG9nOyBkbwogICAgWyAtcyAiJGYiIF0gJiYgZ3ppcCAtYyAiJGYiID4gIiREMi8kKGJhc2VuYW1lICIkZiIpXyR7VFN9LmxvZy5neiIKICBkb25lCmRvbmUK
-B64EOF
-)
-echo "$B64" | base64 -d > /root/log_archive.sh
-M=$(md5sum /root/log_archive.sh | cut -d" " -f1)
-echo "md5=$M"
-[ "$M" = "03f44271548fc5b10b08f59e5222e6d3" ] || { echo MD5_MISMATCH; exit 1; }
-bash -n /root/log_archive.sh && echo SYNTAX_OK
-pkill -f "log_archive.[s]h"; sleep 1
-setsid nohup bash /root/log_archive.sh > /root/logs/la_stdout.log 2>&1 < /dev/null &
-sleep 2
-echo "== new proc =="; pgrep -f "log_archive.[s]h" | head -1
+P=/root/bot/bot/plugins
+curl -s --max-time 60 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_retry_1205/fortune.py" -o /tmp/f_new.py
+curl -s --max-time 90 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_retry_1205/ai_chat.py" -o /tmp/a_new.py
+MF=$(md5sum /tmp/f_new.py | cut -d" " -f1); MA=$(md5sum /tmp/a_new.py | cut -d" " -f1)
+echo "downloaded: fortune=$MF ai_chat=$MA"
+[ "$MF" = "e313a820109ecb5771a655421c284759" ] && [ "$MA" = "24846f6da3f0e00e407fefec35eb7dc7" ] || { echo MD5_MISMATCH_ABORT; exit 1; }
+cp "$P/fortune.py" "$P/fortune.py.bak_preRetry_1205" && cp "$P/ai_chat.py" "$P/ai_chat.py.bak_preRetry_1205"
+md5sum "$P/fortune.py.bak_preRetry_1205" "$P/ai_chat.py.bak_preRetry_1205"
+cp /tmp/f_new.py "$P/fortune.py" && cp /tmp/a_new.py "$P/ai_chat.py"
+/root/bot/venv/bin/python -m py_compile "$P/fortune.py" "$P/ai_chat.py" && echo COMPILE_OK
+pkill -f "main.[p]y"; sleep 2
+cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
+sleep 22
+echo "== proc =="; pgrep -f "main.[p]y" | head -1
+echo "== deployed md5 =="; md5sum "$P/fortune.py" "$P/ai_chat.py"
+echo "== stdout tail =="; tail -c 600 /root/bot.log
 --- 输出 ---
-md5=03f44271548fc5b10b08f59e5222e6d3
-SYNTAX_OK
-== new proc ==
-15982
+downloaded: fortune=e313a820109ecb5771a655421c284759 ai_chat=24846f6da3f0e00e407fefec35eb7dc7
+c86405ec79a7dad9163cbe3474cf9288  /root/bot/bot/plugins/fortune.py.bak_preRetry_1205
+02080b36c653e3028bbfcfbc0996496b  /root/bot/bot/plugins/ai_chat.py.bak_preRetry_1205
+COMPILE_OK
+== proc ==
+25140
+== deployed md5 ==
+e313a820109ecb5771a655421c284759  /root/bot/bot/plugins/fortune.py
+24846f6da3f0e00e407fefec35eb7dc7  /root/bot/bot/plugins/ai_chat.py
+== stdout tail ==
+.0.0.0:8080 (Press CTRL+C to quit)
+12-05 16:50:44 [INFO] uvicorn | 127.0.0.1:38472 - "WebSocket /onebot/v11/ws" [accepted]
+12-05 16:50:44 [INFO] websockets | connection open
+12-05 16:50:44 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+12-05 16:50:44 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 16:50:44 [WARNING] link_probe | [连接探针] [12-05 16:50:44.032] LIFECYCLE sub_type=connect self_id=3427943187
+12-05 16:50:44 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
