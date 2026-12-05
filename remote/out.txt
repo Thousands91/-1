@@ -1,11 +1,33 @@
-<<<task_288141.txt>>>
-===== 任务288141 12-05 16:53:04 =====
+<<<task_288142.txt>>>
+===== 任务288142 12-05 18:14:46 =====
 --- 命令 ---
-pgrep -f "main.[p]y" | head -1; tail -2 /root/login_state.log; tail -c 300 /root/bot.log
+echo "== 最近 fortune 事件与耗时 =="
+grep -aE "fortune" /root/bot.log | grep -aE "Event will be handled|running complete" | tail -10
+echo "== 最近 NetworkError =="
+grep -ac "NetworkError" /root/bot.log
+grep -a "NetworkError" /root/bot.log | tail -3
+echo "== 抽签渲染/发送相关 =="
+grep -aE "抽签|fortune" /root/bot.log | grep -avE "Event will|running complete|input_status|link_probe" | tail -6
+date "+now: %H:%M:%S"
 --- 输出 ---
-25140
-2026-12-05 16:44:19 [在线]
-2026-12-05 16:49:20 [在线]
-_event', module=plugins.link_probe, lineno=89) running complete
-12-05 16:53:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 16:53:02 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+== 最近 fortune 事件与耗时 ==
+12-03 13:30:41 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
+12-03 13:30:46 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
+12-03 14:05:24 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
+12-03 14:05:30 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
+12-05 16:28:11 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
+12-05 16:28:15 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
+12-05 16:28:31 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
+12-05 16:28:49 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
+12-05 18:13:14 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=27)
+12-05 18:13:17 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=27) running complete
+== 最近 NetworkError ==
+0
+== 抽签渲染/发送相关 ==
+12-05 16:28:30 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 690376268 from 1561950850@[群:590454333] '[at:qq=3427943187] 抽签'
+12-05 16:28:49 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
+  File "/root/bot/bot/plugins/fortune.py", line 516, in _
+    await fortune.finish(Message(
+12-05 16:50:41 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
+12-05 18:13:14 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 705085084 from 1561950850@[群:562796842] '[at:qq=3427943187] 抽签'
+now: 18:14:46
