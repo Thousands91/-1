@@ -1,4 +1,17 @@
-288135
-md5sum /root/bot/bot/plugins/ai_chat.py; wc -l /root/bot/bot/plugins/ai_chat.py
-grep -n "_SEARCH_TAG_RE *=" /root/bot/bot/plugins/ai_chat.py | head -2
-sed -n "$(grep -n '_SEARCH_TAG_RE *=' /root/bot/bot/plugins/ai_chat.py | head -1 | cut -d: -f1),+2p" /root/bot/bot/plugins/ai_chat.py
+288136
+unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
+D=/root/bot/bot/plugins/ai_chat.py
+cp "$D" "$D.bak_pre171_1205" && md5sum "$D.bak_pre171_1205"
+curl -s --max-time 60 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_171/ai_chat.py" -o /tmp/ai_chat_new.py
+M=$(md5sum /tmp/ai_chat_new.py | cut -d" " -f1)
+echo "downloaded md5=$M"
+[ "$M" = "02080b36c653e3028bbfcfbc0996496b" ] || { echo MD5_MISMATCH_ABORT; exit 1; }
+cp /tmp/ai_chat_new.py "$D"
+/root/bot/venv/bin/python -m py_compile "$D" && echo COMPILE_OK
+pkill -f "main.[p]y"; sleep 2
+cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
+sleep 22
+echo "== proc =="; pgrep -f "main.[p]y" | head -1
+echo "== startup tail =="; tail -4 /root/bot/bot/bot.log
+echo "== ws connected? =="; grep -a "Bot 3427943187 connected" /root/bot/bot/bot.log | tail -1
+echo "== md5 deployed =="; md5sum "$D"
