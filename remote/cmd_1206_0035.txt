@@ -1,0 +1,4 @@
+288166
+echo "===日志开头实录 $(date '+%F %T') ==="
+head -30 /root/bot.log
+echo "===收尾 $(date '+%T') ==="
