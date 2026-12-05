@@ -1,31 +1,38 @@
-<<<task_288167.txt>>>
-===== 任务288167 12-06 00:41:05 =====
+<<<task_288168.txt>>>
+===== 任务288168 12-06 00:45:17 =====
 --- 命令 ---
-echo "===鸡下巴取证 $(date '+%F %T') ==="
-echo "---[记忆三账grep]---"
-for f in /root/bot/bot/data/memory/p1561950850.json /root/bot/bot/data/memory/1561950850.json /root/bot/bot/data/memory/p1561950850_arch.json; do
-  echo "[$f]"
-  if [ -f "$f" ]; then
-    grep -o "鸡下巴" "$f" | wc -l
-    grep -oE ".{40}鸡下巴.{40}" "$f" | head -3
-  else
-    echo "不存在"
-  fi
+echo "===鸡下巴日志取证 $(date '+%F %T') ==="
+echo "---[归档脚本关键行]---"
+grep -nE "BAK|DEST|SD|DIR=" /root/log_archive.sh 2>/dev/null | head -8
+echo "---[归档文件清单]---"
+find /root /sdcard -maxdepth 3 -name "*.tar.gz" -o -maxdepth 3 -name "*bot*log*.gz" 2>/dev/null | head -10
+echo "---[归档内zgrep鸡下巴/哈比卜]---"
+for f in $(find /root /sdcard -maxdepth 3 -name "*.gz" -newermt "2026-12-04" 2>/dev/null | head -12); do
+  C1=$(zgrep -c "鸡下巴" "$f" 2>/dev/null); C2=$(zgrep -c "哈比卜" "$f" 2>/dev/null)
+  [ "$C1" != "0" -o "$C2" != "0" ] && echo "$f 鸡下巴=$C1 哈比卜=$C2"
 done
-echo "---[data目录全局搜]---"
-grep -rl "鸡下巴" /root/bot/bot/data/ 2>/dev/null | head -8
-echo "---[备份bak里搜]---"
-grep -rl "鸡下巴" /root/bot/bot/plugins/*.bak* 2>/dev/null | head -3
+echo "---[当前bot.log]---"
+grep -c "鸡下巴" /root/bot.log
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===鸡下巴取证 2026-12-06 00:41:06 ===
----[记忆三账grep]---
-[/root/bot/bot/data/memory/p1561950850.json]
+===鸡下巴日志取证 2026-12-06 00:45:17 ===
+---[归档脚本关键行]---
+---[归档文件清单]---
+/root/asar-sync/export/asar_memory.tar.gz
+/root/asar-sync/x10/asar_memory.tar.gz
+/root/asar-sync/x10/phone_scripts.tar.gz
+/root/asar_backup/botdata_1204_1852.tar.gz
+/root/asar_backup/botdata_1204.tar.gz
+/root/logs/bot_20261130_1205_full.log.gz
+/root/logs/bot_20261205.log.gz
+/sdcard/asar_backup/botdata_1204.tar.gz
+/sdcard/asar_backup/logs/bot_20261130_1205_full.log.gz
+/sdcard/asar_backup/logs/bot_20261205.log.gz
+---[归档内zgrep鸡下巴/哈比卜]---
+/root/logs/bot_20261130_1205_full.log.gz 鸡下巴=0 哈比卜=11
+/sdcard/asar_backup/logs/bot_20261130_1205_full.log.gz 鸡下巴=0 哈比卜=11
+/sdcard/asar_backup/logs/bot_inner_20261205.log.gz 鸡下巴=0 哈比卜=11
+/sdcard/asar_backup/logs/napcat-restart.log_20261205.log.gz 鸡下巴=2 哈比卜=12
+---[当前bot.log]---
 0
-[/root/bot/bot/data/memory/1561950850.json]
-0
-[/root/bot/bot/data/memory/p1561950850_arch.json]
-不存在
----[data目录全局搜]---
----[备份bak里搜]---
-===收尾 00:41:07 ===
+===收尾 00:45:26 ===
