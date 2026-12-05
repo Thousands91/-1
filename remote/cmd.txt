@@ -1,15 +1,20 @@
-288143
-echo "== 记忆文件列表 =="
-ls -la /root/bot/bot/data/memory/ 2>/dev/null | head -10
-echo "== 1561950850 的记忆 =="
-F=/root/bot/bot/data/memory/1561950850.json
-[ -f "$F" ] && wc -c "$F" || ls /root/bot/bot/data/memory/ | grep -i 1561
-echo "== 搜哈比卜 =="
-grep -ao "哈比卜[^\"]\{0,60\}" "$F" 2>/dev/null | head -6
-echo "== 搜灯下/沙上字 =="
-grep -ao "灯下[^\"]\{0,40\}" "$F" 2>/dev/null | head -3
-grep -ao "沙上字[^\"]\{0,40\}" "$F" 2>/dev/null | head -3
-echo "== 搜外卖 =="
-grep -ao "外卖[^\"]\{0,50\}" "$F" 2>/dev/null | head -6
-echo "== 我是谁处理器 =="
-grep -n "我是谁" /root/bot/bot/plugins/ai_chat.py | head -5
+288144
+echo "== fortune 账本 =="
+ls /root/bot/bot/data/ | head -15
+FL=$(ls /root/bot/bot/data/fortune* 2>/dev/null | head -3); echo "FL=$FL"
+for f in $FL; do echo "-- $f --"; grep -ao "1561950850[^}]\{0,20\}\|灯下\|沙上字" "$f" 2>/dev/null | head -8; done
+echo "== context 目录 =="
+ls -la /root/bot/bot/data/context/ 2>/dev/null | grep 1561
+C=$(ls /root/bot/bot/data/context/1561950850* 2>/dev/null | head -1)
+echo "C=$C"; [ -n "$C" ] && wc -c "$C"
+echo "== context 搜哈比卜/外卖/送书 =="
+[ -n "$C" ] && grep -ao "哈比卜[^\"]\{0,40\}" "$C" | head -4
+[ -n "$C" ] && grep -ao "外卖[^\"]\{0,40\}" "$C" | head -4
+[ -n "$C" ] && grep -ao "送书\|我送的是书" "$C" | head -3
+echo "== memory json 全文关键字段 =="
+python3 -c "
+import json
+d=json.load(open('/root/bot/bot/data/memory/1561950850.json'))
+print(type(d).__name__, list(d.keys())[:10] if isinstance(d,dict) else len(d))
+print(json.dumps(d, ensure_ascii=False)[:600])
+"
