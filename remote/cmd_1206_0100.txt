@@ -1,0 +1,13 @@
+288171
+echo "===鸡的下巴取证 $(date '+%F %T') ==="
+echo "---[12-05归档: 鸡的下巴]---"
+zgrep -c "鸡的下巴" /root/logs/bot_20261130_1205_full.log.gz
+zgrep -oE ".{0,50}鸡的下巴.{0,50}" /root/logs/bot_20261130_1205_full.log.gz | head -8
+echo "---[12-05归档: 下巴]---"
+zgrep -oE ".{0,40}下巴.{0,40}" /root/logs/bot_20261130_1205_full.log.gz | head -8
+echo "---[napcat归档: 下巴]---"
+zgrep -oE ".{0,50}下巴.{0,50}" /sdcard/asar_backup/logs/napcat-restart.log_20261205.log.gz | head -6
+echo "---[记忆账: 下巴]---"
+grep -c "下巴" /root/bot/bot/data/memory/p1561950850.json /root/bot/bot/data/memory/1561950850.json
+grep -oE "\"m\": ?\"[^\"]*下巴[^\"]*\"" /root/bot/bot/data/memory/p1561950850.json | head -5
+echo "===收尾 $(date '+%T') ==="
