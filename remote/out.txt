@@ -1,30 +1,37 @@
-<<<task_288172.txt>>>
-===== 任务288172 12-06 01:49:48 =====
+<<<task_288173.txt>>>
+===== 任务288173 12-06 01:55:38 =====
 --- 命令 ---
-===设备核验 2026-12-06 01:48:49 ===
----[大脑进程]---
----[WS心跳尾部]---
----[近1小时报错]---
-0
-0
----[md5:ai_chat.py]---
-文件不存在
----[md5:fortune.py]---
-文件不存在
----[电量/内存]---
-MemAvailable: 108295 MB
-===核验收尾 01:48:49 ===
+echo "===设备核验 $(date '+%F %T') ==="
+echo "---[大脑进程]---"
+pgrep -f "venv/bin/python main.py"
+echo "---[WS心跳尾部]---"
+tail -5 /root/bot.log 2>/dev/null | cut -c1-120
+echo "---[近1小时报错]---"
+grep -aE "$(date -d '-1 hour' '+%m-%d %H' 2>/dev/null || date '+%m-%d %H')" /root/bot.log 2>/dev/null | grep -iacE "error|traceback" || echo 0
+echo "---[md5:ai_chat.py]---"
+md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null || echo 文件不存在
+echo "---[md5:fortune.py]---"
+md5sum /root/bot/bot/plugins/fortune.py 2>/dev/null || echo 文件不存在
+echo "---[电量/内存]---"
+timeout 5 dumpsys battery 2>/dev/null | grep -E "^  level|status" | head -2
+free -m 2>/dev/null | awk 'NR==2{print "MemAvailable:",$7,"MB"}'
+echo "===核验收尾 $(date '+%T') ==="
 --- 输出 ---
-bash: line 1: $'===\350\256\276\345\244\207\346\240\270\351\252\214': command not found
-bash: line 2: $'---[\345\244\247\350\204\221\350\277\233\347\250\213]---': command not found
-bash: line 3: $'---[WS\345\277\203\350\267\263\345\260\276\351\203\250]---': command not found
-bash: line 4: $'---[\350\277\2211\345\260\217\346\227\266\346\212\245\351\224\231]---': command not found
-bash: line 5: 0: command not found
-bash: line 6: 0: command not found
-bash: line 7: ---[md5:ai_chat.py]---: command not found
-bash: line 8: $'\346\226\207\344\273\266\344\270\215\345\255\230\345\234\250': command not found
-bash: line 9: ---[md5:fortune.py]---: command not found
-bash: line 10: $'\346\226\207\344\273\266\344\270\215\345\255\230\345\234\250': command not found
-bash: line 11: ---[电量/内存]---: No such file or directory
-bash: line 12: MemAvailable:: command not found
-bash: line 13: $'===\346\240\270\351\252\214\346\224\266\345\260\276': command not found
+===设备核验 2026-12-06 01:55:38 ===
+---[大脑进程]---
+16924
+---[WS心跳尾部]---
+12-06 01:54:34 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 01:55:04 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
+12-06 01:55:04 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 01:55:34 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
+12-06 01:55:34 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+---[近1小时报错]---
+14
+---[md5:ai_chat.py]---
+14057ec50bb12bfbf8f538c160c33ceb  /root/bot/bot/plugins/ai_chat.py
+---[md5:fortune.py]---
+e313a820109ecb5771a655421c284759  /root/bot/bot/plugins/fortune.py
+---[电量/内存]---
+MemAvailable: 2344 MB
+===核验收尾 01:55:38 ===
