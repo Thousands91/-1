@@ -1,0 +1,8 @@
+288170
+echo "===记忆账外卖条目取证 $(date '+%F %T') ==="
+for f in /root/bot/bot/data/memory/p1561950850.json /root/bot/bot/data/memory/1561950850.json; do
+  echo "[$(basename $f)]"
+  echo "外卖=$(grep -o "外卖" $f | wc -l) 哈比卜=$(grep -o "哈比卜" $f | wc -l)"
+  grep -oE "\"m\": ?\"[^\"]*(哈比卜|外卖)[^\"]*\"" "$f" | head -6
+done
+echo "===收尾 $(date '+%T') ==="
