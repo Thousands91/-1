@@ -1,9 +1,9 @@
-288164
-echo "===外层日志实录 $(date '+%F %T') ==="
-echo "---[启动段(开头40行)]---"
-head -40 /root/bot.log
-echo "---[结尾15行]---"
-tail -15 /root/bot.log
-echo "---[报错统计]---"
-grep -iacE "error|traceback" /root/bot.log
+288165
+echo "===启动信号核验 $(date '+%F %T') ==="
+echo "---[插件加载]---"
+grep -aE "Succeeded to load|Failed to import" /root/bot.log | head -20
+echo "---[WS连接信号]---"
+grep -aiE "websocket|CQQ|连接" /root/bot.log | head -6
+echo "---[error上下文]---"
+grep -ainE "error|traceback" /root/bot.log
 echo "===收尾 $(date '+%T') ==="
