@@ -1,8 +1,30 @@
-288108
-echo "===最新收发状态 $(date '+%F %T') ==="
-echo "---napcat-restart.log 最后20行---"
-tail -20 /root/napcat-restart.log 2>/dev/null
-echo "---检查发送成功率(今天12:40后)---"
-grep "12-05 1[2-9]:" /root/napcat-restart.log 2>/dev/null | grep -c "发送" && echo "条发送记录↑"
-grep "12-05 1[2-9]:" /root/napcat-restart.log 2>/dev/null | grep -c "接收" && echo "条接收记录↑"
-echo "===完==="
+288109
+echo "===部署deploy_1205:色图提速版+重启大脑生效 $(date '+%F %T') ==="
+cd /root/bot/bot/plugins || { echo "★路径不存在★"; exit 1; }
+echo "---[0]留档---"
+md5sum image_search_multisource.py
+cp image_search_multisource.py image_search_multisource.py.bak_pre169_1205
+echo "---[1]下载+闸门---"
+curl -sL --max-time 90 -o img.new "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_1205/image_search_multisource.py?cb=$(date +%s%N)" || echo 下载FAIL
+GOT=$(md5sum img.new 2>/dev/null | cut -d" " -f1)
+echo "实收: $GOT"
+if [ "$GOT" != "4cd896d11d29e77077ffd44df0733101" ]; then
+  echo "★md5闸门拦截,零损伤★"; rm -f img.new
+else
+  mv img.new image_search_multisource.py
+  python3 -m py_compile image_search_multisource.py && echo "py_compile OK" || echo "py_compile FAIL"
+  echo "---[2]重启大脑(kill后等看护自动拉起,NapCat不动)---"
+  BOTPID=$(pgrep -f "venv/bin/python main.py" | head -1)
+  [ -n "$BOTPID" ] && kill $BOTPID && echo "已kill大脑 PID=$BOTPID,等看护拉起"
+  sleep 25
+  NEWPID=$(pgrep -f "venv/bin/python main.py" | head -1)
+  echo "大脑新PID: $NEWPID $([ -n "$NEWPID" ] && echo 已拉起✅ || echo ★未拉起★)"
+  echo "---[3]插件装载验证---"
+  sleep 10
+  tail -25 /root/bot.log 2>/dev/null | grep -E "Succeeded|Failed|loaded" | tail -18
+  echo "---[4]NapCat连接恢复---"
+  sleep 8
+  grep "12-05 1" /root/napcat-restart.log 2>/dev/null | tail -3
+  md5sum image_search_multisource.py
+fi
+echo "===部署收尾 $(date '+%T') ==="
