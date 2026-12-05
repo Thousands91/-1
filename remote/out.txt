@@ -1,18 +1,39 @@
-<<<task_288160.txt>>>
-===== 任务288160 12-06 00:21:36 =====
+<<<task_288161.txt>>>
+===== 任务288161 12-06 00:24:56 =====
 --- 命令 ---
-TOK=$(grep -oE 'ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+' /root/.git-credentials 2>/dev/null | head -1)
-IPW=$(pgrep -f "[i]pwatch" | head -1)
-CTL=$(pgrep -f "[r]emote_ctl" | head -1)
-BOT=$(pgrep -f "[m]ain.py" | head -1)
-QQP=$(pgrep -f "[o]pt/QQ/qq" | head -1)
-IPL=$(tail -1 /root/ip.log 2>/dev/null)
-BMD5=$(md5sum /data/data/com.termux/files/home/.termux/boot/asar_boot.sh 2>/dev/null | cut -d' ' -f1)
-NOW=$(date '+%m-%d %H:%M:%S')
-R="time=$NOW | remote_ctl=$CTL | bot=$BOT | napcat=$QQP | ipwatch=$IPW | ip.log末=$IPL | boot_md5=$BMD5"
-B=$(echo -n "$R" | base64 -w0)
-SHA=$(curl -s --max-time 15 -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/hb_verify.txt?cb=$(date +%s%N)" | grep -o '"sha": "[^"]*"' | head -1 | sed 's/.*: "//;s/"//')
-if [ -n "$SHA" ]; then PAYLOAD="{\"message\":\"probe\",\"content\":\"$B\",\"sha\":\"$SHA\",\"branch\":\"main\"}"; else PAYLOAD="{\"message\":\"probe\",\"content\":\"$B\",\"branch\":\"main\"}"; fi
-curl -s --max-time 30 -X PUT -H "Authorization: token $TOK" "https://api.github.com/repos/Thousands91/-1/contents/remote/hb_verify.txt" -d "$PAYLOAD" -o /dev/null -w "PUT:%{http_code}\n"
+echo "===亮屏核验 $(date '+%F %T') ==="
+echo "---[大脑进程]---"
+pgrep -f "venv/bin/python main.py" | head -2
+echo "---[ai_chat.py md5]---"
+md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null
+ls -la /root/bot/bot/plugins/ai_chat.py* 2>/dev/null
+echo "---[电量]---"
+timeout 5 dumpsys battery 2>/dev/null | grep -E "level|status" || echo "dumpsys不可用"
+echo "===核验收尾 $(date '+%T') ==="
 --- 输出 ---
-PUT:200
+===亮屏核验 2026-12-06 00:24:56 ===
+---[大脑进程]---
+16924
+---[ai_chat.py md5]---
+14057ec50bb12bfbf8f538c160c33ceb  /root/bot/bot/plugins/ai_chat.py
+-rw-r--r-- 1 root root 205460 Dec  6 00:19 /root/bot/bot/plugins/ai_chat.py
+-rw-r--r-- 1 root root 133674 Nov 23 04:22 /root/bot/bot/plugins/ai_chat.py.bak_1123
+-rw-r--r-- 1 root root 149687 Nov 26 01:38 /root/bot/bot/plugins/ai_chat.py.bak_1126_pre
+-rw-r--r-- 1 root root 157123 Nov 26 16:40 /root/bot/bot/plugins/ai_chat.py.bak_199_11261640
+-rw-r--r-- 1 root root 159317 Nov 26 20:58 /root/bot/bot/plugins/ai_chat.py.bak_199v2_11262058
+-rw-r--r-- 1 root root 160387 Nov 27 00:38 /root/bot/bot/plugins/ai_chat.py.bak_200_before
+-rw-r--r-- 1 root root 115645 Nov 19 19:59 /root/bot/bot/plugins/ai_chat.py.bak_287391
+-rw-r--r-- 1 root root 122611 Nov 22 01:35 /root/bot/bot/plugins/ai_chat.py.bak_ac161
+-rw-r--r-- 1 root root 195621 Dec  5 16:15 /root/bot/bot/plugins/ai_chat.py.bak_pre171_1205
+-rw-r--r-- 1 root root 199609 Dec  5 22:06 /root/bot/bot/plugins/ai_chat.py.bak_preArch_1205
+-rw-r--r-- 1 root root 198698 Dec  5 21:04 /root/bot/bot/plugins/ai_chat.py.bak_preBio_1205
+-rw-r--r-- 1 root root 197132 Dec  5 19:45 /root/bot/bot/plugins/ai_chat.py.bak_preMem_1205
+-rw-r--r-- 1 root root 204833 Dec  6 00:19 /root/bot/bot/plugins/ai_chat.py.bak_preNoFab_1205
+-rw-r--r-- 1 root root 196606 Dec  5 16:50 /root/bot/bot/plugins/ai_chat.py.bak_preRetry_1205
+-rw-r--r-- 1 root root 202554 Dec  5 23:22 /root/bot/bot/plugins/ai_chat.py.bak_preTO_1205
+-rw-r--r-- 1 root root 121589 Nov 21 21:37 /root/bot/bot/plugins/ai_chat.py.bak_quote156_2137
+-rw-r--r-- 1 root root 122107 Nov 21 22:05 /root/bot/bot/plugins/ai_chat.py.bak_quote159_11212205
+-rw-r--r-- 1 root root 120973 Nov 21 20:51 /root/bot/bot/plugins/ai_chat.py.bak_quote_2051
+---[电量]---
+dumpsys不可用
+===核验收尾 00:24:57 ===
