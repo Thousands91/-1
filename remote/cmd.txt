@@ -1,14 +1,8 @@
-288169
-echo "===鸡下巴二轮取证 $(date '+%F %T') ==="
-echo "---[napcat-restart.log归档里的鸡下巴上下文]---"
-zgrep -oE ".{0,80}鸡下巴.{0,80}" /sdcard/asar_backup/logs/napcat-restart.log_20261205.log.gz | head -4
-echo "---[12-05归档覆盖时段(最后3条时间戳)]---"
-zgrep -oE "^12-05 [0-9: ]{8}" /root/logs/bot_20261205.log.gz | tail -3
-zgrep -oE "^12-05 2[0-3]" /root/logs/bot_20261205.log.gz | tail -3
-echo "---[归档时间戳]---"
-ls -la /root/logs/
-echo "---[全量日志里哈比卜+外卖上下文]---"
-zgrep -oE ".{0,60}哈比卜.{0,60}" /root/logs/bot_20261130_1205_full.log.gz | tail -6
-echo "---[全量日志里外卖]---"
-zgrep -c "外卖" /root/logs/bot_20261130_1205_full.log.gz
+288170
+echo "===记忆账外卖条目取证 $(date '+%F %T') ==="
+for f in /root/bot/bot/data/memory/p1561950850.json /root/bot/bot/data/memory/1561950850.json; do
+  echo "[$(basename $f)]"
+  echo "外卖=$(grep -o "外卖" $f | wc -l) 哈比卜=$(grep -o "哈比卜" $f | wc -l)"
+  grep -oE "\"m\": ?\"[^\"]*(哈比卜|外卖)[^\"]*\"" "$f" | head -6
+done
 echo "===收尾 $(date '+%T') ==="
