@@ -1,0 +1,7 @@
+288156
+echo "== 21:45-22:05 全部降级/超时行 =="
+grep -aE "^12-05 (21:4[5-9]|21:5[0-9]|22:0[0-5])" /root/bot.log | grep -aE "模型降级|失败|Timeout|RateLimit" | head -25
+echo "== 同段普通对话正常完成(有回复)的证据 =="
+grep -aE "^12-05 21:5" /root/bot.log | grep -aE "running complete.*ai_chat|ai_chat.*running complete" | head -5
+echo "== call_llm timeout 配置 =="
+grep -n "timeout" /root/bot/bot/plugins/ai_chat.py | head -8
