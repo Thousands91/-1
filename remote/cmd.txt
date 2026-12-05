@@ -1,8 +1,13 @@
-288170
-echo "===记忆账外卖条目取证 $(date '+%F %T') ==="
-for f in /root/bot/bot/data/memory/p1561950850.json /root/bot/bot/data/memory/1561950850.json; do
-  echo "[$(basename $f)]"
-  echo "外卖=$(grep -o "外卖" $f | wc -l) 哈比卜=$(grep -o "哈比卜" $f | wc -l)"
-  grep -oE "\"m\": ?\"[^\"]*(哈比卜|外卖)[^\"]*\"" "$f" | head -6
-done
+288171
+echo "===鸡的下巴取证 $(date '+%F %T') ==="
+echo "---[12-05归档: 鸡的下巴]---"
+zgrep -c "鸡的下巴" /root/logs/bot_20261130_1205_full.log.gz
+zgrep -oE ".{0,50}鸡的下巴.{0,50}" /root/logs/bot_20261130_1205_full.log.gz | head -8
+echo "---[12-05归档: 下巴]---"
+zgrep -oE ".{0,40}下巴.{0,40}" /root/logs/bot_20261130_1205_full.log.gz | head -8
+echo "---[napcat归档: 下巴]---"
+zgrep -oE ".{0,50}下巴.{0,50}" /sdcard/asar_backup/logs/napcat-restart.log_20261205.log.gz | head -6
+echo "---[记忆账: 下巴]---"
+grep -c "下巴" /root/bot/bot/data/memory/p1561950850.json /root/bot/bot/data/memory/1561950850.json
+grep -oE "\"m\": ?\"[^\"]*下巴[^\"]*\"" /root/bot/bot/data/memory/p1561950850.json | head -5
 echo "===收尾 $(date '+%T') ==="
