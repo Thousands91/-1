@@ -1,9 +1,9 @@
-288115
-echo "== napcat-restart.log 13:00-13:20 window =="
-grep -aE "^12-05 13:(0[5-9]|1[0-9])" /root/napcat-restart.log | grep -aiE "error|warn|掉线|断开|offline|disconnect|kick|下线|重启|ws|ws关闭" | head -30
-echo "== napcat-restart.log head of session =="
-grep -an " NapCat\|NapCat.*å¯åŠ¨\|å¯åŠ¨" /root/napcat-restart.log | tail -5
-echo "== watchdog/autoheal recent =="
-tail -c 1500 /root/autoheal.log
-echo "== bot log 13:05-13:20 events =="
-grep -aE "^12-05 13:(0[5-9]|1[0-9]|20)" /root/bot/bot/bot.log | grep -avE "link_probe" | head -40
+288116
+echo "== bot.log 13:00-13:22 all non-probe =="
+grep -aE "^12-05 13:(0[0-9]|1[0-9]|2[0-2])" /root/bot/bot/bot.log | grep -av "link_probe" | head -50
+echo "== ws reconnect success =="
+grep -aE "^12-05 13:" /root/napcat-restart.log | grep -aE "æˆåŠŸ|connect|è¿žæŽ¥|WebSocket" | grep -avE "ECONNREFUSED|æ„å¤–å³é—­|5 ç§" | head -15
+echo "== autoheal.log tail 3000 =="
+tail -c 3000 /root/autoheal.log
+echo "== remote_ctl.log 13:05-13:20 =="
+grep -aE "^1[0-9]:|^12-05 13:" /root/remote_ctl.log 2>/dev/null | tail -20
