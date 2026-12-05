@@ -1,69 +1,39 @@
-<<<task_288123.txt>>>
-===== 任务288123 12-05 14:10:17 =====
+<<<task_288124.txt>>>
+===== 任务288124 12-05 14:15:15 =====
 --- 命令 ---
-sed -n '1836,1862p' /root/bot/bot/bot.log
-echo "== ai_chat 13:56 tb tail =="
-L=$(grep -an '13:56:12 \[ERROR\]' /root/bot/bot/bot.log | cut -d: -f1); sed -n "$((L+12)),$((L+45))p" /root/bot/bot/bot.log
+echo "== scripts with -q flag =="
+grep -ln -- "-q 3427943187" /root/*.sh /root/bot/*.sh 2>/dev/null
+echo "== restart_napcat in remote_ctl.sh =="
+grep -n "restart_napcat" /root/remote_ctl.sh | head -5
+sed -n "$(grep -n 'restart_napcat()' /root/remote_ctl.sh | cut -d: -f1),+15p" /root/remote_ctl.sh
+echo "== other scripts qq start lines =="
+grep -n -- "qq -q\|qq --no-sandbox\|xvfb-run" /root/asar_boot.sh /root/asar_recover.sh /root/azar_autoheal.sh /root/watchdog*.sh 2>/dev/null | head -10
 --- 输出 ---
-    await cls.send(message, **kwargs)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 568, in send
-    return await bot.send(event=event, message=_message, **kwargs)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/bot.py", line 237, in send
-    return await self.__class__.send_handler(self, event, message, **kwargs)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/bot.py", line 190, in send
-    return await bot.send_msg(**params)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/adapter/bot.py", line 176, in call_api
-    raise exception
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/adapter/bot.py", line 128, in call_api
-    result = await self.adapter._call_api(self, api, **data)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/adapter.py", line 177, in _call_api
-    raise NetworkError(f"WebSocket call api {api} timeout") from None
-nonebot.adapters.onebot.v11.exception.NetworkError: NetWorkError(message='WebSocket call api send_msg timeout')
-12-05 13:12:22 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
-12-05 13:12:32 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1762626634 from 553414459@[群:1109952783] '[at:qq=3427943187] 抽签'
-12-05 13:12:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2130637812 from 2959186535@[群:1109952783] '不行'
-12-05 13:12:33 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
-12-05 13:12:37 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:12:37 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:12:37 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:12:37 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:12:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 543686525 from 1561950850@[群:1109952783] '等会儿吧'
-12-05 13:12:43 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:12:43 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:12:43 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:12:43 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-== ai_chat 13:56 tb tail ==
-  File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/_compat.py", line 60, in asyncio_run
-    return loop.run_until_complete(main)
-  File "/root/bot/venv/lib/python3.10/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
-    retval = await self._coro
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/utils.py", line 328, in run_coro_with_shield
-    return await coro
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 509, in check_and_run_matcher
-    await _run_matcher(
-> File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 461, in _run_matcher
-    await matcher.run(bot, event, state, stack, dependency_cache)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 916, in run
-    await self.simple_run(bot, event, state, stack, dependency_cache)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 855, in simple_run
-    await handler(
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/dependencies/__init__.py", line 113, in __call__
-    return await cast(Callable[..., Awaitable[R]], self.call)(**values)
-  File "/root/bot/bot/plugins/ai_chat.py", line 2863, in _
-    await ai_chat.finish(_with_quote(event, _out if _pos else Message(answer)))
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 584, in finish
-    await cls.send(message, **kwargs)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 568, in send
-    return await bot.send(event=event, message=_message, **kwargs)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/bot.py", line 237, in send
-    return await self.__class__.send_handler(self, event, message, **kwargs)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/bot.py", line 190, in send
-    return await bot.send_msg(**params)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/adapter/bot.py", line 176, in call_api
-    raise exception
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/adapter/bot.py", line 128, in call_api
-    result = await self.adapter._call_api(self, api, **data)
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/adapter.py", line 175, in _call_api
-    return handle_api_result(await self._result_store.fetch(seq, timeout))
-  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/adapters/onebot/v11/utils.py", line 58, in handle_api_result
-    raise ActionFailed(**result)
+== scripts with -q flag ==
+/root/azar_autoheal.sh
+/root/azar_guard.sh
+/root/azar_session_heal.sh
+/root/recover_inner.sh
+/root/remote_ctl_v6.sh
+== restart_napcat in remote_ctl.sh ==
+61:restart_napcat() {
+128:      restart_napcat
+131:  pgrep -f "opt/QQ/qq" >/dev/null || { echo "[$(date '+%m-%d %H:%M')] 看护：NapCat不在" >> "$LOG"; restart_napcat; }
+restart_napcat() {
+  NOW=$(date +%s)
+  touch "$NAP_FUSE"
+  : > /tmp/napf
+  while IFS= read -r t; do
+    [ -n "$t" ] && [ $((NOW - t)) -lt 86400 ] && echo "$t" >> /tmp/napf
+  done < "$NAP_FUSE"
+  CNT=$(wc -l < /tmp/napf)
+  if [ "$CNT" -ge 3 ]; then
+    echo "[$(date '+%m-%d %H:%M')] 保险丝熔断:NapCat 24h内已自动拉起${CNT}次,停止自动重启,需人工排查" >> "$LOG"
+    return 1
+  fi
+  echo "$NOW" >> /tmp/napf && cp /tmp/napf "$NAP_FUSE"
+  echo "[$(date '+%m-%d %H:%M')] 看护:自动拉起NapCat(24h内第$((CNT+1))次)" >> "$LOG"
+  pkill -f "opt/QQ/qq" 2>/dev/null; sleep 3
+  cd /root/Napcat && nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox >> /root/napcat-restart.log 2>&1 &
+== other scripts qq start lines ==
+/root/azar_autoheal.sh:84:    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
