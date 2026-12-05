@@ -1,7 +1,8 @@
-288128
-mkdir -p /root/logs
-echo "== file & md5 =="; ls -la /root/log_archive.sh; md5sum /root/log_archive.sh
+288129
+unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
+pgrep -f "log_archive.[s]h" >/dev/null && echo already || { setsid nohup bash /root/log_archive.sh > /root/logs/la_stdout.log 2>&1 < /dev/null & sleep 2; }
+sleep 1
 echo "== proc =="; pgrep -f "log_archive.[s]h" | head -2
-echo "== logs dir =="; ls -la /root/logs/ 2>/dev/null | head -5; ls -la /sdcard/asar_backup/logs/ 2>/dev/null | head -5
-echo "== boot line =="; grep -n "log_archive" /root/asar_boot.sh
-echo "== current bot.log intact =="; ls -la /root/bot/bot/bot.log
+ps -o pid,etime,args -p $(pgrep -f "log_archive.[s]h" | head -1) 2>/dev/null
+echo "== la_stdout =="; cat /root/logs/la_stdout.log 2>/dev/null | head -3
+echo "== bot.log still growing =="; ls -la /root/bot/bot/bot.log
