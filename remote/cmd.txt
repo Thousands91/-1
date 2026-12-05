@@ -1,20 +1,5 @@
-288154
-python3 -c "
-import json, datetime
-cur = json.load(open('/root/bot/bot/data/memory/p1561950850.json'))
-leg = json.load(open('/root/bot/bot/data/memory/1561950850.json'))
-import os
-arch_p = '/root/bot/bot/data/memory/p1561950850_arch.json'
-arch = json.load(open(arch_p)) if os.path.exists(arch_p) else []
-seen = {(e.get('t'), e.get('m')) for e in cur}
-merged = list(cur)
-for e in arch + leg:
-    if isinstance(e, dict) and (e.get('t'), e.get('m')) not in seen:
-        merged.append(e); seen.add((e.get('t'), e.get('m')))
-merged.sort(key=lambda e: e.get('t', 0) or 0)
-def ts(t): return datetime.datetime.fromtimestamp(t).strftime('%Y-%m-%d')
-print('现档:', len(cur), '| 永久账本:', len(arch), '| legacy并入:', len(merged)-len(cur)-len(arch), '| 三源合计:', len(merged))
-print('最早:', ts(merged[0]['t']), '| 最晚:', ts(merged[-1]['t']))
-print('arch文件存在:', os.path.exists(arch_p))
-" | base64 -w0
-echo ""
+288155
+echo "== 21:45-22:10 biography/llm 报错 =="
+grep -aE "^12-05 (21:4[5-9]|21:5[0-9]|22:0[0-9])" /root/bot.log | grep -aiE "biography|小传|call_llm|timeout|RateLimit|ERROR|降级|fallback" | head -20
+echo "== 我是谁 handler 21:5x 附近 =="
+grep -a "你还记得我吗\|biography" /root/bot.log | tail -8
