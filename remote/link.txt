@@ -1,1 +1,1 @@
-[12-05 19:45:46.846] LIFECYCLE sub_type=connect self_id=3427943187
+[12-05 19:46:06.354] HEARTBEAT 状态跳变 online=True good=True 自启动累计心跳=1 self_id=3427943187
