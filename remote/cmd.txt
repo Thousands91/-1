@@ -1,13 +1,9 @@
-288163
-echo "===内层日志验证 $(date '+%F %T') ==="
-echo "---[日志文件清单]---"
-ls -la /root/bot/bot/bot.log /root/bot.log 2>/dev/null
-echo "---[内层:加载]---"
-grep -E "Succeeded|Failed to load" /root/bot/bot/bot.log 2>/dev/null | tail -8
-echo "---[内层:WS]---"
-grep -iE "websocket.*connect|connected" /root/bot/bot/bot.log 2>/dev/null | tail -5
-echo "---[内层:今夜00点后报错]---"
-grep -aE "12-06 00" /root/bot/bot/bot.log 2>/dev/null | grep -iaE "error|traceback" | tail -6
-echo "---[大脑启动时刻]---"
-ps -o lstart= -p $(pgrep -f "venv/bin/python main.py" | head -1) 2>/dev/null
+288164
+echo "===外层日志实录 $(date '+%F %T') ==="
+echo "---[启动段(开头40行)]---"
+head -40 /root/bot.log
+echo "---[结尾15行]---"
+tail -15 /root/bot.log
+echo "---[报错统计]---"
+grep -iacE "error|traceback" /root/bot.log
 echo "===收尾 $(date '+%T') ==="
