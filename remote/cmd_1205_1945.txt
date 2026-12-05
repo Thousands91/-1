@@ -1,0 +1,16 @@
+288151
+python3 -c "
+import json, datetime
+cur = json.load(open('/root/bot/bot/data/memory/p1561950850.json'))
+leg = json.load(open('/root/bot/bot/data/memory/1561950850.json'))
+seen = {(e.get('t'), e.get('m')) for e in cur}
+add = [e for e in leg if (e.get('t'), e.get('m')) not in seen]
+merged = sorted(cur + add, key=lambda e: e.get('t', 0) or 0)
+def ts(t): return datetime.datetime.fromtimestamp(t).strftime('%Y-%m-%d')
+print('现档:', len(cur), '| 旧档并入:', len(add), '| 合并后:', len(merged))
+print('合并后最早:', ts(merged[0]['t']), merged[0].get('m','')[:30])
+print('早期抽样示例(小传将看到):')
+pool = merged[:-8]; step = max(1, len(pool)//5)
+for e in pool[::step][:6]: print(' ', ts(e['t']), str(e.get('m',''))[:35])
+" | base64 -w0
+echo ""
