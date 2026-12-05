@@ -1,0 +1,7 @@
+288113
+echo "== uptime real =="; cat /proc/uptime; who -b 2>/dev/null; date
+echo "== proc 18157 start =="; ls -ld /proc/18157 /proc/15693; stat -c "%Y %n" /proc/18157 /proc/15693 2>/dev/null
+echo "== napcat alive check =="; ls -la /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/ 2>/dev/null | head; ps aux 2>/dev/null | grep -E "qq|main.py" | grep -v grep | head -10
+echo "== find recent logs =="; find /root -name "*.log" -mmin -120 2>/dev/null | head -10
+echo "== bot stdout log =="; ls -la /root/bot/*.log /root/nohup.out /root/bot/nohup.out 2>/dev/null
+echo "== napcat.log tail =="; tail -c 3000 /root/napcat.log
