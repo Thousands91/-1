@@ -1,0 +1,5 @@
+288155
+echo "== 21:45-22:10 biography/llm 报错 =="
+grep -aE "^12-05 (21:4[5-9]|21:5[0-9]|22:0[0-9])" /root/bot.log | grep -aiE "biography|小传|call_llm|timeout|RateLimit|ERROR|降级|fallback" | head -20
+echo "== 我是谁 handler 21:5x 附近 =="
+grep -a "你还记得我吗\|biography" /root/bot.log | tail -8
