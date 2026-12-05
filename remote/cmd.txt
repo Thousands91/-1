@@ -1,8 +1,6 @@
-288121
-echo "== ERROR context =="
-grep -an "fortune.*failed" /root/bot/bot/bot.log | tail -5
-grep -aA 12 "12-05 13:12:20 \[ERROR\]" /root/bot/bot/bot.log | head -30
-echo "== other ERROR today =="
-grep -aE "^12-05 1[23]" /root/bot/bot/bot.log | grep -aE "\[ERROR\]" | head -10
-echo "== fortune timings =="
-grep -aB1 "module=plugins.fortune.*running complete" /root/bot/bot/bot.log | grep -aE "^12-05" | head -20
+288122
+sed -n '1805,1835p' /root/bot/bot/bot.log
+echo "====="
+sed -n '1866,1896p' /root/bot/bot/bot.log | tail -20
+echo "== ai_chat failed tb =="
+sed -n "$(grep -an '13:56:12 \[ERROR\]' /root/bot/bot/bot.log | cut -d: -f1),+30p" /root/bot/bot/bot.log | tail -25
