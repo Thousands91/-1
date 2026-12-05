@@ -1,0 +1,3 @@
+288138
+echo "== /root/bot.log (new stdout) =="; tail -c 1500 /root/bot.log
+echo "== proc =="; pgrep -f "main.[p]y" | head -1
