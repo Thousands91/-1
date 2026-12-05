@@ -1,26 +1,73 @@
-<<<task_288163.txt>>>
-===== 任务288163 12-06 00:29:59 =====
+<<<task_288164.txt>>>
+===== 任务288164 12-06 00:31:20 =====
 --- 命令 ---
-echo "===内层日志验证 $(date '+%F %T') ==="
-echo "---[日志文件清单]---"
-ls -la /root/bot/bot/bot.log /root/bot.log 2>/dev/null
-echo "---[内层:加载]---"
-grep -E "Succeeded|Failed to load" /root/bot/bot/bot.log 2>/dev/null | tail -8
-echo "---[内层:WS]---"
-grep -iE "websocket.*connect|connected" /root/bot/bot/bot.log 2>/dev/null | tail -5
-echo "---[内层:今夜00点后报错]---"
-grep -aE "12-06 00" /root/bot/bot/bot.log 2>/dev/null | grep -iaE "error|traceback" | tail -6
-echo "---[大脑启动时刻]---"
-ps -o lstart= -p $(pgrep -f "venv/bin/python main.py" | head -1) 2>/dev/null
+echo "===外层日志实录 $(date '+%F %T') ==="
+echo "---[启动段(开头40行)]---"
+head -40 /root/bot.log
+echo "---[结尾15行]---"
+tail -15 /root/bot.log
+echo "---[报错统计]---"
+grep -iacE "error|traceback" /root/bot.log
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===内层日志验证 2026-12-06 00:29:59 ===
----[日志文件清单]---
--rw-r--r-- 1 root root 25378 Dec  6 00:29 /root/bot.log
--rw-r--r-- 1 root root     0 Dec  6 00:20 /root/bot/bot/bot.log
----[内层:加载]---
----[内层:WS]---
----[内层:今夜00点后报错]---
----[大脑启动时刻]---
-Mon Apr  3 01:57:17 2023
-===收尾 00:30:00 ===
+===外层日志实录 2026-12-06 00:31:20 ===
+---[启动段(开头40行)]---
+12-06 00:21:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:21:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:21:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:21:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:22:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:22:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:22:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:22:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:23:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:23:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:23:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:23:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:24:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:24:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:24:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796487846, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-06 00:24:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:24:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:25:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:25:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:25:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:25:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:26:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:26:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:26:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:26:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:27:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 00:27:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 00:27:19 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2139862000 from 462681975@[群:590454333] '[at:qq=3889001246] /今日猪猪 '
+12-06 00:27:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-06 00:27:19 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-06 00:27:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 00:27:19 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+12-06 00:27:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1453378813 from 3889001246@[群:590454333] '[markdown:content=[](%7B%22version%22%3A2%7D)\n[@许愿](mqqapi://markdown/mention?at_type...]@许愿 💫 这是你第4次抓到这只猪猪啦~\n【雪猪】Lv.4\n洁白的雪猪\n> 你性格纯真，心灵洁净，就像雪一样洁白无瑕。你有着独特的魅力和气质，让人忍不住想要接近和了解。\n> 🐝不需要@就可以玩幽幽子的方法'
+12-06 00:27:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-06 00:27:21 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-06 00:27:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 00:27:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+12-06 00:27:22 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796488042, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 1}
+12-06 00:27:23 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796488043, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-06 00:27:23 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796488043, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+---[结尾15行]---
+12-06 00:31:03 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796488263, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-06 00:31:03 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796488263, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-06 00:31:03 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1350167736 from 1561950850 '我觉得你的风采最浓'
+12-06 00:31:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=108)
+12-06 00:31:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=204)
+12-06 00:31:05 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=108) running complete
+12-06 00:31:05 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=204) running complete
+12-06 00:31:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-06 00:31:05 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-06 00:31:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 00:31:06 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-06 00:31:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796488267, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-06 00:31:13 [INFO] ai_chat | [核对·调试] ask='我觉得你的风采最浓' lead=False contra=False agree=False dodge=False ans='您这话若是真心，那我得记下来——风采这东西，怎么算浓？是像一坛陈年蜜饯，'
+12-06 00:31:19 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1073349839 from 1561950850@[群:590454333] '咋给'
+12-06 00:31:19 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+---[报错统计]---
+3
+===收尾 00:31:20 ===
