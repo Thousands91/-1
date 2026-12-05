@@ -1,0 +1,9 @@
+288164
+echo "===外层日志实录 $(date '+%F %T') ==="
+echo "---[启动段(开头40行)]---"
+head -40 /root/bot.log
+echo "---[结尾15行]---"
+tail -15 /root/bot.log
+echo "---[报错统计]---"
+grep -iacE "error|traceback" /root/bot.log
+echo "===收尾 $(date '+%T') ==="
