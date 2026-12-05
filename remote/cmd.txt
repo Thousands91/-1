@@ -1,13 +1,17 @@
-288148
-echo "== 记忆写入/上限相关行 =="
-grep -n "100\]\|\[-100\|MAX_MEM\|\[:.*100\]\|\[-8:\]\|\[-5:\]" /root/bot/bot/plugins/ai_chat.py | head -10
-echo "== 记忆保存函数(定位) =="
-grep -n "def _save_memory\|def _mem_add\|def _remember\|def _memory_path" /root/bot/bot/plugins/ai_chat.py | head -5
-echo "== 保存函数体(base64) =="
-L=$(grep -n "def _save_memory" /root/bot/bot/plugins/ai_chat.py | head -1 | cut -d: -f1)
-[ -n "$L" ] && sed -n "${L},$((L+30))p" /root/bot/bot/plugins/ai_chat.py | base64 -w0
-echo ""
-echo "== legacy合并判定: _memory_path 函数 =="
-L2=$(grep -n "def _memory_path" /root/bot/bot/plugins/ai_chat.py | head -1 | cut -d: -f1)
-sed -n "${L2},$((L2+15))p" /root/bot/bot/plugins/ai_chat.py | base64 -w0
+288149
+echo "== MEMORY_CAP 值 =="
+grep -n "MEMORY_CAP" /root/bot/bot/plugins/ai_chat.py | head -5
+echo "== legacy 旧档条数与跨度 =="
+python3 -c "
+import json, datetime
+d=json.load(open('/root/bot/bot/data/memory/1561950850.json'))
+print('条数:', len(d))
+def ts(t): return datetime.datetime.fromtimestamp(t).strftime('%Y-%m-%d')
+print('最早:', ts(d[0]['t']), '| 最晚:', ts(d[-1]['t']))
+import collections
+print('按月:', dict(collections.Counter(ts(e['t'])[:7] for e in d)))
+print('样例3条:')
+for e in d[:2]+d[-1:]:
+    print(' ', ts(e['t']), str(e.get('m',''))[:40])
+" | base64 -w0
 echo ""
