@@ -1,19 +1,12 @@
-<<<task_288121.txt>>>
-===== 任务288121 12-05 14:06:21 =====
+<<<task_288122.txt>>>
+===== 任务288122 12-05 14:08:47 =====
 --- 命令 ---
-echo "== ERROR context =="
-grep -an "fortune.*failed" /root/bot/bot/bot.log | tail -5
-grep -aA 12 "12-05 13:12:20 \[ERROR\]" /root/bot/bot/bot.log | head -30
-echo "== other ERROR today =="
-grep -aE "^12-05 1[23]" /root/bot/bot/bot.log | grep -aE "\[ERROR\]" | head -10
-echo "== fortune timings =="
-grep -aB1 "module=plugins.fortune.*running complete" /root/bot/bot/bot.log | grep -aE "^12-05" | head -20
+sed -n '1805,1835p' /root/bot/bot/bot.log
+echo "====="
+sed -n '1866,1896p' /root/bot/bot/bot.log | tail -20
+echo "== ai_chat failed tb =="
+sed -n "$(grep -an '13:56:12 \[ERROR\]' /root/bot/bot/bot.log | cut -d: -f1),+30p" /root/bot/bot/bot.log | tail -25
 --- 输出 ---
-== ERROR context ==
-1805:12-05 13:12:20 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
-1866:12-05 13:12:50 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
-1917:12-05 13:12:54 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
-1977:12-05 13:13:06 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
 12-05 13:12:20 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
 Traceback (most recent call last):
   File "/root/bot/bot/main.py", line 42, in <module>
@@ -27,24 +20,68 @@ Traceback (most recent call last):
   File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/server.py", line 86, in run
     return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
   File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/_compat.py", line 60, in asyncio_run
-== other ERROR today ==
-12-05 13:12:20 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
-12-05 13:12:50 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
-12-05 13:12:54 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
-12-05 13:13:06 [ERROR] nonebot | Running Matcher(type='message', module=plugins.fortune, lineno=25) failed.
-12-05 13:56:12 [ERROR] nonebot | Running Matcher(type='message', module=plugins.ai_chat, lineno=1865) failed.
-12-05 13:57:36 [ERROR] nonebot | Running Matcher(type='message', module=plugins.ai_chat, lineno=1865) failed.
-== fortune timings ==
-12-05 12:45:16 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
-12-05 12:45:19 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
-12-05 13:09:38 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
-12-05 13:09:38 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
-12-05 13:09:39 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
-12-05 13:12:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
-12-05 13:12:20 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
-12-05 13:12:50 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 13:12:50 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
-12-05 13:12:53 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:12:54 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
-12-05 13:13:05 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:13:06 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
+    return loop.run_until_complete(main)
+  File "/root/bot/venv/lib/python3.10/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    retval = await self._coro
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/utils.py", line 328, in run_coro_with_shield
+    return await coro
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 509, in check_and_run_matcher
+    await _run_matcher(
+> File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 461, in _run_matcher
+    await matcher.run(bot, event, state, stack, dependency_cache)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 916, in run
+    await self.simple_run(bot, event, state, stack, dependency_cache)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 855, in simple_run
+    await handler(
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/dependencies/__init__.py", line 113, in __call__
+    return await cast(Callable[..., Awaitable[R]], self.call)(**values)
+  File "/root/bot/bot/plugins/fortune.py", line 516, in _
+    await fortune.finish(Message(
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 584, in finish
+=====
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/_compat.py", line 60, in asyncio_run
+    return loop.run_until_complete(main)
+  File "/root/bot/venv/lib/python3.10/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    retval = await self._coro
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/utils.py", line 328, in run_coro_with_shield
+    return await coro
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 509, in check_and_run_matcher
+    await _run_matcher(
+> File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 461, in _run_matcher
+    await matcher.run(bot, event, state, stack, dependency_cache)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 916, in run
+    await self.simple_run(bot, event, state, stack, dependency_cache)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 855, in simple_run
+    await handler(
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/dependencies/__init__.py", line 113, in __call__
+    return await cast(Callable[..., Awaitable[R]], self.call)(**values)
+  File "/root/bot/bot/plugins/fortune.py", line 516, in _
+    await fortune.finish(Message(
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 584, in finish
+== ai_chat failed tb ==
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/drivers/fastapi.py", line 187, in run
+    uvicorn.run(
+  File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/main.py", line 632, in run
+    server.run()
+  File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "/root/bot/venv/lib/python3.10/site-packages/uvicorn/_compat.py", line 60, in asyncio_run
+    return loop.run_until_complete(main)
+  File "/root/bot/venv/lib/python3.10/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    retval = await self._coro
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/utils.py", line 328, in run_coro_with_shield
+    return await coro
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 509, in check_and_run_matcher
+    await _run_matcher(
+> File "/root/bot/venv/lib/python3.10/site-packages/nonebot/message.py", line 461, in _run_matcher
+    await matcher.run(bot, event, state, stack, dependency_cache)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 916, in run
+    await self.simple_run(bot, event, state, stack, dependency_cache)
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 855, in simple_run
+    await handler(
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/dependencies/__init__.py", line 113, in __call__
+    return await cast(Callable[..., Awaitable[R]], self.call)(**values)
+  File "/root/bot/bot/plugins/ai_chat.py", line 2863, in _
+    await ai_chat.finish(_with_quote(event, _out if _pos else Message(answer)))
+  File "/root/bot/venv/lib/python3.10/site-packages/nonebot/internal/matcher/matcher.py", line 584, in finish
