@@ -1,28 +1,20 @@
-<<<task_288150.txt>>>
-===== 任务288150 12-05 19:45:23 =====
+<<<task_288151.txt>>>
+===== 任务288151 12-05 19:47:54 =====
 --- 命令 ---
-unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
-D=/root/bot/bot/plugins/ai_chat.py
-cp "$D" "$D.bak_preMem_1205" && md5sum "$D.bak_preMem_1205"
-curl -s --max-time 90 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_mem_1205/ai_chat.py" -o /tmp/a_new2.py
-M=$(md5sum /tmp/a_new2.py | cut -d" " -f1)
-echo "downloaded md5=$M"
-[ "$M" = "585d44ac48def91524ef760d2db55ee7" ] || { echo MD5_MISMATCH_ABORT; exit 1; }
-cp /tmp/a_new2.py "$D"
-/root/bot/venv/bin/python -m py_compile "$D" && echo COMPILE_OK
-pkill -f "main.[p]y"; sleep 2
-cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
-sleep 22
-echo "== proc =="; pgrep -f "main.[p]y" | head -1
-echo "== deployed md5 =="; md5sum "$D"
-echo "== ws =="; grep -a "Bot 3427943187 connected" /root/bot.log | tail -1
+python3 -c "
+import json, datetime
+cur = json.load(open('/root/bot/bot/data/memory/p1561950850.json'))
+leg = json.load(open('/root/bot/bot/data/memory/1561950850.json'))
+seen = {(e.get('t'), e.get('m')) for e in cur}
+add = [e for e in leg if (e.get('t'), e.get('m')) not in seen]
+merged = sorted(cur + add, key=lambda e: e.get('t', 0) or 0)
+def ts(t): return datetime.datetime.fromtimestamp(t).strftime('%Y-%m-%d')
+print('现档:', len(cur), '| 旧档并入:', len(add), '| 合并后:', len(merged))
+print('合并后最早:', ts(merged[0]['t']), merged[0].get('m','')[:30])
+print('早期抽样示例(小传将看到):')
+pool = merged[:-8]; step = max(1, len(pool)//5)
+for e in pool[::step][:6]: print(' ', ts(e['t']), str(e.get('m',''))[:35])
+" | base64 -w0
+echo ""
 --- 输出 ---
-24846f6da3f0e00e407fefec35eb7dc7  /root/bot/bot/plugins/ai_chat.py.bak_preMem_1205
-downloaded md5=585d44ac48def91524ef760d2db55ee7
-COMPILE_OK
-== proc ==
-18572
-== deployed md5 ==
-585d44ac48def91524ef760d2db55ee7  /root/bot/bot/plugins/ai_chat.py
-== ws ==
-12-05 19:45:46 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+546w5qGjOiAxMDAgfCDml6fmoaPlubblhaU6IDE4IHwg5ZCI5bm25ZCOOiAxMTgK5ZCI5bm25ZCO5pyA5pepOiAyMDI2LTExLTA1IOWPq+aIkeiAgeWFrArml6nmnJ/mir3moLfnpLrkvoso5bCP5Lyg5bCG55yL5YiwKToKICAyMDI2LTExLTA1IOWPq+aIkeiAgeWFrAogIDIwMjYtMTEtMjEg5L2g5Zyo5bmy5LuA5LmICiAgMjAyNi0xMS0yMiDpgqPkvaDljrvkuI3ljrvlmJsKICAyMDI2LTExLTIyIFtAMzQyNzk0MzE4N13lm73pmYXosaHmo4vmgI7kuYjnjqkKICAyMDI2LTExLTIyIFtAMzQyNzk0MzE4N13mnaXkuIvmo4sK
