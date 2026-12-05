@@ -1,4 +1,8 @@
-288123
-sed -n '1836,1862p' /root/bot/bot/bot.log
-echo "== ai_chat 13:56 tb tail =="
-L=$(grep -an '13:56:12 \[ERROR\]' /root/bot/bot/bot.log | cut -d: -f1); sed -n "$((L+12)),$((L+45))p" /root/bot/bot/bot.log
+288124
+echo "== scripts with -q flag =="
+grep -ln -- "-q 3427943187" /root/*.sh /root/bot/*.sh 2>/dev/null
+echo "== restart_napcat in remote_ctl.sh =="
+grep -n "restart_napcat" /root/remote_ctl.sh | head -5
+sed -n "$(grep -n 'restart_napcat()' /root/remote_ctl.sh | cut -d: -f1),+15p" /root/remote_ctl.sh
+echo "== other scripts qq start lines =="
+grep -n -- "qq -q\|qq --no-sandbox\|xvfb-run" /root/asar_boot.sh /root/asar_recover.sh /root/azar_autoheal.sh /root/watchdog*.sh 2>/dev/null | head -10
