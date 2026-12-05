@@ -1,11 +1,22 @@
-<<<task_288137.txt>>>
-===== 任务288137 12-05 16:19:46 =====
+<<<task_288138.txt>>>
+===== 任务288138 12-05 16:23:12 =====
 --- 命令 ---
-grep -a "Bot 3427943187 connected\|Uvicorn running" /root/bot/bot/bot.log | tail -3
-tail -2 /root/login_state.log
+echo "== /root/bot.log (new stdout) =="; tail -c 1500 /root/bot.log
+echo "== proc =="; pgrep -f "main.[p]y" | head -1
 --- 输出 ---
-12-05 12:44:15 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-12-05 13:06:47 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-12-05 13:06:48 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-2026-12-05 16:14:10 [在线]
-2026-12-05 16:19:11 [在线]
+== /root/bot.log (new stdout) ==
+| Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 16:20:30 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 16:20:30 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 16:21:00 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 16:21:00 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 16:21:30 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 16:21:30 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 16:22:00 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 16:22:00 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 16:22:30 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 16:22:30 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-05 16:23:00 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-05 16:23:00 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+== proc ==
+12591
