@@ -1,46 +1,23 @@
-<<<task_288169.txt>>>
-===== 任务288169 12-06 00:48:32 =====
+<<<task_288170.txt>>>
+===== 任务288170 12-06 00:56:48 =====
 --- 命令 ---
-echo "===鸡下巴二轮取证 $(date '+%F %T') ==="
-echo "---[napcat-restart.log归档里的鸡下巴上下文]---"
-zgrep -oE ".{0,80}鸡下巴.{0,80}" /sdcard/asar_backup/logs/napcat-restart.log_20261205.log.gz | head -4
-echo "---[12-05归档覆盖时段(最后3条时间戳)]---"
-zgrep -oE "^12-05 [0-9: ]{8}" /root/logs/bot_20261205.log.gz | tail -3
-zgrep -oE "^12-05 2[0-3]" /root/logs/bot_20261205.log.gz | tail -3
-echo "---[归档时间戳]---"
-ls -la /root/logs/
-echo "---[全量日志里哈比卜+外卖上下文]---"
-zgrep -oE ".{0,60}哈比卜.{0,60}" /root/logs/bot_20261130_1205_full.log.gz | tail -6
-echo "---[全量日志里外卖]---"
-zgrep -c "外卖" /root/logs/bot_20261130_1205_full.log.gz
+echo "===记忆账外卖条目取证 $(date '+%F %T') ==="
+for f in /root/bot/bot/data/memory/p1561950850.json /root/bot/bot/data/memory/1561950850.json; do
+  echo "[$(basename $f)]"
+  echo "外卖=$(grep -o "外卖" $f | wc -l) 哈比卜=$(grep -o "哈比卜" $f | wc -l)"
+  grep -oE "\"m\": ?\"[^\"]*(哈比卜|外卖)[^\"]*\"" "$f" | head -6
+done
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===鸡下巴二轮取证 2026-12-06 00:48:32 ===
----[napcat-restart.log归档里的鸡下巴上下文]---
-��“欢愉之馆”的布缇娜，甚至在一个月前请哈比卜特制了“鸡下巴”外卖，这本奇怪的账，我记着。
-��提到布缇娜，称与她很熟。十二月五日，您让哈比卜为您做鸡下巴，并亲来取外卖。您的账还记在我这儿。
----[12-05归档覆盖时段(最后3条时间戳)]---
-12-05 23:54:12
-12-05 23:54:42
-12-05 23:54:42
-12-05 23
-12-05 23
-12-05 23
----[归档时间戳]---
-total 0
-drwxr-xr-x  2 root root   3488 Dec  6 00:20 .
-drwx------ 19 root root  20480 Dec  5 14:56 ..
--rw-r--r--  1 root root    139 Dec  6 00:20 archive.log
--rw-r--r--  1 root root  36458 Dec  5 14:56 bot_20261130_1205_full.log.gz
--rw-r--r--  1 root root 542129 Dec  6 00:20 bot_20261205.log.gz
--rw-r--r--  1 root root      0 Dec  5 16:26 la_stdout.log
----[全量日志里哈比卜+外卖上下文]---
-ns='哈比卜的手艺，我当然愿意尝试。'
-��来' lead=False contra=False agree=False dodge=False ans='哈比卜的手艺，倒是可以试一试。'
-]: Message 1519794990 from 1561950850 '（电话响了，是哈比卜的外卖）'
-[INFO] ai_chat | [核对·调试] ask='（电话响了，是哈比卜的外卖）' lead=False contra=False agree=False dodge=Fals
-e ans='哈比卜的厨艺，倒是可以一试。'
-FO] ai_chat | [防复读] 与近期回复雷同，重答：'哈比卜的厨艺，倒是可以一试。'
----[全量日志里外卖]---
-11
-===收尾 00:48:34 ===
+===记忆账外卖条目取证 2026-12-06 00:56:48 ===
+[p1561950850.json]
+外卖=5 哈比卜=2
+"m": "我可以让哈比卜给你做"
+"m": "好，我让他做好了外卖过来"
+"m": "（电话响了，是哈比卜的外卖）"
+"m": "外卖到了我去拿"
+"m": "你是外卖员吗？"
+"m": "你刚才在送书吗？你不是在等外卖吗"
+[1561950850.json]
+外卖=0 哈比卜=0
+===收尾 00:56:48 ===
