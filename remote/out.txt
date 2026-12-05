@@ -1,38 +1,46 @@
-<<<task_288168.txt>>>
-===== 任务288168 12-06 00:45:17 =====
+<<<task_288169.txt>>>
+===== 任务288169 12-06 00:48:32 =====
 --- 命令 ---
-echo "===鸡下巴日志取证 $(date '+%F %T') ==="
-echo "---[归档脚本关键行]---"
-grep -nE "BAK|DEST|SD|DIR=" /root/log_archive.sh 2>/dev/null | head -8
-echo "---[归档文件清单]---"
-find /root /sdcard -maxdepth 3 -name "*.tar.gz" -o -maxdepth 3 -name "*bot*log*.gz" 2>/dev/null | head -10
-echo "---[归档内zgrep鸡下巴/哈比卜]---"
-for f in $(find /root /sdcard -maxdepth 3 -name "*.gz" -newermt "2026-12-04" 2>/dev/null | head -12); do
-  C1=$(zgrep -c "鸡下巴" "$f" 2>/dev/null); C2=$(zgrep -c "哈比卜" "$f" 2>/dev/null)
-  [ "$C1" != "0" -o "$C2" != "0" ] && echo "$f 鸡下巴=$C1 哈比卜=$C2"
-done
-echo "---[当前bot.log]---"
-grep -c "鸡下巴" /root/bot.log
+echo "===鸡下巴二轮取证 $(date '+%F %T') ==="
+echo "---[napcat-restart.log归档里的鸡下巴上下文]---"
+zgrep -oE ".{0,80}鸡下巴.{0,80}" /sdcard/asar_backup/logs/napcat-restart.log_20261205.log.gz | head -4
+echo "---[12-05归档覆盖时段(最后3条时间戳)]---"
+zgrep -oE "^12-05 [0-9: ]{8}" /root/logs/bot_20261205.log.gz | tail -3
+zgrep -oE "^12-05 2[0-3]" /root/logs/bot_20261205.log.gz | tail -3
+echo "---[归档时间戳]---"
+ls -la /root/logs/
+echo "---[全量日志里哈比卜+外卖上下文]---"
+zgrep -oE ".{0,60}哈比卜.{0,60}" /root/logs/bot_20261130_1205_full.log.gz | tail -6
+echo "---[全量日志里外卖]---"
+zgrep -c "外卖" /root/logs/bot_20261130_1205_full.log.gz
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===鸡下巴日志取证 2026-12-06 00:45:17 ===
----[归档脚本关键行]---
----[归档文件清单]---
-/root/asar-sync/export/asar_memory.tar.gz
-/root/asar-sync/x10/asar_memory.tar.gz
-/root/asar-sync/x10/phone_scripts.tar.gz
-/root/asar_backup/botdata_1204_1852.tar.gz
-/root/asar_backup/botdata_1204.tar.gz
-/root/logs/bot_20261130_1205_full.log.gz
-/root/logs/bot_20261205.log.gz
-/sdcard/asar_backup/botdata_1204.tar.gz
-/sdcard/asar_backup/logs/bot_20261130_1205_full.log.gz
-/sdcard/asar_backup/logs/bot_20261205.log.gz
----[归档内zgrep鸡下巴/哈比卜]---
-/root/logs/bot_20261130_1205_full.log.gz 鸡下巴=0 哈比卜=11
-/sdcard/asar_backup/logs/bot_20261130_1205_full.log.gz 鸡下巴=0 哈比卜=11
-/sdcard/asar_backup/logs/bot_inner_20261205.log.gz 鸡下巴=0 哈比卜=11
-/sdcard/asar_backup/logs/napcat-restart.log_20261205.log.gz 鸡下巴=2 哈比卜=12
----[当前bot.log]---
-0
-===收尾 00:45:26 ===
+===鸡下巴二轮取证 2026-12-06 00:48:32 ===
+---[napcat-restart.log归档里的鸡下巴上下文]---
+��“欢愉之馆”的布缇娜，甚至在一个月前请哈比卜特制了“鸡下巴”外卖，这本奇怪的账，我记着。
+��提到布缇娜，称与她很熟。十二月五日，您让哈比卜为您做鸡下巴，并亲来取外卖。您的账还记在我这儿。
+---[12-05归档覆盖时段(最后3条时间戳)]---
+12-05 23:54:12
+12-05 23:54:42
+12-05 23:54:42
+12-05 23
+12-05 23
+12-05 23
+---[归档时间戳]---
+total 0
+drwxr-xr-x  2 root root   3488 Dec  6 00:20 .
+drwx------ 19 root root  20480 Dec  5 14:56 ..
+-rw-r--r--  1 root root    139 Dec  6 00:20 archive.log
+-rw-r--r--  1 root root  36458 Dec  5 14:56 bot_20261130_1205_full.log.gz
+-rw-r--r--  1 root root 542129 Dec  6 00:20 bot_20261205.log.gz
+-rw-r--r--  1 root root      0 Dec  5 16:26 la_stdout.log
+---[全量日志里哈比卜+外卖上下文]---
+ns='哈比卜的手艺，我当然愿意尝试。'
+��来' lead=False contra=False agree=False dodge=False ans='哈比卜的手艺，倒是可以试一试。'
+]: Message 1519794990 from 1561950850 '（电话响了，是哈比卜的外卖）'
+[INFO] ai_chat | [核对·调试] ask='（电话响了，是哈比卜的外卖）' lead=False contra=False agree=False dodge=Fals
+e ans='哈比卜的厨艺，倒是可以一试。'
+FO] ai_chat | [防复读] 与近期回复雷同，重答：'哈比卜的厨艺，倒是可以一试。'
+---[全量日志里外卖]---
+11
+===收尾 00:48:34 ===
