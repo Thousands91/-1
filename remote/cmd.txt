@@ -1,17 +1,8 @@
-288107
-echo "===扫码后诊断:登录态/大脑/WS链路 $(date '+%F %T') ==="
-echo "---[1]QQ与大脑进程---"
-pgrep -af "opt/QQ/qq" | head -2 || echo "QQ进程:无"
-pgrep -af "main[.]py" | head -3 || echo "大脑进程:无"
-echo "---[2]bot.log 尾部(WS连接/掉线标记)---"
-tail -15 /root/bot.log 2>/dev/null || echo "bot.log不存在"
-echo "---[3]napcat.log 尾部(登录结果)---"
-tail -12 /root/napcat.log 2>/dev/null | grep -vE "^$" || echo "napcat.log空"
-echo "---[4]napcat-restart.log 尾部---"
-tail -8 /root/napcat-restart.log 2>/dev/null
-echo "---[5]guard状态---"
-cat /root/guard_status.txt 2>/dev/null | tail -6
-echo "---[6]QQ进程账密复查(应为0)---"
-Q=$(pgrep -f "opt/QQ/qq" | head -1)
-[ -n "$Q" ] && echo "QQ PID=$Q 账密=$(tr '\0' '\n' < /proc/$Q/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
-echo "===诊断完==="
+288108
+echo "===最新收发状态 $(date '+%F %T') ==="
+echo "---napcat-restart.log 最后20行---"
+tail -20 /root/napcat-restart.log 2>/dev/null
+echo "---检查发送成功率(今天12:40后)---"
+grep "12-05 1[2-9]:" /root/napcat-restart.log 2>/dev/null | grep -c "发送" && echo "条发送记录↑"
+grep "12-05 1[2-9]:" /root/napcat-restart.log 2>/dev/null | grep -c "接收" && echo "条接收记录↑"
+echo "===完==="
