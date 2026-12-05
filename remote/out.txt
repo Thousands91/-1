@@ -1,2 +1,73 @@
-<<<ALERT.txt>>>
-2026-12-05 12:44:42 阿萨尔已恢复在线
+<<<task_288107.txt>>>
+===== 任务288107 12-05 12:46:31 =====
+--- 命令 ---
+echo "===扫码后诊断:登录态/大脑/WS链路 $(date '+%F %T') ==="
+echo "---[1]QQ与大脑进程---"
+pgrep -af "opt/QQ/qq" | head -2 || echo "QQ进程:无"
+pgrep -af "main[.]py" | head -3 || echo "大脑进程:无"
+echo "---[2]bot.log 尾部(WS连接/掉线标记)---"
+tail -15 /root/bot.log 2>/dev/null || echo "bot.log不存在"
+echo "---[3]napcat.log 尾部(登录结果)---"
+tail -12 /root/napcat.log 2>/dev/null | grep -vE "^$" || echo "napcat.log空"
+echo "---[4]napcat-restart.log 尾部---"
+tail -8 /root/napcat-restart.log 2>/dev/null
+echo "---[5]guard状态---"
+cat /root/guard_status.txt 2>/dev/null | tail -6
+echo "---[6]QQ进程账密复查(应为0)---"
+Q=$(pgrep -f "opt/QQ/qq" | head -1)
+[ -n "$Q" ] && echo "QQ PID=$Q 账密=$(tr '\0' '\n' < /proc/$Q/environ 2>/dev/null | grep -c NAPCAT_QUICK)处"
+echo "===诊断完==="
+--- 输出 ---
+===扫码后诊断:登录态/大脑/WS链路 2026-12-05 12:46:31 ===
+---[1]QQ与大脑进程---
+15693 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+15706 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+12616 /root/bot/venv/bin/python main.py
+---[2]bot.log 尾部(WS连接/掉线标记)---
+12-03 14:45:04 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-03 14:45:05 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 89472368 from 3819642626@[群:590454333] '新'
+12-03 14:45:06 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-03 14:45:06 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-03 14:45:06 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-03 14:45:06 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-03 14:45:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.group_recall]: {'time': 1796280307, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'group_recall', 'user_id': 3819642626, 'group_id': 590454333, 'operator_id': 3819642626, 'message_id': 89472368}
+12-03 14:45:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1238792541 from 3819642626@[群:590454333] '行'
+12-03 14:45:09 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-03 14:45:09 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-03 14:45:09 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-03 14:45:09 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-03 14:45:13 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-03 14:45:13 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+python3: can't open file '/root/bot/main.py': [Errno 2] No such file or directory
+---[3]napcat.log 尾部(登录结果)---
+3f86a94be43aab99cc945b6d7f20fac4f93076b319d5354a657ace945ad47293
+ce8d583d6d07dd45725d760f253537448d4fd319800b305596c433600068bc30
+be62598609274c72bb63f6efaeaf3debf5e32d41fbac376b653e4f6eb673bf05
+0d2eade587208083c51cef841c170227eb20a3657c2a490890dd94b4060958e0
+550a0ca15f1ba9e3047528bf13f20cf30ed121f84ac17405c173f0b5ef3c0616
+[13036][12469893933]LongTask(14): duration=1297ms, container=Browser
+12-01 02:17:37 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
+[13036:1201/121308.010799:ERROR:content/common/zygote/zygote_communication_linux.cc:293] Failed to send GetTerminationStatus message to zygote
+[13036:1201/121308.026162:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[13036:1201/121308.034672:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[13036:1201/121308.043324:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[13036:1201/121308.043496:FATAL:content/browser/gpu/gpu_data_manager_impl_private.cc:415] GPU process isn't usable. Goodbye.
+---[4]napcat-restart.log 尾部---
+12-05 12:45:55 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 
+12-05 12:45:55 [[32minfo[39m] 阿萨尔 | 接收 <- 私聊 (1561950850) 色图 绿色
+12-05 12:45:56 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 对方正在输入...
+12-05 12:45:56 [[32minfo[39m] 阿萨尔 | [Notice] [输入状态] 1561950850 
+12-05 12:46:08 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [爱上齐豫是我的福报(1561950850)] 666
+12-05 12:46:14 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [爱上齐豫是我的福报(1561950850)] [回复消息 [oOvOa(3361875175)] [图片]] @oOvOa (3361875175)   @阿萨尔 (3427943187)  
+12-05 12:46:23 [[32minfo[39m] 阿萨尔 | 发送 -> 群聊 [相亲相爱一家人(590454333)] [阿萨尔(3427943187)] [回复消息 [爱上齐豫是我的福报(1561950850)] @oOvOa (3361875175)   @阿萨尔 (3427943187)  ] 煎蛋倒是做得到，只是这城里除了哈比卜，没人舍得拿鸡蛋做这般精细的功夫，这便是您想要的妙处了。
+21b165607d2c02ad6e37490ba087aeaab83e18b6357d5ec42a862751c31da1c6
+---[5]guard状态---
+11-30 22:51:36 守护v1.3启动(修:LOG指向bot.log/三处锚定防proot壳欺骗/重启带-q快速登录+账密回退)
+12-02 00:41:26 QQ进程消失,自动拉起
+12-03 12:28:49 QQ进程消失,自动拉起
+12-03 12:55:14 守护v1.3启动(修:LOG指向bot.log/三处锚定防proot壳欺骗/重启带-q快速登录+账密回退)
+12-04 20:19:24 QQ进程消失,自动拉起
+12-05 03:18:24 看护:遥控不在,拉起
+---[6]QQ进程账密复查(应为0)---
+QQ PID=15693 账密=0处
+===诊断完===
