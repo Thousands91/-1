@@ -1,40 +1,30 @@
-<<<task_288171.txt>>>
-===== 任务288171 12-06 01:00:44 =====
+<<<task_288172.txt>>>
+===== 任务288172 12-06 01:49:48 =====
 --- 命令 ---
-echo "===鸡的下巴取证 $(date '+%F %T') ==="
-echo "---[12-05归档: 鸡的下巴]---"
-zgrep -c "鸡的下巴" /root/logs/bot_20261130_1205_full.log.gz
-zgrep -oE ".{0,50}鸡的下巴.{0,50}" /root/logs/bot_20261130_1205_full.log.gz | head -8
-echo "---[12-05归档: 下巴]---"
-zgrep -oE ".{0,40}下巴.{0,40}" /root/logs/bot_20261130_1205_full.log.gz | head -8
-echo "---[napcat归档: 下巴]---"
-zgrep -oE ".{0,50}下巴.{0,50}" /sdcard/asar_backup/logs/napcat-restart.log_20261205.log.gz | head -6
-echo "---[记忆账: 下巴]---"
-grep -c "下巴" /root/bot/bot/data/memory/p1561950850.json /root/bot/bot/data/memory/1561950850.json
-grep -oE "\"m\": ?\"[^\"]*下巴[^\"]*\"" /root/bot/bot/data/memory/p1561950850.json | head -5
-echo "===收尾 $(date '+%T') ==="
+===设备核验 2026-12-06 01:48:49 ===
+---[大脑进程]---
+---[WS心跳尾部]---
+---[近1小时报错]---
+0
+0
+---[md5:ai_chat.py]---
+文件不存在
+---[md5:fortune.py]---
+文件不存在
+---[电量/内存]---
+MemAvailable: 108295 MB
+===核验收尾 01:48:49 ===
 --- 输出 ---
-===鸡的下巴取证 2026-12-06 01:00:44 ===
----[12-05归档: 鸡的下巴]---
-3
-nd]: Message 1628217713 from 1561950850 '你想吃鸡的下巴吗'
-2 [INFO] ai_chat | [核对·调试] ask='你想吃鸡的下巴吗' lead=False contra=False agree=False dodge=Fal
-se ans='这鸡的下巴，得是哈比卜的手艺，才能做出那味�
-05 13:44:42 [INFO] ai_chat | [emoji] 收口：'这鸡的下巴，得是哈比卜的手艺，才能做出那味�
-�。🍗' → '这鸡的下巴，得是哈比卜的手艺，才能做出那味�
----[12-05归档: 下巴]---
-8217713 from 1561950850 '你想吃鸡的下巴吗'
- | [核对·调试] ask='你想吃鸡的下巴吗' lead=False contra=False agree=False
- dodge=False ans='这鸡的下巴，得是哈比卜的手艺，才能做�
-O] ai_chat | [emoji] 收口：'这鸡的下巴，得是哈比卜的手艺，才能做�
-��那味道。🍗' → '这鸡的下巴，得是哈比卜的手艺，才能做�
----[napcat归档: 下巴]---
-�� | 接收 <- 私聊 (1561950850) 你想吃鸡的下巴吗
-��萨尔 | 发送 -> 私聊 (1561950850) 这鸡的下巴，得是哈比卜的手艺，才能做出那味�
-��甚至在一个月前请哈比卜特制了“鸡下巴”外卖，这本奇怪的账，我记着。
-��。十二月五日，您让哈比卜为您做鸡下巴，并亲来取外卖。您的账还记在我这�
----[记忆账: 下巴]---
-/root/bot/bot/data/memory/p1561950850.json:1
-/root/bot/bot/data/memory/1561950850.json:0
-"m": "你想吃鸡的下巴吗"
-===收尾 01:00:45 ===
+bash: line 1: $'===\350\256\276\345\244\207\346\240\270\351\252\214': command not found
+bash: line 2: $'---[\345\244\247\350\204\221\350\277\233\347\250\213]---': command not found
+bash: line 3: $'---[WS\345\277\203\350\267\263\345\260\276\351\203\250]---': command not found
+bash: line 4: $'---[\350\277\2211\345\260\217\346\227\266\346\212\245\351\224\231]---': command not found
+bash: line 5: 0: command not found
+bash: line 6: 0: command not found
+bash: line 7: ---[md5:ai_chat.py]---: command not found
+bash: line 8: $'\346\226\207\344\273\266\344\270\215\345\255\230\345\234\250': command not found
+bash: line 9: ---[md5:fortune.py]---: command not found
+bash: line 10: $'\346\226\207\344\273\266\344\270\215\345\255\230\345\234\250': command not found
+bash: line 11: ---[电量/内存]---: No such file or directory
+bash: line 12: MemAvailable:: command not found
+bash: line 13: $'===\346\240\270\351\252\214\346\224\266\345\260\276': command not found
