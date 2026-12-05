@@ -1,9 +1,15 @@
-288142
-echo "== 最近 fortune 事件与耗时 =="
-grep -aE "fortune" /root/bot.log | grep -aE "Event will be handled|running complete" | tail -10
-echo "== 最近 NetworkError =="
-grep -ac "NetworkError" /root/bot.log
-grep -a "NetworkError" /root/bot.log | tail -3
-echo "== 抽签渲染/发送相关 =="
-grep -aE "抽签|fortune" /root/bot.log | grep -avE "Event will|running complete|input_status|link_probe" | tail -6
-date "+now: %H:%M:%S"
+288143
+echo "== 记忆文件列表 =="
+ls -la /root/bot/bot/data/memory/ 2>/dev/null | head -10
+echo "== 1561950850 的记忆 =="
+F=/root/bot/bot/data/memory/1561950850.json
+[ -f "$F" ] && wc -c "$F" || ls /root/bot/bot/data/memory/ | grep -i 1561
+echo "== 搜哈比卜 =="
+grep -ao "哈比卜[^\"]\{0,60\}" "$F" 2>/dev/null | head -6
+echo "== 搜灯下/沙上字 =="
+grep -ao "灯下[^\"]\{0,40\}" "$F" 2>/dev/null | head -3
+grep -ao "沙上字[^\"]\{0,40\}" "$F" 2>/dev/null | head -3
+echo "== 搜外卖 =="
+grep -ao "外卖[^\"]\{0,50\}" "$F" 2>/dev/null | head -6
+echo "== 我是谁处理器 =="
+grep -n "我是谁" /root/bot/bot/plugins/ai_chat.py | head -5
