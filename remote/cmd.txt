@@ -1,2 +1,9 @@
-288141
-pgrep -f "main.[p]y" | head -1; tail -2 /root/login_state.log; tail -c 300 /root/bot.log
+288142
+echo "== 最近 fortune 事件与耗时 =="
+grep -aE "fortune" /root/bot.log | grep -aE "Event will be handled|running complete" | tail -10
+echo "== 最近 NetworkError =="
+grep -ac "NetworkError" /root/bot.log
+grep -a "NetworkError" /root/bot.log | tail -3
+echo "== 抽签渲染/发送相关 =="
+grep -aE "抽签|fortune" /root/bot.log | grep -avE "Event will|running complete|input_status|link_probe" | tail -6
+date "+now: %H:%M:%S"
