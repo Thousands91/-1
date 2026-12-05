@@ -1,27 +1,18 @@
-<<<task_288128.txt>>>
-===== 任务288128 12-05 14:59:08 =====
+<<<task_288129.txt>>>
+===== 任务288129 12-05 15:01:18 =====
 --- 命令 ---
-mkdir -p /root/logs
-echo "== file & md5 =="; ls -la /root/log_archive.sh; md5sum /root/log_archive.sh
+unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
+pgrep -f "log_archive.[s]h" >/dev/null && echo already || { setsid nohup bash /root/log_archive.sh > /root/logs/la_stdout.log 2>&1 < /dev/null & sleep 2; }
+sleep 1
 echo "== proc =="; pgrep -f "log_archive.[s]h" | head -2
-echo "== logs dir =="; ls -la /root/logs/ 2>/dev/null | head -5; ls -la /sdcard/asar_backup/logs/ 2>/dev/null | head -5
-echo "== boot line =="; grep -n "log_archive" /root/asar_boot.sh
-echo "== current bot.log intact =="; ls -la /root/bot/bot/bot.log
+ps -o pid,etime,args -p $(pgrep -f "log_archive.[s]h" | head -1) 2>/dev/null
+echo "== la_stdout =="; cat /root/logs/la_stdout.log 2>/dev/null | head -3
+echo "== bot.log still growing =="; ls -la /root/bot/bot/bot.log
 --- 输出 ---
-== file & md5 ==
--rwxr-xr-x 1 root root 812 Dec  5 14:56 /root/log_archive.sh
-9173c2c50b45b27e340763723150f3f0  /root/log_archive.sh
 == proc ==
-== logs dir ==
-total 0
-drwxr-xr-x  2 root root  3488 Dec  5 14:56 .
-drwx------ 19 root root 20480 Dec  5 14:56 ..
--rw-r--r--  1 root root 36458 Dec  5 14:56 bot_20261130_1205_full.log.gz
-total 0
-drwxrwx--- 2 root aid_everybody  3488 Dec  5 14:56 .
-drwxrwx--- 3 root aid_everybody  3488 Dec  5 14:56 ..
--rw-rw---- 1 root aid_everybody 36458 Dec  5 14:56 bot_20261130_1205_full.log.gz
-== boot line ==
-1:setsid nohup bash /root/log_archive.sh > /root/logs/la_stdout.log 2>&1 < /dev/null &
-== current bot.log intact ==
--rw-r--r-- 1 root root 437108 Dec  5 14:58 /root/bot/bot/bot.log
+15316
+  PID     ELAPSED COMMAND
+15316       00:00 bash /root/log_archive.sh
+== la_stdout ==
+== bot.log still growing ==
+-rw-r--r-- 1 root root 439438 Dec  5 15:00 /root/bot/bot/bot.log
