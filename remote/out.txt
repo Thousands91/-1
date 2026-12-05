@@ -1,14 +1,29 @@
-<<<task_288155.txt>>>
-===== 任务288155 12-05 23:09:28 =====
+<<<task_288156.txt>>>
+===== 任务288156 12-05 23:11:51 =====
 --- 命令 ---
-echo "== 21:45-22:10 biography/llm 报错 =="
-grep -aE "^12-05 (21:4[5-9]|21:5[0-9]|22:0[0-9])" /root/bot.log | grep -aiE "biography|小传|call_llm|timeout|RateLimit|ERROR|降级|fallback" | head -20
-echo "== 我是谁 handler 21:5x 附近 =="
-grep -a "你还记得我吗\|biography" /root/bot.log | tail -8
+echo "== 21:45-22:05 全部降级/超时行 =="
+grep -aE "^12-05 (21:4[5-9]|21:5[0-9]|22:0[0-5])" /root/bot.log | grep -aE "模型降级|失败|Timeout|RateLimit" | head -25
+echo "== 同段普通对话正常完成(有回复)的证据 =="
+grep -aE "^12-05 21:5" /root/bot.log | grep -aE "running complete.*ai_chat|ai_chat.*running complete" | head -5
+echo "== call_llm timeout 配置 =="
+grep -n "timeout" /root/bot/bot/plugins/ai_chat.py | head -8
 --- 输出 ---
-== 21:45-22:10 biography/llm 报错 ==
+== 21:45-22:05 全部降级/超时行 ==
 12-05 21:50:31 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
 12-05 21:50:31 [WARNING] ai_chat | [模型降级] glm-4.5-flash 调用失败(RateLimitError)，尝试下一个
 12-05 21:50:39 [WARNING] ai_chat | [模型降级] glm-4-flash 调用失败(APITimeoutError)，尝试下一个
 12-05 21:50:39 [WARNING] ai_chat | 小传LLM失败: APITimeoutError Request timed out.
-== 我是谁 handler 21:5x 附近 ==
+== 同段普通对话正常完成(有回复)的证据 ==
+12-05 21:50:39 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1910) running complete
+12-05 21:50:43 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1910) running complete
+12-05 21:50:49 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1910) running complete
+12-05 21:51:02 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1910) running complete
+== call_llm timeout 配置 ==
+325:            with _ur.urlopen(url, timeout=20) as r:
+335:                async with sess.get(url, timeout=_aio.ClientTimeout(total=20)) as resp:
+470:            async with httpx.AsyncClient(timeout=20) as cli:
+503:        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as cli:
+548:        async with httpx.AsyncClient(timeout=6, follow_redirects=True) as cli:
+656:            capture_output=True, timeout=30,
+693:            async with sess.get(url, timeout=_aio.ClientTimeout(total=25)) as resp:
+704:            return _ur.urlopen(req, timeout=25).read()
