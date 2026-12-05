@@ -1,10 +1,11 @@
-288161
-echo "===亮屏核验 $(date '+%F %T') ==="
-echo "---[大脑进程]---"
-pgrep -f "venv/bin/python main.py" | head -2
-echo "---[ai_chat.py md5]---"
-md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null
-ls -la /root/bot/bot/plugins/ai_chat.py* 2>/dev/null
-echo "---[电量]---"
-timeout 5 dumpsys battery 2>/dev/null | grep -E "level|status" || echo "dumpsys不可用"
-echo "===核验收尾 $(date '+%T') ==="
+288162
+echo "===装载验证 $(date '+%F %T') ==="
+echo "---[大脑PID]---"
+pgrep -f "venv/bin/python main.py"
+echo "---[启动/加载日志]---"
+grep -E "Succeeded|Failed to load" /root/bot.log 2>/dev/null | tail -8
+echo "---[WS连接]---"
+grep -iE "websocket|connected" /root/bot.log 2>/dev/null | tail -5
+echo "---[今夜报错扫描]---"
+grep -E "12-06 00" /root/bot.log 2>/dev/null | grep -iE "error|traceback|exception" | tail -5
+echo "===验证收尾 $(date '+%T') ==="
