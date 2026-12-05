@@ -1,0 +1,2 @@
+288141
+pgrep -f "main.[p]y" | head -1; tail -2 /root/login_state.log; tail -c 300 /root/bot.log
