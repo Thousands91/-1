@@ -1,26 +1,28 @@
-<<<task_288149.txt>>>
-===== 任务288149 12-05 19:33:01 =====
+<<<task_288150.txt>>>
+===== 任务288150 12-05 19:45:23 =====
 --- 命令 ---
-echo "== MEMORY_CAP 值 =="
-grep -n "MEMORY_CAP" /root/bot/bot/plugins/ai_chat.py | head -5
-echo "== legacy 旧档条数与跨度 =="
-python3 -c "
-import json, datetime
-d=json.load(open('/root/bot/bot/data/memory/1561950850.json'))
-print('条数:', len(d))
-def ts(t): return datetime.datetime.fromtimestamp(t).strftime('%Y-%m-%d')
-print('最早:', ts(d[0]['t']), '| 最晚:', ts(d[-1]['t']))
-import collections
-print('按月:', dict(collections.Counter(ts(e['t'])[:7] for e in d)))
-print('样例3条:')
-for e in d[:2]+d[-1:]:
-    print(' ', ts(e['t']), str(e.get('m',''))[:40])
-" | base64 -w0
-echo ""
+unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
+D=/root/bot/bot/plugins/ai_chat.py
+cp "$D" "$D.bak_preMem_1205" && md5sum "$D.bak_preMem_1205"
+curl -s --max-time 90 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_mem_1205/ai_chat.py" -o /tmp/a_new2.py
+M=$(md5sum /tmp/a_new2.py | cut -d" " -f1)
+echo "downloaded md5=$M"
+[ "$M" = "585d44ac48def91524ef760d2db55ee7" ] || { echo MD5_MISMATCH_ABORT; exit 1; }
+cp /tmp/a_new2.py "$D"
+/root/bot/venv/bin/python -m py_compile "$D" && echo COMPILE_OK
+pkill -f "main.[p]y"; sleep 2
+cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
+sleep 22
+echo "== proc =="; pgrep -f "main.[p]y" | head -1
+echo "== deployed md5 =="; md5sum "$D"
+echo "== ws =="; grep -a "Bot 3427943187 connected" /root/bot.log | tail -1
 --- 输出 ---
-== MEMORY_CAP 值 ==
-90:MEMORY_CAP = 100          # 每人最多存多少条
-177:        data = _json.dumps(entries[-MEMORY_CAP:], ensure_ascii=False)
-1150:    _save_memory(uid, entries[-MEMORY_CAP:], group_id)
-== legacy 旧档条数与跨度 ==
-5p2h5pWwOiAxMDAK5pyA5pepOiAyMDI2LTExLTA1IHwg5pyA5pmaOiAyMDI2LTExLTIyCuaMieaciDogeycyMDI2LTExJzogMTAwfQrmoLfkvosz5p2hOgogIDIwMjYtMTEtMDUg5Y+r5oiR6ICB5YWsCiAgMjAyNi0xMS0wNSDkvaDkuI3mhL/mhI/vvJ8KICAyMDI2LTExLTIyIOmDveWOu+S6huasouaEieS5i+mmhuaAjuS5iOiDveS4jeeOqeasouaEieS5i+Wls+WRogo=
+24846f6da3f0e00e407fefec35eb7dc7  /root/bot/bot/plugins/ai_chat.py.bak_preMem_1205
+downloaded md5=585d44ac48def91524ef760d2db55ee7
+COMPILE_OK
+== proc ==
+18572
+== deployed md5 ==
+585d44ac48def91524ef760d2db55ee7  /root/bot/bot/plugins/ai_chat.py
+== ws ==
+12-05 19:45:46 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
