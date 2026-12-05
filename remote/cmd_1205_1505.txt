@@ -1,23 +1,20 @@
-288130
-echo "===== 1.系统资源 ====="
-free -m | head -3; cat /proc/meminfo | grep MemAvailable; uptime; df -h /root /sdcard 2>/dev/null | tail -3
-echo "===== 2.三进程存活 ====="
-for p in "main.py" "opt/QQ/qq"; do pgrep -f "$p" | head -3; done
-echo "===== 3.登录态与心跳 ====="
-tail -2 /root/login_state.log; tail -2 /root/tick.log; tail -3 /root/health.log
-echo "===== 4.电量(遥测) ====="
-tail -3 /root/power.txt 2>/dev/null || echo power.txt无
-echo "===== 5.napcat保险丝24h拉起次数 ====="
-wc -l < "$(grep -o 'NAP_FUSE=.*' /root/remote_ctl.sh | head -1 | cut -d= -f2 | tr -d '\"')" 2>/dev/null || echo fuse未知; tail -3 /root/remote_ctl.log 2>/dev/null | head -3
-echo "===== 6.备份三层现状 ====="
-ls -la /sdcard/asar_backup/ 2>/dev/null | head -8; ls /root/logs/ 2>/dev/null; ls /root/code 2>/dev/null | head -5
-echo "===== 7.日志归档守护 ====="
+288131
+echo "===== 6b.备份三层 ====="
+ls /sdcard/asar_backup/ | head -10
+ls /root/logs/ | head -5
+echo "===== 7b.归档守护 ====="
 pgrep -f "log_archive.[s]h" | head -1
-echo "===== 8.带账密env的进程(弹窗隐患) ====="
-for pid in $(pgrep -f "opt/QQ/qq" | head -2); do tr '\0' '\n' < /proc/$pid/environ 2>/dev/null | grep -c "NAPCAT_QUICK"; done
-echo "===== 9.带-q的启动脚本清单 ====="
+echo "===== 8b.账密env计数 ====="
+for pid in $(pgrep -f "opt/QQ/qq" | head -2); do echo -n "pid$pid:"; tr '\0' '\n' < /proc/$pid/environ 2>/dev/null | grep -c "NAPCAT_QUICK"; done
+echo "===== 9b.-q脚本清单 ====="
 grep -ln -- "-q 3427943187" /root/*.sh /root/bot/*.sh 2>/dev/null
-echo "===== 10.今日错误统计 ====="
+echo "===== 10b.今日ERROR ====="
 grep -a "\[ERROR\]" /root/bot/bot/bot.log | grep -ac "^12-05"
-echo "===== 11.网络出口 ====="
+echo "===== 11b.ip ====="
 tail -1 /root/ip.log 2>/dev/null
+echo "===== 12.power_report进程 ====="
+pgrep -f "power_report.[s]h" | head -1
+echo "===== 13.sdcard大头(磁盘93%) ====="
+du -sh /sdcard/DCIM /sdcard/Android /sdcard/Download 2>/dev/null | head -5
+echo "===== 14.bot目录占用 ====="
+du -sh /root/bot /root/Napcat /root/logs 2>/dev/null
