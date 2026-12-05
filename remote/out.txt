@@ -1,39 +1,31 @@
-<<<task_288166.txt>>>
-===== 任务288166 12-06 00:37:16 =====
+<<<task_288167.txt>>>
+===== 任务288167 12-06 00:41:05 =====
 --- 命令 ---
-echo "===日志开头实录 $(date '+%F %T') ==="
-head -30 /root/bot.log
+echo "===鸡下巴取证 $(date '+%F %T') ==="
+echo "---[记忆三账grep]---"
+for f in /root/bot/bot/data/memory/p1561950850.json /root/bot/bot/data/memory/1561950850.json /root/bot/bot/data/memory/p1561950850_arch.json; do
+  echo "[$f]"
+  if [ -f "$f" ]; then
+    grep -o "鸡下巴" "$f" | wc -l
+    grep -oE ".{40}鸡下巴.{40}" "$f" | head -3
+  else
+    echo "不存在"
+  fi
+done
+echo "---[data目录全局搜]---"
+grep -rl "鸡下巴" /root/bot/bot/data/ 2>/dev/null | head -8
+echo "---[备份bak里搜]---"
+grep -rl "鸡下巴" /root/bot/bot/plugins/*.bak* 2>/dev/null | head -3
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===日志开头实录 2026-12-06 00:37:17 ===
-12-06 00:21:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:21:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:21:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:21:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:22:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:22:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:22:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:22:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:23:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:23:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:23:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:23:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:24:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:24:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:24:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796487846, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
-12-06 00:24:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:24:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:25:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:25:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:25:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:25:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:26:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:26:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:26:31 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:26:31 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:27:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 00:27:01 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 00:27:19 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2139862000 from 462681975@[群:590454333] '[at:qq=3889001246] /今日猪猪 '
-12-06 00:27:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-06 00:27:19 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-===收尾 00:37:17 ===
+===鸡下巴取证 2026-12-06 00:41:06 ===
+---[记忆三账grep]---
+[/root/bot/bot/data/memory/p1561950850.json]
+0
+[/root/bot/bot/data/memory/1561950850.json]
+0
+[/root/bot/bot/data/memory/p1561950850_arch.json]
+不存在
+---[data目录全局搜]---
+---[备份bak里搜]---
+===收尾 00:41:07 ===
