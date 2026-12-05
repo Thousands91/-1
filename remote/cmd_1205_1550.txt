@@ -1,0 +1,4 @@
+288135
+md5sum /root/bot/bot/plugins/ai_chat.py; wc -l /root/bot/bot/plugins/ai_chat.py
+grep -n "_SEARCH_TAG_RE *=" /root/bot/bot/plugins/ai_chat.py | head -2
+sed -n "$(grep -n '_SEARCH_TAG_RE *=' /root/bot/bot/plugins/ai_chat.py | head -1 | cut -d: -f1),+2p" /root/bot/bot/plugins/ai_chat.py
