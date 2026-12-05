@@ -1,0 +1,17 @@
+288167
+echo "===鸡下巴取证 $(date '+%F %T') ==="
+echo "---[记忆三账grep]---"
+for f in /root/bot/bot/data/memory/p1561950850.json /root/bot/bot/data/memory/1561950850.json /root/bot/bot/data/memory/p1561950850_arch.json; do
+  echo "[$f]"
+  if [ -f "$f" ]; then
+    grep -o "鸡下巴" "$f" | wc -l
+    grep -oE ".{40}鸡下巴.{40}" "$f" | head -3
+  else
+    echo "不存在"
+  fi
+done
+echo "---[data目录全局搜]---"
+grep -rl "鸡下巴" /root/bot/bot/data/ 2>/dev/null | head -8
+echo "---[备份bak里搜]---"
+grep -rl "鸡下巴" /root/bot/bot/plugins/*.bak* 2>/dev/null | head -3
+echo "===收尾 $(date '+%T') ==="
