@@ -1,27 +1,24 @@
-<<<task_288125.txt>>>
-===== 任务288125 12-05 14:32:18 =====
+<<<task_288126.txt>>>
+===== 任务288126 12-05 14:46:54 =====
 --- 命令 ---
-echo "== all-time error counts by date (bot.log) =="
-grep -aoE "^12-0[0-9] [0-9]{2}" /root/bot/bot/bot.log | grep -c "12-03" >/dev/null
-grep -a "\[ERROR\]" /root/bot/bot/bot.log | grep -aoE "^12-[0-9]{2}" | sort | uniq -c
-echo "== NetworkError history =="
-grep -a "NetworkError" /root/bot/bot/bot.log | grep -aoE "^12-[0-9]{2} [0-9]{2}:[0-9]{2}" | head -20
-grep -ac "NetworkError" /root/bot/bot/bot.log
-echo "== fortune failed history =="
-grep -a "fortune.*failed" /root/bot/bot/bot.log | grep -aoE "^12-[0-9]{2}" | sort | uniq -c
-echo "== log time range =="
-head -1 /root/bot/bot/bot.log | cut -c1-19; tail -1 /root/bot/bot/bot.log | cut -c1-19
-echo "== napcat err history by date =="
-grep -a "\[error\]" /root/napcat-restart.log | grep -aoE "^12-[0-9]{2}" | sort | uniq -c | tail -10
+echo "== all bot log files (rotate?) =="
+ls -la /root/bot/bot/bot.log* /root/bot/*.log* /root/*.log.1 2>/dev/null | head -10
+echo "== that 12-03 ERROR =="
+grep -a "\[ERROR\]" /root/bot/bot/bot.log | grep -a "^12-03" | head -2
+echo "== 11-30 errors =="
+grep -a "\[ERROR\]" /root/bot/bot/bot.log | grep -ac "^11-30"; grep -a "\[ERROR\]" /root/bot/bot/bot.log | grep -ac "^12-0[12]"
+echo "== earliest lines =="
+head -3 /root/bot/bot/bot.log | cut -c1-80
 --- 输出 ---
-== all-time error counts by date (bot.log) ==
-      1 12-03
-      6 12-05
-== NetworkError history ==
-8
-== fortune failed history ==
-      4 12-05
-== log time range ==
-11-30 01:16:01 [SUC
-12-05 14:31:58 [INF
-== napcat err history by date ==
+== all bot log files (rotate?) ==
+-rw-r--r-- 1 root root   2323 Nov 23 04:44 /root/bot/bot.log
+-rw-r--r-- 1 root root 424772 Dec  5 14:46 /root/bot/bot/bot.log
+== that 12-03 ERROR ==
+12-03 14:59:42 [ERROR] nonebot | Running Matcher(type='message', module=plugins.song_request, lineno=299) failed.
+== 11-30 errors ==
+0
+0
+== earliest lines ==
+11-30 01:16:01 [SUCCESS] nonebot | NoneBot is initializing...
+11-30 01:16:01 [INFO] nonebot | Current Env: prod
+11-30 01:16:05 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plug
