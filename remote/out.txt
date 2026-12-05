@@ -1,175 +1,112 @@
-<<<task_288114.txt>>>
-===== 任务288114 12-05 13:29:55 =====
+<<<task_288115.txt>>>
+===== 任务288115 12-05 13:41:27 =====
 --- 命令 ---
-echo "== login_state =="; tail -c 2000 /root/login_state.log
-echo "== napcat-restart.log =="; tail -c 1500 /root/napcat-restart.log
-echo "== bot real log tail =="; ls -la /root/bot/bot/bot.log; tail -c 8000 /root/bot/bot/bot.log
-echo "== health.log =="; tail -c 1000 /root/health.log
-echo "== tick tail =="; tail -3 /root/tick.log; date +%s; awk '{print int(($1)*1)}' /proc/uptime
-echo "== napcat cmdline env check =="; tr '\0' '\n' < /proc/15706/environ 2>/dev/null | grep -E "ACCOUNT|PASSWORD" | head -4
+echo "== napcat-restart.log 13:00-13:20 window =="
+grep -aE "^12-05 13:(0[5-9]|1[0-9])" /root/napcat-restart.log | grep -aiE "error|warn|掉线|断开|offline|disconnect|kick|下线|重启|ws|ws关闭" | head -30
+echo "== napcat-restart.log head of session =="
+grep -an " NapCat\|NapCat.*å¯åŠ¨\|å¯åŠ¨" /root/napcat-restart.log | tail -5
+echo "== watchdog/autoheal recent =="
+tail -c 1500 /root/autoheal.log
+echo "== bot log 13:05-13:20 events =="
+grep -aE "^12-05 13:(0[5-9]|1[0-9]|20)" /root/bot/bot/bot.log | grep -avE "link_probe" | head -40
 --- 输出 ---
-== login_state ==
-26-12-05 08:26:47 [未登录]
-2026-12-05 08:31:48 [未登录]
-2026-12-05 08:36:49 [未登录]
-2026-12-05 08:41:51 [未登录]
-2026-12-05 08:46:52 [未登录]
-2026-12-05 08:51:53 [未登录]
-2026-12-05 08:56:54 [未登录]
-2026-12-05 09:01:55 [未登录]
-2026-12-05 09:06:56 [未登录]
-2026-12-05 09:11:58 [未登录]
-2026-12-05 09:16:59 [未登录]
-2026-12-05 09:22:00 [未登录]
-2026-12-05 09:27:01 [未登录]
-2026-12-05 09:32:02 [未登录]
-2026-12-05 09:37:04 [未登录]
-2026-12-05 09:42:05 [未登录]
-2026-12-05 09:47:06 [未登录]
-2026-12-05 09:52:07 [未登录]
-2026-12-05 09:57:08 [未登录]
-2026-12-05 10:02:09 [未登录]
-2026-12-05 10:07:10 [未登录]
-2026-12-05 10:12:11 [未登录]
-2026-12-05 10:17:12 [未登录]
-2026-12-05 10:22:13 [未登录]
-2026-12-05 10:27:14 [未登录]
-2026-12-05 10:32:16 [未登录]
-2026-12-05 10:37:17 [未登录]
-2026-12-05 10:42:18 [未登录]
-2026-12-05 10:47:19 [未登录]
-2026-12-05 10:52:20 [未登录]
-2026-12-05 10:57:21 [未登录]
-2026-12-05 11:02:23 [未登录]
-2026-12-05 11:07:24 [未登录]
-2026-12-05 11:12:25 [未登录]
-2026-12-05 11:17:27 [未登录]
-2026-12-05 11:22:28 [未登录]
-2026-12-05 11:27:30 [未登录]
-2026-12-05 11:32:31 [未登录]
-2026-12-05 11:37:32 [未登录]
-2026-12-05 11:42:33 [未登录]
-2026-12-05 11:47:34 [未登录]
-2026-12-05 11:52:36 [未登录]
-2026-12-05 11:57:37 [未登录]
-2026-12-05 12:02:38 [未登录]
-2026-12-05 12:07:39 [未登录]
-2026-12-05 12:12:41 [未登录]
-2026-12-05 12:17:42 [未登录]
-2026-12-05 12:22:43 [未登录]
-2026-12-05 12:27:44 [未登录]
-2026-12-05 12:32:46 [未登录]
-2026-12-05 12:37:47 [未登录]
-2026-12-05 12:42:49 [未登录]
-2026-12-05 12:47:50 状态变化: [未登录] -> [在线]
-2026-12-05 12:52:51 [在线]
-2026-12-05 12:57:52 [在线]
-2026-12-05 13:02:54 [在线]
-2026-12-05 13:07:55 [在线]
-2026-12-05 13:13:04 状态变化: [在线] -> 未知
-2026-12-05 13:18:05 状态变化: 初始 -> [在线]
-2026-12-05 13:23:06 [在线]
-2026-12-05 13:28:07 [在线]
-== napcat-restart.log ==
-��拉(553414459)] 这个没名字了
-12-05 13:14:44 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [快乐的基友在一起🌱(1109952783)] [吃了雌二醇才发现青梅不是拉拉(553414459)] 哈！
-7e33acf6dd2001a1e6a0504ee16129d86c732ba51c3bb8eaa32c90573e8206ce
-12-05 13:27:05 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [绫若羽(1106690331)] [回复消息 [冉要当烟酒生(1062461846)] [图片]] @冉要当烟酒生 (1062461846)  掼蛋吗
-12-05 13:28:01 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [(ง •冉•)ง(3819642626)] 无需怀疑
-12-05 13:28:06 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [(ง •冉•)ง(3819642626)] 就是掼蛋
-12-05 13:28:07 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [绫若羽(1106690331)] [回复消息 [七嘻ttl(3552275152)] [图片]] @七嘻ttl (3552275152)  是小黄帽
-12-05 13:28:30 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [七嘻ttl(3552275152)] 是滴
-12-05 13:28:34 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [七嘻ttl(3552275152)] [图片]
-12-05 13:29:00 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [绫若羽(1106690331)] [语音 4s]
-12-05 13:29:15 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [相亲相爱一家人(590454333)] [绫若羽(1106690331)] [语音 4s]
-== bot real log tail ==
--rw-r--r-- 1 root root 259235 Dec  5 13:29 /root/bot/bot/bot.log
-| Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-05 13:25:20 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 13:25:20 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-05 13:25:50 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 13:25:50 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-05 13:26:20 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 13:26:20 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-05 13:26:50 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 13:26:50 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-05 13:27:05 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 214082958 from 1106690331@[群:590454333] '[reply:id=1645366686][at:qq=1062461846] 掼蛋吗'
-12-05 13:27:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:27:05 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:27:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:27:05 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:27:20 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 13:27:20 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-05 13:27:50 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 13:27:50 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-05 13:28:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 52288520 from 3819642626@[群:590454333] '无需怀疑'
-12-05 13:28:02 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:28:02 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:28:02 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:28:02 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:28:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2046877411 from 3819642626@[群:590454333] '就是掼蛋'
-12-05 13:28:06 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:28:06 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:28:06 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:28:06 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:28:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2075686488 from 1106690331@[群:590454333] '[reply:id=833014005][at:qq=3552275152] 是小黄帽'
-12-05 13:28:07 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:28:07 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:28:07 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:28:07 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:28:20 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 13:28:20 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-05 13:28:30 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 346783758 from 3552275152@[群:590454333] '是滴'
-12-05 13:28:31 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:28:31 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:28:31 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:28:31 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:28:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1790355520 from 3552275152@[群:590454333] '[image:summary=[动画表情],file=D2343CBAA7C04335E562A8702CBFACFC.jpg,sub_type=1,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhSGyzVs...,file_size=21924]'
-12-05 13:28:34 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:28:34 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:28:34 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:28:34 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:28:50 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 13:28:50 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-05 13:29:00 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1477865896 from 1106690331@[群:590454333] '[record:file=66c38b56cfe84cba9928f387aa15c0e0.amr,path=/root/.config/QQ/nt_qq_f31de70269f5ae9ebeb8d47e85491317/nt_data/Ptt...,url=/root/.config/QQ/nt_qq_f31de70269f5ae9ebeb8d47e85491317/nt_data/Ptt...,file_size=7398]'
-12-05 13:29:01 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:29:01 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:29:01 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:29:01 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:29:15 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2049546866 from 1106690331@[群:590454333] '[record:file=cfc451edd55f1158baf7074156943557.amr,path=/root/.config/QQ/nt_qq_f31de70269f5ae9ebeb8d47e85491317/nt_data/Ptt...,url=/root/.config/QQ/nt_qq_f31de70269f5ae9ebeb8d47e85491317/nt_data/Ptt...,file_size=6314]'
-12-05 13:29:15 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:29:15 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:29:15 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:29:15 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:29:20 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 13:29:20 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-05 13:29:50 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-05 13:29:50 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-== health.log ==
-.142 if=无
-12-05 13:10:39 elapsed=72s ip=192.168.31.142 if=无
-12-05 13:11:45 elapsed=67s ip=192.168.31.142 if=无
-12-05 13:12:53 elapsed=66s ip=192.168.31.142 if=无
-12-05 13:14:03 elapsed=72s ip=192.168.31.142 if=无
-12-05 13:15:04 elapsed=61s ip=192.168.31.142 if=无
-12-05 13:16:04 elapsed=60s ip=192.168.31.142 if=无
-12-05 13:17:04 elapsed=60s ip=192.168.31.142 if=无
-12-05 13:18:05 elapsed=61s ip=192.168.31.142 if=无
-12-05 13:19:05 elapsed=60s ip=192.168.31.142 if=无
-12-05 13:20:05 elapsed=60s ip=192.168.31.142 if=无
-12-05 13:21:06 elapsed=61s ip=192.168.31.142 if=无
-12-05 13:22:06 elapsed=60s ip=192.168.31.142 if=无
-12-05 13:23:06 elapsed=60s ip=192.168.31.142 if=无
-12-05 13:24:07 elapsed=61s ip=192.168.31.142 if=无
-12-05 13:25:07 elapsed=60s ip=192.168.31.142 if=无
-12-05 13:26:08 elapsed=61s ip=192.168.31.142 if=无
-12-05 13:27:08 elapsed=60s ip=192.168.31.142 if=无
-12-05 13:28:09 elapsed=61s ip=192.168.31.142 if=无
-12-05 13:29:09 elapsed=60s ip=192.168.31.142 if=无
-== tick tail ==
-2026-12-05 13:27:20
-2026-12-05 13:28:20
-2026-12-05 13:29:20
-1796448595
-124
-== napcat cmdline env check ==
+== napcat-restart.log 13:00-13:20 window ==
+12-05 13:05:42 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接意外关闭
+12-05 13:05:42 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:05:47 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:05:47 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:05:52 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:05:52 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:05:57 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:05:57 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:06:02 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:06:02 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:06:07 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:06:07 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:06:12 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:06:12 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:06:17 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:06:17 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:06:22 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:06:22 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:06:27 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:06:27 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:06:32 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:06:32 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:06:37 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:06:37 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:06:43 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
+12-05 13:06:43 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
+12-05 13:12:28 [[31merror[39m] 阿萨尔 | 发生错误 Error: Timeout: NTEvent serviceAndMethod:NodeIKernelMsgService/sendMsg ListenerName:NodeIKernelMsgListener/onMsgInfoListUpdate EventRet:
+12-05 13:13:03 [[31merror[39m] 阿萨尔 | 发生错误 Error: Timeout: NTEvent serviceAndMethod:NodeIKernelMsgService/sendMsg ListenerName:NodeIKernelMsgListener/onMsgInfoListUpdate EventRet:
+12-05 13:13:06 [[31merror[39m] 阿萨尔 | 发生错误 Error: Timeout: NTEvent serviceAndMethod:NodeIKernelMsgService/sendMsg ListenerName:NodeIKernelMsgListener/onMsgInfoListUpdate EventRet:
+== napcat-restart.log head of session ==
+183167:12-05 03:00:10 [[32minfo[39m] [NapCat] [Core] NapCat.Core Version: 4.18.42
+183941:12-05 03:16:28 [[32minfo[39m] [NapCat] [Core] NapCat.Core Version: 4.18.42
+183965:12-05 03:16:30 [[32minfo[39m] [NapCat] [Core] NapCat.Core Version: 4.18.42
+184397:12-05 03:23:59 [[32minfo[39m] [NapCat] [Core] NapCat.Core Version: 4.18.42
+207558:12-05 12:44:14 [[32minfo[39m] [AdapterManager] NapCat Protocol 适配器未启用，跳过初始化
+== watchdog/autoheal recent ==
+7秒/距最后收信558735秒;已自愈,5分钟不恢复需本人扫码
+[12-05 06:40:49] 告警:已推送GitHub
+[12-05 06:48:56] 登录态: [未登录] -> [未知]
+[12-05 06:50:17] 登录态: [未知] -> [未登录]
+[12-05 06:50:20] ALERT: 阿萨尔掉线([未登录])! 本次在线255分/距最后发送559292秒/距最后收信559310秒;已自愈,5分钟不恢复需本人扫码
+[12-05 06:50:24] 告警:已推送GitHub
+[12-05 06:59:36] 登录态: [未登录] -> [未知]
+[12-05 07:00:39] 登录态: [未知] -> [未登录]
+[12-05 07:00:43] ALERT: 阿萨尔掉线([未登录])! 本次在线265分/距最后发送559914秒/距最后收信559932秒;已自愈,5分钟不恢复需本人扫码
+[12-05 07:00:46] 告警:已推送GitHub
+[12-05 07:58:54] 登录态: [未登录] -> [未知]
+[12-05 08:00:25] 登录态: [未知] -> [未登录]
+[12-05 08:00:28] ALERT: 阿萨尔掉线([未登录])! 本次在线325分/距最后发送563500秒/距最后收信563518秒;已自愈,5分钟不恢复需本人扫码
+[12-05 08:00:32] 告警:已推送GitHub
+[12-05 08:09:32] 登录态: [未登录] -> [未知]
+[12-05 08:10:35] 登录态: [未知] -> [未登录]
+[12-05 08:10:38] ALERT: 阿萨尔掉线([未登录])! 本次在线335分/距最后发送564110秒/距最后收信564128秒;已自愈,5分钟不恢复需本人扫码
+[12-05 08:10:41] 告警:已推送GitHub
+[12-05 12:44:42] 登录态: [未登录] -> [在线]
+[12-05 12:44:42] ALERT: 阿萨尔已恢复在线
+[12-05 12:44:46] 告警:已推送GitHub
+Terminated
+== bot log 13:05-13:20 events ==
+12-05 13:05:42 [INFO] uvicorn | Shutting down
+12-05 13:05:42 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
+12-05 13:05:42 [INFO] uvicorn | Waiting for application shutdown.
+12-05 13:05:42 [INFO] uvicorn | Application shutdown complete.
+12-05 13:05:42 [INFO] uvicorn | Finished server process [12616]
+12-05 13:06:37 [SUCCESS] nonebot | NoneBot is initializing...
+12-05 13:06:37 [INFO] nonebot | Current Env: prod
+12-05 13:06:44 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
+12-05 13:06:44 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
+12-05 13:06:45 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
+12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
+12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
+12-05 13:06:47 [SUCCESS] nonebot | Running NoneBot...
+12-05 13:06:47 [SUCCESS] nonebot | Loaded adapters: OneBot V11
+12-05 13:06:47 [INFO] uvicorn | Started server process [18157]
+12-05 13:06:47 [INFO] uvicorn | Waiting for application startup.
+12-05 13:06:47 [INFO] __main__ | ==================================================
+12-05 13:06:47 [INFO] __main__ | QQ 群机器人启动成功 ✅
+12-05 13:06:47 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
+12-05 13:06:47 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+12-05 13:06:47 [INFO] __main__ | ==================================================
+12-05 13:06:47 [INFO] uvicorn | Application startup complete.
+12-05 13:06:47 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+12-05 13:06:48 [INFO] uvicorn | 127.0.0.1:39714 - "WebSocket /onebot/v11/ws" [accepted]
+12-05 13:06:48 [INFO] websockets | connection open
+12-05 13:06:48 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+12-05 13:08:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447301, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-05 13:08:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447313, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 1}
+12-05 13:08:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447314, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-05 13:08:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447314, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-05 13:08:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 83973560 from 1561950850 '在吗？'
+12-05 13:08:35 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=108)
+12-05 13:08:35 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=204)
