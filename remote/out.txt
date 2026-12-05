@@ -1,60 +1,63 @@
-<<<task_288112.txt>>>
-===== 任务288112 12-05 13:24:32 =====
+<<<task_288113.txt>>>
+===== 任务288113 12-05 13:26:35 =====
 --- 命令 ---
-echo "===== load/mem ====="; uptime; free -m | head -3; cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null
-echo "===== battery ====="; dumpsys battery 2>/dev/null | grep -E "level|status|temperature" | head -5
-echo "===== bot proc ====="; ps -o pid,pcpu,pmem,etime,args -p 18157 2>/dev/null; cat /proc/18157/status 2>/dev/null | grep -E "Threads|VmRSS"
-echo "===== napcat proc ====="; ps -o pid,pcpu,pmem,etime,args -p 15693 2>/dev/null
-echo "===== bot log tail ====="; ls -t /root/bot/*.log /root/bot/logs/*.log 2>/dev/null | head -5; LOG=$(ls -t /root/bot/*.log 2>/dev/null | head -1); echo "LOG=$LOG"; tail -c 6000 "$LOG" 2>/dev/null
-echo "===== napcat log tail ====="; tail -c 2000 /root/napcat.log 2>/dev/null
+echo "== uptime real =="; cat /proc/uptime; who -b 2>/dev/null; date
+echo "== proc 18157 start =="; ls -ld /proc/18157 /proc/15693; stat -c "%Y %n" /proc/18157 /proc/15693 2>/dev/null
+echo "== napcat alive check =="; ls -la /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/ 2>/dev/null | head; ps aux 2>/dev/null | grep -E "qq|main.py" | grep -v grep | head -10
+echo "== find recent logs =="; find /root -name "*.log" -mmin -120 2>/dev/null | head -10
+echo "== bot stdout log =="; ls -la /root/bot/*.log /root/nohup.out /root/bot/nohup.out 2>/dev/null
+echo "== napcat.log tail =="; tail -c 3000 /root/napcat.log
 --- 输出 ---
-===== load/mem =====
- 13:24:32 up 2 min,  0 users,  load average: 0.12, 0.07, 0.02
-               total        used        free      shared  buff/cache   available
-Mem:            5571        3055         465          11        2050        2196
-Swap:           2799        1619        1180
-===== battery =====
-===== bot proc =====
-  PID %CPU %MEM     ELAPSED COMMAND
-18157  0.0  1.5       00:00 /root/bot/venv/bin/python main.py
-VmRSS:	   90596 kB
-Threads:	9
-===== napcat proc =====
-  PID %CPU %MEM     ELAPSED COMMAND
-15693  0.0  0.0       00:00 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-===== bot log tail =====
-/root/bot/bot.log
-LOG=/root/bot/bot.log
-11-23 04:43:52 [SUCCESS] nonebot | NoneBot is initializing...
-11-23 04:43:52 [INFO] nonebot | Current Env: prod
-11-23 04:43:56 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
-11-23 04:43:58 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
-11-23 04:43:58 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
-11-23 04:43:59 [SUCCESS] nonebot | Running NoneBot...
-11-23 04:43:59 [SUCCESS] nonebot | Loaded adapters: OneBot V11
-11-23 04:43:59 [INFO] uvicorn | Started server process [16325]
-11-23 04:43:59 [INFO] uvicorn | Waiting for application startup.
-11-23 04:44:00 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
-11-23 04:44:00 [INFO] __main__ | ==================================================
-11-23 04:44:00 [INFO] __main__ | QQ 群机器人启动成功 ✅
-11-23 04:44:00 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
-11-23 04:44:00 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
-11-23 04:44:00 [INFO] __main__ | ==================================================
-11-23 04:44:00 [INFO] uvicorn | Application startup complete.
-11-23 04:44:00 [ERROR] uvicorn | [Errno 98] error while attempting to bind on address ('0.0.0.0', 8080): address already in use
-11-23 04:44:00 [INFO] uvicorn | Waiting for application shutdown.
-11-23 04:44:00 [INFO] uvicorn | Application shutdown complete.
-===== napcat log tail =====
-ed8086f787acf6d5f0a7eb0d7bc5ef54a6487b9566e
+== uptime real ==
+124.08 932.76
+Sat Dec  5 13:26:35 CST 2026
+== proc 18157 start ==
+dr-xr-xr-x 9 root root 0 Dec  5 12:53 /proc/15693
+dr-xr-xr-x 9 root root 0 Dec  5 13:06 /proc/18157
+1796447193 /proc/18157
+1796446414 /proc/15693
+== napcat alive check ==
+total 0
+drwxr-xr-x 2 root root 3488 Nov 19 11:44 .
+drwxr-xr-x 9 root root 3488 Nov 27 12:54 ..
+-rw-r--r-- 1 root root  588 Dec  5 12:43 qrcode.png
+aid_u0_+ 15693  0.0  0.0   2340  1300 ?        S<s   2023   0:00 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+aid_u0_+ 15706  0.0  0.3 205515368 19440 ?     S<l   2023   7:27 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+aid_u0_+ 15708  0.0  0.1 50703292 6032 ?       S<    2023   0:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+aid_u0_+ 15709  0.0  0.0 50703288 2756 ?       S<    2023   0:00 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
+aid_u0_+ 15735  0.0  0.1 50744960 6652 ?       S<l   2023   0:13 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+aid_u0_+ 18157  0.0  1.5 709440 90596 ?        S<l   2023   0:35 /root/bot/venv/bin/python main.py
+== find recent logs ==
+/root/bot/bot/data/voice_probe.log
+/root/bot/bot/bot.log
+/root/remote_ctl.log
+/root/napcat-restart.log
+/root/tick.log
+/root/ip.log
+/root/login_state.log
+/root/health.log
+/root/netmon.log
+/root/autoheal.log
+== bot stdout log ==
+-rw-r--r-- 1 root root 2323 Nov 23 04:44 /root/bot/bot.log
+== napcat.log tail ==
+092
+d63a4fc8715ad3ff1e8fb67e643fabaa583b0972abcfd01caff9b61d26fdd2f3
+8ea8281be668b15679e5df865c4bc6284cd97f7397c9ceedf8d002fce4cff737
+5e35797fb0d710284cca4c49c3cf754a078391811415bf4aa72012bd479d91d4
+30e3afd21d10cbb6bac5069ed323c4c2431dfa7bbcca35597c7ed15ac07aaef3
+3415933c52916dface2f0a11f3abfccd587cc1075225ba8f461fcf8e9f5b3bcc
+213afcdc1554a044b234ea25f85928bb7f816926f0242a357f9935125be6859d
+5344832c19e249a8a3c9080ee90b75ad7ca6bc2f9d2bcb5e714333b0e4acb225
+8fe5c1ef47df2fedad4c5565c5ff1d8624ea4ffc1d005d7456e917e8071582a2
+e69e649b735091dcb219e0bbc2f612f59dc1724ed67d1eeca4888b87e74a2268
+12cb4593f6a93cae27a8ee4019dbeed0f3b11f7bdc22c03853ac1c3c02e789a5
+a944456718d811a4c93a86782d131d4d204ec8ad7d715bc233393979e097f25b
+5b672cc0d9f0175a2a602e07628327fcf59c0bb0e42e23b82929367b406091fe
+6f8166bc4f9e8aa59a7a14f3a16c96bdf9b853918955929c83be0c96948dca6d
+c7e966fbc1f0ca29b0d997645fba7f916a0ee72fe8517ead66a8edba9110a779
+dcfeadc6bca548f5495386f88ea4c3784e4abb9fbc4a88a4b418d9f039a240f8
+ff60d6a9c6bd499243763ed8086f787acf6d5f0a7eb0d7bc5ef54a6487b9566e
 2ac2b6dbe706cddb97dec3a1135dfea3966b2f2ec2757e206a70cac8e8dd87ad
 eee0d50230db2050765fc4096b58dcbcc05771c2c1dcc4228bfcd2962a6e0f46
 4672c556993b9bb6379e1da05ed25e70756084d8fd6c44cc32372c1adf3ff4d5
