@@ -1,12 +1,7 @@
-288133
-echo "== 搜: 标记来源 =="
-grep -n "搜:" /root/bot/bot/plugins/ai_chat.py | head -10
-grep -n "【搜" /root/bot/bot/plugins/ai_chat.py | head -5
-echo "== 防复读逻辑 =="
-grep -n "防复读\|雷同\|重答" /root/bot/bot/plugins/ai_chat.py | head -8
-echo "== 历史轮数配置 =="
-grep -n "HISTORY\|history\|MAX_TURN\|max_turn\|轮" /root/bot/bot/plugins/ai_chat.py | grep -iE "len|limit|max|\[-" | head -10
-echo "== 对话历史里搜:齐豫 =="
-grep -rn "齐豫" /root/bot/bot/data/ 2>/dev/null | head -5
-echo "== keyword_reply 里搜:处理 =="
-grep -n "搜:" /root/bot/bot/plugins/keyword_reply.py 2>/dev/null | head -5
+288134
+echo "== CONTEXT_LEN 值 =="
+grep -n "CONTEXT_LEN *=" /root/bot/bot/plugins/ai_chat.py
+echo "== 剥标记函数(2250-2330) =="
+sed -n '2250,2330p' /root/bot/bot/plugins/ai_chat.py
+echo "== 搜索prompt段(3240,3265) =="
+sed -n '3240,3265p' /root/bot/bot/plugins/ai_chat.py
