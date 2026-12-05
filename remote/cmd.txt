@@ -1,8 +1,13 @@
-288124
-echo "== scripts with -q flag =="
-grep -ln -- "-q 3427943187" /root/*.sh /root/bot/*.sh 2>/dev/null
-echo "== restart_napcat in remote_ctl.sh =="
-grep -n "restart_napcat" /root/remote_ctl.sh | head -5
-sed -n "$(grep -n 'restart_napcat()' /root/remote_ctl.sh | cut -d: -f1),+15p" /root/remote_ctl.sh
-echo "== other scripts qq start lines =="
-grep -n -- "qq -q\|qq --no-sandbox\|xvfb-run" /root/asar_boot.sh /root/asar_recover.sh /root/azar_autoheal.sh /root/watchdog*.sh 2>/dev/null | head -10
+288125
+echo "== all-time error counts by date (bot.log) =="
+grep -aoE "^12-0[0-9] [0-9]{2}" /root/bot/bot/bot.log | grep -c "12-03" >/dev/null
+grep -a "\[ERROR\]" /root/bot/bot/bot.log | grep -aoE "^12-[0-9]{2}" | sort | uniq -c
+echo "== NetworkError history =="
+grep -a "NetworkError" /root/bot/bot/bot.log | grep -aoE "^12-[0-9]{2} [0-9]{2}:[0-9]{2}" | head -20
+grep -ac "NetworkError" /root/bot/bot/bot.log
+echo "== fortune failed history =="
+grep -a "fortune.*failed" /root/bot/bot/bot.log | grep -aoE "^12-[0-9]{2}" | sort | uniq -c
+echo "== log time range =="
+head -1 /root/bot/bot/bot.log | cut -c1-19; tail -1 /root/bot/bot/bot.log | cut -c1-19
+echo "== napcat err history by date =="
+grep -a "\[error\]" /root/napcat-restart.log | grep -aoE "^12-[0-9]{2}" | sort | uniq -c | tail -10
