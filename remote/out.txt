@@ -1,29 +1,26 @@
-<<<task_288148.txt>>>
-===== 任务288148 12-05 19:30:44 =====
+<<<task_288149.txt>>>
+===== 任务288149 12-05 19:33:01 =====
 --- 命令 ---
-echo "== 记忆写入/上限相关行 =="
-grep -n "100\]\|\[-100\|MAX_MEM\|\[:.*100\]\|\[-8:\]\|\[-5:\]" /root/bot/bot/plugins/ai_chat.py | head -10
-echo "== 记忆保存函数(定位) =="
-grep -n "def _save_memory\|def _mem_add\|def _remember\|def _memory_path" /root/bot/bot/plugins/ai_chat.py | head -5
-echo "== 保存函数体(base64) =="
-L=$(grep -n "def _save_memory" /root/bot/bot/plugins/ai_chat.py | head -1 | cut -d: -f1)
-[ -n "$L" ] && sed -n "${L},$((L+30))p" /root/bot/bot/plugins/ai_chat.py | base64 -w0
-echo ""
-echo "== legacy合并判定: _memory_path 函数 =="
-L2=$(grep -n "def _memory_path" /root/bot/bot/plugins/ai_chat.py | head -1 | cut -d: -f1)
-sed -n "${L2},$((L2+15))p" /root/bot/bot/plugins/ai_chat.py | base64 -w0
+echo "== MEMORY_CAP 值 =="
+grep -n "MEMORY_CAP" /root/bot/bot/plugins/ai_chat.py | head -5
+echo "== legacy 旧档条数与跨度 =="
+python3 -c "
+import json, datetime
+d=json.load(open('/root/bot/bot/data/memory/1561950850.json'))
+print('条数:', len(d))
+def ts(t): return datetime.datetime.fromtimestamp(t).strftime('%Y-%m-%d')
+print('最早:', ts(d[0]['t']), '| 最晚:', ts(d[-1]['t']))
+import collections
+print('按月:', dict(collections.Counter(ts(e['t'])[:7] for e in d)))
+print('样例3条:')
+for e in d[:2]+d[-1:]:
+    print(' ', ts(e['t']), str(e.get('m',''))[:40])
+" | base64 -w0
 echo ""
 --- 输出 ---
-== 记忆写入/上限相关行 ==
-890:                for k in list(_VOICE_CACHE)[:100]:
-1005:        draws = flog.get(str(uid), [])[-5:]
-1014:    topics = [e.get("m", "") for e in entries[-8:] if e.get("m")]
-1108:    hit_line = "簿上提到过他的话：\n" + "\n".join(f"- {h[:60]}" for h in hits[-8:]) if hits else ""
-== 记忆保存函数(定位) ==
-133:def _memory_path(uid: int, group_id: int = 0) -> Path:
-169:def _save_memory(uid: int, entries: list, group_id: int = 0) -> None:
-1130:def _remember(uid: int, text: str, reply: str = "", group_id: int = 0) -> None:
-== 保存函数体(base64) ==
-ZGVmIF9zYXZlX21lbW9yeSh1aWQ6IGludCwgZW50cmllczogbGlzdCwgZ3JvdXBfaWQ6IGludCA9IDApIC0+IE5vbmU6CiAgICAjIOWdkTE2Nu+8iDIwMjYtMTEtMjIg55So5oi377yaIuaOiee6v+mHjeeZu+iusOW/huWwseayoeS6hiLvvInvvJrljp8gd3JpdGVfdGV4dCDnm7TmjqXopobnm5bvvIwKICAgICMg5YaZ5YWl5Lit6YCU6KKr5p2A77yI5Ya757uTL+aOiee6v+W4uOinge+8ieS8muaKiiBKU09OIOWGmeaIkOWNiuaIqiDihpIg5LiL5qyh5YWo6K+75oiQ56m6PeiusOW/huWFqOS4ouOAggogICAgIyDmlLnljp/lrZDlhpnvvJrlhYjlhpkgLnRtcCDlubYgZnN5bmMg6JC955uY77yM5YaNIG9zLnJlcGxhY2Ug5Y6f5a2Q5pu/5o2i77yb5Y+m5a2YIC5iYWsg5YWc5bqV44CCCiAgICAjIG9zLnJlcGxhY2Ug5piv5Y6f5a2Q55qE4oCU4oCU5Lu75LiA5pe25Yi755uu5qCH5paH5Lu26KaB5LmI5piv5a6M5pW05pen54mI44CB6KaB5LmI5piv5a6M5pW05paw54mI77yM57ud5peg5Y2K5oiq44CCCiAgICBwID0gX21lbW9yeV9wYXRoKHVpZCwgZ3JvdXBfaWQpCiAgICB0bXAgPSBwLndpdGhfc3VmZml4KCIudG1wIikKICAgIHRyeToKICAgICAgICBkYXRhID0gX2pzb24uZHVtcHMoZW50cmllc1stTUVNT1JZX0NBUDpdLCBlbnN1cmVfYXNjaWk9RmFsc2UpCiAgICAgICAgd2l0aCB0bXAub3BlbigidyIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgICAgIGYud3JpdGUoZGF0YSkKICAgICAgICAgICAgZi5mbHVzaCgpCiAgICAgICAgICAgIG9zLmZzeW5jKGYuZmlsZW5vKCkpCiAgICAgICAgaWYgcC5leGlzdHMoKToKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgb3MucmVwbGFjZShwLCBwLndpdGhfc3VmZml4KCIuYmFrIikpICAjIOS4iuS4gOS7veWujOaVtOeJiOeVmeW6lQogICAgICAgICAgICBleGNlcHQgRXhjZXB0aW9uOgogICAgICAgICAgICAgICAgcGFzcwogICAgICAgIG9zLnJlcGxhY2UodG1wLCBwKQogICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOgogICAgICAgIGxvZ2dlci53YXJuaW5nKGYi6ZW/5pyf6K6w5b+G5YaZ5YWl5aSx6LSl77yae3R5cGUoZSkuX19uYW1lX199IHtlfSIpCiAgICAgICAgdHJ5OgogICAgICAgICAgICB0bXAudW5saW5rKG1pc3Npbmdfb2s9VHJ1ZSkKICAgICAgICBleGNlcHQgRXhjZXB0aW9uOgogICAgICAgICAgICBwYXNzCgoKCiMgLS0tLS0tLS0tLSBRUSDooajmg4Xor4bliKvvvIhmYWNlL21mYWNlIOautei9rOaWh+Wtl+agh+iusO+8iSAtLS0tLS0tLS0tCiMgZ2V0X3BsYWludGV4dCgpIOWPquWPlue6r+aWh+acrO+8jFFRIOWwj+ihqOaDhS/llYbln47ooajmg4XmlbTmrrXooqvkuKLvvIwKIyDlr7nmlrnlj6rlj5HkuIDkuKrooajmg4UgPSDlj5Hkuobnqbrmtojmga/vvIzlj6rog73lkIMi5oiR5ZyoIuWFnOW6leOAggo=
-== legacy合并判定: _memory_path 函数 ==
-ZGVmIF9tZW1vcnlfcGF0aCh1aWQ6IGludCwgZ3JvdXBfaWQ6IGludCA9IDApIC0+IFBhdGg6CiAgICBzY29wZSA9IGYiZ3tncm91cF9pZH1fe3VpZH0iIGlmIGdyb3VwX2lkIGVsc2UgZiJwe3VpZH0iCiAgICByZXR1cm4gTUVNT1JZX0RJUiAvIGYie3Njb3BlfS5qc29uIgoKCmRlZiBfbGVnYWN5X21lbW9yeV9wYXRoKHVpZDogaW50KSAtPiBQYXRoOgogICAgcmV0dXJuIE1FTU9SWV9ESVIgLyBmInt1aWR9Lmpzb24iCgoKZGVmIF9sb2FkX21lbW9yeSh1aWQ6IGludCwgZ3JvdXBfaWQ6IGludCA9IDApIC0+IGxpc3Q6CiAgICBwID0gX21lbW9yeV9wYXRoKHVpZCwgZ3JvdXBfaWQpCiAgICBpZiBub3QgcC5leGlzdHMoKToKICAgICAgICBwID0gX2xlZ2FjeV9tZW1vcnlfcGF0aCh1aWQpICAjIOWFvOWuueacquWIhuWutueahOWOhuWPsuaho+ahiO+8iOWPquivu++8jOS4jeimhueblu+8iQogICAgdHJ5OgogICAgICAgIHJhdyA9IF9qc29uLmxvYWRzKHAucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpKQogICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOgo=
+== MEMORY_CAP 值 ==
+90:MEMORY_CAP = 100          # 每人最多存多少条
+177:        data = _json.dumps(entries[-MEMORY_CAP:], ensure_ascii=False)
+1150:    _save_memory(uid, entries[-MEMORY_CAP:], group_id)
+== legacy 旧档条数与跨度 ==
+5p2h5pWwOiAxMDAK5pyA5pepOiAyMDI2LTExLTA1IHwg5pyA5pmaOiAyMDI2LTExLTIyCuaMieaciDogeycyMDI2LTExJzogMTAwfQrmoLfkvosz5p2hOgogIDIwMjYtMTEtMDUg5Y+r5oiR6ICB5YWsCiAgMjAyNi0xMS0wNSDkvaDkuI3mhL/mhI/vvJ8KICAyMDI2LTExLTIyIOmDveWOu+S6huasouaEieS5i+mmhuaAjuS5iOiDveS4jeeOqeasouaEieS5i+Wls+WRogo=
