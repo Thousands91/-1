@@ -1,0 +1,16 @@
+288152
+unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
+D=/root/bot/bot/plugins/ai_chat.py
+cp "$D" "$D.bak_preBio_1205" && md5sum "$D.bak_preBio_1205"
+curl -s --max-time 90 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_bio_1205/ai_chat.py" -o /tmp/a_new3.py
+M=$(md5sum /tmp/a_new3.py | cut -d" " -f1)
+echo "downloaded md5=$M"
+[ "$M" = "c656eb05012e14fe9dd5ec72a8ef6edd" ] || { echo MD5_MISMATCH_ABORT; exit 1; }
+cp /tmp/a_new3.py "$D"
+/root/bot/venv/bin/python -m py_compile "$D" && echo COMPILE_OK
+pkill -f "main.[p]y"; sleep 2
+cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
+sleep 22
+echo "== proc =="; pgrep -f "main.[p]y" | head -1
+echo "== deployed md5 =="; md5sum "$D"
+echo "== ws =="; grep -a "Bot 3427943187 connected" /root/bot.log | tail -1
