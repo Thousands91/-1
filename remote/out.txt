@@ -1,53 +1,103 @@
-<<<task_288115.txt>>>
-===== 任务288115 12-05 13:41:27 =====
+<<<task_288116.txt>>>
+===== 任务288116 12-05 13:45:35 =====
 --- 命令 ---
-echo "== napcat-restart.log 13:00-13:20 window =="
-grep -aE "^12-05 13:(0[5-9]|1[0-9])" /root/napcat-restart.log | grep -aiE "error|warn|掉线|断开|offline|disconnect|kick|下线|重启|ws|ws关闭" | head -30
-echo "== napcat-restart.log head of session =="
-grep -an " NapCat\|NapCat.*å¯åŠ¨\|å¯åŠ¨" /root/napcat-restart.log | tail -5
-echo "== watchdog/autoheal recent =="
-tail -c 1500 /root/autoheal.log
-echo "== bot log 13:05-13:20 events =="
-grep -aE "^12-05 13:(0[5-9]|1[0-9]|20)" /root/bot/bot/bot.log | grep -avE "link_probe" | head -40
+echo "== bot.log 13:00-13:22 all non-probe =="
+grep -aE "^12-05 13:(0[0-9]|1[0-9]|2[0-2])" /root/bot/bot/bot.log | grep -av "link_probe" | head -50
+echo "== ws reconnect success =="
+grep -aE "^12-05 13:" /root/napcat-restart.log | grep -aE "æˆåŠŸ|connect|è¿žæŽ¥|WebSocket" | grep -avE "ECONNREFUSED|æ„å¤–å³é—­|5 ç§" | head -15
+echo "== autoheal.log tail 3000 =="
+tail -c 3000 /root/autoheal.log
+echo "== remote_ctl.log 13:05-13:20 =="
+grep -aE "^1[0-9]:|^12-05 13:" /root/remote_ctl.log 2>/dev/null | tail -20
 --- 输出 ---
-== napcat-restart.log 13:00-13:20 window ==
+== bot.log 13:00-13:22 all non-probe ==
+12-05 13:01:17 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 373176781 from 649203747@[群:590454333] '[at:qq=3552275152] 邪恶小猪呢'
+12-05 13:01:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:01:17 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:01:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:01:17 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:01:31 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 856198336 from 3552275152@[群:590454333] 'bad pig'
+12-05 13:01:31 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:01:31 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:01:31 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:01:31 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:01:39 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1137670146 from 649203747@[群:590454333] '[image:summary=,file=79DD51976904569A1CBD3AC9CAE5CCAC.jpg,sub_type=0,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhS0qeMQ...,file_size=41952]'
+12-05 13:01:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:01:39 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:01:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:01:39 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:05:42 [INFO] uvicorn | Shutting down
+12-05 13:05:42 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
+12-05 13:05:42 [INFO] uvicorn | Waiting for application shutdown.
+12-05 13:05:42 [INFO] uvicorn | Application shutdown complete.
+12-05 13:05:42 [INFO] uvicorn | Finished server process [12616]
+12-05 13:06:37 [SUCCESS] nonebot | NoneBot is initializing...
+12-05 13:06:37 [INFO] nonebot | Current Env: prod
+12-05 13:06:44 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
+12-05 13:06:44 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
+12-05 13:06:45 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
+12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
+12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
+12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
+12-05 13:06:47 [SUCCESS] nonebot | Running NoneBot...
+12-05 13:06:47 [SUCCESS] nonebot | Loaded adapters: OneBot V11
+12-05 13:06:47 [INFO] uvicorn | Started server process [18157]
+12-05 13:06:47 [INFO] uvicorn | Waiting for application startup.
+12-05 13:06:47 [INFO] __main__ | ==================================================
+12-05 13:06:47 [INFO] __main__ | QQ 群机器人启动成功 ✅
+12-05 13:06:47 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
+12-05 13:06:47 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+12-05 13:06:47 [INFO] __main__ | ==================================================
+12-05 13:06:47 [INFO] uvicorn | Application startup complete.
+12-05 13:06:47 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+12-05 13:06:48 [INFO] uvicorn | 127.0.0.1:39714 - "WebSocket /onebot/v11/ws" [accepted]
+12-05 13:06:48 [INFO] websockets | connection open
+12-05 13:06:48 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+12-05 13:08:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447301, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-05 13:08:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447313, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 1}
+== ws reconnect success ==
 12-05 13:05:42 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接意外关闭
 12-05 13:05:42 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:05:47 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:05:47 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:05:52 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:05:52 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:05:57 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:05:57 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:02 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:06:02 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:07 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:06:07 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:12 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:06:12 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:17 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:06:17 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:22 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:06:22 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:27 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:06:27 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:32 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:06:32 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:37 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:06:37 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:43 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接错误 Error: connect ECONNREFUSED 127.0.0.1:8080
 12-05 13:06:43 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:12:28 [[31merror[39m] 阿萨尔 | 发生错误 Error: Timeout: NTEvent serviceAndMethod:NodeIKernelMsgService/sendMsg ListenerName:NodeIKernelMsgListener/onMsgInfoListUpdate EventRet:
-12-05 13:13:03 [[31merror[39m] 阿萨尔 | 发生错误 Error: Timeout: NTEvent serviceAndMethod:NodeIKernelMsgService/sendMsg ListenerName:NodeIKernelMsgListener/onMsgInfoListUpdate EventRet:
-12-05 13:13:06 [[31merror[39m] 阿萨尔 | 发生错误 Error: Timeout: NTEvent serviceAndMethod:NodeIKernelMsgService/sendMsg ListenerName:NodeIKernelMsgListener/onMsgInfoListUpdate EventRet:
-== napcat-restart.log head of session ==
-183167:12-05 03:00:10 [[32minfo[39m] [NapCat] [Core] NapCat.Core Version: 4.18.42
-183941:12-05 03:16:28 [[32minfo[39m] [NapCat] [Core] NapCat.Core Version: 4.18.42
-183965:12-05 03:16:30 [[32minfo[39m] [NapCat] [Core] NapCat.Core Version: 4.18.42
-184397:12-05 03:23:59 [[32minfo[39m] [NapCat] [Core] NapCat.Core Version: 4.18.42
-207558:12-05 12:44:14 [[32minfo[39m] [AdapterManager] NapCat Protocol 适配器未启用，跳过初始化
-== watchdog/autoheal recent ==
-7秒/距最后收信558735秒;已自愈,5分钟不恢复需本人扫码
+== autoheal.log tail 3000 ==
+��不恢复需本人扫码
+[12-05 05:05:50] 告警:已推送GitHub
+[12-05 05:09:30] 登录态: [未登录] -> [未知]
+[12-05 05:10:43] 登录态: [未知] -> [未登录]
+[12-05 05:10:46] ALERT: 阿萨尔掉线([未登录])! 本次在线155分/距最后发送553318秒/距最后收信553336秒;已自愈,5分钟不恢复需本人扫码
+[12-05 05:10:50] 告警:已推送GitHub
+[12-05 05:14:43] 登录态: [未登录] -> [未知]
+[12-05 05:15:47] 登录态: [未知] -> [未登录]
+[12-05 05:15:50] ALERT: 阿萨尔掉线([未登录])! 本次在线160分/距最后发送553622秒/距最后收信553640秒;已自愈,5分钟不恢复需本人扫码
+[12-05 05:15:53] 告警:已推送GitHub
+[12-05 05:24:02] 登录态: [未登录] -> [未知]
+[12-05 05:25:05] 登录态: [未知] -> [未登录]
+[12-05 05:25:08] ALERT: 阿萨尔掉线([未登录])! 本次在线170分/距最后发送554180秒/距最后收信554198秒;已自愈,5分钟不恢复需本人扫码
+[12-05 05:25:12] 告警:已推送GitHub
+[12-05 06:04:12] 登录态: [未登录] -> [未知]
+[12-05 06:05:34] 登录态: [未知] -> [未登录]
+[12-05 06:05:37] ALERT: 阿萨尔掉线([未登录])! 本次在线210分/距最后发送556609秒/距最后收信556627秒;已自愈,5分钟不恢复需本人扫码
+[12-05 06:05:41] 告警:已推送GitHub
+[12-05 06:39:12] 登录态: [未登录] -> [未知]
+[12-05 06:40:42] 登录态: [未知] -> [未登录]
+[12-05 06:40:45] ALERT: 阿萨尔掉线([未登录])! 本次在线245分/距最后发送558717秒/距最后收信558735秒;已自愈,5分钟不恢复需本人扫码
 [12-05 06:40:49] 告警:已推送GitHub
 [12-05 06:48:56] 登录态: [未登录] -> [未知]
 [12-05 06:50:17] 登录态: [未知] -> [未登录]
@@ -69,27 +119,7 @@ grep -aE "^12-05 13:(0[5-9]|1[0-9]|20)" /root/bot/bot/bot.log | grep -avE "link_
 [12-05 12:44:42] ALERT: 阿萨尔已恢复在线
 [12-05 12:44:46] 告警:已推送GitHub
 Terminated
-== bot log 13:05-13:20 events ==
-12-05 13:05:42 [INFO] uvicorn | Shutting down
-12-05 13:05:42 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-05 13:05:42 [INFO] uvicorn | Waiting for application shutdown.
-12-05 13:05:42 [INFO] uvicorn | Application shutdown complete.
-12-05 13:05:42 [INFO] uvicorn | Finished server process [12616]
-12-05 13:06:37 [SUCCESS] nonebot | NoneBot is initializing...
-12-05 13:06:37 [INFO] nonebot | Current Env: prod
-12-05 13:06:44 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
-12-05 13:06:44 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
-12-05 13:06:45 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
-12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
-12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
-12-05 13:06:47 [SUCCESS] nonebot | Running NoneBot...
+== remote_ctl.log 13:05-13:20 ==
 12-05 13:06:47 [SUCCESS] nonebot | Loaded adapters: OneBot V11
 12-05 13:06:47 [INFO] uvicorn | Started server process [18157]
 12-05 13:06:47 [INFO] uvicorn | Waiting for application startup.
