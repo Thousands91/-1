@@ -1,54 +1,102 @@
-<<<task_288144.txt>>>
-===== 任务288144 12-05 18:20:22 =====
+<<<task_288145.txt>>>
+===== 任务288145 12-05 18:25:26 =====
 --- 命令 ---
-echo "== fortune 账本 =="
-ls /root/bot/bot/data/ | head -15
-FL=$(ls /root/bot/bot/data/fortune* 2>/dev/null | head -3); echo "FL=$FL"
-for f in $FL; do echo "-- $f --"; grep -ao "1561950850[^}]\{0,20\}\|灯下\|沙上字" "$f" 2>/dev/null | head -8; done
-echo "== context 目录 =="
-ls -la /root/bot/bot/data/context/ 2>/dev/null | grep 1561
-C=$(ls /root/bot/bot/data/context/1561950850* 2>/dev/null | head -1)
-echo "C=$C"; [ -n "$C" ] && wc -c "$C"
-echo "== context 搜哈比卜/外卖/送书 =="
-[ -n "$C" ] && grep -ao "哈比卜[^\"]\{0,40\}" "$C" | head -4
-[ -n "$C" ] && grep -ao "外卖[^\"]\{0,40\}" "$C" | head -4
-[ -n "$C" ] && grep -ao "送书\|我送的是书" "$C" | head -3
-echo "== memory json 全文关键字段 =="
+echo "== 私聊context(g0)搜哈比卜/外卖/送书 =="
+C=/root/bot/bot/data/context/g0_p1561950850.json
+grep -ao "哈比卜[^\"]\{0,50\}" "$C" | head -5
+grep -ao "外卖[^\"]\{0,50\}" "$C" | head -5
+grep -ao "我送的是书\|送书" "$C" | head -3
+echo "== g0 context 原文 =="
 python3 -c "
 import json
-d=json.load(open('/root/bot/bot/data/memory/1561950850.json'))
-print(type(d).__name__, list(d.keys())[:10] if isinstance(d,dict) else len(d))
-print(json.dumps(d, ensure_ascii=False)[:600])
+d=json.load(open('$C'))
+print(json.dumps(d, ensure_ascii=False)[:900])
 "
+echo "== 我是谁处理器取材逻辑(985-1060行) =="
+sed -n '985,1060p' /root/bot/bot/plugins/ai_chat.py | head -60
+echo "== memory 写入触发点 =="
+grep -n "memory/.*json\|_mem_write\|append.*mem\|记住" /root/bot/bot/plugins/ai_chat.py | head -10
 --- 输出 ---
-== fortune 账本 ==
-context
-fortune_log.json
-gutenberg_zh.json
-image_captions.json
-memory
-mface_names.json
-music_cache
-qface_index.json
-reply_sigs.json
-search_tag_cache.json
-voice_probe.log
-FL=/root/bot/bot/data/fortune_log.json
--- /root/bot/bot/data/fortune_log.json --
-1561950850": [{"d": "2026-11-0
-灯下
-沙上字
-沙上字
-沙上字
-沙上字
-灯下
-沙上字
-== context 目录 ==
--rw-r--r-- 1 root root 3425 Dec  5 13:59 g0_p1561950850.json
--rw-r--r-- 1 root root 1849 Nov 27 22:00 g1109952783_p1561950850.json
--rw-r--r-- 1 root root 1369 Dec  5 12:46 g590454333_p1561950850.json
-C=
-== context 搜哈比卜/外卖/送书 ==
-== memory json 全文关键字段 ==
-list 100
-[{"t": 1793885154, "m": "叫我老公", "r": "先生，您这是在逗我吗？📖🥛"}, {"t": 1793885174, "m": "你不愿意？", "r": "先生，这是何出此言？📚🥛"}, {"t": 1793885200, "m": "反正你不要叫我先生", "r": "您的话语中蕴藏着智慧，我愿意聆听。📚🌿"}, {"t": 1794148515, "m": "你为什么回复这么慢", "r": "正在校对一批古籍的错漏，墨迹未干，没顾上抬头看群消息。📚📖"}, {"t": 1794148764, "m": "这什么歌", "r": "这歌，我听过。曲调悠扬，歌词却晦涩难懂，像是蕴含着某种秘密。📖🎶"}, {"t": 1794149555, "m": "我们来聊点什么吧", "r": "（放下手里的书）您这手摆得，倒是像是在给刚到的客人请安。"}, {"t": 1794149668, "m": "不要聊这个话题了", "r": "嚯，看来您的心思比书还多呢。"}, {"t": 1794149730, "m": "什么心思", "r": "得，这爱心比墨水还浓，是要给我这书店的扉页盖章不成？"}, {"t": 1794150642, "m": "你在干嘛", "r": "行了行了，您这手都快把书店的招牌摇出花来了。"}, {"t": 1794150713
+== 私聊context(g0)搜哈比卜/外卖/送书 ==
+哈比卜让人送吃的来。
+哈比卜的手艺，倒是可以试一试。
+哈比卜的外卖）
+哈比卜给你做
+哈比卜的手艺，我当然愿意尝试。
+外卖到了，请慢用。」，然后对我说：）�
+外卖吗
+外卖过来
+外卖）
+外卖到了我去拿
+我送的是书
+送书
+== g0 context 原文 ==
+{"uid": 1561950850, "gid": 0, "cur": [{"role": "user", "content": "所以呢？你说那句话是什么意思"}, {"role": "assistant", "content": "[搜:齐豫]【搜:齐豫】这歌名在书堆里没见过，倒像是外头传进来的旋律，听着不像城里那些靡靡之音，倒像……"}, {"role": "user", "content": "这什么玩意"}, {"role": "assistant", "content": "这……听起来像是对未知的探索，您是想了解某种新奇的食材，还是对某种烹饪技艺感到好奇？【搜:齐豫】"}], "archive": [[{"role": "user", "content": "（对方引用了一条消息（这条消息来自QQ号 3427943187）：「外卖到了，请慢用。」，然后对我说：）那你为什么要说这句话\n【要紧：他引用的那句是本轮对话的重点，先接住那句的具体内容再回，别拿历史里的老梗（记性/书架之类）套话搪塞，也别回避不认。】"}, {"role": "assistant", "content": "我送的是书，不是吃的。"}, {"role": "user", "content": "你刚才在送书吗？你不是在等外卖吗"}, {"role": "assistant", "content": "那会儿是哈比卜让人送吃的来。"}], [{"role": "user", "content": "好，我让他做好了外卖过来"}, {"role": "assistant", "content": "哈比卜的手艺，倒是可以试一试。"}, {"role": "user", "content": "嗯"}, {"role": "assistant", "content": "那便请稍等片刻，美食即将呈现。"}, {"role": "user", "content": "（电话响了，是哈比卜的外卖）"}, {"role": "assistant", "content": "美食已经准备好了，只
+== 我是谁处理器取材逻辑(985-1060行) ==
+# 当成客观事实去联网搜，与小传功能完全擦肩。此处扩自然问法；严格排除"你是谁"(问阿萨尔，
+# 走人设自我介绍)与"张三是谁"(问别人，走坑165的查人)，靠"我"作被问主体锚定。
+_BIO_SELF_RE = __import__("re").compile(
+    r"我是谁|我叫什么|我是(?:什么人|干嘛|干什么|做什么)|我是什么人|"
+    r"你知道我|你记得我|你认识我|还?记得我吗|还?认识我吗|认识我吗|"
+    r"说说我|讲讲我|我的(?:事|来历|底细)"
+)
+
+
+async def _memory_biography(uid: int, group_id: int = 0) -> str:
+    """「你还记得我吗/我是谁」→ 翻记忆和抽签账本，写一段关于这个人的小传。
+
+    素材全来自真实记录（记忆条目 + fortune_log），铁律：不许编造记录里没有的事。
+    LLM 挂了退规则版拼装，两头都不许空手。
+    group_id 传入以隔离群聊/私聊记忆（坑163）。
+    """
+    entries = _load_memory(uid, group_id)
+    draws = []
+    try:
+        flog = _json.loads((MEMORY_DIR.parent / "fortune_log.json").read_text(encoding="utf-8"))
+        draws = flog.get(str(uid), [])[-5:]
+    except Exception:
+        pass
+    if not entries and not draws:
+        return random.choice([
+            "（他翻了一阵账本）您的名字还没上我这儿的簿子。今儿头一回来？坐，聊聊，兴许明天我就记得您了。",
+            "（他把账本摊开又合上）簿上还没有您。头一面的客人我都记得牢——可惜您还不是。",
+        ])
+    n = len(entries)
+    topics = [e.get("m", "") for e in entries[-8:] if e.get("m")]
+    first_day = ""
+    if entries:
+        try:
+            first_day = _time.strftime("%m月%d日", _time.localtime(min(e.get("t", 0) for e in entries)))
+        except Exception:
+            first_day = ""
+    draw_line = ""
+    if draws:
+        draw_line = "抽过的签：" + "、".join(f"{d.get('name')}({d.get('key')})" for d in draws)
+    material = (
+        f"记录条数：{n} 条" + (f"，最早一条记于 {first_day}" if first_day else "") + "\n"
+        + ("最近打交道的内容：\n" + "\n".join(f"- {t[:60]}" for t in topics) + "\n" if topics else "")
+        + (draw_line + "\n" if draw_line else "")
+    )
+    try:
+        out = await call_llm(
+            [{"role": "user",
+              "content": "客人问我「你还记得我吗」。以下是店里簿子上关于他的全部记录，"
+                         "用三五句话写一段「关于这位客人」的小传回答他：他是个什么来头的人、"
+                         "你们之间打过什么交道、抽过什么签。只用记录里有的事，一个字都不许编。"
+                         "末尾用一句书商口吻的话收（比如'您的账还记在我这儿'之类，自拟）。\n\n" + material}],
+            extra_system="（这是「小传」场景：回答里可以提'簿子/账本/我记着'这类书店意象，"
+                         "但铁律照旧——不编造、不模板腔、不挂emoji结尾。）",
+        )
+        if out and out.strip():
+            return out.strip()
+    except Exception as e:
+        logger.warning(f"小传LLM失败: {type(e).__name__} {e}")
+    # 规则兜底：拼不出花样也得给出真实信息
+    parts = [f"（他翻了翻簿子）您这名字我记着——簿上有 {n} 条跟您打交道的记录。"]
+== memory 写入触发点 ==
+1177:# ===== 坑200（2026-11-27，用户定版）：按人记住称呼，像真人一样自然叫 =====
+1178:# 用户要求：谁让阿萨尔叫他什么，就记住、以后照着叫；按群/私聊分开；没指定的
+1237:# 宁可漏抓（大不了没记住），绝不误伤普通聊天（把"他叫我去吃饭"当指令最糟）。
+1639:# 连着抽同一句——用户抓包过复读。扩池到 10 句 + 记住上一句绝不连续重复。
+2230:    # 坑200：把记住的称呼作为一条温和的偏好提示注入（不是死规则）。
+2818:    # 坑200：用户明确指定称呼（"叫我老板"/"别叫我先生"）→ 按 scope 记住，
