@@ -1,11 +1,2 @@
-288146
-echo "== 全memory目录 =="
-ls /root/bot/bot/data/memory/
-echo "== 哈比卜出现在哪些数据文件 =="
-grep -al "哈比卜" /root/bot/bot/data/memory/*.json /root/bot/bot/data/context/*.json /root/bot/bot/data/fortune_log.json 2>/dev/null
-echo "== _load_memory 与材料拼装段(base64) =="
-sed -n "$(grep -n 'def _load_memory' /root/bot/bot/plugins/ai_chat.py | head -1 | cut -d: -f1),+25p" /root/bot/bot/plugins/ai_chat.py | base64 -w0
-echo ""
-echo "== biography调用处(我是谁 handler) =="
-sed -n "$(grep -n '_memory_biography(' /root/bot/bot/plugins/ai_chat.py | tail -3 | head -1 | cut -d: -f1),+12p" /root/bot/bot/plugins/ai_chat.py | base64 -w0
-echo ""
+288147
+base64 -w0 /root/bot/bot/data/memory/p1561950850.json
