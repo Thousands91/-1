@@ -1,9 +1,4 @@
-288165
-echo "===启动信号核验 $(date '+%F %T') ==="
-echo "---[插件加载]---"
-grep -aE "Succeeded to load|Failed to import" /root/bot.log | head -20
-echo "---[WS连接信号]---"
-grep -aiE "websocket|CQQ|连接" /root/bot.log | head -6
-echo "---[error上下文]---"
-grep -ainE "error|traceback" /root/bot.log
+288166
+echo "===日志开头实录 $(date '+%F %T') ==="
+head -30 /root/bot.log
 echo "===收尾 $(date '+%T') ==="
