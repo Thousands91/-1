@@ -1,0 +1,9 @@
+288126
+echo "== all bot log files (rotate?) =="
+ls -la /root/bot/bot/bot.log* /root/bot/*.log* /root/*.log.1 2>/dev/null | head -10
+echo "== that 12-03 ERROR =="
+grep -a "\[ERROR\]" /root/bot/bot/bot.log | grep -a "^12-03" | head -2
+echo "== 11-30 errors =="
+grep -a "\[ERROR\]" /root/bot/bot/bot.log | grep -ac "^11-30"; grep -a "\[ERROR\]" /root/bot/bot/bot.log | grep -ac "^12-0[12]"
+echo "== earliest lines =="
+head -3 /root/bot/bot/bot.log | cut -c1-80
