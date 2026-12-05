@@ -1,14 +1,8 @@
-<<<task_288117.txt>>>
-===== 任务288117 12-05 13:54:57 =====
+<<<task_288118.txt>>>
+===== 任务288118 12-05 13:55:50 =====
 --- 命令 ---
-echo "== bot.log 13:08-13:26 (all) =="
-grep -aE "^12-05 13:(0[8-9]|1[0-9]|2[0-6])" /root/bot/bot/bot.log | grep -av "link_probe" | head -60
+grep -aE "^12-05 13:(0[8-9]|1[0-9]|2[0-6])" /root/bot/bot/bot.log | grep -avE "link_probe|input_status" | head -70
 --- 输出 ---
-== bot.log 13:08-13:26 (all) ==
-12-05 13:08:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447301, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
-12-05 13:08:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447313, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 1}
-12-05 13:08:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447314, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
-12-05 13:08:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447314, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
 12-05 13:08:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 83973560 from 1561950850 '在吗？'
 12-05 13:08:35 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=108)
 12-05 13:08:35 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=204)
@@ -17,8 +11,6 @@ grep -aE "^12-05 13:(0[8-9]|1[0-9]|2[0-6])" /root/bot/bot/bot.log | grep -av "li
 12-05 13:08:35 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
 12-05 13:08:35 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
 12-05 13:08:35 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:08:43 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447318, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 2}
-12-05 13:08:43 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447320, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
 12-05 13:08:43 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
 12-05 13:08:46 [INFO] ai_chat | [核对·调试] ask='在吗？' lead=False contra=False agree=False dodge=False ans='我在，先生。'
 12-05 13:08:46 [INFO] ai_chat | [防复读] 与近期回复雷同，重答：'我在，先生。'
@@ -65,3 +57,19 @@ grep -aE "^12-05 13:(0[8-9]|1[0-9]|2[0-6])" /root/bot/bot/bot.log | grep -av "li
 12-05 13:10:43 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
 12-05 13:10:53 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1310750800 from 553414459@[群:1109952783] '这是咱晚上考试的东西'
 12-05 13:10:53 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:10:53 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:10:53 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:10:53 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:11:12 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 330408951 from 1561950850@[群:1109952783] '真名流露'
+12-05 13:11:14 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:11:14 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:11:14 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:11:15 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:11:22 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.group_recall]: {'time': 1796447482, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'group_recall', 'user_id': 553414459, 'group_id': 1109952783, 'operator_id': 553414459, 'message_id': 725642265}
+12-05 13:11:25 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2042996291 from 553414459@[群:1109952783] '饿啊'
+12-05 13:11:25 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2019692908 from 553414459@[群:1109952783] '忘记水印了'
+12-05 13:11:26 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:11:26 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:11:26 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:11:26 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:11:26 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
