@@ -1,29 +1,28 @@
-<<<task_288156.txt>>>
-===== 任务288156 12-05 23:11:51 =====
+<<<task_288157.txt>>>
+===== 任务288157 12-05 23:22:36 =====
 --- 命令 ---
-echo "== 21:45-22:05 全部降级/超时行 =="
-grep -aE "^12-05 (21:4[5-9]|21:5[0-9]|22:0[0-5])" /root/bot.log | grep -aE "模型降级|失败|Timeout|RateLimit" | head -25
-echo "== 同段普通对话正常完成(有回复)的证据 =="
-grep -aE "^12-05 21:5" /root/bot.log | grep -aE "running complete.*ai_chat|ai_chat.*running complete" | head -5
-echo "== call_llm timeout 配置 =="
-grep -n "timeout" /root/bot/bot/plugins/ai_chat.py | head -8
+unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
+D=/root/bot/bot/plugins/ai_chat.py
+cp "$D" "$D.bak_preTO_1205" && md5sum "$D.bak_preTO_1205"
+curl -s --max-time 90 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_to_1205/ai_chat.py" -o /tmp/a_new5.py
+M=$(md5sum /tmp/a_new5.py | cut -d" " -f1)
+echo "downloaded md5=$M"
+[ "$M" = "2c73ce7e55917f6f66c3b93b11d66ffd" ] || { echo MD5_MISMATCH_ABORT; exit 1; }
+cp /tmp/a_new5.py "$D"
+/root/bot/venv/bin/python -m py_compile "$D" && echo COMPILE_OK
+pkill -f "main.[p]y"; sleep 2
+cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
+sleep 22
+echo "== proc =="; pgrep -f "main.[p]y" | head -1
+echo "== deployed md5 =="; md5sum "$D"
+echo "== ws =="; grep -a "Bot 3427943187 connected" /root/bot.log | tail -1
 --- 输出 ---
-== 21:45-22:05 全部降级/超时行 ==
-12-05 21:50:31 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
-12-05 21:50:31 [WARNING] ai_chat | [模型降级] glm-4.5-flash 调用失败(RateLimitError)，尝试下一个
-12-05 21:50:39 [WARNING] ai_chat | [模型降级] glm-4-flash 调用失败(APITimeoutError)，尝试下一个
-12-05 21:50:39 [WARNING] ai_chat | 小传LLM失败: APITimeoutError Request timed out.
-== 同段普通对话正常完成(有回复)的证据 ==
-12-05 21:50:39 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1910) running complete
-12-05 21:50:43 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1910) running complete
-12-05 21:50:49 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1910) running complete
-12-05 21:51:02 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1910) running complete
-== call_llm timeout 配置 ==
-325:            with _ur.urlopen(url, timeout=20) as r:
-335:                async with sess.get(url, timeout=_aio.ClientTimeout(total=20)) as resp:
-470:            async with httpx.AsyncClient(timeout=20) as cli:
-503:        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as cli:
-548:        async with httpx.AsyncClient(timeout=6, follow_redirects=True) as cli:
-656:            capture_output=True, timeout=30,
-693:            async with sess.get(url, timeout=_aio.ClientTimeout(total=25)) as resp:
-704:            return _ur.urlopen(req, timeout=25).read()
+b6a5cf12396d8732cd21797bfecb3732  /root/bot/bot/plugins/ai_chat.py.bak_preTO_1205
+downloaded md5=2c73ce7e55917f6f66c3b93b11d66ffd
+COMPILE_OK
+== proc ==
+6829
+== deployed md5 ==
+2c73ce7e55917f6f66c3b93b11d66ffd  /root/bot/bot/plugins/ai_chat.py
+== ws ==
+12-05 23:23:07 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
