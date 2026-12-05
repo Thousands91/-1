@@ -1,7 +1,9 @@
-288114
-echo "== login_state =="; tail -c 2000 /root/login_state.log
-echo "== napcat-restart.log =="; tail -c 1500 /root/napcat-restart.log
-echo "== bot real log tail =="; ls -la /root/bot/bot/bot.log; tail -c 8000 /root/bot/bot/bot.log
-echo "== health.log =="; tail -c 1000 /root/health.log
-echo "== tick tail =="; tail -3 /root/tick.log; date +%s; awk '{print int(($1)*1)}' /proc/uptime
-echo "== napcat cmdline env check =="; tr '\0' '\n' < /proc/15706/environ 2>/dev/null | grep -E "ACCOUNT|PASSWORD" | head -4
+288115
+echo "== napcat-restart.log 13:00-13:20 window =="
+grep -aE "^12-05 13:(0[5-9]|1[0-9])" /root/napcat-restart.log | grep -aiE "error|warn|掉线|断开|offline|disconnect|kick|下线|重启|ws|ws关闭" | head -30
+echo "== napcat-restart.log head of session =="
+grep -an " NapCat\|NapCat.*å¯åŠ¨\|å¯åŠ¨" /root/napcat-restart.log | tail -5
+echo "== watchdog/autoheal recent =="
+tail -c 1500 /root/autoheal.log
+echo "== bot log 13:05-13:20 events =="
+grep -aE "^12-05 13:(0[5-9]|1[0-9]|20)" /root/bot/bot/bot.log | grep -avE "link_probe" | head -40
