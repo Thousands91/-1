@@ -1,0 +1,24 @@
+288127
+unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
+B64=$(cat <<'B64EOF'
+IyEvYmluL2Jhc2gKIyDlnZExNzDphY3lpZc6Ym905pel5b+X5q+P5pel5b2S5qGjLOmYsuayoeeUtemHjeWQr+S4ouaXpeW/lygyMDI2LTEyLTA1KQp1bnNldCBOQVBDQVRfUVVJQ0tfQUNDT1VOVCBOQVBDQVRfUVVJQ0tfUEFTU1dPUkRfTUQ1ClNSQz0vcm9vdC9ib3QvYm90L2JvdC5sb2cKRDE9L3Jvb3QvbG9ncwpEMj0vc2RjYXJkL2FzYXJfYmFja3VwL2xvZ3MKbWtkaXIgLXAgIiREMSIgIiREMiIKTEFTVD0kKGRhdGUgKyVZJW0lZCkKd2hpbGUgdHJ1ZTsgZG8KICBzbGVlcCA2MDAKICBUT0RBWT0kKGRhdGUgKyVZJW0lZCkKICBbICIkVE9EQVkiID0gIiRMQVNUIiBdICYmIGNvbnRpbnVlCiAgTEFTVD0iJFRPREFZIgogIFRTPSQoZGF0ZSAtZCB5ZXN0ZXJkYXkgKyVZJW0lZCkKICBpZiBbIC1zICIkU1JDIiBdOyB0aGVuCiAgICBnemlwIC1jICIkU1JDIiA+ICIkRDEvYm90XyR7VFN9LmxvZy5neiIgJiYgY3AgIiREMS9ib3RfJHtUU30ubG9nLmd6IiAiJEQyL2JvdF8ke1RTfS5sb2cuZ3oiCiAgICA6ID4gIiRTUkMiCiAgICBlY2hvICJbJChkYXRlICcrJW0tJWQgJUg6JU0nKV0gYXJjaGl2ZWQgYm90XyR7VFN9LmxvZy5neiIgPj4gIiREMS9hcmNoaXZlLmxvZyIKICBmaQogIGZvciBmIGluIC9yb290L25hcGNhdC1yZXN0YXJ0LmxvZyAvcm9vdC9oZWFsdGgubG9nIC9yb290L2xvZ2luX3N0YXRlLmxvZyAvcm9vdC9hdXRvaGVhbC5sb2cgL3Jvb3QvcmVtb3RlX2N0bC5sb2c7IGRvCiAgICBbIC1zICIkZiIgXSAmJiBnemlwIC1jICIkZiIgPiAiJEQyLyQoYmFzZW5hbWUgIiRmIilfJHtUU30ubG9nLmd6IgogIGRvbmUKZG9uZQo=
+B64EOF
+)
+echo "$B64" | base64 -d > /root/log_archive.sh
+M=$(md5sum /root/log_archive.sh | cut -d" " -f1)
+echo "md5=$M"
+[ "$M" = "9173c2c50b45b27e340763723150f3f0" ] || { echo MD5_MISMATCH; exit 1; }
+chmod +x /root/log_archive.sh
+bash -n /root/log_archive.sh && echo SYNTAX_OK
+pgrep -f "log_archive.[s]h" >/dev/null && echo already_running || (setsid nohup bash /root/log_archive.sh > /root/logs/la_stdout.log 2>&1 < /dev/null & sleep 1; echo started)
+echo "== boot autostart =="
+grep -q "log_archive.sh" /root/asar_boot.sh || echo "setsid nohup bash /root/log_archive.sh > /root/logs/la_stdout.log 2>&1 < /dev/null &" >> /root/asar_boot.sh
+grep -n "log_archive" /root/asar_boot.sh
+echo "== immediate full archive of current bot.log =="
+mkdir -p /root/logs /sdcard/asar_backup/logs
+gzip -c /root/bot/bot/bot.log > /root/logs/bot_20261130_1205_full.log.gz && cp /root/logs/bot_20261130_1205_full.log.gz /sdcard/asar_backup/logs/
+ls -la /root/logs/ /sdcard/asar_backup/logs/
+echo "== verify gzip readable =="
+zcat /root/logs/bot_20261130_1205_full.log.gz | head -1 | cut -c1-60
+zcat /root/logs/bot_20261130_1205_full.log.gz | wc -l
+pgrep -f "log_archive.[s]h" | head -2
