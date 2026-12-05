@@ -1,16 +1,14 @@
-<<<ALERT.txt>>>
-2026-12-05 21:04:30 大脑进程异常退出,已自动拉起
-<<<task_288152.txt>>>
-===== 任务288152 12-05 21:04:17 =====
+<<<task_288153.txt>>>
+===== 任务288153 12-05 22:06:28 =====
 --- 命令 ---
 unset NAPCAT_QUICK_ACCOUNT NAPCAT_QUICK_PASSWORD_MD5
 D=/root/bot/bot/plugins/ai_chat.py
-cp "$D" "$D.bak_preBio_1205" && md5sum "$D.bak_preBio_1205"
-curl -s --max-time 90 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_bio_1205/ai_chat.py" -o /tmp/a_new3.py
-M=$(md5sum /tmp/a_new3.py | cut -d" " -f1)
+cp "$D" "$D.bak_preArch_1205" && md5sum "$D.bak_preArch_1205"
+curl -s --max-time 90 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_arch_1205/ai_chat.py" -o /tmp/a_new4.py
+M=$(md5sum /tmp/a_new4.py | cut -d" " -f1)
 echo "downloaded md5=$M"
-[ "$M" = "c656eb05012e14fe9dd5ec72a8ef6edd" ] || { echo MD5_MISMATCH_ABORT; exit 1; }
-cp /tmp/a_new3.py "$D"
+[ "$M" = "b6a5cf12396d8732cd21797bfecb3732" ] || { echo MD5_MISMATCH_ABORT; exit 1; }
+cp /tmp/a_new4.py "$D"
 /root/bot/venv/bin/python -m py_compile "$D" && echo COMPILE_OK
 pkill -f "main.[p]y"; sleep 2
 cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null &
@@ -19,12 +17,12 @@ echo "== proc =="; pgrep -f "main.[p]y" | head -1
 echo "== deployed md5 =="; md5sum "$D"
 echo "== ws =="; grep -a "Bot 3427943187 connected" /root/bot.log | tail -1
 --- 输出 ---
-585d44ac48def91524ef760d2db55ee7  /root/bot/bot/plugins/ai_chat.py.bak_preBio_1205
-downloaded md5=c656eb05012e14fe9dd5ec72a8ef6edd
+c656eb05012e14fe9dd5ec72a8ef6edd  /root/bot/bot/plugins/ai_chat.py.bak_preArch_1205
+downloaded md5=b6a5cf12396d8732cd21797bfecb3732
 COMPILE_OK
 == proc ==
-6384
+20555
 == deployed md5 ==
-c656eb05012e14fe9dd5ec72a8ef6edd  /root/bot/bot/plugins/ai_chat.py
+b6a5cf12396d8732cd21797bfecb3732  /root/bot/bot/plugins/ai_chat.py
 == ws ==
-12-05 21:04:48 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+12-05 22:06:57 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
