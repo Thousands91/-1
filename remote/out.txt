@@ -1,138 +1,10 @@
-<<<task_288116.txt>>>
-===== 任务288116 12-05 13:45:35 =====
+<<<task_288117.txt>>>
+===== 任务288117 12-05 13:54:57 =====
 --- 命令 ---
-echo "== bot.log 13:00-13:22 all non-probe =="
-grep -aE "^12-05 13:(0[0-9]|1[0-9]|2[0-2])" /root/bot/bot/bot.log | grep -av "link_probe" | head -50
-echo "== ws reconnect success =="
-grep -aE "^12-05 13:" /root/napcat-restart.log | grep -aE "æˆåŠŸ|connect|è¿žæŽ¥|WebSocket" | grep -avE "ECONNREFUSED|æ„å¤–å³é—­|5 ç§" | head -15
-echo "== autoheal.log tail 3000 =="
-tail -c 3000 /root/autoheal.log
-echo "== remote_ctl.log 13:05-13:20 =="
-grep -aE "^1[0-9]:|^12-05 13:" /root/remote_ctl.log 2>/dev/null | tail -20
+echo "== bot.log 13:08-13:26 (all) =="
+grep -aE "^12-05 13:(0[8-9]|1[0-9]|2[0-6])" /root/bot/bot/bot.log | grep -av "link_probe" | head -60
 --- 输出 ---
-== bot.log 13:00-13:22 all non-probe ==
-12-05 13:01:17 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 373176781 from 649203747@[群:590454333] '[at:qq=3552275152] 邪恶小猪呢'
-12-05 13:01:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:01:17 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:01:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:01:17 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:01:31 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 856198336 from 3552275152@[群:590454333] 'bad pig'
-12-05 13:01:31 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:01:31 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:01:31 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:01:31 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:01:39 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1137670146 from 649203747@[群:590454333] '[image:summary=,file=79DD51976904569A1CBD3AC9CAE5CCAC.jpg,sub_type=0,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhS0qeMQ...,file_size=41952]'
-12-05 13:01:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-05 13:01:39 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-05 13:01:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
-12-05 13:01:39 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
-12-05 13:05:42 [INFO] uvicorn | Shutting down
-12-05 13:05:42 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-05 13:05:42 [INFO] uvicorn | Waiting for application shutdown.
-12-05 13:05:42 [INFO] uvicorn | Application shutdown complete.
-12-05 13:05:42 [INFO] uvicorn | Finished server process [12616]
-12-05 13:06:37 [SUCCESS] nonebot | NoneBot is initializing...
-12-05 13:06:37 [INFO] nonebot | Current Env: prod
-12-05 13:06:44 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
-12-05 13:06:44 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
-12-05 13:06:45 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
-12-05 13:06:46 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
-12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
-12-05 13:06:47 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
-12-05 13:06:47 [SUCCESS] nonebot | Running NoneBot...
-12-05 13:06:47 [SUCCESS] nonebot | Loaded adapters: OneBot V11
-12-05 13:06:47 [INFO] uvicorn | Started server process [18157]
-12-05 13:06:47 [INFO] uvicorn | Waiting for application startup.
-12-05 13:06:47 [INFO] __main__ | ==================================================
-12-05 13:06:47 [INFO] __main__ | QQ 群机器人启动成功 ✅
-12-05 13:06:47 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
-12-05 13:06:47 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
-12-05 13:06:47 [INFO] __main__ | ==================================================
-12-05 13:06:47 [INFO] uvicorn | Application startup complete.
-12-05 13:06:47 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-12-05 13:06:48 [INFO] uvicorn | 127.0.0.1:39714 - "WebSocket /onebot/v11/ws" [accepted]
-12-05 13:06:48 [INFO] websockets | connection open
-12-05 13:06:48 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-12-05 13:08:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447301, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
-12-05 13:08:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447313, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 1}
-== ws reconnect success ==
-12-05 13:05:42 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 反向WebSocket (ws://127.0.0.1:8080/onebot/v11/ws) 连接意外关闭
-12-05 13:05:42 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:05:47 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:05:52 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:05:57 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:02 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:07 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:12 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:17 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:22 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:27 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:32 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:37 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-12-05 13:06:43 [[31merror[39m] 阿萨尔 | [OneBot] [WebSocket Client] 在 5 秒后尝试重新连接
-== autoheal.log tail 3000 ==
-��不恢复需本人扫码
-[12-05 05:05:50] 告警:已推送GitHub
-[12-05 05:09:30] 登录态: [未登录] -> [未知]
-[12-05 05:10:43] 登录态: [未知] -> [未登录]
-[12-05 05:10:46] ALERT: 阿萨尔掉线([未登录])! 本次在线155分/距最后发送553318秒/距最后收信553336秒;已自愈,5分钟不恢复需本人扫码
-[12-05 05:10:50] 告警:已推送GitHub
-[12-05 05:14:43] 登录态: [未登录] -> [未知]
-[12-05 05:15:47] 登录态: [未知] -> [未登录]
-[12-05 05:15:50] ALERT: 阿萨尔掉线([未登录])! 本次在线160分/距最后发送553622秒/距最后收信553640秒;已自愈,5分钟不恢复需本人扫码
-[12-05 05:15:53] 告警:已推送GitHub
-[12-05 05:24:02] 登录态: [未登录] -> [未知]
-[12-05 05:25:05] 登录态: [未知] -> [未登录]
-[12-05 05:25:08] ALERT: 阿萨尔掉线([未登录])! 本次在线170分/距最后发送554180秒/距最后收信554198秒;已自愈,5分钟不恢复需本人扫码
-[12-05 05:25:12] 告警:已推送GitHub
-[12-05 06:04:12] 登录态: [未登录] -> [未知]
-[12-05 06:05:34] 登录态: [未知] -> [未登录]
-[12-05 06:05:37] ALERT: 阿萨尔掉线([未登录])! 本次在线210分/距最后发送556609秒/距最后收信556627秒;已自愈,5分钟不恢复需本人扫码
-[12-05 06:05:41] 告警:已推送GitHub
-[12-05 06:39:12] 登录态: [未登录] -> [未知]
-[12-05 06:40:42] 登录态: [未知] -> [未登录]
-[12-05 06:40:45] ALERT: 阿萨尔掉线([未登录])! 本次在线245分/距最后发送558717秒/距最后收信558735秒;已自愈,5分钟不恢复需本人扫码
-[12-05 06:40:49] 告警:已推送GitHub
-[12-05 06:48:56] 登录态: [未登录] -> [未知]
-[12-05 06:50:17] 登录态: [未知] -> [未登录]
-[12-05 06:50:20] ALERT: 阿萨尔掉线([未登录])! 本次在线255分/距最后发送559292秒/距最后收信559310秒;已自愈,5分钟不恢复需本人扫码
-[12-05 06:50:24] 告警:已推送GitHub
-[12-05 06:59:36] 登录态: [未登录] -> [未知]
-[12-05 07:00:39] 登录态: [未知] -> [未登录]
-[12-05 07:00:43] ALERT: 阿萨尔掉线([未登录])! 本次在线265分/距最后发送559914秒/距最后收信559932秒;已自愈,5分钟不恢复需本人扫码
-[12-05 07:00:46] 告警:已推送GitHub
-[12-05 07:58:54] 登录态: [未登录] -> [未知]
-[12-05 08:00:25] 登录态: [未知] -> [未登录]
-[12-05 08:00:28] ALERT: 阿萨尔掉线([未登录])! 本次在线325分/距最后发送563500秒/距最后收信563518秒;已自愈,5分钟不恢复需本人扫码
-[12-05 08:00:32] 告警:已推送GitHub
-[12-05 08:09:32] 登录态: [未登录] -> [未知]
-[12-05 08:10:35] 登录态: [未知] -> [未登录]
-[12-05 08:10:38] ALERT: 阿萨尔掉线([未登录])! 本次在线335分/距最后发送564110秒/距最后收信564128秒;已自愈,5分钟不恢复需本人扫码
-[12-05 08:10:41] 告警:已推送GitHub
-[12-05 12:44:42] 登录态: [未登录] -> [在线]
-[12-05 12:44:42] ALERT: 阿萨尔已恢复在线
-[12-05 12:44:46] 告警:已推送GitHub
-Terminated
-== remote_ctl.log 13:05-13:20 ==
-12-05 13:06:47 [SUCCESS] nonebot | Loaded adapters: OneBot V11
-12-05 13:06:47 [INFO] uvicorn | Started server process [18157]
-12-05 13:06:47 [INFO] uvicorn | Waiting for application startup.
-12-05 13:06:47 [INFO] __main__ | ==================================================
-12-05 13:06:47 [INFO] __main__ | QQ 群机器人启动成功 ✅
-12-05 13:06:47 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
-12-05 13:06:47 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
-12-05 13:06:47 [INFO] __main__ | ==================================================
-12-05 13:06:47 [INFO] uvicorn | Application startup complete.
-12-05 13:06:47 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-12-05 13:06:48 [INFO] uvicorn | 127.0.0.1:39714 - "WebSocket /onebot/v11/ws" [accepted]
-12-05 13:06:48 [INFO] websockets | connection open
-12-05 13:06:48 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+== bot.log 13:08-13:26 (all) ==
 12-05 13:08:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447301, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
 12-05 13:08:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447313, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 1}
 12-05 13:08:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447314, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
@@ -140,3 +12,56 @@ Terminated
 12-05 13:08:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 83973560 from 1561950850 '在吗？'
 12-05 13:08:35 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=108)
 12-05 13:08:35 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=204)
+12-05 13:08:35 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=108) running complete
+12-05 13:08:35 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=204) running complete
+12-05 13:08:35 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:08:35 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:08:35 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:08:43 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447318, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 2}
+12-05 13:08:43 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796447320, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-05 13:08:43 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-05 13:08:46 [INFO] ai_chat | [核对·调试] ask='在吗？' lead=False contra=False agree=False dodge=False ans='我在，先生。'
+12-05 13:08:46 [INFO] ai_chat | [防复读] 与近期回复雷同，重答：'我在，先生。'
+12-05 13:08:48 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1092762158 from 1561950850@[群:1109952783] '[at:qq=3427943187] '
+12-05 13:08:49 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:08:49 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=108)
+12-05 13:08:49 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=204)
+12-05 13:08:49 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=108) running complete
+12-05 13:08:49 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=204) running complete
+12-05 13:08:49 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:08:49 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:08:49 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:08:56 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:09:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 21977103 from 1561950850@[群:1109952783] '？'
+12-05 13:09:07 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:09:07 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:09:07 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:09:07 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:09:17 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1592866189 from 1561950850@[群:1109952783] '[at:qq=3427943187] 抽签'
+12-05 13:09:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
+12-05 13:09:37 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 463435211 from 1561950850@[群:1109952783] '[at:qq=3427943187] 抽签'
+12-05 13:09:38 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
+12-05 13:09:38 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
+12-05 13:09:39 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
+12-05 13:09:47 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1673094814 from 1561950850@[群:1109952783] '？'
+12-05 13:09:49 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:09:49 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:09:49 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:09:49 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:09:58 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1918241798 from 1561950850@[群:1109952783] '[at:qq=2959186535] 应该好了'
+12-05 13:10:01 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:10:01 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:10:01 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:10:01 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:10:38 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 725642265 from 553414459@[群:1109952783] '[image:summary=,file=93C4FDCCAEB107653FEBBFBF768A50F2.jpg,sub_type=0,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhS1iEFZ...,file_size=60613]'
+12-05 13:10:39 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 762650789 from 553414459@[群:1109952783] '😦'
+12-05 13:10:43 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:10:43 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:10:43 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:10:43 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:10:43 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-05 13:10:43 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-05 13:10:43 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1865)
+12-05 13:10:43 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1865) running complete
+12-05 13:10:53 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1310750800 from 553414459@[群:1109952783] '这是咱晚上考试的东西'
+12-05 13:10:53 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
