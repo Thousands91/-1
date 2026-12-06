@@ -1,11 +1,13 @@
-288208
-echo "===最终在线核验 $(date '+%F %T') ==="
-pgrep -af "python main.py" | head -1
-echo "---本次启动段WS心跳---"
-grep -aE "^12-06 21:4[5-9]|^12-06 21:5" /root/bot.log | grep -a "WebSocket /onebot/v11/ws\|Bot connected\|heartbeat" | tail -3 | cut -c1-130
-echo "---本次启动段错误/告警---"
-grep -aE "^12-06 21:4[5-9]|^12-06 21:5" /root/bot.log | grep -aiE "error|traceback|exception|桥不可用" | head -5 | cut -c1-150
-echo "错误告警行数=$(grep -aE '^12-06 21:4[5-9]|^12-06 21:5' /root/bot.log | grep -aicE 'error|traceback|桥不可用')"
-echo "---配置确认闸门间隔默认值---"
-grep -ao "AI_LLM_MIN_GAP[^ ]*" /root/bot/bot/plugins/ai_chat.py | head -1
+288209
+echo "===22:52回复取证 $(date '+%F %T') ==="
+echo "---[日志窗口]---"
+head -1 /root/bot.log 2>/dev/null | cut -c1-90
+echo "---[22:49~22:54 ask/ans原文(模型收到什么/回了什么)]---"
+grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -a "核对" | cut -c1-500
+echo "---[22:49~22:54 全部非心跳非Matcher日志]---"
+grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -av "meta_event\|input_status\|link_probe\|Matcher" | head -40 | cut -c1-220
+echo "---[引用图识别行]---"
+grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -a "图片表情识别\|识图\|引用" | head -10 | cut -c1-200
+echo "---[降级行]---"
+grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -a "降级" | head -10 | cut -c1-180
 echo "===收尾 $(date '+%T') ==="
