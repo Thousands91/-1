@@ -1,14 +1,40 @@
-<<<task_288181.txt>>>
-===== 任务288181 12-06 18:14:07 =====
+<<<task_288182.txt>>>
+===== 任务288182 12-06 18:16:18 =====
 --- 命令 ---
-echo "===识图链路取证 $(date '+%F %T') ==="
+echo "===内层日志识图取证 $(date '+%F %T') ==="
+echo "---[文件覆盖窗口]---"
+head -c 300 /root/bot/bot/bot.log 2>/dev/null | head -3
 echo "---[17:50~18:05识别日志]---"
-grep -aE "17:5[0-9]|18:0[0-5]" /root/bot.log 2>/dev/null | grep -aE "图片表情识别|表情包识别|识图" | head -8 | cut -c1-160
-echo "---[17:55~18:00消息流]---"
-grep -aE "17:5[5-9]|18:00" /root/bot.log 2>/dev/null | grep -aE "1561950850|菊花|消息" | head -10 | cut -c1-160
+grep -aE "17:5[0-9]|18:0[0-5]" /root/bot/bot/bot.log 2>/dev/null | grep -aiE "识别|识图|caption" | head -8 | cut -c1-170
+echo "---[17:55~18:02 全消息流]---"
+grep -aE "17:5[5-9]|18:0[0-2]" /root/bot/bot/bot.log 2>/dev/null | head -20 | cut -c1-170
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===识图链路取证 2026-12-06 18:14:07 ===
+===内层日志识图取证 2026-12-06 18:16:18 ===
+---[文件覆盖窗口]---
+12-06 14:59:19 [SUCCESS] nonebot | NoneBot is initializing...
+12-06 14:59:19 [INFO] nonebot | Current Env: prod
+12-06 14:59:27 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
 ---[17:50~18:05识别日志]---
----[17:55~18:00消息流]---
-===收尾 18:14:07 ===
+---[17:55~18:02 全消息流]---
+12-06 16:17:57 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1558080108 from 553414459@[群:1109952783] '我变成哪样能被富哥包养�
+12-06 16:17:58 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-06 16:17:58 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-06 16:17:58 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 16:17:58 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+12-06 16:18:00 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 978514172 from 553414459@[群:1109952783] '[image:summary=[动画表情],file=7
+12-06 16:18:00 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-06 16:18:00 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-06 16:18:00 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 16:18:00 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+12-06 17:17:57 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2128988081 from 1106690331@[群:590454333] '下个月的业绩有着落了吗'
+12-06 17:17:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-06 17:17:57 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-06 17:17:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 17:17:57 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+12-06 17:18:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1282551947 from 1106690331@[群:590454333] '[image:summary=[动画表情],file=
+12-06 17:18:02 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-06 17:18:02 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-06 17:18:02 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 17:18:02 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+===收尾 18:16:18 ===
