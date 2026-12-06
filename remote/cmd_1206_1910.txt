@@ -1,0 +1,11 @@
+288190
+echo "===识图取证六轮 $(date '+%F %T') ==="
+echo "---[缓存总条数]---"
+grep -c "\":" /root/bot/bot/data/image_captions.json 2>/dev/null
+echo "---[全天识别成功logger行]---"
+grep -a "图片表情识别\|表情包识别" /root/bot/bot/bot.log 2>/dev/null | tail -8 | cut -c1-160
+echo "---[18:05~18:07 ask行(看模型收到什么)]---"
+grep -aE "^12-06 18:0[5-7]" /root/bot/bot/bot.log 2>/dev/null | grep -a "核对" | head -6 | cut -c1-260
+echo "---[18:05~18:07 非心跳日志]---"
+grep -aE "^12-06 18:0[5-7]" /root/bot/bot/bot.log 2>/dev/null | grep -av "Matcher\|meta_event\|link_probe" | head -25 | cut -c1-200
+echo "===收尾 $(date '+%T') ==="
