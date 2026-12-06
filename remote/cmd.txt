@@ -1,17 +1,11 @@
-288191
-echo "===图1识别时间取证 $(date '+%F %T') ==="
-echo "---[缓存文件mtime(上次写入时刻)]---"
-ls -l --time-style=full-iso /root/bot/bot/data/image_captions.json 2>/dev/null
-echo "---[内层日志首行(窗口起点)]---"
-head -1 /root/bot/bot/bot.log 2>/dev/null | cut -c1-100
-echo "---[各日志搜图1描述首次出现]---"
-for f in /root/bot.log /root/bot/bot/bot.log /root/napcat-restart.log; do
-  echo "-- $f --"
-  grep -a "粉色花朵" "$f" 2>/dev/null | head -2 | cut -c1-160
-done
-echo "---[各日志搜识别成功行(图1md5前8位c43b4461)]---"
-for f in /root/bot.log /root/bot/bot/bot.log /root/napcat-restart.log; do
-  echo "-- $f --"
-  grep -a "图片表情识别" "$f" 2>/dev/null | tail -4 | cut -c1-170
-done
+288192
+echo "===日志窗口取证 $(date '+%F %T') ==="
+echo "---[外层日志首行+总行数]---"
+head -1 /root/bot.log 2>/dev/null | cut -c1-90
+wc -l < /root/bot.log 2>/dev/null
+echo "---[外层日志搜图1md5与全部识别行]---"
+grep -ac "图片表情识别" /root/bot.log 2>/dev/null
+grep -a "c43b4461" /root/bot.log 2>/dev/null | head -3 | cut -c1-160
+echo "---[归档日志文件]---"
+ls -lt /root/*.log* /root/bot/bot/*.log* 2>/dev/null | head -8
 echo "===收尾 $(date '+%T') ==="
