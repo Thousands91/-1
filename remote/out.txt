@@ -1,28 +1,14 @@
-<<<task_288180.txt>>>
-===== 任务288180 12-06 15:06:41 =====
+<<<task_288181.txt>>>
+===== 任务288181 12-06 18:14:07 =====
 --- 命令 ---
-echo "===内层日志核查 $(date '+%F %T') ==="
-echo "---[内层日志尾部12行]---"
-tail -12 /root/bot/bot/bot.log 2>/dev/null | cut -c1-130
-echo "---[内层大小]---"
-ls -la /root/bot/bot/bot.log /root/bot.log 2>/dev/null
+echo "===识图链路取证 $(date '+%F %T') ==="
+echo "---[17:50~18:05识别日志]---"
+grep -aE "17:5[0-9]|18:0[0-5]" /root/bot.log 2>/dev/null | grep -aE "图片表情识别|表情包识别|识图" | head -8 | cut -c1-160
+echo "---[17:55~18:00消息流]---"
+grep -aE "17:5[5-9]|18:00" /root/bot.log 2>/dev/null | grep -aE "1561950850|菊花|消息" | head -10 | cut -c1-160
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===内层日志核查 2026-12-06 15:06:41 ===
----[内层日志尾部12行]---
-12-06 15:03:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 15:03:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 15:04:13 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 15:04:13 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 15:04:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 15:04:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 15:05:13 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 15:05:13 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 15:05:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 15:05:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 15:06:13 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 15:06:13 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
----[内层大小]---
--rw-r--r-- 1 root root 741586 Dec  6 14:59 /root/bot.log
--rw-r--r-- 1 root root   6398 Dec  6 15:06 /root/bot/bot/bot.log
-===收尾 15:06:41 ===
+===识图链路取证 2026-12-06 18:14:07 ===
+---[17:50~18:05识别日志]---
+---[17:55~18:00消息流]---
+===收尾 18:14:07 ===
