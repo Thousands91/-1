@@ -1,34 +1,47 @@
-<<<task_288189.txt>>>
-===== 任务288189 12-06 19:02:48 =====
+<<<task_288190.txt>>>
+===== 任务288190 12-06 19:14:34 =====
 --- 命令 ---
-echo "===设备核验 $(date '+%F %T') ==="
-echo "---[大脑进程]---"
-pgrep -f "venv/bin/python main.py"
-echo "---[WS心跳尾部]---"
-tail -5 /root/bot.log 2>/dev/null | cut -c1-120
-echo "---[近1小时报错]---"
-grep -aE "$(date -d '-1 hour' '+%m-%d %H' 2>/dev/null || date '+%m-%d %H')" /root/bot.log 2>/dev/null | grep -iacE "error|traceback" || echo 0
-echo "---[md5:ai_chat.py]---"
-md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null || echo 文件不存在
-echo "---[电量/内存]---"
-timeout 5 dumpsys battery 2>/dev/null | grep -E "^  level|status" | head -2
-free -m 2>/dev/null | awk 'NR==2{print "MemAvailable:",$7,"MB"}'
-echo "===核验收尾 $(date '+%T') ==="
+echo "===识图取证六轮 $(date '+%F %T') ==="
+echo "---[缓存总条数]---"
+grep -c "\":" /root/bot/bot/data/image_captions.json 2>/dev/null
+echo "---[全天识别成功logger行]---"
+grep -a "图片表情识别\|表情包识别" /root/bot/bot/bot.log 2>/dev/null | tail -8 | cut -c1-160
+echo "---[18:05~18:07 ask行(看模型收到什么)]---"
+grep -aE "^12-06 18:0[5-7]" /root/bot/bot/bot.log 2>/dev/null | grep -a "核对" | head -6 | cut -c1-260
+echo "---[18:05~18:07 非心跳日志]---"
+grep -aE "^12-06 18:0[5-7]" /root/bot/bot/bot.log 2>/dev/null | grep -av "Matcher\|meta_event\|link_probe" | head -25 | cut -c1-200
+echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===设备核验 2026-12-06 19:02:48 ===
----[大脑进程]---
-25221
----[WS心跳尾部]---
-12-06 19:02:28 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-06 19:02:28 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2010)
-12-06 19:02:28 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2010) running complete
-12-06 19:02:48 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
-12-06 19:02:48 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
----[近1小时报错]---
-0
-0
----[md5:ai_chat.py]---
-f16575bcab2d6242596ceb0a2dccdadb  /root/bot/bot/plugins/ai_chat.py
----[电量/内存]---
-MemAvailable: 2471 MB
-===核验收尾 19:02:49 ===
+===识图取证六轮 2026-12-06 19:14:34 ===
+---[缓存总条数]---
+1
+---[全天识别成功logger行]---
+---[18:05~18:07 ask行(看模型收到什么)]---
+12-06 18:06:06 [INFO] ai_chat | [核对·调试] ask='不错' lead=False contra=False agree=False dodge=False ans='淡紫色配您，倒是相得益彰。'
+---[18:05~18:07 非心跳日志]---
+12-06 18:05:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 104011218 from 1561950850 '[image:summary=,file=C1DA595D8C8367D67B6EB6E3A1EAB78E.jpg,sub_type=0,url=https:/
+12-06 18:05:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796551508, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_
+12-06 18:05:27 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 626791468 from 1561950850@[群:590454333] '[reply:id=1617613022][at:qq=1814533341] 还行'
+12-06 18:05:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 905582860 from 1814533341@[群:590454333] '好吧'
+12-06 18:05:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1231665421 from 1561950850@[群:590454333] '[image:summary=,file=E4EA78F6E3887AD7CB51C3F41173C5AE.jpg,sub_typ
+12-06 18:05:50 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1577085126 from 1561950850@[群:590454333] '[image:summary=,file=91AFFDA3BA0DB1DAB2F0B25D1563B15A.jpg,sub_typ
+12-06 18:06:03 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796551563, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_
+12-06 18:06:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796551564, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_
+12-06 18:06:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796551564, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_
+12-06 18:06:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1692907505 from 1561950850 '不错'
+12-06 18:06:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1020141585 from 1814533341@[群:590454333] '这俩也不错'
+12-06 18:06:05 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-06 18:06:05 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796551565, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_
+12-06 18:06:06 [INFO] ai_chat | [核对·调试] ask='不错' lead=False contra=False agree=False dodge=False ans='淡紫色配您，倒是相得益彰。'
+12-06 18:06:10 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 461352755 from 3819642626@[群:590454333] '[at:qq=1146236137] 指老公还不如指派蒙'
+12-06 18:06:11 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796551571, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_
+12-06 18:06:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1937274596 from 3819642626@[群:590454333] '你发工资没这个月'
+12-06 18:06:26 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 789587191 from 3819642626@[群:590454333] '[image:summary=[动画表情],file=390435C282C155B75378DBFD854CDA3
+12-06 18:06:27 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1126124843 from 1561950850@[群:590454333] '[image:summary=,file=B122D3845B781395D8610402A196A60D.jpg,sub_typ
+12-06 18:06:39 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 654877024 from 3819642626@[群:590454333] '工资比我月经还不准'
+12-06 18:06:50 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2113294897 from 1814533341@[群:590454333] '我还没发工资'
+12-06 18:06:57 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 620501699 from 1062461846@[群:590454333] '[reply:id=654877024][at:qq=3819642626] 会不会太不准了'
+12-06 18:07:09 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1110821447 from 1062461846@[群:590454333] '我还没工资😭'
+12-06 18:07:24 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1163879941 from 3819642626@[群:590454333] '[at:qq=1814533341] 你工资也押了？'
+12-06 18:07:37 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 537512922 from 1814533341@[群:590454333] '啊'
+===收尾 19:14:35 ===
