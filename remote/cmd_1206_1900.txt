@@ -1,0 +1,14 @@
+288189
+echo "===设备核验 $(date '+%F %T') ==="
+echo "---[大脑进程]---"
+pgrep -f "venv/bin/python main.py"
+echo "---[WS心跳尾部]---"
+tail -5 /root/bot.log 2>/dev/null | cut -c1-120
+echo "---[近1小时报错]---"
+grep -aE "$(date -d '-1 hour' '+%m-%d %H' 2>/dev/null || date '+%m-%d %H')" /root/bot.log 2>/dev/null | grep -iacE "error|traceback" || echo 0
+echo "---[md5:ai_chat.py]---"
+md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null || echo 文件不存在
+echo "---[电量/内存]---"
+timeout 5 dumpsys battery 2>/dev/null | grep -E "^  level|status" | head -2
+free -m 2>/dev/null | awk 'NR==2{print "MemAvailable:",$7,"MB"}'
+echo "===核验收尾 $(date '+%T') ==="
