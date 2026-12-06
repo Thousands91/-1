@@ -1,34 +1,21 @@
-<<<task_288186.txt>>>
-===== 任务288186 12-06 18:42:26 =====
+<<<task_288187.txt>>>
+===== 任务288187 12-06 18:49:03 =====
 --- 命令 ---
-echo "===设备核验 $(date '+%F %T') ==="
-echo "---[大脑进程]---"
-pgrep -f "venv/bin/python main.py"
-echo "---[WS心跳尾部]---"
-tail -5 /root/bot.log 2>/dev/null | cut -c1-120
-echo "---[近1小时报错]---"
-grep -aE "$(date -d '-1 hour' '+%m-%d %H' 2>/dev/null || date '+%m-%d %H')" /root/bot.log 2>/dev/null | grep -iacE "error|traceback" || echo 0
-echo "---[md5:ai_chat.py]---"
-md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null || echo 文件不存在
-echo "---[电量/内存]---"
-timeout 5 dumpsys battery 2>/dev/null | grep -E "^  level|status" | head -2
-free -m 2>/dev/null | awk 'NR==2{print "MemAvailable:",$7,"MB"}'
-echo "===核验收尾 $(date '+%T') ==="
+echo "===识图取证五轮 $(date '+%F %T') ==="
+echo "---[识别缓存全量]---"
+cat /root/bot/bot/data/image_captions.json 2>/dev/null
+echo ""
+echo "---[17:55~18:06私聊消息全量(行首锚定)]---"
+grep -aE "^12-06 (17:5[5-9]|18:0[0-6])" /root/bot/bot/bot.log 2>/dev/null | grep -a "private" | head -12 | cut -c1-200
+echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===设备核验 2026-12-06 18:42:26 ===
----[大脑进程]---
-19375
----[WS心跳尾部]---
-12-06 18:42:23 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 618819041 from 3889001246@[�
-12-06 18:42:23 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=17
-12-06 18:42:23 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-06 18:42:23 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2002)
-12-06 18:42:23 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2002) running complete
----[近1小时报错]---
-0
-0
----[md5:ai_chat.py]---
-19cfa358feaa66ce61e1ed27e81a39e3  /root/bot/bot/plugins/ai_chat.py
----[电量/内存]---
-MemAvailable: 2462 MB
-===核验收尾 18:42:27 ===
+===识图取证五轮 2026-12-06 18:49:04 ===
+---[识别缓存全量]---
+{"cb198a9fc6c2ea10fc28f90b2de82c9f": "点赞表情配整挺好文字", "fdc5ce98d581fa21bee37192471f7c66": "思考的猫", "3815ddf30162474922933946ce1b7acf": "炸鸡配红酒", "ffd56be85385938870cf6f049d79d3f6": "辣椒炒肉，色香味俱佳", "c43b4461b0306a2579be68207154354c": "粉色花朵在绿叶和紫花中绽放", "85b51e6c5de56ae7dea89313c0ce65c1": "白米饭摆满桌子", "7666518475bffdd2e9d19b2a5aa285de": "煎蛋广告", "f4658555285f19a4703f2ae451d2bb05": "麻婆豆腐"}
+---[17:55~18:06私聊消息全量(行首锚定)]---
+12-06 17:55:48 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1556809225 from 1561950850 '[image:summary=,file=911C6EA61A3896F152EBF65F6537C50B.jpg,sub_type=0,url=https:
+12-06 17:57:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 24543398 from 1561950850 '我感觉是紫色'
+12-06 18:00:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1846026966 from 1561950850 '淡紫'
+12-06 18:05:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 104011218 from 1561950850 '[image:summary=,file=C1DA595D8C8367D67B6EB6E3A1EAB78E.jpg,sub_type=0,url=https:/
+12-06 18:06:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1692907505 from 1561950850 '不错'
+===收尾 18:49:04 ===
