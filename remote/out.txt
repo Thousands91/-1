@@ -1,20 +1,31 @@
-<<<task_288199.txt>>>
-===== 任务288199 12-06 20:21:34 =====
+<<<task_288200.txt>>>
+===== 任务288200 12-06 20:35:33 =====
 --- 命令 ---
-echo "===麻婆豆腐识别路径取证 $(date '+%F %T') ==="
-echo "---[14:19~14:22 消息行(看图从哪来)]---"
-grep -aE "^12-06 14:(19|2[0-2])" /root/bot.log 2>/dev/null | grep -a "message" | head -10 | cut -c1-200
+echo "===ai_chat三态判定部署 $(date '+%F %T') ==="
+cp /root/bot/bot/plugins/ai_chat.py /root/bot/bak_preTopicMode_1206.py && echo "备份OK"
+curl -sL --max-time 40 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_topicmode_1206/ai_chat.py?cb=$(date +%s%N)" -o /root/bot/bot/plugins/ai_chat.py
+M=$(md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1)
+echo "落盘md5=$M"
+if [ "$M" != "2878b1ad292f6d5e91b6d1a46750fa14" ]; then echo "!!闸门拦截,回滚!!"; cp /root/bot/bak_preTopicMode_1206.py /root/bot/bot/plugins/ai_chat.py; exit 1; fi
+echo "md5闸门通过"
+/root/bot/venv/bin/python -m py_compile /root/bot/bot/plugins/ai_chat.py && echo "编译OK"
+pkill -f "python main.py"; sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 &
+sleep 14
+pgrep -af "python main.py" | head -1
+tail -4 /root/bot.log | cut -c1-150
+grep -ac "ai_chat 桥不可用" /root/bot.log
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===麻婆豆腐识别路径取证 2026-12-06 20:21:34 ===
----[14:19~14:22 消息行(看图从哪来)]---
-12-06 14:20:18 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1944829763 from 1561950850@[群:562796842] '[reply:id=1980000418][at:qq=1179127036] [at:qq=3427943187] '
-12-06 14:20:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=108)
-12-06 14:20:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=204)
-12-06 14:20:19 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=108) running complete
-12-06 14:20:19 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=204) running complete
-12-06 14:20:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-06 14:20:19 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-06 14:20:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
-12-06 14:20:56 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
-===收尾 20:21:34 ===
+===ai_chat三态判定部署 2026-12-06 20:35:33 ===
+备份OK
+落盘md5=2878b1ad292f6d5e91b6d1a46750fa14
+md5闸门通过
+编译OK
+18969 /root/bot/venv/bin/python main.py
+12-06 20:35:53 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
+12-06 20:35:53 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
+12-06 20:35:53 [WARNING] image_see | [识图] ai_chat 桥不可用（话题延续降级）
+12-06 20:35:53 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+1
+===收尾 20:35:54 ===
