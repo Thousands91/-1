@@ -1,9 +1,21 @@
-288206
-echo "===免费档限流规律取证 $(date '+%F %T') ==="
-echo "---[降级时间分布(看是否扎堆=并发撞车)]---"
-grep -a "模型降级" /root/bot.log 2>/dev/null | grep -oE "^[0-9-]+ [0-9:]+" | sort | uniq -c | sort -rn | head -12
-echo "---[降级条目按小时分布]---"
-grep -a "模型降级" /root/bot.log 2>/dev/null | grep -oE "^[0-9-]+ [0-9]{2}" | sort | uniq -c
-echo "---[降级样例:连续15条时间+错误]---"
-grep -a "模型降级" /root/bot.log 2>/dev/null | tail -15 | grep -oE "^[0-9-]+ [0-9:]+.*(RateLimit|Timeout)[^（]*" | cut -c1-120
+288207
+echo "===状态卡+速率闸门部署 $(date '+%F %T') ==="
+cp /root/bot/bot/plugins/ai_chat.py /root/bot/bak_preStateCard_1206.py && echo "备份OK"
+curl -sL --max-time 40 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_statecard_1206/ai_chat.py?cb=$(date +%s%N)" -o /root/bot/bot/plugins/ai_chat.py
+M=$(md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1)
+echo "落盘md5=$M"
+if [ "$M" != "6c3490426f87657d2add17425bc512a3" ]; then echo "!!闸门拦截,回滚!!"; cp /root/bot/bak_preStateCard_1206.py /root/bot/bot/plugins/ai_chat.py; exit 1; fi
+echo "md5闸门通过"
+/root/bot/venv/bin/python -m py_compile /root/bot/bot/plugins/ai_chat.py && echo "编译OK"
+pkill -f "python main.py"; sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 &
+sleep 16
+echo "---进程---"; pgrep -af "python main.py" | head -1
+echo "---ai_chat/image_see加载---"
+grep -aE 'load plugin "(ai_chat|image_see)"' /root/bot.log | tail -4 | cut -c1-130
+echo "---桥告警(关键哨兵,本次启动段应0)---"
+grep -a "ai_chat 桥不可用" /root/bot.log | grep -aE "21:3[5-9]|21:4|22:" | wc -l
+echo "---WS---"
+grep -a "Bot connected\|accepted" /root/bot.log | tail -1 | cut -c1-130
+echo "---内存---"; free -m | tail -1 | awk '{print $4"MB"}'
 echo "===收尾 $(date '+%T') ==="
