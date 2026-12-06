@@ -1,30 +1,28 @@
-<<<task_288179.txt>>>
-===== 任务288179 12-06 15:04:09 =====
+<<<task_288180.txt>>>
+===== 任务288180 12-06 15:06:41 =====
 --- 命令 ---
-echo "===WS重连确认 $(date '+%F %T') ==="
-echo "---[日志原始尾15行]---"
-tail -15 /root/bot.log 2>/dev/null | cut -c1-130
-echo "---[bot进程存活]---"
-pgrep -f "venv/bin/python main[.]py" || echo "无进程!"
+echo "===内层日志核查 $(date '+%F %T') ==="
+echo "---[内层日志尾部12行]---"
+tail -12 /root/bot/bot/bot.log 2>/dev/null | cut -c1-130
+echo "---[内层大小]---"
+ls -la /root/bot/bot/bot.log /root/bot.log 2>/dev/null
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===WS重连确认 2026-12-06 15:04:10 ===
----[日志原始尾15行]---
-12-06 14:58:13 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 14:58:13 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 14:58:26 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.group_msg_emoji_like]: {'time': 1796540306, 'self_id': 34279431
-12-06 14:58:41 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 246372809 from 462681975@[群:590454333
-12-06 14:58:41 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-06 14:58:41 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-06 14:58:41 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
-12-06 14:58:41 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
-12-06 14:58:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 14:58:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 14:59:12 [INFO] uvicorn | Shutting down
-12-06 14:59:12 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-06 14:59:12 [INFO] uvicorn | Waiting for application shutdown.
-12-06 14:59:12 [INFO] uvicorn | Application shutdown complete.
-12-06 14:59:12 [INFO] uvicorn | Finished server process [16924]
----[bot进程存活]---
-29160
-===收尾 15:04:10 ===
+===内层日志核查 2026-12-06 15:06:41 ===
+---[内层日志尾部12行]---
+12-06 15:03:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 15:03:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 15:04:13 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 15:04:13 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 15:04:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 15:04:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 15:05:13 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 15:05:13 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 15:05:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 15:05:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 15:06:13 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 15:06:13 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+---[内层大小]---
+-rw-r--r-- 1 root root 741586 Dec  6 14:59 /root/bot.log
+-rw-r--r-- 1 root root   6398 Dec  6 15:06 /root/bot/bot/bot.log
+===收尾 15:06:41 ===
