@@ -1,30 +1,43 @@
-<<<task_288204.txt>>>
-===== 任务288204 12-06 21:20:07 =====
+<<<task_288205.txt>>>
+===== 任务288205 12-06 21:21:17 =====
 --- 命令 ---
-echo "===模型配置实取证 $(date '+%F %T') ==="
-echo "---[进程实际环境变量]---"
-PID=$(pgrep -f "python main.py" | head -1)
-echo "PID=$PID"
-tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -iE "OPENAI_MODEL|OPENAI_BASE_URL|VISION_MODEL|TEMPERATURE|MAX_TOKENS|CONTEXT_LENGTH" | sed 's/\(KEY\|TOKEN\)=.*/\1=***/'
-echo "---[启动脚本里的export]---"
-grep -rn "OPENAI_MODEL\|OPENAI_BASE_URL\|export.*MODEL" /root/bot/*.sh /root/bot/bot/*.sh /root/*.sh 2>/dev/null | head -15 | cut -c1-160
-echo "---[日志里实际用的模型(最近call)]---"
-grep -a "4.7-flash\|4.5-flash\|4-flash\|Qwen\|模型降级\|降级" /root/bot.log 2>/dev/null | tail -8 | cut -c1-170
+echo "===降级比例统计 $(date '+%F %T') ==="
+echo "---[全天降级次数]---"
+grep -ac "模型降级" /root/bot.log 2>/dev/null
+echo "---[全天ask回答总数]---"
+grep -ac "核对·调试" /root/bot.log 2>/dev/null
+echo "---[降级按模型分布]---"
+grep -a "模型降级" /root/bot.log 2>/dev/null | grep -oE "glm-[0-9.]+flash|Qwen[^ (]*" | sort | uniq -c
+echo "---[最近降级原因分布]---"
+grep -a "模型降级" /root/bot.log 2>/dev/null | grep -oE "(RateLimitError|APITimeoutError|APIError|InternalServerError|[^ ]*Error)" | sort | uniq -c
+echo "---[setup.sh模型配置段]---"
+sed -n '40,55p' /root/setup.sh 2>/dev/null
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===模型配置实取证 2026-12-06 21:20:07 ===
----[进程实际环境变量]---
-PID=20179
----[启动脚本里的export]---
-/root/setup.sh:47:OPENAI_BASE_URL=https://open.bigmodel.cn/api/paas/v4
-/root/setup.sh:48:OPENAI_MODEL=glm-4.7-flash
----[日志里实际用的模型(最近call)]---
-12-06 11:34:35 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
-12-06 12:22:23 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
-12-06 12:24:33 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
-12-06 12:24:36 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
-12-06 14:20:39 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(APITimeoutError)，尝试下一个
-12-06 14:20:44 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
-12-06 14:20:51 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
-12-06 20:35:53 [WARNING] image_see | [识图] ai_chat 桥不可用（话题延续降级）
-===收尾 21:20:07 ===
+===降级比例统计 2026-12-06 21:21:17 ===
+---[全天降级次数]---
+21
+---[全天ask回答总数]---
+18
+---[降级按模型分布]---
+---[最近降级原因分布]---
+      6 调用失败(APITimeoutError
+     15 调用失败(RateLimitError
+---[setup.sh模型配置段]---
+if curl -sfL -H "Authorization: token ${GTOK}" "${RAW}/x10/env.env" -o /root/bot/bot/.env; then
+  echo "真机 .env 已继承"
+else
+  echo "警告: env.env 尚未上传，写入兜底模板（主模型配置为实抓值）"
+  cat > /root/bot/bot/.env <<'ENVEOF'
+COMMAND_START=[""]
+OPENAI_API_KEY=1ce5306c565b43a2958fad031004e4d9.ETXDC9mjwhzVXVbu
+OPENAI_BASE_URL=https://open.bigmodel.cn/api/paas/v4
+OPENAI_MODEL=glm-4.7-flash
+ENABLE_AI_CHAT=true
+HOST=0.0.0.0
+PORT=8080
+SILICONFLOW_API_KEY=sk-veyzzthgrrlhuircmfzcnkpqwpxppchezxhqfjaggmqdummg
+ENVEOF
+fi
+mkdir -p /root/bot/bot/data
+===收尾 21:21:18 ===
