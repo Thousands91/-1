@@ -1,0 +1,10 @@
+288196
+echo "===image_see取证 $(date '+%F %T') ==="
+echo "---[今天全部[识图]行(失败才打,无=全成功)]---"
+grep -a "识图" /root/bot.log /root/bot/bot/bot.log 2>/dev/null | grep -a "^12-06" | head -10 | cut -c1-180
+echo "---[17:55~18:07识图失败行专项]---"
+grep -aE "^12-06 (17:5|18:0)" /root/bot/bot/bot.log 2>/dev/null | grep -a "识图" | head -5 | cut -c1-180
+echo "识图失败行数=$(grep -acE '^12-06 (17:5|18:0)' /root/bot/bot/bot.log 2>/dev/null | head -1; grep -aE '^12-06 (17:5|18:0)' /root/bot/bot/bot.log 2>/dev/null | grep -ac "识图")"
+echo "---[设备image_see.py md5]---"
+md5sum /root/bot/bot/plugins/image_see.py 2>/dev/null
+echo "===收尾 $(date '+%T') ==="
