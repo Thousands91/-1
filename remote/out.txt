@@ -1,23 +1,20 @@
-<<<task_288216.txt>>>
-===== 任务288216 12-07 00:28:08 =====
+<<<task_288217.txt>>>
+===== 任务288217 12-07 00:32:44 =====
 --- 命令 ---
-echo "===试卷图识别管线取证 $(date '+%F %T') ==="
-echo "---[22:52识别行原文(带前缀看是贴图还是照片)]---"
-grep -a "图片表情识别" /root/bot.log | grep -a "2c57e045" | head -2 | cut -c1-220
-echo "---[视觉模型配置]---"
-PID=$(pgrep -f "python main.py" | head -1)
-tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -iE "VISION_MODEL|ZHIPU_API_KEY|OPENAI_API_KEY" | sed 's/\(=.\{8\}\).*/\1***/'
-echo "---[setup.sh里视觉配置]---"
-grep -n "VISION_MODEL\|ZHIPU" /root/setup.sh 2>/dev/null | cut -c1-150
-echo "---[试卷图原文件信息]---"
-ls -la /root/bot/bot/data/image_captions.json 2>/dev/null
-grep -a "2027届高三数学" /root/bot.log | head -2 | cut -c1-200
+echo "===缓存全文+环境 $(date '+%F %T') ==="
+echo "---[image_captions.json全文]---"
+cat /root/bot/bot/data/image_captions.json 2>/dev/null
+echo ""
+echo "---[setup.sh所有export行]---"
+grep -aoE "export [A-Z_]+=[^ ]+" /root/setup.sh 2>/dev/null | head -20
+echo "---[外层日志搜试卷图(宽松)]---"
+grep -a "高三数学\|试卷\|联考试题" /root/bot.log 2>/dev/null | tail -5 | cut -c1-200
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===试卷图识别管线取证 2026-12-07 00:28:08 ===
----[22:52识别行原文(带前缀看是贴图还是照片)]---
----[视觉模型配置]---
----[setup.sh里视觉配置]---
----[试卷图原文件信息]---
--rw-r--r-- 1 root root 569 Dec  6 22:52 /root/bot/bot/data/image_captions.json
-===收尾 00:28:08 ===
+===缓存全文+环境 2026-12-07 00:32:44 ===
+---[image_captions.json全文]---
+{"cb198a9fc6c2ea10fc28f90b2de82c9f": "点赞表情配整挺好文字", "fdc5ce98d581fa21bee37192471f7c66": "思考的猫", "3815ddf30162474922933946ce1b7acf": "炸鸡配红酒", "ffd56be85385938870cf6f049d79d3f6": "辣椒炒肉，色香味俱佳", "c43b4461b0306a2579be68207154354c": "粉色花朵在绿叶和紫花中绽放", "85b51e6c5de56ae7dea89313c0ce65c1": "白米饭摆满桌子", "7666518475bffdd2e9d19b2a5aa285de": "煎蛋广告", "f4658555285f19a4703f2ae451d2bb05": "麻婆豆腐", "2c57e045b3359dd135fd84a4f2e2de6f": "贴图|2027届高三数学联考试题"}
+---[setup.sh所有export行]---
+export PYTHONPATH=/data/data/com.termux/files/usr/lib/python3/dist-packages
+---[外层日志搜试卷图(宽松)]---
+===收尾 00:32:44 ===
