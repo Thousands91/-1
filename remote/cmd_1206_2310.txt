@@ -1,21 +1,9 @@
-288211
-echo "===能力问句禁搜修复部署 $(date '+%F %T') ==="
-cp /root/bot/bot/plugins/ai_chat.py /root/bot/bak_preAbilityQ_1206.py && echo "备份OK"
-curl -sL --max-time 40 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_abilityq_1206/ai_chat.py?cb=$(date +%s%N)" -o /root/bot/bot/plugins/ai_chat.py
-M=$(md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1)
-echo "落盘md5=$M"
-if [ "$M" != "2b8d4ab6df1f093381f5f3674bb8ba8e" ]; then echo "!!闸门拦截,回滚!!"; cp /root/bot/bak_preAbilityQ_1206.py /root/bot/bot/plugins/ai_chat.py; exit 1; fi
-echo "md5闸门通过"
-/root/bot/venv/bin/python -m py_compile /root/bot/bot/plugins/ai_chat.py && echo "编译OK"
-pkill -f "python main.py"; sleep 3
-cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 &
-sleep 16
-echo "---进程---"; pgrep -af "python main.py" | head -1
-echo "---ai_chat/image_see加载---"
-grep -aE 'load plugin "(ai_chat|image_see)"' /root/bot.log | tail -4 | cut -c1-130
-echo "---桥告警(关键哨兵,本次启动段应0)---"
-grep -a "ai_chat 桥不可用" /root/bot.log | grep -aE "23:1[0-9]|23:2" | wc -l
-echo "---WS---"
-grep -a "Bot connected\|accepted" /root/bot.log | tail -1 | cut -c1-130
-echo "---内存---"; free -m | tail -1 | awk '{print $4"MB"}'
+288212
+echo "===最终在线核验 $(date '+%F %T') ==="
+pgrep -af "python main.py" | head -1
+echo "---本次启动段(23:12后)错误/告警---"
+grep -aE "^12-06 23:1[2-9]" /root/bot.log 2>/dev/null | grep -aiE "error|traceback|exception|桥不可用" | head -5 | cut -c1-150
+echo "错误告警行数=$(grep -aE '^12-06 23:1[2-9]' /root/bot.log 2>/dev/null | grep -aicE 'error|traceback|桥不可用')"
+echo "---设备文件md5复核---"
+md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1
 echo "===收尾 $(date '+%T') ==="
