@@ -1,24 +1,70 @@
-<<<task_288208.txt>>>
-===== 任务288208 12-06 21:47:56 =====
+<<<task_288209.txt>>>
+===== 任务288209 12-06 22:56:29 =====
 --- 命令 ---
-echo "===最终在线核验 $(date '+%F %T') ==="
-pgrep -af "python main.py" | head -1
-echo "---本次启动段WS心跳---"
-grep -aE "^12-06 21:4[5-9]|^12-06 21:5" /root/bot.log | grep -a "WebSocket /onebot/v11/ws\|Bot connected\|heartbeat" | tail -3 | cut -c1-130
-echo "---本次启动段错误/告警---"
-grep -aE "^12-06 21:4[5-9]|^12-06 21:5" /root/bot.log | grep -aiE "error|traceback|exception|桥不可用" | head -5 | cut -c1-150
-echo "错误告警行数=$(grep -aE '^12-06 21:4[5-9]|^12-06 21:5' /root/bot.log | grep -aicE 'error|traceback|桥不可用')"
-echo "---配置确认闸门间隔默认值---"
-grep -ao "AI_LLM_MIN_GAP[^ ]*" /root/bot/bot/plugins/ai_chat.py | head -1
+echo "===22:52回复取证 $(date '+%F %T') ==="
+echo "---[日志窗口]---"
+head -1 /root/bot.log 2>/dev/null | cut -c1-90
+echo "---[22:49~22:54 ask/ans原文(模型收到什么/回了什么)]---"
+grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -a "核对" | cut -c1-500
+echo "---[22:49~22:54 全部非心跳非Matcher日志]---"
+grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -av "meta_event\|input_status\|link_probe\|Matcher" | head -40 | cut -c1-220
+echo "---[引用图识别行]---"
+grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -a "图片表情识别\|识图\|引用" | head -10 | cut -c1-200
+echo "---[降级行]---"
+grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -a "降级" | head -10 | cut -c1-180
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===最终在线核验 2026-12-06 21:47:56 ===
-4740 /root/bot/venv/bin/python main.py
----本次启动段WS心跳---
-12-06 21:45:56 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
-12-06 21:46:00 [INFO] uvicorn | 127.0.0.1:33688 - "WebSocket /onebot/v11/ws" [accepted]
----本次启动段错误/告警---
-错误告警行数=0
----配置确认闸门间隔默认值---
-AI_LLM_MIN_GAP",
-===收尾 21:47:56 ===
+===22:52回复取证 2026-12-06 22:56:29 ===
+---[日志窗口]---
+12-06 00:21:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module
+---[22:49~22:54 ask/ans原文(模型收到什么/回了什么)]---
+12-06 22:52:28 [INFO] ai_chat | [核对·调试] ask='你会做吗' lead=False contra=False agree=False dodge=False ans='[动作:眼神往空中虚抓了一把，随后捏住空气]\n\n您这话问得好，倒像是那卖'
+12-06 22:52:34 [INFO] ai_chat | [核对·调试] ask='在吗' lead=False contra=False agree=False dodge=False ans='我在这，先生。'
+---[22:49~22:54 全部非心跳非Matcher日志]---
+12-06 22:49:50 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1392082961 from 1106690331@[群:590454333] '可惜了'
+12-06 22:49:59 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1700077199 from 1106690331@[群:590454333] '刷到好东西了'
+12-06 22:50:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1894955668 from 1106690331@[群:590454333] '但是感觉没有分享对象'
+12-06 22:50:13 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 361030650 from 3552275152@[群:590454333] '啥'
+12-06 22:50:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 771186744 from 1106690331@[群:590454333] '[image:summary=,file=2C57E045B3359DD135FD84A4F2E2DE6F.jpg,sub_type=0,url=https://multi
+12-06 22:50:25 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 386898511 from 1106690331@[群:590454333] '[image:summary=[动画表情],file=A59F5B45F91E9376B448BCA6760E44BC.jpg,sub_type=1,url
+12-06 22:50:31 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1530728355 from 3552275152@[群:590454333] '思考'
+12-06 22:50:51 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2007855017 from 3552275152@[群:590454333] '[at:qq=462681975] '
+12-06 22:51:01 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1657228588 from 462681975@[群:590454333] '怎么了'
+12-06 22:51:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 929541241 from 462681975@[群:590454333] '?'
+12-06 22:51:10 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 579617396 from 3552275152@[群:590454333] '好东西'
+12-06 22:51:10 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 771940742 from 462681975@[群:590454333] '不带这么玩的'
+12-06 22:51:22 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 697439385 from 462681975@[群:590454333] '我走了'
+12-06 22:51:22 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 869102134 from 3552275152@[群:590454333] '就是就是'
+12-06 22:51:26 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 159984834 from 462681975@[群:590454333] '好像下定了某种决心一般'
+12-06 22:51:27 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1837271556 from 3552275152@[群:590454333] '这个小羽太坏了'
+12-06 22:51:31 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1740652517 from 1106690331@[群:590454333] '?'
+12-06 22:51:37 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1232641342 from 1106690331@[群:590454333] '明明是七月太坏了'
+12-06 22:51:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 774205585 from 3552275152@[群:590454333] '[image:summary=[动画表情],file=8A749B0A38BBCBC6D369803E73C1A105.jpg,sub_type=1,url
+12-06 22:51:42 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1392213827 from 1106690331@[群:590454333] '我都没想分享给许愿'
+12-06 22:51:48 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1553446717 from 3552275152@[群:590454333] '不是我'
+12-06 22:51:50 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1473381692 from 3552275152@[群:590454333] '就是你'
+12-06 22:51:53 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1445974552 from 462681975@[群:590454333] '现在给我看高三的吗'
+12-06 22:51:57 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1221999542 from 462681975@[群:590454333] '哦哦?'
+12-06 22:52:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1420395907 from 3552275152@[群:590454333] '应该差不多了吧'
+12-06 22:52:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1993818243 from 1561950850@[群:590454333] '[reply:id=771186744][at:qq=1106690331] [at:qq=3427943187] 你会做吗'
+12-06 22:52:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 87482221 from 3552275152@[群:590454333] '学的'
+12-06 22:52:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2107197725 from 1106690331@[群:590454333] '会啊'
+12-06 22:52:07 [INFO] ai_chat | [图片表情识别] 2c57e045 → 贴图|2027届高三数学联考试题
+12-06 22:52:17 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1054498132 from 1106690331@[群:590454333] '水题'
+12-06 22:52:18 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-06 22:52:19 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1970633255 from 1106690331@[群:590454333] '不知道为啥都在吹多难'
+12-06 22:52:20 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1565770668 from 1561950850@[群:590454333] '不是问你'
+12-06 22:52:21 [INFO] ai_chat | [联网] 模型自报搜词：2027届高三数学联考试题
+12-06 22:52:24 [INFO] ai_chat | [联网] 走搜狗抓到 3 条
+12-06 22:52:24 [INFO] ai_chat | [联网] 「你会做吗」检索到线索，重答一次
+12-06 22:52:28 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2092657508 from 1106690331@[群:590454333] '[image:summary=[动画表情],file=A59F5B45F91E9376B448BCA6760E44BC.jpg,sub_type=1,ur
+12-06 22:52:28 [INFO] ai_chat | [核对·调试] ask='你会做吗' lead=False contra=False agree=False dodge=False ans='[动作:眼神往空中虚抓了一把，随后捏住空气]\n\n您这话问得好，倒像是那�
+12-06 22:52:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 734888951 from 1561950850 '在吗'
+12-06 22:52:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1641330099 from 1843662201@[群:590454333] '回头我试试（？）'
+---[引用图识别行]---
+12-06 22:52:07 [INFO] ai_chat | [图片表情识别] 2c57e045 → 贴图|2027届高三数学联考试题
+---[降级行]---
+12-06 22:52:18 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-06 22:52:34 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-06 22:52:35 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+===收尾 22:56:29 ===
