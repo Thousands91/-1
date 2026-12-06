@@ -1,41 +1,34 @@
-<<<task_288188.txt>>>
-===== 任务288188 12-06 19:00:09 =====
+<<<task_288189.txt>>>
+===== 任务288189 12-06 19:02:48 =====
 --- 命令 ---
-echo "===看图锚定二轮部署 $(date '+%F %T') ==="
-DEST=/root/bot/bot/plugins/ai_chat.py
-RAW="https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_imgtopic2_1206/ai_chat.py?cb=$(date +%s%N)"
-timeout 60 curl -sL "$RAW" -o /tmp/aic2_new.py || { echo "拉取失败,中止(设备无改动)"; exit 1; }
-M=$(md5sum /tmp/aic2_new.py | cut -d' ' -f1)
-echo "拉取md5=$M"
-if [ "$M" != "f16575bcab2d6242596ceb0a2dccdadb" ]; then
-  echo "md5闸门不过,中止(设备无改动)"; rm -f /tmp/aic2_new.py; exit 1
-fi
-cp "$DEST" "${DEST}.bak_preAnchor_1206" && echo "备份OK:bak_preAnchor_1206"
-cp /tmp/aic2_new.py "$DEST" && echo "落位OK"
-python3 -m py_compile "$DEST" && echo "编译OK" || { cp "${DEST}.bak_preAnchor_1206" "$DEST"; echo "编译失败已回滚"; exit 1; }
-rm -f /tmp/aic2_new.py
-OLD=$(pgrep -f "venv/bin/python main[.]py" | head -1)
-[ -n "$OLD" ] && kill "$OLD" && echo "已停旧大脑PID=$OLD"
-sleep 3
-cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 &
-sleep 12
-echo "---[重启后进程]---"
-pgrep -f "venv/bin/python main[.]py"
-echo "---[外层主日志心跳]---"
-tail -4 /root/bot.log 2>/dev/null | cut -c1-130
-echo "===部署收尾 $(date '+%T') ==="
+echo "===设备核验 $(date '+%F %T') ==="
+echo "---[大脑进程]---"
+pgrep -f "venv/bin/python main.py"
+echo "---[WS心跳尾部]---"
+tail -5 /root/bot.log 2>/dev/null | cut -c1-120
+echo "---[近1小时报错]---"
+grep -aE "$(date -d '-1 hour' '+%m-%d %H' 2>/dev/null || date '+%m-%d %H')" /root/bot.log 2>/dev/null | grep -iacE "error|traceback" || echo 0
+echo "---[md5:ai_chat.py]---"
+md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null || echo 文件不存在
+echo "---[电量/内存]---"
+timeout 5 dumpsys battery 2>/dev/null | grep -E "^  level|status" | head -2
+free -m 2>/dev/null | awk 'NR==2{print "MemAvailable:",$7,"MB"}'
+echo "===核验收尾 $(date '+%T') ==="
 --- 输出 ---
-===看图锚定二轮部署 2026-12-06 19:00:10 ===
-拉取md5=f16575bcab2d6242596ceb0a2dccdadb
-备份OK:bak_preAnchor_1206
-落位OK
-编译OK
-已停旧大脑PID=19375
----[重启后进程]---
+===设备核验 2026-12-06 19:02:48 ===
+---[大脑进程]---
 25221
----[外层主日志心跳]---
-12-06 19:00:12 [INFO] uvicorn | Finished server process [19375]
-12-06 19:00:19 [SUCCESS] nonebot | NoneBot is initializing...
-12-06 19:00:19 [INFO] nonebot | Current Env: prod
-12-06 19:00:27 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
-===部署收尾 19:00:27 ===
+---[WS心跳尾部]---
+12-06 19:02:28 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-06 19:02:28 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2010)
+12-06 19:02:28 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2010) running complete
+12-06 19:02:48 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
+12-06 19:02:48 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+---[近1小时报错]---
+0
+0
+---[md5:ai_chat.py]---
+f16575bcab2d6242596ceb0a2dccdadb  /root/bot/bot/plugins/ai_chat.py
+---[电量/内存]---
+MemAvailable: 2471 MB
+===核验收尾 19:02:49 ===
