@@ -1,7 +1,7 @@
-288179
-echo "===WS重连确认 $(date '+%F %T') ==="
-echo "---[日志原始尾15行]---"
-tail -15 /root/bot.log 2>/dev/null | cut -c1-130
-echo "---[bot进程存活]---"
-pgrep -f "venv/bin/python main[.]py" || echo "无进程!"
+288180
+echo "===内层日志核查 $(date '+%F %T') ==="
+echo "---[内层日志尾部12行]---"
+tail -12 /root/bot/bot/bot.log 2>/dev/null | cut -c1-130
+echo "---[内层大小]---"
+ls -la /root/bot/bot/bot.log /root/bot.log 2>/dev/null
 echo "===收尾 $(date '+%T') ==="
