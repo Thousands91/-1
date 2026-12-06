@@ -1,0 +1,13 @@
+288205
+echo "===降级比例统计 $(date '+%F %T') ==="
+echo "---[全天降级次数]---"
+grep -ac "模型降级" /root/bot.log 2>/dev/null
+echo "---[全天ask回答总数]---"
+grep -ac "核对·调试" /root/bot.log 2>/dev/null
+echo "---[降级按模型分布]---"
+grep -a "模型降级" /root/bot.log 2>/dev/null | grep -oE "glm-[0-9.]+flash|Qwen[^ (]*" | sort | uniq -c
+echo "---[最近降级原因分布]---"
+grep -a "模型降级" /root/bot.log 2>/dev/null | grep -oE "(RateLimitError|APITimeoutError|APIError|InternalServerError|[^ ]*Error)" | sort | uniq -c
+echo "---[setup.sh模型配置段]---"
+sed -n '40,55p' /root/setup.sh 2>/dev/null
+echo "===收尾 $(date '+%T') ==="
