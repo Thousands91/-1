@@ -1,64 +1,30 @@
-<<<task_288203.txt>>>
-===== 任务288203 12-06 21:06:39 =====
+<<<task_288204.txt>>>
+===== 任务288204 12-06 21:20:07 =====
 --- 命令 ---
-echo "===回复质量审计取证 $(date '+%F %T') ==="
-echo "---[日志窗口]---"
-head -1 /root/bot.log 2>/dev/null | cut -c1-90
-head -1 /root/bot/bot/bot.log 2>/dev/null | cut -c1-90
-echo "---[今天ask/ans总对数]---"
-grep -ac "核对" /root/bot.log 2>/dev/null
-echo "---[ask/ans样本(最后12条,看回复实际长啥样)]---"
-grep -a "核对" /root/bot.log 2>/dev/null | tail -12 | cut -c1-300
-echo "---[各系统提示触发计数(从可见文本里能不能反查)]---"
-echo "识图成功行:"; grep -ac "识图成功" /root/bot.log 2>/dev/null
-echo "话题三态注入痕迹(日志若打):"; grep -ac "img_topic\|话题判定" /root/bot.log 2>/dev/null
-echo "---[插件清单与优先级]---"
-grep -a "Succeeded to load plugin" /root/bot.log 2>/dev/null | tail -20 | cut -c1-100
+echo "===模型配置实取证 $(date '+%F %T') ==="
+echo "---[进程实际环境变量]---"
+PID=$(pgrep -f "python main.py" | head -1)
+echo "PID=$PID"
+tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -iE "OPENAI_MODEL|OPENAI_BASE_URL|VISION_MODEL|TEMPERATURE|MAX_TOKENS|CONTEXT_LENGTH" | sed 's/\(KEY\|TOKEN\)=.*/\1=***/'
+echo "---[启动脚本里的export]---"
+grep -rn "OPENAI_MODEL\|OPENAI_BASE_URL\|export.*MODEL" /root/bot/*.sh /root/bot/bot/*.sh /root/*.sh 2>/dev/null | head -15 | cut -c1-160
+echo "---[日志里实际用的模型(最近call)]---"
+grep -a "4.7-flash\|4.5-flash\|4-flash\|Qwen\|模型降级\|降级" /root/bot.log 2>/dev/null | tail -8 | cut -c1-170
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===回复质量审计取证 2026-12-06 21:06:39 ===
----[日志窗口]---
-12-06 00:21:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module
-12-06 14:59:19 [SUCCESS] nonebot | NoneBot is initializing...
----[今天ask/ans总对数]---
-18
----[ask/ans样本(最后12条,看回复实际长啥样)]---
-12-06 00:34:45 [INFO] ai_chat | [核对·调试] ask='你觉得我像那脆饼吗？' lead=False contra=False agree=False dodge=False ans='您这比喻，倒是挺有意思的。您像那脆饼，酥脆可口，让人回味无穷。'
-12-06 00:35:15 [INFO] ai_chat | [核对·调试] ask='那我俩配在一起咋样' lead=False contra=False agree=False dodge=False ans='您这话像是绸缎上绣金线——配不配，得看花纹对不对路。'
-12-06 00:36:27 [INFO] ai_chat | [核对·调试] ask='咋看' lead=False contra=False agree=False dodge=False ans='您这问题，就像是在问，一盏油灯配不配得上书架——得看灯亮不亮，书香不香。'
-12-06 00:37:29 [INFO] ai_chat | [核对·调试] ask='咋看' lead=False contra=False agree=False dodge=False ans='您这比喻，像是把脆饼泡进醋坛——一脆一酸，倒也别有风味。'
-12-06 00:37:53 [INFO] ai_chat | [核对·调试] ask='？' lead=False contra=False agree=False dodge=False ans='刚说到脆饼泡醋，您是想尝尝这搭配的滋味？'
-12-06 00:38:30 [INFO] ai_chat | [核对·调试] ask='那把我泡进你的身体？' lead=False contra=False agree=False dodge=False ans='您这话，像是想把两本不同的硬皮装订成一本——得看里面装的是不是同一种学问'
-12-06 00:38:54 [INFO] ai_chat | [核对·调试] ask='。。' lead=False contra=False agree=False dodge=False ans='嗯，您若真想了解，不如挑本哲学书慢慢读。'
-12-06 00:39:07 [INFO] ai_chat | [核对·调试] ask='额' lead=False contra=False agree=False dodge=False ans='有些书确实需要时间才能读懂。'
-12-06 11:34:38 [INFO] ai_chat | [核对·调试] ask='在吗' lead=False contra=False agree=False dodge=False ans='我在这里，先生。'
-12-06 12:22:28 [INFO] ai_chat | [核对·调试] ask='书店？' lead=False contra=False agree=True dodge=False ans='是的，"垂钓者"书店，刚开门不久。'
-12-06 12:24:34 [INFO] ai_chat | [核对·调试] ask='（对方引用了一条消息（这条消息来自QQ号 1617095026）：「看看店内」，然后对我说：）（没另写字）\n【要紧：他引用的那句是本轮对话的重点，先接住那句的具体内容再回，别拿历史里
-12-06 14:20:43 [INFO] ai_chat | [核对·调试] ask='（对方引用了一条消息（这条消息来自QQ号 1179127036）：「（引用一张图片，画面：麻婆豆腐）」，然后对我说：）（没另写字）\n【要紧：他引用的那句是本轮对话的重点，先接住那句的
----[各系统提示触发计数(从可见文本里能不能反查)]---
-识图成功行:
-0
-话题三态注入痕迹(日志若打):
-0
----[插件清单与优先级]---
-12-06 20:35:53 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins
-12-06 20:35:53 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_re
-12-06 20:35:53 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
-12-06 20:35:53 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
-12-06 20:35:53 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_reques
-12-06 20:35:53 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-12-06 20:35:53 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
-12-06 20:40:55 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-12-06 20:40:57 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins
-12-06 20:40:57 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_re
-12-06 20:40:57 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
-12-06 20:40:57 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
-12-06 20:40:57 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
-12-06 20:40:57 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-12-06 20:40:57 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
-12-06 20:40:57 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
-12-06 20:40:57 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
-12-06 20:40:57 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_reques
-12-06 20:40:58 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
-12-06 20:40:58 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
-===收尾 21:06:39 ===
+===模型配置实取证 2026-12-06 21:20:07 ===
+---[进程实际环境变量]---
+PID=20179
+---[启动脚本里的export]---
+/root/setup.sh:47:OPENAI_BASE_URL=https://open.bigmodel.cn/api/paas/v4
+/root/setup.sh:48:OPENAI_MODEL=glm-4.7-flash
+---[日志里实际用的模型(最近call)]---
+12-06 11:34:35 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-06 12:22:23 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-06 12:24:33 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-06 12:24:36 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-06 14:20:39 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(APITimeoutError)，尝试下一个
+12-06 14:20:44 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-06 14:20:51 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-06 20:35:53 [WARNING] image_see | [识图] ai_chat 桥不可用（话题延续降级）
+===收尾 21:20:07 ===
