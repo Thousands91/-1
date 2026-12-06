@@ -1,30 +1,39 @@
-<<<task_288192.txt>>>
-===== 任务288192 12-06 19:23:24 =====
+<<<task_288193.txt>>>
+===== 任务288193 12-06 19:30:49 =====
 --- 命令 ---
-echo "===日志窗口取证 $(date '+%F %T') ==="
-echo "---[外层日志首行+总行数]---"
-head -1 /root/bot.log 2>/dev/null | cut -c1-90
-wc -l < /root/bot.log 2>/dev/null
-echo "---[外层日志搜图1md5与全部识别行]---"
-grep -ac "图片表情识别" /root/bot.log 2>/dev/null
-grep -a "c43b4461" /root/bot.log 2>/dev/null | head -3 | cut -c1-160
-echo "---[归档日志文件]---"
-ls -lt /root/*.log* /root/bot/bot/*.log* 2>/dev/null | head -8
+echo "===两图md5实证 $(date '+%F %T') ==="
+U1=$(grep -a "^12-06 17:55:48" /root/bot/bot/bot.log | grep -ao "url=[^,]*" | head -1 | cut -d= -f2-)
+U2=$(grep -a "^12-06 18:05:06" /root/bot/bot/bot.log | grep -ao "url=[^,]*" | head -1 | cut -d= -f2-)
+echo "U1=${U1:0:80}..."
+echo "U2=${U2:0:80}..."
+M1=$(curl -s --max-time 10 "$U1" | md5sum | cut -d' ' -f1)
+M2=$(curl -s --max-time 10 "$U2" | md5sum | cut -d' ' -f1)
+echo "图1内容md5=$M1"
+echo "图2内容md5=$M2"
+echo "---[比对缓存]---"
+grep -ao "$M1" /root/bot/bot/data/image_captions.json; echo "图1比对退出=$?"
+grep -ao "$M2" /root/bot/bot/data/image_captions.json; echo "图2比对退出=$?"
+echo "---[17:55~18:07 内层日志ai_chat全部行]---"
+grep -aE "^12-06 (17:5[5-9]|18:0[0-6])" /root/bot/bot/bot.log | grep -a "ai_chat" | head -10 | cut -c1-220
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===日志窗口取证 2026-12-06 19:23:25 ===
----[外层日志首行+总行数]---
-12-06 00:21:01 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module
-6971
----[外层日志搜图1md5与全部识别行]---
-1
----[归档日志文件]---
--rw-r--r-- 1 root root    623921 Dec  6 19:23 /root/netmon.log
--rw-r--r-- 1 root root   1137435 Dec  6 19:23 /root/health.log
--rw-r--r-- 1 root root    901236 Dec  6 19:23 /root/bot.log
--rw-r--r-- 1 root root    784828 Dec  6 19:23 /root/webui_state.log
--rw-r--r-- 1 root root    508620 Dec  6 19:23 /root/tick.log
--rw-r--r-- 1 root root   6787196 Dec  6 19:22 /root/remote_ctl.log
--rw-r--r-- 1 root root    150952 Dec  6 19:21 /root/power_report.log
--rw-r--r-- 1 root root    155838 Dec  6 19:19 /root/login_state.log
-===收尾 19:23:25 ===
+===两图md5实证 2026-12-06 19:30:49 ===
+U1=https://multimedia.nt.qq.com.cn/download?appid=1406&fileid=EhRFGXRz......
+U2=https://multimedia.nt.qq.com.cn/download?appid=1406&fileid=EhS7HdlV......
+图1内容md5=dd7cfbc9c24a19cbff7f88ec7f241673
+图2内容md5=d41d8cd98f00b204e9800998ecf8427e
+---[比对缓存]---
+图1比对退出=1
+图2比对退出=1
+---[17:55~18:07 内层日志ai_chat全部行]---
+12-06 17:55:18 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 17:55:18 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+12-06 17:55:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 17:55:19 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+12-06 17:55:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 17:55:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+12-06 17:55:22 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 17:55:22 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+12-06 17:55:23 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 17:55:23 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+===收尾 19:31:01 ===
