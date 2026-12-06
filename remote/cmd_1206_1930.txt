@@ -1,16 +1,15 @@
-288193
-echo "===两图md5实证 $(date '+%F %T') ==="
+288194
+echo "===回复原文与上下文取证 $(date '+%F %T') ==="
+echo "---[图1下载内容大小/类型(排错误页)]---"
 U1=$(grep -a "^12-06 17:55:48" /root/bot/bot/bot.log | grep -ao "url=[^,]*" | head -1 | cut -d= -f2-)
+curl -s --max-time 10 "$U1" -o /tmp/img1_check.jpg; ls -l /tmp/img1_check.jpg; head -c 20 /tmp/img1_check.jpg | od -c | head -2
+echo "---[图2重试下载]---"
 U2=$(grep -a "^12-06 18:05:06" /root/bot/bot/bot.log | grep -ao "url=[^,]*" | head -1 | cut -d= -f2-)
-echo "U1=${U1:0:80}..."
-echo "U2=${U2:0:80}..."
-M1=$(curl -s --max-time 10 "$U1" | md5sum | cut -d' ' -f1)
-M2=$(curl -s --max-time 10 "$U2" | md5sum | cut -d' ' -f1)
-echo "图1内容md5=$M1"
-echo "图2内容md5=$M2"
-echo "---[比对缓存]---"
-grep -ao "$M1" /root/bot/bot/data/image_captions.json; echo "图1比对退出=$?"
-grep -ao "$M2" /root/bot/bot/data/image_captions.json; echo "图2比对退出=$?"
-echo "---[17:55~18:07 内层日志ai_chat全部行]---"
-grep -aE "^12-06 (17:5[5-9]|18:0[0-6])" /root/bot/bot/bot.log | grep -a "ai_chat" | head -10 | cut -c1-220
+curl -s --max-time 10 -w "HTTP=%{http_code} size=%{size_download}\n" "$U2" -o /tmp/img2_check.jpg
+M2=$(md5sum /tmp/img2_check.jpg | cut -d' ' -f1); echo "图2md5=$M2"
+grep -ao "$M2" /root/bot/bot/data/image_captions.json && echo "图2在缓存" || echo "图2不在缓存"
+echo "---[17:40~17:56 用户私聊上下文(编造依据)]---"
+grep -aE "^12-06 (17:4|17:5)" /root/bot/bot/bot.log | grep -a "private" | grep -av "input_status" | head -15 | cut -c1-190
+echo "---[napcat发送侧 17:55~18:06 bot回复原文]---"
+grep -aE "17:5[5-9]|18:0[0-6]" /root/napcat-restart.log 2>/dev/null | head -12 | cut -c1-220
 echo "===收尾 $(date '+%T') ==="
