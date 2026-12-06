@@ -1,46 +1,27 @@
-<<<task_288177.txt>>>
-===== 任务288177 12-06 14:59:05 =====
+<<<task_288178.txt>>>
+===== 任务288178 12-06 15:01:33 =====
 --- 命令 ---
-echo "===斗地主手牌补丁部署 $(date '+%F %T') ==="
-DEST=/root/bot/bot/plugins/doudizhu.py
-RAW="https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_ddz_1206/doudizhu.py?cb=$(date +%s%N)"
-timeout 60 curl -sL "$RAW" -o /tmp/ddz_new.py || { echo "拉取失败,中止(设备无改动)"; exit 1; }
-M=$(md5sum /tmp/ddz_new.py | cut -d' ' -f1)
-echo "拉取md5=$M"
-if [ "$M" != "f99f4dfd8cb389a9632408f4a731f6c8" ]; then
-  echo "md5闸门不过,中止(设备无改动)"; rm -f /tmp/ddz_new.py; exit 1
-fi
-cp "$DEST" "${DEST}.bak_preHand_1206" && echo "备份OK:bak_preHand_1206"
-cp /tmp/ddz_new.py "$DEST" && echo "落位OK"
-python3 -m py_compile "$DEST" && echo "编译OK" || { cp "${DEST}.bak_preHand_1206" "$DEST"; echo "编译失败已回滚"; exit 1; }
-rm -f /tmp/ddz_new.py
-OLD=$(pgrep -f "venv/bin/python main[.]py" | head -1)
-[ -n "$OLD" ] && kill "$OLD" && echo "已停旧大脑PID=$OLD"
-sleep 3
-cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 &
-sleep 12
-echo "---[重启后进程]---"
+echo "===部署后验证 $(date '+%F %T') ==="
+echo "---[进程]---"
 pgrep -f "venv/bin/python main[.]py"
-echo "---[WS/心跳尾部]---"
-tail -6 /root/bot.log 2>/dev/null | cut -c1-120
-echo "---[斗地主插件加载]---"
-grep -a "doudizhu" /root/bot.log 2>/dev/null | tail -3 | cut -c1-120
-echo "===部署收尾 $(date '+%T') ==="
+echo "---[WS连接与心跳]---"
+tail -12 /root/bot.log 2>/dev/null | grep -aE "connected|WebSocket|link_probe" | tail -5 | cut -c1-120
+echo "---[报错扫描]---"
+tail -40 /root/bot.log 2>/dev/null | grep -iacE "error|traceback" || echo 0
+echo "---[插件md5复核]---"
+md5sum /root/bot/bot/plugins/doudizhu.py
+echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===斗地主手牌补丁部署 2026-12-06 14:59:05 ===
-拉取md5=f99f4dfd8cb389a9632408f4a731f6c8
-备份OK:bak_preHand_1206
-落位OK
-编译OK
-已停旧大脑PID=16924
----[重启后进程]---
+===部署后验证 2026-12-06 15:01:33 ===
+---[进程]---
 29160
----[WS/心跳尾部]---
+---[WS连接与心跳]---
+12-06 14:58:43 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
 12-06 14:58:43 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 14:59:12 [INFO] uvicorn | Shutting down
 12-06 14:59:12 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-06 14:59:12 [INFO] uvicorn | Waiting for application shutdown.
-12-06 14:59:12 [INFO] uvicorn | Application shutdown complete.
-12-06 14:59:12 [INFO] uvicorn | Finished server process [16924]
----[斗地主插件加载]---
-===部署收尾 14:59:28 ===
+---[报错扫描]---
+0
+0
+---[插件md5复核]---
+f99f4dfd8cb389a9632408f4a731f6c8  /root/bot/bot/plugins/doudizhu.py
+===收尾 15:01:34 ===
