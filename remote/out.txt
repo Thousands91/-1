@@ -1,40 +1,48 @@
-<<<task_288182.txt>>>
-===== 任务288182 12-06 18:16:18 =====
+<<<task_288183.txt>>>
+===== 任务288183 12-06 18:21:15 =====
 --- 命令 ---
-echo "===内层日志识图取证 $(date '+%F %T') ==="
-echo "---[文件覆盖窗口]---"
-head -c 300 /root/bot/bot/bot.log 2>/dev/null | head -3
-echo "---[17:50~18:05识别日志]---"
-grep -aE "17:5[0-9]|18:0[0-5]" /root/bot/bot/bot.log 2>/dev/null | grep -aiE "识别|识图|caption" | head -8 | cut -c1-170
-echo "---[17:55~18:02 全消息流]---"
-grep -aE "17:5[5-9]|18:0[0-2]" /root/bot/bot/bot.log 2>/dev/null | head -20 | cut -c1-170
+echo "===识图取证三轮 $(date '+%F %T') ==="
+echo "---[识别缓存里的菊花]---"
+grep -o "\"[^\"]*菊花[^\"]*\"" /root/bot/bot/data/image_captions.json 2>/dev/null | head -10
+echo "---[缓存总条数]---"
+grep -c "\":" /root/bot/bot/data/image_captions.json 2>/dev/null
+echo "---[17:5x私有消息(行首锚定)]---"
+grep -a "^12-06 17:5" /root/bot/bot/bot.log 2>/dev/null | grep -a "private" | head -8 | cut -c1-170
+echo "---[17:5x全部(行首锚定,前25)]---"
+grep -a "^12-06 17:5" /root/bot/bot/bot.log 2>/dev/null | head -25 | cut -c1-150
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===内层日志识图取证 2026-12-06 18:16:18 ===
----[文件覆盖窗口]---
-12-06 14:59:19 [SUCCESS] nonebot | NoneBot is initializing...
-12-06 14:59:19 [INFO] nonebot | Current Env: prod
-12-06 14:59:27 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
----[17:50~18:05识别日志]---
----[17:55~18:02 全消息流]---
-12-06 16:17:57 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1558080108 from 553414459@[群:1109952783] '我变成哪样能被富哥包养�
-12-06 16:17:58 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-06 16:17:58 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-06 16:17:58 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
-12-06 16:17:58 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
-12-06 16:18:00 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 978514172 from 553414459@[群:1109952783] '[image:summary=[动画表情],file=7
-12-06 16:18:00 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-06 16:18:00 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-06 16:18:00 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
-12-06 16:18:00 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
-12-06 17:17:57 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2128988081 from 1106690331@[群:590454333] '下个月的业绩有着落了吗'
-12-06 17:17:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-06 17:17:57 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-06 17:17:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
-12-06 17:17:57 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
-12-06 17:18:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1282551947 from 1106690331@[群:590454333] '[image:summary=[动画表情],file=
-12-06 17:18:02 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-06 17:18:02 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-06 17:18:02 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
-12-06 17:18:02 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
-===收尾 18:16:18 ===
+===识图取证三轮 2026-12-06 18:21:15 ===
+---[识别缓存里的菊花]---
+---[缓存总条数]---
+1
+---[17:5x私有消息(行首锚定)]---
+12-06 17:55:48 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1556809225 from 1561950850 '[image:summary=,file=911C6EA61A3896F152EBF65F6537
+12-06 17:57:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 24543398 from 1561950850 '我感觉是紫色'
+---[17:5x全部(行首锚定,前25)]---
+12-06 17:50:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 17:50:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 17:50:45 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 17:50:45 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 17:51:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 17:51:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 17:51:45 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 17:51:45 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 17:52:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 17:52:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 17:52:45 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 17:52:45 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 17:53:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 17:53:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 17:53:45 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 17:53:45 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 17:54:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 17:54:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 17:54:45 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 17:54:45 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 17:55:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 17:55:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 17:55:18 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 779014751 from 1561950850@[群:1109952783] '[image:summary=
+12-06 17:55:18 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-06 17:55:18 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+===收尾 18:21:15 ===
