@@ -1,48 +1,20 @@
-<<<task_288183.txt>>>
-===== 任务288183 12-06 18:21:15 =====
+<<<task_288184.txt>>>
+===== 任务288184 12-06 18:26:29 =====
 --- 命令 ---
-echo "===识图取证三轮 $(date '+%F %T') ==="
-echo "---[识别缓存里的菊花]---"
-grep -o "\"[^\"]*菊花[^\"]*\"" /root/bot/bot/data/image_captions.json 2>/dev/null | head -10
-echo "---[缓存总条数]---"
-grep -c "\":" /root/bot/bot/data/image_captions.json 2>/dev/null
-echo "---[17:5x私有消息(行首锚定)]---"
-grep -a "^12-06 17:5" /root/bot/bot/bot.log 2>/dev/null | grep -a "private" | head -8 | cut -c1-170
-echo "---[17:5x全部(行首锚定,前25)]---"
-grep -a "^12-06 17:5" /root/bot/bot/bot.log 2>/dev/null | head -25 | cut -c1-150
+echo "===识图取证四轮 $(date '+%F %T') ==="
+echo "---[缓存原文(前900字节)]---"
+head -c 900 /root/bot/bot/data/image_captions.json 2>/dev/null
+echo ""
+echo "---[17:58~18:01私聊消息(行首锚定)]---"
+grep -aE "^12-06 (17:5[89]|18:0[01])" /root/bot/bot/bot.log 2>/dev/null | grep -a "private" | head -6 | cut -c1-180
+echo "---[识别日志logger行(全天)]---"
+grep -a "图片表情识别\|表情包识别" /root/bot/bot/bot.log 2>/dev/null | tail -5 | cut -c1-170
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===识图取证三轮 2026-12-06 18:21:15 ===
----[识别缓存里的菊花]---
----[缓存总条数]---
-1
----[17:5x私有消息(行首锚定)]---
-12-06 17:55:48 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1556809225 from 1561950850 '[image:summary=,file=911C6EA61A3896F152EBF65F6537
-12-06 17:57:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 24543398 from 1561950850 '我感觉是紫色'
----[17:5x全部(行首锚定,前25)]---
-12-06 17:50:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 17:50:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 17:50:45 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 17:50:45 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 17:51:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 17:51:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 17:51:45 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 17:51:45 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 17:52:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 17:52:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 17:52:45 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 17:52:45 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 17:53:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 17:53:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 17:53:45 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 17:53:45 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 17:54:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 17:54:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 17:54:45 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 17:54:45 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 17:55:15 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-06 17:55:15 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 17:55:18 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 779014751 from 1561950850@[群:1109952783] '[image:summary=
-12-06 17:55:18 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-06 17:55:18 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-===收尾 18:21:15 ===
+===识图取证四轮 2026-12-06 18:26:29 ===
+---[缓存原文(前900字节)]---
+{"cb198a9fc6c2ea10fc28f90b2de82c9f": "点赞表情配整挺好文字", "fdc5ce98d581fa21bee37192471f7c66": "思考的猫", "3815ddf30162474922933946ce1b7acf": "炸鸡配红酒", "ffd56be85385938870cf6f049d79d3f6": "辣椒炒肉，色香味俱佳", "c43b4461b0306a2579be68207154354c": "粉色花朵在绿叶和紫花中绽放", "85b51e6c5de56ae7dea89313c0ce65c1": "白米饭摆满桌子", "7666518475bffdd2e9d19b2a5aa285de": "煎蛋广告", "f4658555285f19a4703f2ae451d2bb05": "麻婆豆腐"}
+---[17:58~18:01私聊消息(行首锚定)]---
+12-06 18:00:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1846026966 from 1561950850 '淡紫'
+---[识别日志logger行(全天)]---
+===收尾 18:26:30 ===
