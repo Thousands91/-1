@@ -1,0 +1,17 @@
+288195
+echo "===图1 ask行取证 $(date '+%F %T') ==="
+echo "---[17:55~17:59 全部核对/调试行(图1回复的ask与ans)]---"
+grep -aE "^12-06 17:5[5-9]" /root/bot/bot/bot.log | grep -a "核对" | head -5 | cut -c1-400
+echo "---[15:00~17:55 用户私聊全部文字(编造素材源)]---"
+grep -aE "^12-06 (1[5-7]):" /root/bot/bot/bot.log | grep -a "private" | grep -av "input_status\|image\| Matcher\|meta_event" | head -20 | cut -c1-190
+echo "---[napcat发送侧 12-06 17:5x~18:0x bot回复]---"
+grep -aE "12-06 (17:5|18:0)" /root/napcat-restart.log 2>/dev/null | head -10 | cut -c1-250
+echo "---[context对账文件(模型可见历史)]---"
+python3 -c "
+import json
+d=json.load(open('/root/bot/bot/data/context/g0_p1561950850.json'))
+s=json.dumps(d,ensure_ascii=False)
+print('len=',len(s))
+print(s[-1200:])
+" 2>/dev/null || echo "context文件读取失败"
+echo "===收尾 $(date '+%T') ==="
