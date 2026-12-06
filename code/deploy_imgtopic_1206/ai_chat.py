@@ -70,6 +70,9 @@ HISTORY: Dict[tuple, Deque[dict]] = defaultdict(lambda: deque(maxlen=CONTEXT_LEN
 CONTEXT_DIR = Path(__file__).parent.parent / "data" / "context"
 ARCHIVE: Dict[tuple, list] = defaultdict(list)   # key -> [旧段(每条是 list[dict]), ...] 最近在前
 CONTEXT_TS: Dict[tuple, float] = {}              # key -> 该段最后一条消息的时间戳
+# 2026-12-06 识图话题延续：key -> (画面描述, 时间戳)。记住"对方最近给您看的图"，
+# 后续短句追问（不错/挺好/真的假的）注入提醒，防 7B 抓旧话题词（实测："淡紫"抢走白菊图话题）。
+_LAST_PHOTO: Dict[tuple, Tuple[str, float]] = {}
 SEGMENT_GAP_SEC = int(os.getenv("AI_SEGMENT_GAP_SEC", "1800"))  # 距上条超30分钟→视为新话题
 ARCHIVE_CAP = 8                                  # 每人最多归档8段，防膨胀
 
@@ -1049,6 +1052,11 @@ async def _extract_text(event, bot=None) -> str:
                     _kind, _desc = _split_img_caption(await _image_sticker_name(_iu))
                     if _kind == "照片":
                         parts.append(f"[图片:{_desc}]")
+                    elif _desc == "表情包":
+                        # VLM 失败/未完成（限流常见）：按"看了但没看清"走看图通道，
+                        # 让模型坦率说没瞧真切——绝不许它对着占位符编画面
+                        #（12-06 实锤：白菊图识别失败，模型编出"白得像雪"碰巧对了）。
+                        parts.append("[图片:没认出来]")
                     else:
                         parts.append(f"[表情包:{_desc}]")
     except Exception:
@@ -2334,19 +2342,45 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, state: T_S
         # 只换一句惊叹就散场。照片不是动作，是对方递过来聊的话题：就着画面聊、
         # 后续轮次也接着话头。14 字标签太薄还逼模型自己补具体名词（"菊花"就是补的，
         # 蒙对了；下次可能补错），照片描述已放宽到 40 字带细节。
-            _img_m = _re.search(r"\[图片:([^\]]+)\]", user_text)
-            if _img_m:
-                # 坑171 同款防泄漏：模型可见文本里标签改名，绝不许它学舌「这图片…」
-                text = _re.sub(r"\[图片:", "[所见:", text)
-                _img_hint = (
-                f"\n\n（系统提示：对方刚给您看了样东西，画面是「{_img_m.group(1)}」。"
-                f"这不是对方做了什么小动作，是对方想跟您聊的话题——就着画面自然聊起来："
-                f"颜色、样子、气氛、您的看法或由它想起什么都行，可以说上一两句像样的话，"
-                f"别只惊叹一声就散场；这之后的对话也接着这个话头聊。"
-                f"画面描述只有几个字，没写到的细节不许硬编具体东西，拿不准就问对方。"
-                f"回复里不许出现「图片」「画面」「标签」这类字眼——就像您亲眼看见了那样聊。）"
-            )
-            text = f"{text}{_img_hint}"
+        _img_m = _re.search(r"\[图片:([^\]]+)\]", user_text)
+        _lp_key = (getattr(event, "group_id", 0), event.user_id)
+        if _img_m:
+            _img_desc = _img_m.group(1)
+            if len(_LAST_PHOTO) > 200:
+                _now_cut = _time.time()
+                for _k in [k for k, v in _LAST_PHOTO.items() if _now_cut - v[1] >= 3600]:
+                    _LAST_PHOTO.pop(_k, None)  # 原地清理，绝不重新赋值遮蔽全局
+            _seen_hint = ""
+            if _img_desc == "没认出来":
+                # 识别失败：坦率没看清，绝不编画面（12-06 白菊图实锤：占位符被
+                # 模型脑补成"白得像雪"的整段描述，碰巧对了，蒙错就是事故）
+                _seen_hint = (
+                    "\n\n（系统提示：对方刚给您看了样东西，您没瞧真切画面——"
+                    "坦率带一句没看清（打趣或说凑近瞧瞧都行），就着\"对方给您看东西\""
+                    "这件事本身接话；**绝不许编造画面里有什么**，也不许岔到别的话题。）"
+                )
+            else:
+                _LAST_PHOTO[_lp_key] = (_img_desc, _time.time())
+                _seen_hint = (
+                    f"\n\n（系统提示：对方刚给您看了样东西，画面是「{_img_desc}」。"
+                    f"这不是对方做了什么小动作，是对方想跟您聊的话题——就着画面自然聊起来："
+                    f"颜色、样子、气氛、您的看法或由它想起什么都行，可以说上一两句像样的话，"
+                    f"别只惊叹一声就散场；这之后的对话也接着这个话头聊，别扯回更早的话题。"
+                    f"画面描述只有几个字，没写到的细节不许硬编具体东西，拿不准就问对方。"
+                    f"回复里不许出现「图片」「画面」「标签」这类字眼——就像您亲眼看见了那样聊。）"
+                )
+            # 坑171 同款防泄漏：模型可见文本里标签改名，绝不许它学舌「这图片…」
+            text = _re.sub(r"\[图片:", "[所见:", text)
+            text = f"{text}{_seen_hint}"
+        else:
+            # 看图后的短句追问（"不错/挺好/真的假的"）：7B 实测会抓旧话题词
+            #（18:06 "不错"被抓去聊"淡紫"），此处提醒当前话头就是那张图。
+            _lp = _LAST_PHOTO.get(_lp_key)
+            if (_lp and _time.time() - _lp[1] <= 600
+                    and len(user_text.strip()) <= 10):
+                text = (f"{text}"
+                        f"\n\n（系统提示：您们正聊着对方刚给您看的那张图（画面「{_lp[0]}」），"
+                        f"这句话多半是就着它说的——接着这个话头接，别扯回更早的话题。）")
     if _short_followup:
         # 坑196 架构改：极短句走"注意力隔离"。真人接「？」「嗯」只看刚说的那几句，
         # 所以历史只留最近一对（上一问 + 上一答）+ 本句，16轮旧账和满提示词的具体
