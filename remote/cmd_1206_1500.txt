@@ -1,0 +1,11 @@
+288178
+echo "===部署后验证 $(date '+%F %T') ==="
+echo "---[进程]---"
+pgrep -f "venv/bin/python main[.]py"
+echo "---[WS连接与心跳]---"
+tail -12 /root/bot.log 2>/dev/null | grep -aE "connected|WebSocket|link_probe" | tail -5 | cut -c1-120
+echo "---[报错扫描]---"
+tail -40 /root/bot.log 2>/dev/null | grep -iacE "error|traceback" || echo 0
+echo "---[插件md5复核]---"
+md5sum /root/bot/bot/plugins/doudizhu.py
+echo "===收尾 $(date '+%T') ==="
