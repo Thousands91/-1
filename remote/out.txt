@@ -1,49 +1,26 @@
-<<<task_288197.txt>>>
-===== 任务288197 12-06 20:14:07 =====
+<<<task_288198.txt>>>
+===== 任务288198 12-06 20:15:24 =====
 --- 命令 ---
-echo "===image_see话题桥部署 $(date '+%F %T') ==="
-cp /root/bot/bot/plugins/image_see.py /root/bot/bak_preImgBridge_1206.py && echo "备份OK"
-curl -sL --max-time 30 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_imgbridge_1206/image_see.py?cb=$(date +%s%N)" -o /root/bot/bot/plugins/image_see.py
-M=$(md5sum /root/bot/bot/plugins/image_see.py | cut -d' ' -f1)
-echo "落盘md5=$M"
-if [ "$M" != "5549f94be169e7e4eaa248b9ec20f146" ]; then echo "!!闸门拦截,回滚!!"; cp /root/bot/bak_preImgBridge_1206.py /root/bot/bot/plugins/image_see.py; exit 1; fi
-echo "md5闸门通过"
-/root/bot/venv/bin/python -m py_compile /root/bot/bot/plugins/image_see.py && echo "编译OK"
-pkill -f "python main.py"; sleep 3
-cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 &
-sleep 14
-echo "---进程---"
-pgrep -af "python main.py" | head -2
-echo "---启动日志尾部---"
-tail -8 /root/bot.log | cut -c1-160
-echo "---桥接与识图告警检查---"
-grep -a "ai_chat 桥不可用\|识图" /root/bot.log | tail -3 | cut -c1-160
-echo "---插件加载---"
-grep -a "Succeeded\|Failed" /root/bot.log | tail -6 | cut -c1-140
+echo "===部署核验 $(date '+%F %T') ==="
+echo "---[image_see加载行]---"
+grep -a "image_see" /root/bot.log | tail -2 | cut -c1-140
+echo "---[WS连接]---"
+grep -a "Bot connected\|WebSocket" /root/bot.log | tail -2 | cut -c1-140
+echo "---[桥告警(应无)]---"
+grep -ac "ai_chat 桥不可用" /root/bot.log
+echo "---[内存]---"
+free -m | head -2 | tail -1
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===image_see话题桥部署 2026-12-06 20:14:07 ===
-备份OK
-落盘md5=5549f94be169e7e4eaa248b9ec20f146
-md5闸门通过
-编译OK
----进程---
-13972 /root/bot/venv/bin/python main.py
----启动日志尾部---
-12-06 20:14:26 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
-12-06 20:14:26 [INFO] __main__ | ==================================================
-12-06 20:14:26 [INFO] __main__ | QQ 群机器人启动成功 ✅
-12-06 20:14:26 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
-12-06 20:14:26 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
-12-06 20:14:26 [INFO] __main__ | ==================================================
-12-06 20:14:26 [INFO] uvicorn | Application startup complete.
-12-06 20:14:26 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
----桥接与识图告警检查---
----插件加载---
-12-06 20:14:24 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
-12-06 20:14:24 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
-12-06 20:14:24 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
-12-06 20:14:25 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
-12-06 20:14:25 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
-12-06 20:14:25 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-===收尾 20:14:26 ===
+===部署核验 2026-12-06 20:15:24 ===
+---[image_see加载行]---
+12-06 19:00:28 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+12-06 20:14:24 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+---[WS连接]---
+12-06 20:14:09 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
+12-06 20:14:29 [INFO] uvicorn | 127.0.0.1:34788 - "WebSocket /onebot/v11/ws" [accepted]
+---[桥告警(应无)]---
+0
+---[内存]---
+Mem:            5571        2843         420          14        2307        2476
+===收尾 20:15:24 ===
