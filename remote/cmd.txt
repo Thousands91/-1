@@ -1,7 +1,13 @@
-288215
-echo "===WS与错误核验 $(date '+%F %T') ==="
-echo "---进程---"; pgrep -af "python main.py" | head -1
-echo "---最近connected行---"; grep -a "connected\|Connected\|accepted\|WebSocket" /root/bot.log | tail -3 | cut -c1-150
-echo "---00:16后ERROR/TRACEBACK---"; grep -aE "^12-07 00:1[6-9]|^12-07 00:2" /root/bot.log | grep -aicE "error|traceback|exception"
-echo "---设备md5---"; md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1
+288216
+echo "===试卷图识别管线取证 $(date '+%F %T') ==="
+echo "---[22:52识别行原文(带前缀看是贴图还是照片)]---"
+grep -a "图片表情识别" /root/bot.log | grep -a "2c57e045" | head -2 | cut -c1-220
+echo "---[视觉模型配置]---"
+PID=$(pgrep -f "python main.py" | head -1)
+tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -iE "VISION_MODEL|ZHIPU_API_KEY|OPENAI_API_KEY" | sed 's/\(=.\{8\}\).*/\1***/'
+echo "---[setup.sh里视觉配置]---"
+grep -n "VISION_MODEL\|ZHIPU" /root/setup.sh 2>/dev/null | cut -c1-150
+echo "---[试卷图原文件信息]---"
+ls -la /root/bot/bot/data/image_captions.json 2>/dev/null
+grep -a "2027届高三数学" /root/bot.log | head -2 | cut -c1-200
 echo "===收尾 $(date '+%T') ==="
