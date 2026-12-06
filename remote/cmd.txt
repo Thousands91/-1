@@ -1,15 +1,11 @@
-288203
-echo "===回复质量审计取证 $(date '+%F %T') ==="
-echo "---[日志窗口]---"
-head -1 /root/bot.log 2>/dev/null | cut -c1-90
-head -1 /root/bot/bot/bot.log 2>/dev/null | cut -c1-90
-echo "---[今天ask/ans总对数]---"
-grep -ac "核对" /root/bot.log 2>/dev/null
-echo "---[ask/ans样本(最后12条,看回复实际长啥样)]---"
-grep -a "核对" /root/bot.log 2>/dev/null | tail -12 | cut -c1-300
-echo "---[各系统提示触发计数(从可见文本里能不能反查)]---"
-echo "识图成功行:"; grep -ac "识图成功" /root/bot.log 2>/dev/null
-echo "话题三态注入痕迹(日志若打):"; grep -ac "img_topic\|话题判定" /root/bot.log 2>/dev/null
-echo "---[插件清单与优先级]---"
-grep -a "Succeeded to load plugin" /root/bot.log 2>/dev/null | tail -20 | cut -c1-100
+288204
+echo "===模型配置实取证 $(date '+%F %T') ==="
+echo "---[进程实际环境变量]---"
+PID=$(pgrep -f "python main.py" | head -1)
+echo "PID=$PID"
+tr '\0' '\n' < /proc/$PID/environ 2>/dev/null | grep -iE "OPENAI_MODEL|OPENAI_BASE_URL|VISION_MODEL|TEMPERATURE|MAX_TOKENS|CONTEXT_LENGTH" | sed 's/\(KEY\|TOKEN\)=.*/\1=***/'
+echo "---[启动脚本里的export]---"
+grep -rn "OPENAI_MODEL\|OPENAI_BASE_URL\|export.*MODEL" /root/bot/*.sh /root/bot/bot/*.sh /root/*.sh 2>/dev/null | head -15 | cut -c1-160
+echo "---[日志里实际用的模型(最近call)]---"
+grep -a "4.7-flash\|4.5-flash\|4-flash\|Qwen\|模型降级\|降级" /root/bot.log 2>/dev/null | tail -8 | cut -c1-170
 echo "===收尾 $(date '+%T') ==="
