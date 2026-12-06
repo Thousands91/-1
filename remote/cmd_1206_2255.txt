@@ -1,13 +1,11 @@
-288209
-echo "===22:52回复取证 $(date '+%F %T') ==="
-echo "---[日志窗口]---"
-head -1 /root/bot.log 2>/dev/null | cut -c1-90
-echo "---[22:49~22:54 ask/ans原文(模型收到什么/回了什么)]---"
-grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -a "核对" | cut -c1-500
-echo "---[22:49~22:54 全部非心跳非Matcher日志]---"
-grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -av "meta_event\|input_status\|link_probe\|Matcher" | head -40 | cut -c1-220
-echo "---[引用图识别行]---"
-grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -a "图片表情识别\|识图\|引用" | head -10 | cut -c1-200
-echo "---[降级行]---"
-grep -aE "^12-06 22:(49|5[0-4])" /root/bot.log 2>/dev/null | grep -a "降级" | head -10 | cut -c1-180
+288210
+echo "===嵌套引用取证 $(date '+%F %T') ==="
+echo "---[22:50~22:54 全部message.group行(含发送者QQ)]---"
+grep -aE "^12-06 22:(50|51|52|53|54)" /root/bot.log 2>/dev/null | grep -a "message.group.normal" | grep -av "input_status" | sed -E 's/.*Message [0-9]+ from ([0-9]+)@\[群:[0-9]+\] (.*)/\1 | \2/' | cut -c1-180 | head -40
+echo "---[get_msg/引用/识图 相关日志 22:50~22:54]---"
+grep -aE "^12-06 22:(50|51|52|53|54)" /root/bot.log 2>/dev/null | grep -aiE "get_msg|引用|image_sticker|识图|图片表情识别|核对" | cut -c1-240 | head -20
+echo "---[22:52:2x ai_chat全部行(不截断)]---"
+grep -aE "^12-06 22:52:2" /root/bot.log 2>/dev/null | grep -a "ai_chat" | cut -c1-600 | head -10
+echo "---[22:50试卷图file与url头]---"
+grep -aE "^12-06 22:50:2" /root/bot.log 2>/dev/null | grep -a "image" | grep -oE "file=[A-Z0-9]+\.jpg|url=[^,]*" | head -6 | cut -c1-120
 echo "===收尾 $(date '+%T') ==="
