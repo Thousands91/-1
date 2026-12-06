@@ -1,26 +1,20 @@
-<<<task_288198.txt>>>
-===== 任务288198 12-06 20:15:24 =====
+<<<task_288199.txt>>>
+===== 任务288199 12-06 20:21:34 =====
 --- 命令 ---
-echo "===部署核验 $(date '+%F %T') ==="
-echo "---[image_see加载行]---"
-grep -a "image_see" /root/bot.log | tail -2 | cut -c1-140
-echo "---[WS连接]---"
-grep -a "Bot connected\|WebSocket" /root/bot.log | tail -2 | cut -c1-140
-echo "---[桥告警(应无)]---"
-grep -ac "ai_chat 桥不可用" /root/bot.log
-echo "---[内存]---"
-free -m | head -2 | tail -1
+echo "===麻婆豆腐识别路径取证 $(date '+%F %T') ==="
+echo "---[14:19~14:22 消息行(看图从哪来)]---"
+grep -aE "^12-06 14:(19|2[0-2])" /root/bot.log 2>/dev/null | grep -a "message" | head -10 | cut -c1-200
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===部署核验 2026-12-06 20:15:24 ===
----[image_see加载行]---
-12-06 19:00:28 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-12-06 20:14:24 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
----[WS连接]---
-12-06 20:14:09 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-06 20:14:29 [INFO] uvicorn | 127.0.0.1:34788 - "WebSocket /onebot/v11/ws" [accepted]
----[桥告警(应无)]---
-0
----[内存]---
-Mem:            5571        2843         420          14        2307        2476
-===收尾 20:15:24 ===
+===麻婆豆腐识别路径取证 2026-12-06 20:21:34 ===
+---[14:19~14:22 消息行(看图从哪来)]---
+12-06 14:20:18 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1944829763 from 1561950850@[群:562796842] '[reply:id=1980000418][at:qq=1179127036] [at:qq=3427943187] '
+12-06 14:20:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=108)
+12-06 14:20:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=204)
+12-06 14:20:19 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=108) running complete
+12-06 14:20:19 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=204) running complete
+12-06 14:20:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-06 14:20:19 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-06 14:20:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=1977)
+12-06 14:20:56 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=1977) running complete
+===收尾 20:21:34 ===
