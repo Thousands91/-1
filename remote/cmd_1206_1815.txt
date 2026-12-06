@@ -1,0 +1,9 @@
+288182
+echo "===内层日志识图取证 $(date '+%F %T') ==="
+echo "---[文件覆盖窗口]---"
+head -c 300 /root/bot/bot/bot.log 2>/dev/null | head -3
+echo "---[17:50~18:05识别日志]---"
+grep -aE "17:5[0-9]|18:0[0-5]" /root/bot/bot/bot.log 2>/dev/null | grep -aiE "识别|识图|caption" | head -8 | cut -c1-170
+echo "---[17:55~18:02 全消息流]---"
+grep -aE "17:5[5-9]|18:0[0-2]" /root/bot/bot/bot.log 2>/dev/null | head -20 | cut -c1-170
+echo "===收尾 $(date '+%T') ==="
