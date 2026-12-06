@@ -1,16 +1,16 @@
-288173
-echo "===设备核验 $(date '+%F %T') ==="
-echo "---[大脑进程]---"
-pgrep -f "venv/bin/python main.py"
-echo "---[WS心跳尾部]---"
-tail -5 /root/bot.log 2>/dev/null | cut -c1-120
-echo "---[近1小时报错]---"
-grep -aE "$(date -d '-1 hour' '+%m-%d %H' 2>/dev/null || date '+%m-%d %H')" /root/bot.log 2>/dev/null | grep -iacE "error|traceback" || echo 0
-echo "---[md5:ai_chat.py]---"
-md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null || echo 文件不存在
-echo "---[md5:fortune.py]---"
-md5sum /root/bot/bot/plugins/fortune.py 2>/dev/null || echo 文件不存在
-echo "---[电量/内存]---"
-timeout 5 dumpsys battery 2>/dev/null | grep -E "^  level|status" | head -2
-free -m 2>/dev/null | awk 'NR==2{print "MemAvailable:",$7,"MB"}'
-echo "===核验收尾 $(date '+%T') ==="
+288174
+echo "===链接风控取证 $(date '+%F %T') ==="
+echo "---[外层日志含http消息总数]---"
+grep -aoE "https?://[a-zA-Z0-9./?=_%&#-]+" /root/bot.log 2>/dev/null | wc -l
+echo "---[链接域名分布Top10]---"
+grep -aoE "https?://[a-zA-Z0-9.-]+/" /root/bot.log 2>/dev/null | sort | uniq -c | sort -rn | head -10
+echo "---[最近5条含链接消息上下文]---"
+grep -a "http" /root/bot.log 2>/dev/null | tail -5 | cut -c1-150
+echo "---[napcat保险丝近期触发]---"
+grep -aE "掉线|reconnect|下线|风控" /root/logs/napcat-restart.log 2>/dev/null | tail -8
+echo "---[含链接消息的日期分布(近4天)]---"
+for d in 12-03 12-04 12-05 12-06; do
+  C=$(grep -a "^$d" /root/bot.log 2>/dev/null | grep -aoE "https?://" | wc -l)
+  echo "$d: $C 条"
+done
+echo "===收尾 $(date '+%T') ==="
