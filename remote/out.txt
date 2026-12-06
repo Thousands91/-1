@@ -1,23 +1,2 @@
 <<<ALERT.txt>>>
-2026-12-07 02:16:41 阿萨尔掉线([未登录])! 本次在线1556分/距最后发送715673秒/距最后收信715691秒;已自愈,5分钟不恢复需本人扫码
-<<<task_288219.txt>>>
-===== 任务288219 12-07 02:16:47 =====
---- 命令 ---
-echo "===最终核验 $(date '+%F %T') ==="
-pgrep -af "python main.py" | head -1
-echo "---02:11后WS---"; grep -aE "^12-07 02:1[1-9]|^12-07 02:2" /root/bot.log | grep -aE "connected|accepted|WebSocket" | tail -3 | cut -c1-140
-echo "---02:11后错误告警---"; grep -aE "^12-07 02:1[1-9]|^12-07 02:2" /root/bot.log | grep -aicE "error|traceback|exception|桥不可用"
-echo "---设备md5---"; md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1
-echo "===收尾 $(date '+%T') ==="
---- 输出 ---
-===最终核验 2026-12-07 02:16:47 ===
-10583 /root/bot/venv/bin/python main.py
----02:11后WS---
-12-07 02:11:39 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-07 02:11:59 [INFO] uvicorn | 127.0.0.1:53574 - "WebSocket /onebot/v11/ws" [accepted]
-12-07 02:11:59 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
----02:11后错误告警---
-0
----设备md5---
-632f724d5bc4d42291909b123ff5962a
-===收尾 02:16:47 ===
+2026-12-07 02:17:50 QQ进程异常退出,已自动拉起
