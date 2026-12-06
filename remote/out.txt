@@ -1,37 +1,19 @@
-<<<task_288201.txt>>>
-===== 任务288201 12-06 20:40:37 =====
+<<<task_288202.txt>>>
+===== 任务288202 12-06 20:44:03 =====
 --- 命令 ---
-echo "===紧急修复部署:re别名 $(date '+%F %T') ==="
-curl -sL --max-time 40 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_topicmode_1206fix/ai_chat.py?cb=$(date +%s%N)" -o /root/bot/bot/plugins/ai_chat.py
-M=$(md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1)
-echo "落盘md5=$M"
-if [ "$M" != "13837b8e703f5133591304f8e38ec882" ]; then echo "!!闸门拦截,回滚到bak_preTopicMode!!"; cp /root/bot/bak_preTopicMode_1206.py /root/bot/bot/plugins/ai_chat.py; exit 1; fi
-echo "md5闸门通过"
-/root/bot/venv/bin/python -c "import sys; sys.path.insert(0,'/root/bot/bot'); import re as _r; src=open('/root/bot/bot/plugins/ai_chat.py').read(); assert '_re_mod.compile' not in src.split('def _img_topic_mode')[0].split('_LAST_PHOTO:')[1][:2000], '别名残留'; print('静态自检OK')"
-/root/bot/venv/bin/python -m py_compile /root/bot/bot/plugins/ai_chat.py && echo "编译OK"
-pkill -f "python main.py"; sleep 3
-cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 &
-sleep 15
+echo "===最终在线核验 $(date '+%F %T') ==="
 pgrep -af "python main.py" | head -1
-echo "---ai_chat加载---"
-grep -a 'load plugin "ai_chat"\|load plugin "image_see"' /root/bot.log | tail -2 | cut -c1-130
-echo "---桥告警(本次启动段应0)---"
-grep -a "ai_chat 桥不可用" /root/bot.log | grep -a "20:3[89]\|20:4" | wc -l
-echo "---WS---"
-grep -a "Bot connected\|accepted" /root/bot.log | tail -1 | cut -c1-130
+grep -a "20:4" /root/bot.log | grep -a "WebSocket\|connected" | tail -2 | cut -c1-130
+tail -3 /root/bot.log | cut -c1-150
+free -m | tail -1 | awk '{print "可用内存:"$4"MB"}'
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===紧急修复部署:re别名 2026-12-06 20:40:37 ===
-落盘md5=13837b8e703f5133591304f8e38ec882
-md5闸门通过
-静态自检OK
-编译OK
+===最终在线核验 2026-12-06 20:44:03 ===
 20179 /root/bot/venv/bin/python main.py
----ai_chat加载---
-12-06 20:40:55 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-12-06 20:40:57 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
----桥告警(本次启动段应0)---
-0
----WS---
-12-06 20:35:56 [INFO] uvicorn | 127.0.0.1:53430 - "WebSocket /onebot/v11/ws" [accepted]
-===收尾 20:41:01 ===
+12-06 20:41:03 [INFO] uvicorn | 127.0.0.1:58680 - "WebSocket /onebot/v11/ws" [accepted]
+12-06 20:41:03 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+12-06 20:43:19 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-06 20:43:49 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-06 20:43:49 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+可用内存:1526MB
+===收尾 20:44:04 ===
