@@ -1,0 +1,11 @@
+288183
+echo "===识图取证三轮 $(date '+%F %T') ==="
+echo "---[识别缓存里的菊花]---"
+grep -o "\"[^\"]*菊花[^\"]*\"" /root/bot/bot/data/image_captions.json 2>/dev/null | head -10
+echo "---[缓存总条数]---"
+grep -c "\":" /root/bot/bot/data/image_captions.json 2>/dev/null
+echo "---[17:5x私有消息(行首锚定)]---"
+grep -a "^12-06 17:5" /root/bot/bot/bot.log 2>/dev/null | grep -a "private" | head -8 | cut -c1-170
+echo "---[17:5x全部(行首锚定,前25)]---"
+grep -a "^12-06 17:5" /root/bot/bot/bot.log 2>/dev/null | head -25 | cut -c1-150
+echo "===收尾 $(date '+%T') ==="
