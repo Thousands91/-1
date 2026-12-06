@@ -1,15 +1,17 @@
-288194
-echo "===回复原文与上下文取证 $(date '+%F %T') ==="
-echo "---[图1下载内容大小/类型(排错误页)]---"
-U1=$(grep -a "^12-06 17:55:48" /root/bot/bot/bot.log | grep -ao "url=[^,]*" | head -1 | cut -d= -f2-)
-curl -s --max-time 10 "$U1" -o /tmp/img1_check.jpg; ls -l /tmp/img1_check.jpg; head -c 20 /tmp/img1_check.jpg | od -c | head -2
-echo "---[图2重试下载]---"
-U2=$(grep -a "^12-06 18:05:06" /root/bot/bot/bot.log | grep -ao "url=[^,]*" | head -1 | cut -d= -f2-)
-curl -s --max-time 10 -w "HTTP=%{http_code} size=%{size_download}\n" "$U2" -o /tmp/img2_check.jpg
-M2=$(md5sum /tmp/img2_check.jpg | cut -d' ' -f1); echo "图2md5=$M2"
-grep -ao "$M2" /root/bot/bot/data/image_captions.json && echo "图2在缓存" || echo "图2不在缓存"
-echo "---[17:40~17:56 用户私聊上下文(编造依据)]---"
-grep -aE "^12-06 (17:4|17:5)" /root/bot/bot/bot.log | grep -a "private" | grep -av "input_status" | head -15 | cut -c1-190
-echo "---[napcat发送侧 17:55~18:06 bot回复原文]---"
-grep -aE "17:5[5-9]|18:0[0-6]" /root/napcat-restart.log 2>/dev/null | head -12 | cut -c1-220
+288195
+echo "===图1 ask行取证 $(date '+%F %T') ==="
+echo "---[17:55~17:59 全部核对/调试行(图1回复的ask与ans)]---"
+grep -aE "^12-06 17:5[5-9]" /root/bot/bot/bot.log | grep -a "核对" | head -5 | cut -c1-400
+echo "---[15:00~17:55 用户私聊全部文字(编造素材源)]---"
+grep -aE "^12-06 (1[5-7]):" /root/bot/bot/bot.log | grep -a "private" | grep -av "input_status\|image\| Matcher\|meta_event" | head -20 | cut -c1-190
+echo "---[napcat发送侧 12-06 17:5x~18:0x bot回复]---"
+grep -aE "12-06 (17:5|18:0)" /root/napcat-restart.log 2>/dev/null | head -10 | cut -c1-250
+echo "---[context对账文件(模型可见历史)]---"
+python3 -c "
+import json
+d=json.load(open('/root/bot/bot/data/context/g0_p1561950850.json'))
+s=json.dumps(d,ensure_ascii=False)
+print('len=',len(s))
+print(s[-1200:])
+" 2>/dev/null || echo "context文件读取失败"
 echo "===收尾 $(date '+%T') ==="
