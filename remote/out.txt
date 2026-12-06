@@ -1,21 +1,41 @@
-<<<task_288187.txt>>>
-===== 任务288187 12-06 18:49:03 =====
+<<<task_288188.txt>>>
+===== 任务288188 12-06 19:00:09 =====
 --- 命令 ---
-echo "===识图取证五轮 $(date '+%F %T') ==="
-echo "---[识别缓存全量]---"
-cat /root/bot/bot/data/image_captions.json 2>/dev/null
-echo ""
-echo "---[17:55~18:06私聊消息全量(行首锚定)]---"
-grep -aE "^12-06 (17:5[5-9]|18:0[0-6])" /root/bot/bot/bot.log 2>/dev/null | grep -a "private" | head -12 | cut -c1-200
-echo "===收尾 $(date '+%T') ==="
+echo "===看图锚定二轮部署 $(date '+%F %T') ==="
+DEST=/root/bot/bot/plugins/ai_chat.py
+RAW="https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_imgtopic2_1206/ai_chat.py?cb=$(date +%s%N)"
+timeout 60 curl -sL "$RAW" -o /tmp/aic2_new.py || { echo "拉取失败,中止(设备无改动)"; exit 1; }
+M=$(md5sum /tmp/aic2_new.py | cut -d' ' -f1)
+echo "拉取md5=$M"
+if [ "$M" != "f16575bcab2d6242596ceb0a2dccdadb" ]; then
+  echo "md5闸门不过,中止(设备无改动)"; rm -f /tmp/aic2_new.py; exit 1
+fi
+cp "$DEST" "${DEST}.bak_preAnchor_1206" && echo "备份OK:bak_preAnchor_1206"
+cp /tmp/aic2_new.py "$DEST" && echo "落位OK"
+python3 -m py_compile "$DEST" && echo "编译OK" || { cp "${DEST}.bak_preAnchor_1206" "$DEST"; echo "编译失败已回滚"; exit 1; }
+rm -f /tmp/aic2_new.py
+OLD=$(pgrep -f "venv/bin/python main[.]py" | head -1)
+[ -n "$OLD" ] && kill "$OLD" && echo "已停旧大脑PID=$OLD"
+sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 &
+sleep 12
+echo "---[重启后进程]---"
+pgrep -f "venv/bin/python main[.]py"
+echo "---[外层主日志心跳]---"
+tail -4 /root/bot.log 2>/dev/null | cut -c1-130
+echo "===部署收尾 $(date '+%T') ==="
 --- 输出 ---
-===识图取证五轮 2026-12-06 18:49:04 ===
----[识别缓存全量]---
-{"cb198a9fc6c2ea10fc28f90b2de82c9f": "点赞表情配整挺好文字", "fdc5ce98d581fa21bee37192471f7c66": "思考的猫", "3815ddf30162474922933946ce1b7acf": "炸鸡配红酒", "ffd56be85385938870cf6f049d79d3f6": "辣椒炒肉，色香味俱佳", "c43b4461b0306a2579be68207154354c": "粉色花朵在绿叶和紫花中绽放", "85b51e6c5de56ae7dea89313c0ce65c1": "白米饭摆满桌子", "7666518475bffdd2e9d19b2a5aa285de": "煎蛋广告", "f4658555285f19a4703f2ae451d2bb05": "麻婆豆腐"}
----[17:55~18:06私聊消息全量(行首锚定)]---
-12-06 17:55:48 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1556809225 from 1561950850 '[image:summary=,file=911C6EA61A3896F152EBF65F6537C50B.jpg,sub_type=0,url=https:
-12-06 17:57:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 24543398 from 1561950850 '我感觉是紫色'
-12-06 18:00:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1846026966 from 1561950850 '淡紫'
-12-06 18:05:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 104011218 from 1561950850 '[image:summary=,file=C1DA595D8C8367D67B6EB6E3A1EAB78E.jpg,sub_type=0,url=https:/
-12-06 18:06:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1692907505 from 1561950850 '不错'
-===收尾 18:49:04 ===
+===看图锚定二轮部署 2026-12-06 19:00:10 ===
+拉取md5=f16575bcab2d6242596ceb0a2dccdadb
+备份OK:bak_preAnchor_1206
+落位OK
+编译OK
+已停旧大脑PID=19375
+---[重启后进程]---
+25221
+---[外层主日志心跳]---
+12-06 19:00:12 [INFO] uvicorn | Finished server process [19375]
+12-06 19:00:19 [SUCCESS] nonebot | NoneBot is initializing...
+12-06 19:00:19 [INFO] nonebot | Current Env: prod
+12-06 19:00:27 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
+===部署收尾 19:00:27 ===
