@@ -1,0 +1,16 @@
+288193
+echo "===两图md5实证 $(date '+%F %T') ==="
+U1=$(grep -a "^12-06 17:55:48" /root/bot/bot/bot.log | grep -ao "url=[^,]*" | head -1 | cut -d= -f2-)
+U2=$(grep -a "^12-06 18:05:06" /root/bot/bot/bot.log | grep -ao "url=[^,]*" | head -1 | cut -d= -f2-)
+echo "U1=${U1:0:80}..."
+echo "U2=${U2:0:80}..."
+M1=$(curl -s --max-time 10 "$U1" | md5sum | cut -d' ' -f1)
+M2=$(curl -s --max-time 10 "$U2" | md5sum | cut -d' ' -f1)
+echo "图1内容md5=$M1"
+echo "图2内容md5=$M2"
+echo "---[比对缓存]---"
+grep -ao "$M1" /root/bot/bot/data/image_captions.json; echo "图1比对退出=$?"
+grep -ao "$M2" /root/bot/bot/data/image_captions.json; echo "图2比对退出=$?"
+echo "---[17:55~18:07 内层日志ai_chat全部行]---"
+grep -aE "^12-06 (17:5[5-9]|18:0[0-6])" /root/bot/bot/bot.log | grep -a "ai_chat" | head -10 | cut -c1-220
+echo "===收尾 $(date '+%T') ==="
