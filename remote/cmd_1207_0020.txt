@@ -1,0 +1,7 @@
+288215
+echo "===WS与错误核验 $(date '+%F %T') ==="
+echo "---进程---"; pgrep -af "python main.py" | head -1
+echo "---最近connected行---"; grep -a "connected\|Connected\|accepted\|WebSocket" /root/bot.log | tail -3 | cut -c1-150
+echo "---00:16后ERROR/TRACEBACK---"; grep -aE "^12-07 00:1[6-9]|^12-07 00:2" /root/bot.log | grep -aicE "error|traceback|exception"
+echo "---设备md5---"; md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1
+echo "===收尾 $(date '+%T') ==="
