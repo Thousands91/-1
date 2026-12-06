@@ -1,10 +1,24 @@
-288184
-echo "===识图取证四轮 $(date '+%F %T') ==="
-echo "---[缓存原文(前900字节)]---"
-head -c 900 /root/bot/bot/data/image_captions.json 2>/dev/null
-echo ""
-echo "---[17:58~18:01私聊消息(行首锚定)]---"
-grep -aE "^12-06 (17:5[89]|18:0[01])" /root/bot/bot/bot.log 2>/dev/null | grep -a "private" | head -6 | cut -c1-180
-echo "---[识别日志logger行(全天)]---"
-grep -a "图片表情识别\|表情包识别" /root/bot/bot/bot.log 2>/dev/null | tail -5 | cut -c1-170
-echo "===收尾 $(date '+%T') ==="
+288185
+echo "===图片话题改造部署 $(date '+%F %T') ==="
+DEST=/root/bot/bot/plugins/ai_chat.py
+RAW="https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_imgtopic_1206/ai_chat.py?cb=$(date +%s%N)"
+timeout 60 curl -sL "$RAW" -o /tmp/aic_new.py || { echo "拉取失败,中止(设备无改动)"; exit 1; }
+M=$(md5sum /tmp/aic_new.py | cut -d' ' -f1)
+echo "拉取md5=$M"
+if [ "$M" != "19cfa358feaa66ce61e1ed27e81a39e3" ]; then
+  echo "md5闸门不过,中止(设备无改动)"; rm -f /tmp/aic_new.py; exit 1
+fi
+cp "$DEST" "${DEST}.bak_preImgTopic_1206" && echo "备份OK:bak_preImgTopic_1206"
+cp /tmp/aic_new.py "$DEST" && echo "落位OK"
+python3 -m py_compile "$DEST" && echo "编译OK" || { cp "${DEST}.bak_preImgTopic_1206" "$DEST"; echo "编译失败已回滚"; exit 1; }
+rm -f /tmp/aic_new.py
+OLD=$(pgrep -f "venv/bin/python main[.]py" | head -1)
+[ -n "$OLD" ] && kill "$OLD" && echo "已停旧大脑PID=$OLD"
+sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 &
+sleep 12
+echo "---[重启后进程]---"
+pgrep -f "venv/bin/python main[.]py"
+echo "---[外层主日志心跳]---"
+tail -5 /root/bot.log 2>/dev/null | cut -c1-130
+echo "===部署收尾 $(date '+%T') ==="
