@@ -1,0 +1,11 @@
+288198
+echo "===部署核验 $(date '+%F %T') ==="
+echo "---[image_see加载行]---"
+grep -a "image_see" /root/bot.log | tail -2 | cut -c1-140
+echo "---[WS连接]---"
+grep -a "Bot connected\|WebSocket" /root/bot.log | tail -2 | cut -c1-140
+echo "---[桥告警(应无)]---"
+grep -ac "ai_chat 桥不可用" /root/bot.log
+echo "---[内存]---"
+free -m | head -2 | tail -1
+echo "===收尾 $(date '+%T') ==="
