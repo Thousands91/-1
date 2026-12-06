@@ -1,11 +1,7 @@
-288178
-echo "===部署后验证 $(date '+%F %T') ==="
-echo "---[进程]---"
-pgrep -f "venv/bin/python main[.]py"
-echo "---[WS连接与心跳]---"
-tail -12 /root/bot.log 2>/dev/null | grep -aE "connected|WebSocket|link_probe" | tail -5 | cut -c1-120
-echo "---[报错扫描]---"
-tail -40 /root/bot.log 2>/dev/null | grep -iacE "error|traceback" || echo 0
-echo "---[插件md5复核]---"
-md5sum /root/bot/bot/plugins/doudizhu.py
+288179
+echo "===WS重连确认 $(date '+%F %T') ==="
+echo "---[日志原始尾15行]---"
+tail -15 /root/bot.log 2>/dev/null | cut -c1-130
+echo "---[bot进程存活]---"
+pgrep -f "venv/bin/python main[.]py" || echo "无进程!"
 echo "===收尾 $(date '+%T') ==="
