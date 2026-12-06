@@ -1,76 +1,43 @@
-<<<task_288210.txt>>>
-===== 任务288210 12-06 23:01:51 =====
+<<<task_288211.txt>>>
+===== 任务288211 12-06 23:11:59 =====
 --- 命令 ---
-echo "===嵌套引用取证 $(date '+%F %T') ==="
-echo "---[22:50~22:54 全部message.group行(含发送者QQ)]---"
-grep -aE "^12-06 22:(50|51|52|53|54)" /root/bot.log 2>/dev/null | grep -a "message.group.normal" | grep -av "input_status" | sed -E 's/.*Message [0-9]+ from ([0-9]+)@\[群:[0-9]+\] (.*)/\1 | \2/' | cut -c1-180 | head -40
-echo "---[get_msg/引用/识图 相关日志 22:50~22:54]---"
-grep -aE "^12-06 22:(50|51|52|53|54)" /root/bot.log 2>/dev/null | grep -aiE "get_msg|引用|image_sticker|识图|图片表情识别|核对" | cut -c1-240 | head -20
-echo "---[22:52:2x ai_chat全部行(不截断)]---"
-grep -aE "^12-06 22:52:2" /root/bot.log 2>/dev/null | grep -a "ai_chat" | cut -c1-600 | head -10
-echo "---[22:50试卷图file与url头]---"
-grep -aE "^12-06 22:50:2" /root/bot.log 2>/dev/null | grep -a "image" | grep -oE "file=[A-Z0-9]+\.jpg|url=[^,]*" | head -6 | cut -c1-120
+echo "===能力问句禁搜修复部署 $(date '+%F %T') ==="
+cp /root/bot/bot/plugins/ai_chat.py /root/bot/bak_preAbilityQ_1206.py && echo "备份OK"
+curl -sL --max-time 40 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_abilityq_1206/ai_chat.py?cb=$(date +%s%N)" -o /root/bot/bot/plugins/ai_chat.py
+M=$(md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1)
+echo "落盘md5=$M"
+if [ "$M" != "2b8d4ab6df1f093381f5f3674bb8ba8e" ]; then echo "!!闸门拦截,回滚!!"; cp /root/bot/bak_preAbilityQ_1206.py /root/bot/bot/plugins/ai_chat.py; exit 1; fi
+echo "md5闸门通过"
+/root/bot/venv/bin/python -m py_compile /root/bot/bot/plugins/ai_chat.py && echo "编译OK"
+pkill -f "python main.py"; sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 &
+sleep 16
+echo "---进程---"; pgrep -af "python main.py" | head -1
+echo "---ai_chat/image_see加载---"
+grep -aE 'load plugin "(ai_chat|image_see)"' /root/bot.log | tail -4 | cut -c1-130
+echo "---桥告警(关键哨兵,本次启动段应0)---"
+grep -a "ai_chat 桥不可用" /root/bot.log | grep -aE "23:1[0-9]|23:2" | wc -l
+echo "---WS---"
+grep -a "Bot connected\|accepted" /root/bot.log | tail -1 | cut -c1-130
+echo "---内存---"; free -m | tail -1 | awk '{print $4"MB"}'
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===嵌套引用取证 2026-12-06 23:01:51 ===
----[22:50~22:54 全部message.group行(含发送者QQ)]---
-1106690331 | '但是感觉没有分享对象'
-3552275152 | '啥'
-1106690331 | '[image:summary=,file=2C57E045B3359DD135FD84A4F2E2DE6F.jpg,sub_type=0,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhRSRpEp...,file_size=134720]'
-1106690331 | '[image:summary=[动画表情],file=A59F5B45F91E9376B448BCA6760E44BC.jpg,sub_type=1,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhSRrSeF...,file_siz
-3552275152 | '思考'
-3552275152 | '[at:qq=462681975] '
-462681975 | '怎么了'
-462681975 | '?'
-3552275152 | '好东西'
-462681975 | '不带这么玩的'
-462681975 | '我走了'
-3552275152 | '就是就是'
-462681975 | '好像下定了某种决心一般'
-3552275152 | '这个小羽太坏了'
-1106690331 | '?'
-1106690331 | '明明是七月太坏了'
-3552275152 | '[image:summary=[动画表情],file=8A749B0A38BBCBC6D369803E73C1A105.jpg,sub_type=1,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhRM-Qck...,file_siz
-1106690331 | '我都没想分享给许愿'
-3552275152 | '不是我'
-3552275152 | '就是你'
-462681975 | '现在给我看高三的吗'
-462681975 | '哦哦?'
-3552275152 | '应该差不多了吧'
-1561950850 | '[reply:id=771186744][at:qq=1106690331] [at:qq=3427943187] 你会做吗'
-3552275152 | '学的'
-1106690331 | '会啊'
-1106690331 | '水题'
-1106690331 | '不知道为啥都在吹多难'
-1561950850 | '不是问你'
-1106690331 | '[image:summary=[动画表情],file=A59F5B45F91E9376B448BCA6760E44BC.jpg,sub_type=1,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhSRrSeF...,file_siz
-1843662201 | '回头我试试（？）'
-1106690331 | '有空可以试试'
-1106690331 | '不算很难应该'
-1843662201 | '三位数保卫战'
-462681975 | '等势集合是啥呀'
-1843662201 | '[image:summary=[动画表情],file=3AE2DAB8BEC3BAC03CD22B0CC3FEBACA.jpg,sub_type=1,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhQca4Aj...,file_siz
-1106690331 | '就是看着唬人'
-462681975 | '第一题我就不知道'
-1106690331 | '实变函数的定义'
-1106690331 | '[reply:id=1428102216][at:qq=462681975] 不需要知道'
----[get_msg/引用/识图 相关日志 22:50~22:54]---
-12-06 22:52:07 [INFO] ai_chat | [图片表情识别] 2c57e045 → 贴图|2027届高三数学联考试题
-12-06 22:52:28 [INFO] ai_chat | [核对·调试] ask='你会做吗' lead=False contra=False agree=False dodge=False ans='[动作:眼神往空中虚抓了一把，随后捏住空气]\n\n您这话问得好，倒像是那卖'
-12-06 22:52:34 [INFO] ai_chat | [核对·调试] ask='在吗' lead=False contra=False agree=False dodge=False ans='我在这，先生。'
----[22:52:2x ai_chat全部行(不截断)]---
-12-06 22:52:21 [INFO] ai_chat | [联网] 模型自报搜词：2027届高三数学联考试题
-12-06 22:52:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2099)
-12-06 22:52:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2099) running complete
-12-06 22:52:24 [INFO] ai_chat | [联网] 走搜狗抓到 3 条
-12-06 22:52:24 [INFO] ai_chat | [联网] 「你会做吗」检索到线索，重答一次
-12-06 22:52:28 [INFO] ai_chat | [核对·调试] ask='你会做吗' lead=False contra=False agree=False dodge=False ans='[动作:眼神往空中虚抓了一把，随后捏住空气]\n\n您这话问得好，倒像是那卖'
-12-06 22:52:28 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2099)
-12-06 22:52:28 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2099) running complete
-12-06 22:52:28 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2099) running complete
----[22:50试卷图file与url头]---
-file=2C57E045B3359DD135FD84A4F2E2DE6F.jpg
-url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhRSRpEp...
-file=A59F5B45F91E9376B448BCA6760E44BC.jpg
-url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhSRrSeF...
-===收尾 23:01:52 ===
+===能力问句禁搜修复部署 2026-12-06 23:11:59 ===
+备份OK
+落盘md5=2b8d4ab6df1f093381f5f3674bb8ba8e
+md5闸门通过
+编译OK
+---进程---
+26590 /root/bot/venv/bin/python main.py
+---ai_chat/image_see加载---
+12-06 21:45:53 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+12-06 21:45:55 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+12-06 23:12:12 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+12-06 23:12:12 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+---桥告警(关键哨兵,本次启动段应0)---
+0
+---WS---
+12-06 23:12:17 [INFO] uvicorn | 127.0.0.1:40938 - "WebSocket /onebot/v11/ws" [accepted]
+---内存---
+1578MB
+===收尾 23:12:21 ===
