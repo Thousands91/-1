@@ -1,46 +1,23 @@
-<<<task_288218.txt>>>
-===== 任务288218 12-07 02:11:28 =====
+<<<ALERT.txt>>>
+2026-12-07 02:16:41 阿萨尔掉线([未登录])! 本次在线1556分/距最后发送715673秒/距最后收信715691秒;已自愈,5分钟不恢复需本人扫码
+<<<task_288219.txt>>>
+===== 任务288219 12-07 02:16:47 =====
 --- 命令 ---
-echo "===文档档识图部署 $(date '+%F %T') ==="
-cp /root/bot/bot/plugins/ai_chat.py /root/bot/bak_preDocCaption_1207.py && echo "备份OK"
-curl -sL --max-time 40 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_doc_caption_1207/ai_chat.py?cb=$(date +%s%N)" -o /root/bot/bot/plugins/ai_chat.py
-M=$(md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1)
-echo "落盘md5=$M"
-if [ "$M" != "632f724d5bc4d42291909b123ff5962a" ]; then echo "!!闸门拦截,回滚!!"; cp /root/bot/bak_preDocCaption_1207.py /root/bot/bot/plugins/ai_chat.py; exit 1; fi
-echo "md5闸门通过"
-/root/bot/venv/bin/python -m py_compile /root/bot/bot/plugins/ai_chat.py && echo "编译OK"
-/root/bot/venv/bin/python -c "import nonebot;nonebot.init();import importlib.util,sys;s=importlib.util.spec_from_file_location('a','/root/bot/bot/plugins/ai_chat.py');m=importlib.util.module_from_spec(s);sys.modules['a']=m;s.loader.exec_module(m);assert m._split_img_caption('文档|x')==('文档','x');print('真import+文档档拆分OK')"
-pkill -f "python main.py"; sleep 3
-cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 &
-sleep 16
-echo "---进程---"; pgrep -af "python main.py" | head -1
-echo "---ai_chat/image_see加载---"
-grep -aE 'load plugin "(ai_chat|image_see)"' /root/bot.log | tail -4 | cut -c1-130
-echo "---桥告警(本次启动段应0)---"
-grep -a "ai_chat 桥不可用" /root/bot.log | grep -aE "02:0[6-9]|02:1" | wc -l
-echo "---WS---"; grep -a "Bot connected\|accepted" /root/bot.log | tail -1 | cut -c1-130
-echo "---内存---"; free -m | tail -1 | awk '{print $4"MB"}'
+echo "===最终核验 $(date '+%F %T') ==="
+pgrep -af "python main.py" | head -1
+echo "---02:11后WS---"; grep -aE "^12-07 02:1[1-9]|^12-07 02:2" /root/bot.log | grep -aE "connected|accepted|WebSocket" | tail -3 | cut -c1-140
+echo "---02:11后错误告警---"; grep -aE "^12-07 02:1[1-9]|^12-07 02:2" /root/bot.log | grep -aicE "error|traceback|exception|桥不可用"
+echo "---设备md5---"; md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1
 echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===文档档识图部署 2026-12-07 02:11:28 ===
-备份OK
-落盘md5=632f724d5bc4d42291909b123ff5962a
-md5闸门通过
-编译OK
-12-07 02:11:33 [SUCCESS] nonebot | NoneBot is initializing...
-12-07 02:11:33 [INFO] nonebot | Current Env: prod
-真import+文档档拆分OK
----进程---
+===最终核验 2026-12-07 02:16:47 ===
 10583 /root/bot/venv/bin/python main.py
----ai_chat/image_see加载---
-12-07 00:16:43 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-12-07 00:16:43 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-12-07 02:11:55 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-12-07 02:11:55 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
----桥告警(本次启动段应0)---
+---02:11后WS---
+12-07 02:11:39 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
+12-07 02:11:59 [INFO] uvicorn | 127.0.0.1:53574 - "WebSocket /onebot/v11/ws" [accepted]
+12-07 02:11:59 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+---02:11后错误告警---
 0
----WS---
-12-07 00:16:49 [INFO] uvicorn | 127.0.0.1:41226 - "WebSocket /onebot/v11/ws" [accepted]
----内存---
-1705MB
-===收尾 02:11:59 ===
+---设备md5---
+632f724d5bc4d42291909b123ff5962a
+===收尾 02:16:47 ===
