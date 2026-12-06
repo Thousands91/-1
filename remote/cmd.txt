@@ -1,16 +1,25 @@
-288174
-echo "===链接风控取证 $(date '+%F %T') ==="
-echo "---[外层日志含http消息总数]---"
-grep -aoE "https?://[a-zA-Z0-9./?=_%&#-]+" /root/bot.log 2>/dev/null | wc -l
-echo "---[链接域名分布Top10]---"
-grep -aoE "https?://[a-zA-Z0-9.-]+/" /root/bot.log 2>/dev/null | sort | uniq -c | sort -rn | head -10
-echo "---[最近5条含链接消息上下文]---"
-grep -a "http" /root/bot.log 2>/dev/null | tail -5 | cut -c1-150
-echo "---[napcat保险丝近期触发]---"
-grep -aE "掉线|reconnect|下线|风控" /root/logs/napcat-restart.log 2>/dev/null | tail -8
-echo "---[含链接消息的日期分布(近4天)]---"
-for d in 12-03 12-04 12-05 12-06; do
-  C=$(grep -a "^$d" /root/bot.log 2>/dev/null | grep -aoE "https?://" | wc -l)
-  echo "$d: $C 条"
+288175
+echo "===三功能使用频率取证 $(date '+%F %T') ==="
+echo "---[bot.log内功能触发计数(近4天)]---"
+for kw in 找书 新闻 点歌; do
+  T=$(grep -ac "$kw" /root/bot.log 2>/dev/null)
+  echo "$kw: $T 次(含回复)"
 done
+echo "---[按天分布:新闻]---"
+for d in 12-03 12-04 12-05 12-06; do
+  C=$(grep -a "^$d" /root/bot.log 2>/dev/null | grep -ac "新闻" || true)
+  echo "$d: $C"
+done
+echo "---[按天分布:找书]---"
+for d in 12-03 12-04 12-05 12-06; do
+  C=$(grep -a "^$d" /root/bot.log 2>/dev/null | grep -ac "找书" || true)
+  echo "$d: $C"
+done
+echo "---[按天分布:点歌]---"
+for d in 12-03 12-04 12-05 12-06; do
+  C=$(grep -a "^$d" /root/bot.log 2>/dev/null | grep -ac "点歌" || true)
+  echo "$d: $C"
+done
+echo "---[发送侧链接形态核对(napcat日志)]---"
+grep -aoE "https?://[a-zA-Z0-9.-]+/" /root/logs/napcat-restart.log 2>/dev/null | sort | uniq -c | sort -rn | head -8
 echo "===收尾 $(date '+%T') ==="
