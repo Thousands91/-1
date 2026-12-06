@@ -1,7 +1,15 @@
-288202
-echo "===最终在线核验 $(date '+%F %T') ==="
-pgrep -af "python main.py" | head -1
-grep -a "20:4" /root/bot.log | grep -a "WebSocket\|connected" | tail -2 | cut -c1-130
-tail -3 /root/bot.log | cut -c1-150
-free -m | tail -1 | awk '{print "可用内存:"$4"MB"}'
+288203
+echo "===回复质量审计取证 $(date '+%F %T') ==="
+echo "---[日志窗口]---"
+head -1 /root/bot.log 2>/dev/null | cut -c1-90
+head -1 /root/bot/bot/bot.log 2>/dev/null | cut -c1-90
+echo "---[今天ask/ans总对数]---"
+grep -ac "核对" /root/bot.log 2>/dev/null
+echo "---[ask/ans样本(最后12条,看回复实际长啥样)]---"
+grep -a "核对" /root/bot.log 2>/dev/null | tail -12 | cut -c1-300
+echo "---[各系统提示触发计数(从可见文本里能不能反查)]---"
+echo "识图成功行:"; grep -ac "识图成功" /root/bot.log 2>/dev/null
+echo "话题三态注入痕迹(日志若打):"; grep -ac "img_topic\|话题判定" /root/bot.log 2>/dev/null
+echo "---[插件清单与优先级]---"
+grep -a "Succeeded to load plugin" /root/bot.log 2>/dev/null | tail -20 | cut -c1-100
 echo "===收尾 $(date '+%T') ==="
