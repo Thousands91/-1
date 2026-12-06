@@ -1,0 +1,8 @@
+288187
+echo "===识图取证五轮 $(date '+%F %T') ==="
+echo "---[识别缓存全量]---"
+cat /root/bot/bot/data/image_captions.json 2>/dev/null
+echo ""
+echo "---[17:55~18:06私聊消息全量(行首锚定)]---"
+grep -aE "^12-06 (17:5[5-9]|18:0[0-6])" /root/bot/bot/bot.log 2>/dev/null | grep -a "private" | head -12 | cut -c1-200
+echo "===收尾 $(date '+%T') ==="
