@@ -1,0 +1,5 @@
+288199
+echo "===麻婆豆腐识别路径取证 $(date '+%F %T') ==="
+echo "---[14:19~14:22 消息行(看图从哪来)]---"
+grep -aE "^12-06 14:(19|2[0-2])" /root/bot.log 2>/dev/null | grep -a "message" | head -10 | cut -c1-200
+echo "===收尾 $(date '+%T') ==="
