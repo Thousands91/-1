@@ -1,37 +1,37 @@
-<<<task_288173.txt>>>
-===== 任务288173 12-06 01:55:38 =====
+<<<task_288174.txt>>>
+===== 任务288174 12-06 12:33:45 =====
 --- 命令 ---
-echo "===设备核验 $(date '+%F %T') ==="
-echo "---[大脑进程]---"
-pgrep -f "venv/bin/python main.py"
-echo "---[WS心跳尾部]---"
-tail -5 /root/bot.log 2>/dev/null | cut -c1-120
-echo "---[近1小时报错]---"
-grep -aE "$(date -d '-1 hour' '+%m-%d %H' 2>/dev/null || date '+%m-%d %H')" /root/bot.log 2>/dev/null | grep -iacE "error|traceback" || echo 0
-echo "---[md5:ai_chat.py]---"
-md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null || echo 文件不存在
-echo "---[md5:fortune.py]---"
-md5sum /root/bot/bot/plugins/fortune.py 2>/dev/null || echo 文件不存在
-echo "---[电量/内存]---"
-timeout 5 dumpsys battery 2>/dev/null | grep -E "^  level|status" | head -2
-free -m 2>/dev/null | awk 'NR==2{print "MemAvailable:",$7,"MB"}'
-echo "===核验收尾 $(date '+%T') ==="
+echo "===链接风控取证 $(date '+%F %T') ==="
+echo "---[外层日志含http消息总数]---"
+grep -aoE "https?://[a-zA-Z0-9./?=_%&#-]+" /root/bot.log 2>/dev/null | wc -l
+echo "---[链接域名分布Top10]---"
+grep -aoE "https?://[a-zA-Z0-9.-]+/" /root/bot.log 2>/dev/null | sort | uniq -c | sort -rn | head -10
+echo "---[最近5条含链接消息上下文]---"
+grep -a "http" /root/bot.log 2>/dev/null | tail -5 | cut -c1-150
+echo "---[napcat保险丝近期触发]---"
+grep -aE "掉线|reconnect|下线|风控" /root/logs/napcat-restart.log 2>/dev/null | tail -8
+echo "---[含链接消息的日期分布(近4天)]---"
+for d in 12-03 12-04 12-05 12-06; do
+  C=$(grep -a "^$d" /root/bot.log 2>/dev/null | grep -aoE "https?://" | wc -l)
+  echo "$d: $C 条"
+done
+echo "===收尾 $(date '+%T') ==="
 --- 输出 ---
-===设备核验 2026-12-06 01:55:38 ===
----[大脑进程]---
-16924
----[WS心跳尾部]---
-12-06 01:54:34 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 01:55:04 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
-12-06 01:55:04 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-06 01:55:34 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
-12-06 01:55:34 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
----[近1小时报错]---
-14
----[md5:ai_chat.py]---
-14057ec50bb12bfbf8f538c160c33ceb  /root/bot/bot/plugins/ai_chat.py
----[md5:fortune.py]---
-e313a820109ecb5771a655421c284759  /root/bot/bot/plugins/fortune.py
----[电量/内存]---
-MemAvailable: 2344 MB
-===核验收尾 01:55:38 ===
+===链接风控取证 2026-12-06 12:33:45 ===
+---[外层日志含http消息总数]---
+17
+---[链接域名分布Top10]---
+     17 https://multimedia.nt.qq.com.cn/
+---[最近5条含链接消息上下文]---
+12-06 11:42:18 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1217181677 from 1106690331@[群:590454333] '[image:summary=
+12-06 11:44:53 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1449068914 from 1664743600@[群:590454333] '[image:summary=
+12-06 11:52:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 483014218 from 649203747@[群:590454333] '[image:summary=,f
+12-06 11:54:12 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1550075155 from 649203747@[群:590454333] '[image:summary=,
+12-06 12:26:10 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 433579394 from 1617095026@[群:590454333] '[image:summary=[
+---[napcat保险丝近期触发]---
+---[含链接消息的日期分布(近4天)]---
+12-03: 0 条
+12-04: 0 条
+12-05: 0 条
+12-06: 17 条
+===收尾 12:33:45 ===
