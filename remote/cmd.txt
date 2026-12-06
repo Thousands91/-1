@@ -1,18 +1,19 @@
-288220
-echo "=====掉线性质取证 $(date '+%F %T') 纯只读====="
-echo "---[1]login_state.log 尾12---"
-tail -12 /root/login_state.log 2>/dev/null || echo 无此文件
-echo "---[2]offline_forensics.log 尾20(掉线原因码)---"
-tail -20 /root/offline_forensics.log 2>/dev/null || echo 无此文件
-echo "---[3]napcat-restart.log 尾12---"
-tail -12 /root/napcat-restart.log 2>/dev/null || echo 无此文件
-echo "---[4]napcat.log 掉线/kick/错误码关键字---"
-grep -aiE "kick|offline|ErrCode|ErrType|二维码|login|掉线" /root/napcat.log 2>/dev/null | tail -15 || echo 无此文件
-echo "---[5]bot.log 近20分钟 WS/掉线行---"
-grep -aE "WebSocket|disconnect|connect|心跳|error" /root/bot.log 2>/dev/null | tail -10 || echo 无此文件
-echo "---[6]四件套进程---"
-pgrep -af "[m]ain.py" | head -2
-pgrep -af "[q]q" | head -2
-echo "---[7]tick心跳(60s连续=没冻)---"
-tail -3 /root/tick.log 2>/dev/null || echo 无此文件
-echo "=====取证完毕 $(date '+%T')====="
+288221
+echo "=====取证器状态核对 $(date '+%F %T') 纯只读====="
+echo "---[1]取证器进程---"
+pgrep -af "[o]ffline_watch" || echo "无取证器进程!"
+echo "---[2]取证脚本md5(比对v3.1基线a1a14c7f)---"
+md5sum /root/offline_watch_v3.sh /root/offline_watch.sh 2>/dev/null
+echo "---[3]offline_forensics.log 行数+最后时间戳---"
+wc -l /root/offline_forensics.log 2>/dev/null
+tail -4 /root/offline_forensics.log 2>/dev/null | cut -c1-140
+echo "---[4]最新现场块(找12月)---"
+grep -aE "EVIDENCE id=202612|2026-12-07|12-07" /root/offline_forensics.log 2>/dev/null | tail -6 | cut -c1-160 || echo "无12月现场块"
+echo "---[5]三项可观测性改造文件---"
+ls -l --time-style=+%m-%d /root/offline_snapshot.sh /root/webui_state_watch.sh /root/webui_state.log 2>/dev/null
+echo "快照目录份数:"; ls -1 /root/offline_snapshots/ 2>/dev/null | tail -5
+echo "---[6]napcat.log 最后离线行---"
+grep -aE "账号状态变更为离线|KickedOffLine" /root/napcat.log 2>/dev/null | tail -4 | cut -c1-140 || echo "无"
+echo "---[7]napcat.log 文件时间---"
+stat -c '%y %s %n' /root/napcat.log 2>/dev/null
+echo "=====核对完毕 $(date '+%T')====="
