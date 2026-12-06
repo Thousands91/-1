@@ -1,7 +1,18 @@
-288219
-echo "===最终核验 $(date '+%F %T') ==="
-pgrep -af "python main.py" | head -1
-echo "---02:11后WS---"; grep -aE "^12-07 02:1[1-9]|^12-07 02:2" /root/bot.log | grep -aE "connected|accepted|WebSocket" | tail -3 | cut -c1-140
-echo "---02:11后错误告警---"; grep -aE "^12-07 02:1[1-9]|^12-07 02:2" /root/bot.log | grep -aicE "error|traceback|exception|桥不可用"
-echo "---设备md5---"; md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1
-echo "===收尾 $(date '+%T') ==="
+288220
+echo "=====掉线性质取证 $(date '+%F %T') 纯只读====="
+echo "---[1]login_state.log 尾12---"
+tail -12 /root/login_state.log 2>/dev/null || echo 无此文件
+echo "---[2]offline_forensics.log 尾20(掉线原因码)---"
+tail -20 /root/offline_forensics.log 2>/dev/null || echo 无此文件
+echo "---[3]napcat-restart.log 尾12---"
+tail -12 /root/napcat-restart.log 2>/dev/null || echo 无此文件
+echo "---[4]napcat.log 掉线/kick/错误码关键字---"
+grep -aiE "kick|offline|ErrCode|ErrType|二维码|login|掉线" /root/napcat.log 2>/dev/null | tail -15 || echo 无此文件
+echo "---[5]bot.log 近20分钟 WS/掉线行---"
+grep -aE "WebSocket|disconnect|connect|心跳|error" /root/bot.log 2>/dev/null | tail -10 || echo 无此文件
+echo "---[6]四件套进程---"
+pgrep -af "[m]ain.py" | head -2
+pgrep -af "[q]q" | head -2
+echo "---[7]tick心跳(60s连续=没冻)---"
+tail -3 /root/tick.log 2>/dev/null || echo 无此文件
+echo "=====取证完毕 $(date '+%T')====="
