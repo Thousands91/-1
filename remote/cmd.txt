@@ -1,18 +1,16 @@
-288229
-echo "=====扫码后连接核对 $(date '+%T') 只读====="
-echo "---[1]登录权威判定---"
-bash /root/logincheck.sh 2>/dev/null | head -10
-echo "---[2]大脑进程---"
-pgrep -af "[m]ain.py" | head -2 || echo "无大脑!"
-echo "---[3]QQ进程数---"
-pgrep -f "[Q]Q/qq" | wc -l
-pgrep -af "[q]q -q" | head -2
-echo "---[4]bot.log 尾部WS握手行(尾20)---"
-tail -20 /root/bot.log 2>/dev/null | grep -aE "WebSocket|connect|Connected|握手|ERROR|Traceback|接收|处理" | tail -12 | cut -c1-150
-echo "---[5]bot.log 最后修改时间---"
+288230
+echo "===== 扫码后二次失联核对 $(date '+%T') 只读 ====="
+echo "---[1]logincheck 权威判定---"
+timeout 15 bash /root/logincheck.sh 2>&1 | head -12
+echo "---[2]QQ进程(含启动时间)---"
+ps -eo pid,lstart,cmd 2>/dev/null | grep -E '[o]pt/QQ/[q]q|[q]q --no-sandbox' | head -6
+echo "---[3]扫码阶段(最近)---"
+grep -aE 'waiting_qrcode|waiting_scan|已登录|未登录|二维码' /root/qr_status.log 2>/dev/null | tail -8
+echo "---[4]bot.log时间+WS行---"
 stat -c '%y %s' /root/bot.log 2>/dev/null
-echo "---[6]最近收消息(证明消息流进来)---"
-grep -aE "接收 <-" /root/napcat.log 2>/dev/null | tail -3 | cut -c1-130
-echo "---[7]autoheal告警相关---"
-tail -3 /root/autoheal.log 2>/dev/null | cut -c1-150 || echo "无autoheal.log"
-echo "=====核对完毕 $(date '+%T')====="
+grep -aiE 'websocket|connected|closed by peer' /root/bot.log 2>/dev/null | tail -6
+echo "---[5]autoheal最近动作---"
+grep -aE '拉起|异常退出|掉线|自愈' /root/azar_autoheal.log 2>/dev/null | tail -8
+echo "---[6]最近收消息---"
+grep -aE '收到|群消息|message' /root/bot.log 2>/dev/null | tail -5
+echo "===== END ====="
