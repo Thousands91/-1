@@ -1,30 +1,90 @@
-<<<task_288223.txt>>>
-===== 任务288223 12-07 08:04:06 =====
+<<<task_288224.txt>>>
+===== 任务288224 12-07 08:07:44 =====
 --- 命令 ---
-echo "=====自启守卫核对 $(date '+%T') 纯只读====="
-echo "---[1]remote_ctl.sh 里取证器守卫---"
-grep -naE "offline_watch|取证" /root/remote_ctl.sh 2>/dev/null | head -20 || echo "remote_ctl.sh无取证器守卫!"
-echo "---[2]start_all.sh 里取证器守卫---"
-grep -naE "offline_watch|取证" /root/start_all.sh 2>/dev/null | head -20 || echo "start_all.sh无或不存在"
-echo "---[3]当前相关进程---"
-pgrep -af "[r]emote_ctl" | head -3
-pgrep -af "[a]zar_autoheal" | head -3
-pgrep -af "[w]ebui_state_watch" | head -3
-echo "---[4]offline_watch_v3.sh 启动命令头(看怎么拉起)---"
-head -30 /root/offline_watch_v3.sh 2>/dev/null | grep -aE "nohup|setsid|sleep|napcat.log|offline_forensics" | head -10
+echo "=====remote_ctl结构核对 $(date '+%T') 纯只读====="
+echo "---[1]文件基本信息---"
+wc -l /root/remote_ctl.sh /root/start_all.sh 2>/dev/null
+md5sum /root/remote_ctl.sh /root/start_all.sh 2>/dev/null
+echo "---[2]remote_ctl.sh 全部循环/拉活/函数结构---"
+grep -naE "while|for |function |pgrep|setsid|nohup|sleep|main.py|napcat|offline_watch|netmon|拉活|遥" /root/remote_ctl.sh 2>/dev/null | head -60
+echo "---[3]remote_ctl.sh 前50行---"
+sed -n '1,50p' /root/remote_ctl.sh 2>/dev/null | cut -c1-160
 echo "=====核对完毕 $(date '+%T')====="
 --- 输出 ---
-=====自启守卫核对 08:04:06 纯只读=====
----[1]remote_ctl.sh 里取证器守卫---
----[2]start_all.sh 里取证器守卫---
-8:pgrep -f 'bash /root/offline_watch.sh' >/dev/null || ( setsid nohup bash /root/offline_watch.sh >> /root/offline_watch2.log 2>&1 < /dev/null & )
----[3]当前相关进程---
-12217 bash /root/remote_ctl.sh
-13472 bash /root/remote_ctl.sh
-12475 bash /root/azar_autoheal.sh
-16241 bash /root/azar_autoheal.sh
----[4]offline_watch_v3.sh 启动命令头(看怎么拉起)---
-#   ③ 静默离线延迟复采：检测到 status20 后 sleep 3 再抓，若复采到 KickedOffLine 则把判定升级为真被踢——
-LOG_A=${OW_LOG_A:-/root/napcat.log}
-OUT=${OW_OUT:-/root/offline_forensics.log}
-=====核对完毕 08:04:07=====
+=====remote_ctl结构核对 08:07:44 纯只读=====
+---[1]文件基本信息---
+ 137 /root/remote_ctl.sh
+   9 /root/start_all.sh
+ 146 total
+42a11a0726721f692258c08b1e5e089e  /root/remote_ctl.sh
+bdb3f9ab57d7c03a556b4952883466ab  /root/start_all.sh
+---[2]remote_ctl.sh 全部循环/拉活/函数结构---
+5:QR=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+41:    ls -1t "$PBOX"/task_*.txt 2>/dev/null | tail -n +4 | while read -r OLD; do rm -f "$OLD"; done
+46:  for f in $F; do echo "<<<$f>>>" >> /tmp/remote_bundle.txt; cat "$PBOX/$f" >> /tmp/remote_bundle.txt; done
+51:  R=$(timeout 60 curl -s -X PUT -H "Authorization: token $TOK" -d "{\"message\":\"遥控输出(API) $(date '+%m-%d %H:%M')\",\"content\":\"$B64\"${SHA:+,\"sha\":\"$SHA\"}}" "$OUT_URL")
+60:NAP_FUSE=/root/.napcat_pulls
+61:restart_napcat() {
+65:  while IFS= read -r t; do
+75:  pkill -f "opt/QQ/qq" 2>/dev/null; sleep 3
+76:  cd /root/Napcat && nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox >> /root/napcat-restart.log 2>&1 &
+83:  QQ_S=$(pgrep -fc "opt/QQ/[q]q" 2>/dev/null); [ -z "$QQ_S" ] && QQ_S=0
+84:  BOT_S=$(pgrep -f "mai[n].py" >/dev/null 2>&1 && echo 在 || echo 不在)
+100:while true; do
+107:  for U in "cmd_$CUR.txt" "cmd_$PRV.txt" "cmd.txt"; do
+128:      restart_napcat
+131:  pgrep -f "opt/QQ/qq" >/dev/null || { echo "[$(date '+%m-%d %H:%M')] 看护：NapCat不在" >> "$LOG"; restart_napcat; }
+132:  pgrep -f "main.py" >/dev/null || { echo "[$(date '+%m-%d %H:%M')] 看护：大脑不在，拉起" >> "$LOG"; cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 & cd "$REPO"; }
+136:  sleep 15
+---[3]remote_ctl.sh 前50行---
+#!/bin/bash
+termux-wake-lock 2>/dev/null
+REPO=/root/asar-sync
+LOG=/root/remote_ctl.log
+QR=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+BASE="https://api.github.com/repos/Thousands91/-1/contents/remote"
+RAWBASE="https://raw.githubusercontent.com/Thousands91/-1/main/remote"
+CMD_URL="$BASE/cmd.txt"
+OUT_URL="$BASE/out.txt"
+PBOX=/root/.remote_pending
+mkdir -p "$PBOX"
+if [ -f /root/.remote_pid ]; then
+  OP=$(cat /root/.remote_pid 2>/dev/null)
+  [ -n "$OP" ] && [ "$OP" != "$$" ] && kill -0 "$OP" 2>/dev/null && exit 0
+fi
+echo $$ > /root/.remote_pid
+get_tok() {
+  printf 'protocol=https\nhost=github.com\n\n' | timeout 10 git credential fill 2>/dev/null | sed -n 's/^password=//p' | head -1
+}
+TOK=$(get_tok)
+[ -n "$TOK" ] || TOK=$(grep -oE 'ghp_[A-Za-z0-9]+' /root/.git-credentials 2>/dev/null | head -1)
+cd "$REPO" || exit 1
+LAST=0
+C=0
+[ -f /root/.remote_last ] && LAST=$(cat /root/.remote_last)
+
+run_task() {
+  echo "$1" > /root/.remote_last
+  LAST=$1
+  O="$PBOX/task_$1.txt"
+  { echo "===== 任务$1 $(date '+%m-%d %H:%M:%S') ====="; echo "--- 命令 ---"; tail -n +2 "$2"; echo "--- 输出 ---"; tail -n +2 "$2" | timeout 90 bash 2>&1
+  cat "$O" >> "$LOG"
+}
+
+api_report() {
+  ls "$PBOX" >/dev/null 2>&1 || return 0
+  F=$(ls -A "$PBOX" 2>/dev/null); [ -n "$F" ] || return 0
+  # PBOX超量丢弃(坑1000,11-28补):只留最新3个task,防bundle过大→ARG_MAX死锁(11-27事故根因)
+  NT=$(ls -1t "$PBOX"/task_*.txt 2>/dev/null | wc -l)
+  if [ "$NT" -gt 3 ]; then
+    ls -1t "$PBOX"/task_*.txt 2>/dev/null | tail -n +4 | while read -r OLD; do rm -f "$OLD"; done
+    echo "[$(date '+%m-%d %H:%M')] report:PBOX超量丢弃$((NT-3))个旧task(留最新3)" >> "$LOG"
+    F=$(ls -A "$PBOX" 2>/dev/null)
+  fi
+  : > /tmp/remote_bundle.txt
+  for f in $F; do echo "<<<$f>>>" >> /tmp/remote_bundle.txt; cat "$PBOX/$f" >> /tmp/remote_bundle.txt; done
+  [ -n "$TOK" ] || TOK=$(get_tok)
+  [ -n "$TOK" ] || { echo "[$(date '+%m-%d %H:%M')] report:无token,留待下轮" >> "$LOG"; return 1; }
+  SHA=$(timeout 30 curl -s -H "Authorization: token $TOK" "$OUT_URL?cb=$(date +%s)" | tr -d ' ' | grep -o '"sha":"[^"]*"' | head -1 | cut -d'"' -f4)
+  B64=$(base64 -w0 /tmp/remote_bundle.txt) || return 1
+=====核对完毕 08:07:44=====
