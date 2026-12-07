@@ -1,0 +1,10 @@
+288236
+echo "===组B账密核对 $(date '+%T') 只读==="
+echo "[B1]组B全部相关进程及账密env:"
+for p in $(ps -eo pid,cmd 2>/dev/null | grep -E '[o]pt/QQ/qq -q|[x]vfb-run.*[o]pt/QQ/qq -q' | awk '{print $1}'); do
+  n=$(tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)
+  echo "pid=$p 账密env数=$n cmd=$(tr '\0' ' ' </proc/$p/cmdline 2>/dev/null | cut -c1-90)"
+done
+echo "[B2]autoheal自身账密env:"
+for p in $(pgrep -f '[a]zar_autoheal'); do echo "pid=$p 账密=$(tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
+echo "===END==="
