@@ -1,68 +1,32 @@
-<<<task_288233.txt>>>
-===== 任务288233 12-07 23:22:23 =====
+<<<task_288234.txt>>>
+===== 任务288234 12-07 23:27:02 =====
 --- 命令 ---
-echo "===== 掉线真伪复查 $(date '+%T') 只读 ====="
-echo "---[1]bot.log 最后修改时间+大小(关键)---"
-stat -c 'mtime=%y size=%s' /root/bot.log 2>/dev/null
-echo "当前时刻: $(date '+%Y-%m-%d %H:%M:%S')"
-echo "---[2]bot.log 尾部15行---"
-tail -15 /root/bot.log 2>/dev/null
-echo "---[3]最后一条link_probe心跳时间---"
-grep -a 'link_probe' /root/bot.log 2>/dev/null | tail -2
-echo "---[4]WS连接/断开全时间线(今天)---"
-grep -aE '(connected|connection open|closed by peer)' /root/bot.log 2>/dev/null | tail -12
-echo "---[5]logincheck 权威判定---"
-timeout 15 bash /root/logincheck.sh 2>&1 | head -8
-echo "---[6]大脑进程---"
-pgrep -af "[m]ain.py" | head -3 || echo "无大脑!"
-echo "---[7]NapCat/QQ进程数---"
+echo "===复查2 $(date '+%T')==="
+echo "[A]大脑进程:"
+pgrep -af "[m]ain.py" | head -2 || echo "无大脑!"
+echo "[B]logincheck:"
+timeout 12 bash /root/logincheck.sh 2>&1 | head -6
+echo "[C]WS最后3条:"
+grep -aE '(connected|closed by peer)' /root/bot.log 2>/dev/null | tail -3
+echo "[D]QQ进程数:"
 ps -eo pid,cmd 2>/dev/null | grep -E '[o]pt/QQ/[q]q --no-sandbox' | wc -l
-echo "---[8]状态心跳文件---"
-tail -4 /root/status.txt 2>/dev/null
-echo "===== END ====="
+echo "[E]status尾:"
+tail -3 /root/status.txt 2>/dev/null
+echo "===END==="
 --- 输出 ---
-===== 掉线真伪复查 23:22:23 只读 =====
----[1]bot.log 最后修改时间+大小(关键)---
-mtime=2026-12-07 22:26:49.650000000 +0800 size=335637
-当前时刻: 2026-12-07 23:22:23
----[2]bot.log 尾部15行---
-12-07 22:24:20 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 25167834 from 1561950850@[群:590454333] '[at:qq=3427943187] 抽签'
-12-07 22:24:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=27)
-12-07 22:24:23 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=27) running complete
-12-07 22:24:29 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-07 22:24:29 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-07 22:25:07 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-07 22:26:47 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-07 22:26:47 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-07 22:26:47 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-07 22:26:47 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-07 22:26:49 [WARNING] link_probe | [连接探针] [12-07 22:26:48.933] HEARTBEAT 状态跳变 online=False good=True 自启动累计心跳=55 self_id=3427943187
-12-07 22:26:49 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-07 22:26:49 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-07 22:26:49 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-07 22:26:49 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
----[3]最后一条link_probe心跳时间---
-12-07 22:26:49 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-07 22:26:49 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
----[4]WS连接/断开全时间线(今天)---
-12-07 00:16:29 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-07 00:16:49 [INFO] websockets | connection open
-12-07 00:16:49 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-12-07 02:11:39 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-07 02:11:59 [INFO] websockets | connection open
-12-07 02:11:59 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-12-07 02:17:31 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-07 22:03:35 [INFO] websockets | connection open
-12-07 22:03:35 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-12-07 22:26:49 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
----[5]logincheck 权威判定---
+===复查2 23:27:02===
+[A]大脑进程:
+10583 /root/bot/venv/bin/python main.py
+[B]logincheck:
 === 登录状态（权威判定）===
 [未登录] 当前没有有效会话
 阶段: waiting_qrcode
 最近错误: 无
----[6]大脑进程---
-10583 /root/bot/venv/bin/python main.py
----[7]NapCat/QQ进程数---
+[C]WS最后3条:
+12-07 02:17:31 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
+12-07 22:03:35 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+12-07 22:26:49 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
+[D]QQ进程数:
 2
----[8]状态心跳文件---
-===== END =====
+[E]status尾:
+===END===
