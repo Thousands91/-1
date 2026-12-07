@@ -1,0 +1,7 @@
+288222
+echo "=====读取今日掉线快照 $(date '+%T') 纯只读====="
+echo "========== 快照1: off_20261207_021638 =========="
+cat /root/offline_snapshots/off_20261207_021638.txt 2>/dev/null | head -120
+echo "========== 快照2: off_20261207_022215 =========="
+cat /root/offline_snapshots/off_20261207_022215.txt 2>/dev/null | head -120
+echo "=====读取完毕 $(date '+%T')====="
