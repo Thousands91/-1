@@ -1,0 +1,17 @@
+288240
+echo "===== 解冻后状态核对 $(date '+%F %T') 只读 ====="
+echo "---[1]autoheal口径:改没改成[q]q---"
+grep -n 'Napcat/opt/QQ' /root/azar_autoheal.sh 2>/dev/null
+echo "口径计数:"; grep -c '\[q\]q' /root/azar_autoheal.sh 2>/dev/null
+echo "---[2]备份包在不在(确认288237走到第1步没)---"
+ls -la /root/azar_autoheal.tar_dualfix_1207.tgz 2>/dev/null || echo "无备份包"
+echo "---[3]QQ进程数(确认组A清没清)---"
+ps -eo pid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/qq' | grep -v grep
+echo "QQ主进程数:"; pgrep -fc '/root/Napcat/opt/QQ/qq' 2>/dev/null
+echo "---[4]孤儿Xvfb(父=1)---"
+ps -eo pid,ppid,cmd 2>/dev/null | awk '$2==1 && /[X]vfb/ {print}'
+echo "---[5]登录态权威---"
+bash /root/logincheck.sh 2>&1 | head -6
+echo "---[6]bot.log最后写入---"
+stat -c '%y' /root/bot.log 2>/dev/null || stat -c '%y' /data/data/com.termux/files/home/qq-bot-project/bot.log 2>/dev/null
+echo "=====END====="
