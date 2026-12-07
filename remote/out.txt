@@ -1,49 +1,21 @@
-<<<task_288235.txt>>>
-===== 任务288235 12-07 23:45:29 =====
+<<<task_288236.txt>>>
+===== 任务288236 12-07 23:53:53 =====
 --- 命令 ---
-echo "===清双进程前取证 $(date '+%T') 只读==="
-echo "[1]QQ主进程(PID/PPID/etime/cmd):"
-ps -eo pid,ppid,etime,cmd 2>/dev/null | grep -E '[o]pt/QQ/[q]q --no-sandbox' | head -8
-echo "[2]xvfb-run壳:"
-ps -eo pid,ppid,etime,cmd 2>/dev/null | grep '[x]vfb-run' | head -8
-echo "[3]autoheal进程:"
-pgrep -af '[a]zar_autoheal' | head -3 || echo "无autoheal"
-echo "[4]autoheal最近动作:"
-grep -aE '拉起|QQ|掉线' /root/azar_autoheal.log 2>/dev/null | tail -5
-echo "[5]账密env计数(各QQ进程):"
-for p in $(pgrep -f '[o]pt/QQ/[q]q --no-sandbox' | head -6); do printf "pid%s:" $p; tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK; done
-echo "[6]autoheal拉起段(78-86行):"
-sed -n '78,86p' /root/azar_autoheal.sh 2>/dev/null
+echo "===组B账密核对 $(date '+%T') 只读==="
+echo "[B1]组B全部相关进程及账密env:"
+for p in $(ps -eo pid,cmd 2>/dev/null | grep -E '[o]pt/QQ/qq -q|[x]vfb-run.*[o]pt/QQ/qq -q' | awk '{print $1}'); do
+  n=$(tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)
+  echo "pid=$p 账密env数=$n cmd=$(tr '\0' ' ' </proc/$p/cmdline 2>/dev/null | cut -c1-90)"
+done
+echo "[B2]autoheal自身账密env:"
+for p in $(pgrep -f '[a]zar_autoheal'); do echo "pid=$p 账密=$(tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK)"; done
 echo "===END==="
 --- 输出 ---
-===清双进程前取证 23:45:29 只读===
-[1]QQ主进程(PID/PPID/etime/cmd):
-15107 15105       00:00 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox
-15138 15107       00:00 /root/Napcat/opt/QQ/qq --no-sandbox
-[2]xvfb-run壳:
-12230     1       00:00 Xvfb :195 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.kK6Chu/Xauthority
-12497     1       00:00 Xvfb :196 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.KBVvfu/Xauthority
-15107 15105       00:00 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox
-15119 15107       00:00 Xvfb :200 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.JgPGAm/Xauthority
-15437 15434       00:00 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-15455 15437       00:00 Xvfb :201 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.Uz2Vgy/Xauthority
-15703     1       00:00 Xvfb :194 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.2huTOz/Xauthority
-27895     1       00:00 Xvfb :197 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.bF0Ws5/Xauthority
-[3]autoheal进程:
-15434 bash /root/azar_autoheal.sh
-16241 bash /root/azar_autoheal.sh
-[4]autoheal最近动作:
-[5]账密env计数(各QQ进程):
-pid15107:0
-pid15138:0
-[6]autoheal拉起段(78-86行):
-    send_alert "大脑进程异常退出,已自动拉起"
-    ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
-  }
-  pgrep -f '/root/Napcat/opt/QQ/qq -[q]' >/dev/null || {
-    say "QQ进程不在,拉起(-q快速登录)"
-    send_alert "QQ进程异常退出,已自动拉起"
-    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
-  }
-
+===组B账密核对 23:53:54 只读===
+[B1]组B全部相关进程及账密env:
+pid=15437 账密env数=0 cmd=/bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-g
+pid=15462 账密env数=0 cmd=/root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasteri
+[B2]autoheal自身账密env:
+pid=15434 账密=0
+pid=16241 账密=0
 ===END===
