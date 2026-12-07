@@ -1,254 +1,30 @@
-<<<task_288222.txt>>>
-===== 任务288222 12-07 08:02:24 =====
+<<<task_288223.txt>>>
+===== 任务288223 12-07 08:04:06 =====
 --- 命令 ---
-echo "=====读取今日掉线快照 $(date '+%T') 纯只读====="
-echo "========== 快照1: off_20261207_021638 =========="
-cat /root/offline_snapshots/off_20261207_021638.txt 2>/dev/null | head -120
-echo "========== 快照2: off_20261207_022215 =========="
-cat /root/offline_snapshots/off_20261207_022215.txt 2>/dev/null | head -120
-echo "=====读取完毕 $(date '+%T')====="
+echo "=====自启守卫核对 $(date '+%T') 纯只读====="
+echo "---[1]remote_ctl.sh 里取证器守卫---"
+grep -naE "offline_watch|取证" /root/remote_ctl.sh 2>/dev/null | head -20 || echo "remote_ctl.sh无取证器守卫!"
+echo "---[2]start_all.sh 里取证器守卫---"
+grep -naE "offline_watch|取证" /root/start_all.sh 2>/dev/null | head -20 || echo "start_all.sh无或不存在"
+echo "---[3]当前相关进程---"
+pgrep -af "[r]emote_ctl" | head -3
+pgrep -af "[a]zar_autoheal" | head -3
+pgrep -af "[w]ebui_state_watch" | head -3
+echo "---[4]offline_watch_v3.sh 启动命令头(看怎么拉起)---"
+head -30 /root/offline_watch_v3.sh 2>/dev/null | grep -aE "nohup|setsid|sleep|napcat.log|offline_forensics" | head -10
+echo "=====核对完毕 $(date '+%T')====="
 --- 输出 ---
-=====读取今日掉线快照 08:02:24 纯只读=====
-========== 快照1: off_20261207_021638 ==========
-=== 掉线快照 20261207_021638 ===
---- logincheck权威判定 ---
-=== 登录状态（权威判定）===
-[未登录] 当前没有有效会话
-阶段: reconnecting
-最近错误: [SelfOffline] 账号状态变更为离线（未收到 KickedOffLine 通知）
---- 相关进程 ---
-10583       00:00 /root/bot/venv/bin/python main.py
-13472       00:00 bash /root/remote_ctl.sh
-15693       00:00 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-15706       00:00 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-15708       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-15709       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
-15735       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-16241       00:00 bash /root/azar_autoheal.sh
---- napcat.log尾80 ---
-█ ▄▀█ ▄▄███▄█▄▀▄ ▄██ ██▄█▄▀█ █▄ ▄▄█
-█▀▄█  ▀▄ ▄ ▄█▀██▄▄▀ █▀▀█ ▄▀▀▄█▀▄▄██
-█▄ █ █▄▄ ██▀▄▀▀▄▀▀▀▀▄▄█ ██▀▄█▄▄█▄▄█
-█▄█▄█▄█▄█ █▀ ▄██▄▄ ▄█ ▀█▄█  ▀  ▄▄██
-█ ▄█ ▄▀▄█▄▀▀█▄▀▄▀█▄▄█ ▄▀  ▀▄ ▄▀██▄█
-█ ▀▄ ▀ ▄▄▄ ██▀██▄▄▀▀▀█     ▄▀ ▀▄▄██
-█ ██ █▄▄█▀█▀▄▀▀▄█ █▀▄▄▀  ▀ ▄ ▄▀██▄█
-███▀▀▀█▄█▄ █ ▄█▀ ▀ ▄▀█▀ ▄▄  ▄██▄▄██
-█▄▄▄▄▄▄▄█  ██▄▀▄█▀▀███ ▀▄ ▄▄▄  ▀ ██
-█ ▄▄▄▄▄ █▀███▀▄▄▄  █▀▄  █ █▄█ ▄█▄██
-█ █   █ █▄█ ▄ ▀▄▀▄▄██▄█ ▀▄▄ ▄ ▄█▀ █
-█ █▄▄▄█ █▀ ▀  █▀ ▄ ▀██ ██ ▄▄ ▄▄█▄██
-█▄▄▄▄▄▄▄█▄█████▄█▄▄▄██▄██▄▄▄█▄▄██▄█
-
-二维码解码URL: https://txz.qq.com/p?k=*QFjIOGW0Z8U8kzb-dUYN0WL3DXq42AV&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-12-01 02:15:36 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-f7ebc8af06d2fcb0eb471e79409c9eff59d2c01f90fb30fcc3d10ceb0caf7328
-b77b7e98c80b929a1b6d19ae7e895257963d5970fcd1a33d0133e5b99a5ebf3a
-86e75992ba31d869d921c804e149eafb635cbd868baa16df81a3116b38f61b92
-cf1407617b99ad1af9bc79d93aec4350afb2a5b4b80a239fb9a153198fab1f7e
-5e761d49073f86d6e996b4cfcd3606d4692e2f8550ebd5b2e065e197e208e33b
-97d40276b79585c58123f2218552af4cf4751af4a6b60388ef0b3bb209c41928
-56dde366d8e154e7a1c941ac6b46ba270c5fc51b79f0ddb929f2923d3e038358
-9a5f884b620c2ffb083ff7ca7fef1df45badbcc47219923e7de5423cedec6ab5
-e81d85dfc4a54b4fa69439c48271f098fac4cc8a726e2d62699ee0dc3a2afed3
-1be18980f56761a4df5f112eeaea87eb9d5e35bc9091aee010a6422d22920179
-ddc16c1394f309c2808c7591d9c2ecbcaf9bc009d0854815311a895335a5f5a7
-049e4b8924fa856bf5c459f79b6231e9507e46c4f31205af77088d9fb2420b41
-7e2a7224f771cf99fc9a178cc53afa49919684cdc44e7d23c2a6c4ba369a6b6c
-e95ee1c70d571f2eb90031bfc45855d17214c539a62710038725035a940fc27e
-b50ee6f57aa981550b7d59a3be5640dc5f752b06cacaf9cba7e36bb19d0074cd
-[13036][12388940602]LongTask(8): duration=2284ms, container=Browser
-765033a4a7619c52e9407162ce5e1fee4a9e1eeecb1d6dd4af3da65a81340d56
-ad3903753fa974191ce6fc66e58dd73af8994960b49db2beefb7cb08cf32464d
-d0e9a05bd6b2a1ba9c934ad810d598437233a56b13960b9e2f8d23571abd4152
-90614b1c701a295e5363667aa629dcabf93295d04ff897c1b87695cc3772c6e2
-13963097ab7fec20f2060777b9eca13487f074c2498550294875072d1fb0d918
-7ec5ac37ec5b25d6d06a271e3393151a41415cc752ecc839eeb627a7fbc83092
-d63a4fc8715ad3ff1e8fb67e643fabaa583b0972abcfd01caff9b61d26fdd2f3
-8ea8281be668b15679e5df865c4bc6284cd97f7397c9ceedf8d002fce4cff737
-5e35797fb0d710284cca4c49c3cf754a078391811415bf4aa72012bd479d91d4
-30e3afd21d10cbb6bac5069ed323c4c2431dfa7bbcca35597c7ed15ac07aaef3
-3415933c52916dface2f0a11f3abfccd587cc1075225ba8f461fcf8e9f5b3bcc
-213afcdc1554a044b234ea25f85928bb7f816926f0242a357f9935125be6859d
-5344832c19e249a8a3c9080ee90b75ad7ca6bc2f9d2bcb5e714333b0e4acb225
-8fe5c1ef47df2fedad4c5565c5ff1d8624ea4ffc1d005d7456e917e8071582a2
-e69e649b735091dcb219e0bbc2f612f59dc1724ed67d1eeca4888b87e74a2268
-12cb4593f6a93cae27a8ee4019dbeed0f3b11f7bdc22c03853ac1c3c02e789a5
-a944456718d811a4c93a86782d131d4d204ec8ad7d715bc233393979e097f25b
-5b672cc0d9f0175a2a602e07628327fcf59c0bb0e42e23b82929367b406091fe
-6f8166bc4f9e8aa59a7a14f3a16c96bdf9b853918955929c83be0c96948dca6d
-c7e966fbc1f0ca29b0d997645fba7f916a0ee72fe8517ead66a8edba9110a779
-dcfeadc6bca548f5495386f88ea4c3784e4abb9fbc4a88a4b418d9f039a240f8
-ff60d6a9c6bd499243763ed8086f787acf6d5f0a7eb0d7bc5ef54a6487b9566e
-2ac2b6dbe706cddb97dec3a1135dfea3966b2f2ec2757e206a70cac8e8dd87ad
-eee0d50230db2050765fc4096b58dcbcc05771c2c1dcc4228bfcd2962a6e0f46
-4672c556993b9bb6379e1da05ed25e70756084d8fd6c44cc32372c1adf3ff4d5
-7a69c2dfe8830ec63c7b8fa1fd8efa678c391a19cd795a941f7fee0a67b3acc4
-17f7a5823676eccfefaa677db90c6f00fd72b5c2b6b1cf6c69c2dba693cfd4b6
-[13036][12448528138]LongTask(12): duration=1638ms, container=Browser
-b7311bfeef2bd9d873c351264017f17ea6d7d8a027f366d16348ee40f9eeb961
-eea01727d19db66ce59684619a50be681dcb2f553bfae760f4d78dc54649be50
-cb1ae4cb45d81db056f4d37e781e3edb7447ccfcad732b3fd9bb8ef0e3dad393
-e40a28551f015c4c6021798b2027490133d9ed1a6bf74c485205290ae2039531
-43742ef23c8ea2db703764e90fcaefc1602c4334ea285089448bcd663466cfc9
-631b3b5783b84db203959ccb54cd34d0868284af74253ac2949dccbbd68c9f7f
-7c00289876b5193b148bebbbaafa8a7b8f41a260ae7da60513842cc7f6c70ae3
-3f86a94be43aab99cc945b6d7f20fac4f93076b319d5354a657ace945ad47293
-ce8d583d6d07dd45725d760f253537448d4fd319800b305596c433600068bc30
-be62598609274c72bb63f6efaeaf3debf5e32d41fbac376b653e4f6eb673bf05
-0d2eade587208083c51cef841c170227eb20a3657c2a490890dd94b4060958e0
-550a0ca15f1ba9e3047528bf13f20cf30ed121f84ac17405c173f0b5ef3c0616
-[13036][12469893933]LongTask(14): duration=1297ms, container=Browser
-12-01 02:17:37 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
-[13036:1201/121308.010799:ERROR:content/common/zygote/zygote_communication_linux.cc:293] Failed to send GetTerminationStatus message to zygote
-[13036:1201/121308.026162:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.034672:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.043324:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.043496:FATAL:content/browser/gpu/gpu_data_manager_impl_private.cc:415] GPU process isn't usable. Goodbye.
---- napcat-restart.log尾120 ---
-12-07 01:16:06 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [修᳐勾᳐੭ﾞ(3549246127)] [回复消息 [●᳐‖▜▜▙᳐੭ﾞ(1179127036)] [图片]] @●᳐‖▜▜▙᳐੭ﾞ (1179127036)  我靠你这个qq太古老了
-12-07 01:16:24 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [●᳐‖▜▜▙᳐੭ﾞ(1179127036)] hhhhhhhhhh
-[I] <MMKV_IO.cpp:516::writeActualSize> [nt_mmkv_united_config_no_login_v3] increase sequence to 164, crc 3498940375, actualSize 16034
-[I] <MMKV.cpp:1178::sync> MMKV::sync, SyncFlag = 1
-12-07 01:20:24 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [●᳐‖▜▜▙᳐੭ﾞ(1179127036)] [回复消息 [修᳐勾᳐੭ﾞ(3549246127)] @●᳐‖▜▜▙᳐੭ﾞ (1179127036)  我靠你这个qq太古老了] 现在聊天页面什么样？
-12-07 01:20:27 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [快乐的基友在一起🌱(1109952783)] [玉玉症犯惹(1538719747)] 起床！
-12-07 01:20:31 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [快乐的基友在一起🌱(1109952783)] [玉玉症犯惹(1538719747)] 早啊
-12-07 01:20:31 [[32minfo[39m] 阿萨尔 | 发送 -> 群聊 [快乐的基友在一起🌱(1109952783)] [阿萨尔(3427943187)] 早安。今早的光不错，正好看书。
-252f7e417254fbf4bc40f9136b0b660464e70954123a97128626796424a8e12a
-12-07 01:20:33 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [快乐的基友在一起🌱(1109952783)] [玉玉症犯惹(1538719747)] ❤️
-12-07 01:20:41 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [修᳐勾᳐੭ﾞ(3549246127)] [图片]
-12-07 01:26:15 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [●᳐‖▜▜▙᳐੭ﾞ(1179127036)] [回复消息 [梨᳐拾亦᳐੭ﾞ(3327068725)] @修᳐勾᳐੭ﾞ (3549246127)  空空这个号还是我小号] 你这边验证完给他用也会被封吗？
-e65722ff99003d3c1091537989c5885927c273d4d25a46b9e0ff6316f498e36b
-12-07 01:28:36 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [梨᳐拾亦᳐੭ﾞ(3327068725)] [回复消息 [●᳐‖▜▜▙᳐੭ﾞ(1179127036)] 你这边验证完给他用也会被封吗？] @●᳐‖▜▜▙᳐੭ﾞ (1179127036)  我没有验证身份证号
-12-07 01:29:05 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [●᳐‖▜▜▙᳐੭ﾞ(1179127036)] 手机号
-12-07 01:29:28 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [梨᳐拾亦᳐੭ﾞ(3327068725)] 对
-12-07 01:29:46 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [●᳐‖▜▜▙᳐੭ﾞ(1179127036)] 你这边验证了手机号他那边也不能用吗
-12-07 01:30:26 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [梨᳐拾亦᳐੭ﾞ(3327068725)] 应该是的吧 不然就不会封了
-12-07 01:30:36 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [梨᳐拾亦᳐੭ﾞ(3327068725)] 而且才一天不到差不多
-12-07 01:30:42 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [●᳐‖▜▜▙᳐੭ﾞ(1179127036)] [图片]
-12-07 01:30:46 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [●᳐‖▜▜▙᳐੭ﾞ(1179127036)] 你微信头像是这个吗？
-12-07 01:30:52 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [梨᳐拾亦᳐੭ﾞ(3327068725)] 可能是空空验证了什么（？）我给他发消息还没回
-12-07 01:30:55 [[32minfo[39m] 阿萨尔 | 接收 <- 群聊 [简简单单第一附属精神病院(562796842)] [●᳐‖▜▜▙᳐੭ﾞ(1179127036)] 我现在有点怀疑
-========== 快照2: off_20261207_022215 ==========
-=== 掉线快照 20261207_022215 ===
---- logincheck权威判定 ---
-=== 登录状态（权威判定）===
-[未登录] 当前没有有效会话
-阶段: waiting_qrcode
-最近错误: 无
---- 相关进程 ---
-10583       00:00 /root/bot/venv/bin/python main.py
-12217       00:00 bash /root/remote_ctl.sh
-12219       00:00 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox
-12250       00:00 /root/Napcat/opt/QQ/qq --no-sandbox
-12254       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-12258       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
-12294       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-12475       00:00 bash /root/azar_autoheal.sh
-12477       00:00 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-12505       00:00 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-12508       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-12509       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
-12589       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-13472       00:00 bash /root/remote_ctl.sh
-16241       00:00 bash /root/azar_autoheal.sh
---- napcat.log尾80 ---
-█ ▄▀█ ▄▄███▄█▄▀▄ ▄██ ██▄█▄▀█ █▄ ▄▄█
-█▀▄█  ▀▄ ▄ ▄█▀██▄▄▀ █▀▀█ ▄▀▀▄█▀▄▄██
-█▄ █ █▄▄ ██▀▄▀▀▄▀▀▀▀▄▄█ ██▀▄█▄▄█▄▄█
-█▄█▄█▄█▄█ █▀ ▄██▄▄ ▄█ ▀█▄█  ▀  ▄▄██
-█ ▄█ ▄▀▄█▄▀▀█▄▀▄▀█▄▄█ ▄▀  ▀▄ ▄▀██▄█
-█ ▀▄ ▀ ▄▄▄ ██▀██▄▄▀▀▀█     ▄▀ ▀▄▄██
-█ ██ █▄▄█▀█▀▄▀▀▄█ █▀▄▄▀  ▀ ▄ ▄▀██▄█
-███▀▀▀█▄█▄ █ ▄█▀ ▀ ▄▀█▀ ▄▄  ▄██▄▄██
-█▄▄▄▄▄▄▄█  ██▄▀▄█▀▀███ ▀▄ ▄▄▄  ▀ ██
-█ ▄▄▄▄▄ █▀███▀▄▄▄  █▀▄  █ █▄█ ▄█▄██
-█ █   █ █▄█ ▄ ▀▄▀▄▄██▄█ ▀▄▄ ▄ ▄█▀ █
-█ █▄▄▄█ █▀ ▀  █▀ ▄ ▀██ ██ ▄▄ ▄▄█▄██
-█▄▄▄▄▄▄▄█▄█████▄█▄▄▄██▄██▄▄▄█▄▄██▄█
-
-二维码解码URL: https://txz.qq.com/p?k=*QFjIOGW0Z8U8kzb-dUYN0WL3DXq42AV&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-12-01 02:15:36 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-f7ebc8af06d2fcb0eb471e79409c9eff59d2c01f90fb30fcc3d10ceb0caf7328
-b77b7e98c80b929a1b6d19ae7e895257963d5970fcd1a33d0133e5b99a5ebf3a
-86e75992ba31d869d921c804e149eafb635cbd868baa16df81a3116b38f61b92
-cf1407617b99ad1af9bc79d93aec4350afb2a5b4b80a239fb9a153198fab1f7e
-5e761d49073f86d6e996b4cfcd3606d4692e2f8550ebd5b2e065e197e208e33b
-97d40276b79585c58123f2218552af4cf4751af4a6b60388ef0b3bb209c41928
-56dde366d8e154e7a1c941ac6b46ba270c5fc51b79f0ddb929f2923d3e038358
-9a5f884b620c2ffb083ff7ca7fef1df45badbcc47219923e7de5423cedec6ab5
-e81d85dfc4a54b4fa69439c48271f098fac4cc8a726e2d62699ee0dc3a2afed3
-1be18980f56761a4df5f112eeaea87eb9d5e35bc9091aee010a6422d22920179
-ddc16c1394f309c2808c7591d9c2ecbcaf9bc009d0854815311a895335a5f5a7
-049e4b8924fa856bf5c459f79b6231e9507e46c4f31205af77088d9fb2420b41
-7e2a7224f771cf99fc9a178cc53afa49919684cdc44e7d23c2a6c4ba369a6b6c
-e95ee1c70d571f2eb90031bfc45855d17214c539a62710038725035a940fc27e
-b50ee6f57aa981550b7d59a3be5640dc5f752b06cacaf9cba7e36bb19d0074cd
-[13036][12388940602]LongTask(8): duration=2284ms, container=Browser
-765033a4a7619c52e9407162ce5e1fee4a9e1eeecb1d6dd4af3da65a81340d56
-ad3903753fa974191ce6fc66e58dd73af8994960b49db2beefb7cb08cf32464d
-d0e9a05bd6b2a1ba9c934ad810d598437233a56b13960b9e2f8d23571abd4152
-90614b1c701a295e5363667aa629dcabf93295d04ff897c1b87695cc3772c6e2
-13963097ab7fec20f2060777b9eca13487f074c2498550294875072d1fb0d918
-7ec5ac37ec5b25d6d06a271e3393151a41415cc752ecc839eeb627a7fbc83092
-d63a4fc8715ad3ff1e8fb67e643fabaa583b0972abcfd01caff9b61d26fdd2f3
-8ea8281be668b15679e5df865c4bc6284cd97f7397c9ceedf8d002fce4cff737
-5e35797fb0d710284cca4c49c3cf754a078391811415bf4aa72012bd479d91d4
-30e3afd21d10cbb6bac5069ed323c4c2431dfa7bbcca35597c7ed15ac07aaef3
-3415933c52916dface2f0a11f3abfccd587cc1075225ba8f461fcf8e9f5b3bcc
-213afcdc1554a044b234ea25f85928bb7f816926f0242a357f9935125be6859d
-5344832c19e249a8a3c9080ee90b75ad7ca6bc2f9d2bcb5e714333b0e4acb225
-8fe5c1ef47df2fedad4c5565c5ff1d8624ea4ffc1d005d7456e917e8071582a2
-e69e649b735091dcb219e0bbc2f612f59dc1724ed67d1eeca4888b87e74a2268
-12cb4593f6a93cae27a8ee4019dbeed0f3b11f7bdc22c03853ac1c3c02e789a5
-a944456718d811a4c93a86782d131d4d204ec8ad7d715bc233393979e097f25b
-5b672cc0d9f0175a2a602e07628327fcf59c0bb0e42e23b82929367b406091fe
-6f8166bc4f9e8aa59a7a14f3a16c96bdf9b853918955929c83be0c96948dca6d
-c7e966fbc1f0ca29b0d997645fba7f916a0ee72fe8517ead66a8edba9110a779
-dcfeadc6bca548f5495386f88ea4c3784e4abb9fbc4a88a4b418d9f039a240f8
-ff60d6a9c6bd499243763ed8086f787acf6d5f0a7eb0d7bc5ef54a6487b9566e
-2ac2b6dbe706cddb97dec3a1135dfea3966b2f2ec2757e206a70cac8e8dd87ad
-eee0d50230db2050765fc4096b58dcbcc05771c2c1dcc4228bfcd2962a6e0f46
-4672c556993b9bb6379e1da05ed25e70756084d8fd6c44cc32372c1adf3ff4d5
-7a69c2dfe8830ec63c7b8fa1fd8efa678c391a19cd795a941f7fee0a67b3acc4
-17f7a5823676eccfefaa677db90c6f00fd72b5c2b6b1cf6c69c2dba693cfd4b6
-[13036][12448528138]LongTask(12): duration=1638ms, container=Browser
-b7311bfeef2bd9d873c351264017f17ea6d7d8a027f366d16348ee40f9eeb961
-eea01727d19db66ce59684619a50be681dcb2f553bfae760f4d78dc54649be50
-cb1ae4cb45d81db056f4d37e781e3edb7447ccfcad732b3fd9bb8ef0e3dad393
-e40a28551f015c4c6021798b2027490133d9ed1a6bf74c485205290ae2039531
-43742ef23c8ea2db703764e90fcaefc1602c4334ea285089448bcd663466cfc9
-631b3b5783b84db203959ccb54cd34d0868284af74253ac2949dccbbd68c9f7f
-7c00289876b5193b148bebbbaafa8a7b8f41a260ae7da60513842cc7f6c70ae3
-3f86a94be43aab99cc945b6d7f20fac4f93076b319d5354a657ace945ad47293
-ce8d583d6d07dd45725d760f253537448d4fd319800b305596c433600068bc30
-be62598609274c72bb63f6efaeaf3debf5e32d41fbac376b653e4f6eb673bf05
-0d2eade587208083c51cef841c170227eb20a3657c2a490890dd94b4060958e0
-550a0ca15f1ba9e3047528bf13f20cf30ed121f84ac17405c173f0b5ef3c0616
-[13036][12469893933]LongTask(14): duration=1297ms, container=Browser
-12-01 02:17:37 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
-[13036:1201/121308.010799:ERROR:content/common/zygote/zygote_communication_linux.cc:293] Failed to send GetTerminationStatus message to zygote
-[13036:1201/121308.026162:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.034672:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.043324:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
-[13036:1201/121308.043496:FATAL:content/browser/gpu/gpu_data_manager_impl_private.cc:415] GPU process isn't usable. Goodbye.
---- napcat-restart.log尾120 ---
-883e3722988a88db4337b887b4262b9b2265f391a9ad930a8d2fd6a48e9d71cc
-a9805aac4b42171269603bf84bcea8a3cb300b80354787df360b77b6ad4dbf6f
-56d5e1147fe481ee704cc299b251662071b1b31eca5893b0fe53eeb3d141d176
-9c54ac542dd6543a0cbb5e893fe8bcdea33975a4cd684c23426e45b3ef2cef1b
-e8a7908af7ab20d907c8e80be670060e9dbfb2d4b056af6a52de09f3dd3e5632
-5c070cfcb12d9ea4bb5cc1999a40b3249600a66bf741f96d29a91a89c7771220
-fe1c310d45fdee1467a9ebddebb6459030a9576128a7168eaeb78d9487adf283
-711c5030d345000dde79d1cac0088f29dde3d74e74b1e26f9931b37ba5afe65e
-5c50b02bd14ec09f4fd05bd7717b79d3d359760884065462b703ca74c1b74c90
-cb637fdcbda384b1aace27e3bde39ac1f7dd83034aacc809ec491ab7075e150e
-087a602ea6e46e757e9f7b943026a0ae4135c4403f687a5fbb23a5c779f9e3c2
-c7c72c2c4652592c04441a7f71ef031b1a6344230374dbcc253cd031cef8a697
-f883d145e7560861246fa930c77283aa2356c1b72d55803fdcbac144d2556b61
-cddf399973597de2b4d93ac3f9994a79ed56e88d199274bcfb7f1f1f55f51945
-ab81c04150202403525347d9e2433fa72fff2e86df7d816514f5e8549484a801
-9c1e80c26907b9e80601c0988c7e228047cc337fdf0fcafd4c4eaf64a433cf86
-=====读取完毕 08:02:24=====
+=====自启守卫核对 08:04:06 纯只读=====
+---[1]remote_ctl.sh 里取证器守卫---
+---[2]start_all.sh 里取证器守卫---
+8:pgrep -f 'bash /root/offline_watch.sh' >/dev/null || ( setsid nohup bash /root/offline_watch.sh >> /root/offline_watch2.log 2>&1 < /dev/null & )
+---[3]当前相关进程---
+12217 bash /root/remote_ctl.sh
+13472 bash /root/remote_ctl.sh
+12475 bash /root/azar_autoheal.sh
+16241 bash /root/azar_autoheal.sh
+---[4]offline_watch_v3.sh 启动命令头(看怎么拉起)---
+#   ③ 静默离线延迟复采：检测到 status20 后 sleep 3 再抓，若复采到 KickedOffLine 则把判定升级为真被踢——
+LOG_A=${OW_LOG_A:-/root/napcat.log}
+OUT=${OW_OUT:-/root/offline_forensics.log}
+=====核对完毕 08:04:07=====
