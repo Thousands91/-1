@@ -1,0 +1,31 @@
+288237
+echo "===根治双进程 $(date '+%T')==="
+echo "[1]tar备份autoheal:"
+cd /root && tar czf /root/azar_autoheal.tar_dualfix_1207.tgz azar_autoheal.sh && echo "备份OK md5=$(md5sum azar_autoheal.sh|cut -c1-8)"
+echo "[2]Python精确改口径(只认-q -> 认所有QQ):"
+python3 -c "
+p='/root/azar_autoheal.sh'
+s=open(p).read()
+old=\"pgrep -f '/root/Napcat/opt/QQ/qq -[q]'\"
+new=\"pgrep -f '/root/Napcat/opt/QQ/[q]q'\"
+n=s.count(old)
+assert n==1, '命中数='+str(n)+'!=1,中止'
+open(p,'w').write(s.replace(old,new))
+print('替换成功 count=1')
+"
+echo "[3]语法校验:"
+bash -n /root/azar_autoheal.sh && echo "bash-n OK 新md5=$(md5sum /root/azar_autoheal.sh|cut -c1-8)"
+echo "[4]清当前态-只杀组A(命令行含QQ/qq --no-sandbox且不含 -q):"
+for p in $(ps -eo pid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/qq --no-sandbox' | grep -v -- '-q' | grep -v grep | awk '{print $1}'); do kill $p 2>/dev/null && echo "killed组A $p"; done
+sleep 5
+echo "[5]清父=1孤儿Xvfb:"
+for p in $(ps -eo pid,ppid,cmd 2>/dev/null | awk '$2==1 && /Xvfb/ {print $1}'); do kill -9 $p 2>/dev/null && echo "killed孤儿Xvfb $p"; done
+echo "[6]当前QQ进程:"
+ps -eo pid,cmd 2>/dev/null | grep '[o]pt/QQ/qq --no-sandbox' | head -6
+echo "[7]等70秒(超autoheal周期)验证不补拉..."
+sleep 70
+echo "[8]70秒后QQ进程:"
+ps -eo pid,cmd 2>/dev/null | grep '[o]pt/QQ/qq --no-sandbox' | head -6
+echo "[9]autoheal最近拉起:"
+grep -a '拉起' /root/azar_autoheal.log 2>/dev/null | tail -3
+echo "===END==="
