@@ -1,17 +1,34 @@
-288240
-echo "===== 解冻后状态核对 $(date '+%F %T') 只读 ====="
-echo "---[1]autoheal口径:改没改成[q]q---"
-grep -n 'Napcat/opt/QQ' /root/azar_autoheal.sh 2>/dev/null
-echo "口径计数:"; grep -c '\[q\]q' /root/azar_autoheal.sh 2>/dev/null
-echo "---[2]备份包在不在(确认288237走到第1步没)---"
-ls -la /root/azar_autoheal.tar_dualfix_1207.tgz 2>/dev/null || echo "无备份包"
-echo "---[3]QQ进程数(确认组A清没清)---"
+288241
+echo "===== 双实例根治 $(date '+%F %T') ====="
+echo "---[1]tar备份+校验---"
+cd /root && tar czf azar_autoheal.tar_dualfix_1208.tgz azar_autoheal.sh && echo "备份OK" || { echo "备份失败,中止"; exit 1; }
+echo "源md5: $(md5sum /root/azar_autoheal.sh | cut -d' ' -f1)"
+echo "包内md5: $(tar xOf /root/azar_autoheal.tar_dualfix_1208.tgz azar_autoheal.sh | md5sum | cut -d' ' -f1)"
+echo "---[2]改口径 qq -[q] -> [q]q (认所有QQ,方括号防自匹配)---"
+python3 - <<'PY'
+p='/root/azar_autoheal.sh'
+s=open(p).read()
+old="pgrep -f '/root/Napcat/opt/QQ/qq -[q]'"
+new="pgrep -f '/root/Napcat/opt/QQ/[q]q'"
+if old not in s:
+    print("未找到旧口径串,可能已改过或格式不同,中止"); raise SystemExit(1)
+open(p,'w').write(s.replace(old,new,1))
+print("替换完成")
+PY
+echo "新口径:"; grep -n 'Napcat/opt/QQ' /root/azar_autoheal.sh | head -2
+echo "[q]q计数: $(grep -c '\[q\]q' /root/azar_autoheal.sh)"
+echo "---[3]bash -n语法校验---"
+bash -n /root/azar_autoheal.sh && echo "语法OK" || { echo "语法失败,回滚"; tar xOf /root/azar_autoheal.tar_dualfix_1208.tgz azar_autoheal.sh > /root/azar_autoheal.sh; echo "已回滚"; exit 1; }
+echo "---[4]只杀组A(不带-q,qq --no-sandbox)---"
+echo "杀之前QQ主进程:"
+ps -eo pid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/qq --no-san[d]box' | grep -v grep
+for p in $(ps -eo pid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/qq --no-san[d]box' | grep -v grep | awk '{print $1}'); do kill $p 2>/dev/null && echo "killed组A $p"; done
+echo "---[5]清孤儿Xvfb(父=1)---"
+for p in $(ps -eo pid,ppid,cmd 2>/dev/null | awk '$2==1 && /[X]vfb/ {print $1}'); do kill $p 2>/dev/null && echo "killed孤儿Xvfb $p"; done
+echo "---[6]等70秒验证单实例+不补拉---"
+sleep 70
+echo "验证QQ进程:"
 ps -eo pid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/qq' | grep -v grep
-echo "QQ主进程数:"; pgrep -fc '/root/Napcat/opt/QQ/qq' 2>/dev/null
-echo "---[4]孤儿Xvfb(父=1)---"
-ps -eo pid,ppid,cmd 2>/dev/null | awk '$2==1 && /[X]vfb/ {print}'
-echo "---[5]登录态权威---"
-bash /root/logincheck.sh 2>&1 | head -6
-echo "---[6]bot.log最后写入---"
-stat -c '%y' /root/bot.log 2>/dev/null || stat -c '%y' /data/data/com.termux/files/home/qq-bot-project/bot.log 2>/dev/null
-echo "=====END====="
+echo "主进程数(含壳): $(ps -eo cmd 2>/dev/null | grep -c '/root/Napcat/opt/QQ/qq --no-san[d]box')(组A) / $(ps -eo cmd 2>/dev/null | grep -c 'QQ/qq -q 3427943187' | head -1)(组B残留计数)"
+echo "孤儿Xvfb剩余: $(ps -eo pid,ppid,cmd 2>/dev/null | awk '$2==1 && /[X]vfb/' | wc -l)"
+echo "=====根治完毕====="
