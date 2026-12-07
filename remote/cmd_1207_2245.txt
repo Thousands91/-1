@@ -1,0 +1,15 @@
+288232
+echo "===== 又收不到核对 $(date '+%T') 只读 ====="
+echo "---[1]logincheck 权威判定---"
+timeout 15 bash /root/logincheck.sh 2>&1 | head -10
+echo "---[2]bot.log 尾部20行---"
+tail -20 /root/bot.log 2>/dev/null
+echo "---[3]最后收消息时间---"
+grep -aE '\[message\.(group|private)' /root/bot.log 2>/dev/null | tail -4
+echo "---[4]WS连接/断开时间线(22点后)---"
+grep -aE '22:[0-4][0-9]:.*(connected|connection open|closed by peer)' /root/bot.log 2>/dev/null | tail -10
+echo "---[5]登录台账末尾---"
+tail -8 /root/login_state.log 2>/dev/null
+echo "---[6]QQ进程数---"
+ps -eo pid,cmd 2>/dev/null | grep -E '[o]pt/QQ/[q]q --no-sandbox' | wc -l
+echo "===== END ====="
