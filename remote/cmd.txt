@@ -1,13 +1,10 @@
-288223
-echo "=====自启守卫核对 $(date '+%T') 纯只读====="
-echo "---[1]remote_ctl.sh 里取证器守卫---"
-grep -naE "offline_watch|取证" /root/remote_ctl.sh 2>/dev/null | head -20 || echo "remote_ctl.sh无取证器守卫!"
-echo "---[2]start_all.sh 里取证器守卫---"
-grep -naE "offline_watch|取证" /root/start_all.sh 2>/dev/null | head -20 || echo "start_all.sh无或不存在"
-echo "---[3]当前相关进程---"
-pgrep -af "[r]emote_ctl" | head -3
-pgrep -af "[a]zar_autoheal" | head -3
-pgrep -af "[w]ebui_state_watch" | head -3
-echo "---[4]offline_watch_v3.sh 启动命令头(看怎么拉起)---"
-head -30 /root/offline_watch_v3.sh 2>/dev/null | grep -aE "nohup|setsid|sleep|napcat.log|offline_forensics" | head -10
+288224
+echo "=====remote_ctl结构核对 $(date '+%T') 纯只读====="
+echo "---[1]文件基本信息---"
+wc -l /root/remote_ctl.sh /root/start_all.sh 2>/dev/null
+md5sum /root/remote_ctl.sh /root/start_all.sh 2>/dev/null
+echo "---[2]remote_ctl.sh 全部循环/拉活/函数结构---"
+grep -naE "while|for |function |pgrep|setsid|nohup|sleep|main.py|napcat|offline_watch|netmon|拉活|遥" /root/remote_ctl.sh 2>/dev/null | head -60
+echo "---[3]remote_ctl.sh 前50行---"
+sed -n '1,50p' /root/remote_ctl.sh 2>/dev/null | cut -c1-160
 echo "=====核对完毕 $(date '+%T')====="
