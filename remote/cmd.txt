@@ -1,16 +1,22 @@
-288227
-echo "=====取证器修复复验 $(date '+%T') 只读====="
-echo "---[1]进程跨轮存活(PID应与17005一致或守卫补过)---"
-pgrep -af "[o]ffline_watch" || echo "FAIL无进程"
-echo "---[2]autoheal仍在跑(守卫宿主)---"
+288228
+echo "=====二维码状态只读核对 $(date '+%F %T')====="
+echo "---[1]相册码文件 大小/类型/头16字节---"
+ls -l /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
+stat -c 'size=%s' /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
+od -An -tx1 -N16 /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
+echo "---[2]源码文件 qrcode.png---"
+find /root/Napcat/opt/QQ/resources -name qrcode.png -exec ls -l {} \; 2>/dev/null
+find /root/Napcat/opt/QQ/resources -name qrcode.png -exec stat -c 'size=%s mtime=%y' {} \; 2>/dev/null
+SRC=$(find /root/Napcat/opt/QQ/resources -name qrcode.png 2>/dev/null | head -1)
+[ -n "$SRC" ] && od -An -tx1 -N16 "$SRC" 2>/dev/null
+echo "---[3]qr_status.log---"
+cat /root/qr_status.log 2>/dev/null || echo "不存在"
+echo "---[4]napcat.log 二维码/登录行(尾15)---"
+grep -aE "二维码|qrcode|Login Error|登录成功|扫码" /root/napcat.log 2>/dev/null | tail -15 | cut -c1-160
+echo "---[5]QQ进程与登录态---"
+pgrep -af "[q]q -q" | head -2
+bash /root/logincheck.sh 2>/dev/null | head -8
+echo "---[6]遥控/autoheal存活---"
+pgrep -af "[r]emote_ctl" | head -2
 pgrep -af "[a]zar_autoheal" | head -2
-echo "---[3]守卫行确认+语法---"
-grep -c 'offline_watch' /root/azar_autoheal.sh
-bash -n /root/azar_autoheal.sh && echo "语法OK"
-echo "---[4]取证器盯的两个日志现状---"
-stat -c '%y %s %n' /root/napcat.log /root/napcat-restart.log 2>/dev/null
-echo "---[5]offline_forensics.log当前行数(基线730)---"
-wc -l /root/offline_forensics.log
-echo "---[6]启动后有无新自检块---"
-tail -6 /root/offline_watch2.log 2>/dev/null | cut -c1-140
-echo "=====复验完毕 $(date '+%T')====="
+echo "=====核对完毕 $(date '+%T')====="
