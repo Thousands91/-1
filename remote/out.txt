@@ -1,105 +1,49 @@
-<<<task_288220.txt>>>
-===== 任务288220 12-07 07:36:30 =====
+<<<task_288221.txt>>>
+===== 任务288221 12-07 08:01:01 =====
 --- 命令 ---
-echo "=====掉线性质取证 $(date '+%F %T') 纯只读====="
-echo "---[1]login_state.log 尾12---"
-tail -12 /root/login_state.log 2>/dev/null || echo 无此文件
-echo "---[2]offline_forensics.log 尾20(掉线原因码)---"
-tail -20 /root/offline_forensics.log 2>/dev/null || echo 无此文件
-echo "---[3]napcat-restart.log 尾12---"
-tail -12 /root/napcat-restart.log 2>/dev/null || echo 无此文件
-echo "---[4]napcat.log 掉线/kick/错误码关键字---"
-grep -aiE "kick|offline|ErrCode|ErrType|二维码|login|掉线" /root/napcat.log 2>/dev/null | tail -15 || echo 无此文件
-echo "---[5]bot.log 近20分钟 WS/掉线行---"
-grep -aE "WebSocket|disconnect|connect|心跳|error" /root/bot.log 2>/dev/null | tail -10 || echo 无此文件
-echo "---[6]四件套进程---"
-pgrep -af "[m]ain.py" | head -2
-pgrep -af "[q]q" | head -2
-echo "---[7]tick心跳(60s连续=没冻)---"
-tail -3 /root/tick.log 2>/dev/null || echo 无此文件
-echo "=====取证完毕 $(date '+%T')====="
+echo "=====取证器状态核对 $(date '+%F %T') 纯只读====="
+echo "---[1]取证器进程---"
+pgrep -af "[o]ffline_watch" || echo "无取证器进程!"
+echo "---[2]取证脚本md5(比对v3.1基线a1a14c7f)---"
+md5sum /root/offline_watch_v3.sh /root/offline_watch.sh 2>/dev/null
+echo "---[3]offline_forensics.log 行数+最后时间戳---"
+wc -l /root/offline_forensics.log 2>/dev/null
+tail -4 /root/offline_forensics.log 2>/dev/null | cut -c1-140
+echo "---[4]最新现场块(找12月)---"
+grep -aE "EVIDENCE id=202612|2026-12-07|12-07" /root/offline_forensics.log 2>/dev/null | tail -6 | cut -c1-160 || echo "无12月现场块"
+echo "---[5]三项可观测性改造文件---"
+ls -l --time-style=+%m-%d /root/offline_snapshot.sh /root/webui_state_watch.sh /root/webui_state.log 2>/dev/null
+echo "快照目录份数:"; ls -1 /root/offline_snapshots/ 2>/dev/null | tail -5
+echo "---[6]napcat.log 最后离线行---"
+grep -aE "账号状态变更为离线|KickedOffLine" /root/napcat.log 2>/dev/null | tail -4 | cut -c1-140 || echo "无"
+echo "---[7]napcat.log 文件时间---"
+stat -c '%y %s %n' /root/napcat.log 2>/dev/null
+echo "=====核对完毕 $(date '+%T')====="
 --- 输出 ---
-=====掉线性质取证 2026-12-07 07:36:30 纯只读=====
----[1]login_state.log 尾12---
-2026-12-07 06:41:09 [未登录]
-2026-12-07 06:46:10 [未登录]
-2026-12-07 06:51:11 [未登录]
-2026-12-07 06:56:11 [未登录]
-2026-12-07 07:01:13 [未登录]
-2026-12-07 07:06:15 [未登录]
-2026-12-07 07:11:16 [未登录]
-2026-12-07 07:16:16 [未登录]
-2026-12-07 07:21:18 [未登录]
-2026-12-07 07:26:19 [未登录]
-2026-12-07 07:31:20 [未登录]
-2026-12-07 07:36:21 [未登录]
----[2]offline_forensics.log 尾20(掉线原因码)---
-[11-22 12:58:59.932] LIFECYCLE sub_type=connect self_id=3427943187
-[11-22 12:59:29.609] HEARTBEAT 状态跳变 online=True good=True 自启动累计心跳=1 self_id=3427943187
-[11-22 13:17:14.351] HEARTBEAT 状态跳变 online=False good=True 自启动累计心跳=35 self_id=3427943187
-
----- ⑦ 环境指纹 ----
-出口IP: 2026-11-22 12:29:44 14.19.177.57
-登录态台账尾: 2026-11-22 13:01:31 状态变化: [未登录] -> [在线] 2026-11-22 13:06:31 [在线] 2026-11-22 13:11:32 [在线] 
-
----- ⑧ 日志尾部 ----
-{}
-
-    at f (file:///root/Napcat/opt/QQ/resources/app/app_launcher/napcat/napcat.mjs:30561:9)
-    at Timeout._onTimeout (file:///root/Napcat/opt/QQ/resources/app/app_launcher/napcat/napcat.mjs:30571:36)
-    at listOnTimeout (node:internal/timers:605:17)
-    at process.processTimers (node:internal/timers:541:7)
-11-22 13:16:49 [[32minfo[39m] 阿萨尔 | 账号状态变更为离线
+=====取证器状态核对 2026-12-07 08:01:01 纯只读=====
+---[1]取证器进程---
+无取证器进程!
+---[2]取证脚本md5(比对v3.1基线a1a14c7f)---
+a1a14c7fcd09e37a96e2dc33e931e438  /root/offline_watch_v3.sh
+a1a14c7fcd09e37a96e2dc33e931e438  /root/offline_watch.sh
+---[3]offline_forensics.log 行数+最后时间戳---
+730 /root/offline_forensics.log
 47a8c38fdb30cc343bf8c7fc244001167c5ba60c3d602a2a768cdd548350fddc
-11-22 13:16:57 [[32minfo[39m] 阿萨尔 | 接收 <- 私聊 (1561950850) 你要去玩一玩欢愉之女，说不定欢愉之女会说出特别的消息
+11-22 13:16:57 [[32minfo[39m] 阿萨尔 | 接收 <- 私聊 (1561950850) 你要去玩一玩欢愉之女，说不定欢愉之女会说出特
 11-22 13:16:58 [[32minfo[39m] 阿萨尔 | 接收 <- 私聊 (1561950850) ？
 ===== 取证结束 id=20261122_131706_CST =====
----[3]napcat-restart.log 尾12---
-cff1c8098bc33e5337097d45d968afe0b770ad7acd67d54c9217f74e65e754aa
-fe874916b8c6408c7e1795d45a99886254509012156d78c3a977997ef1cf6134
-8f93326199ac3117d8b977e70d244c73fda76980497f467618e5df7635d668d0
-5938d869087c55226b72c78cf47c2306f0d1065e517810410ea1d96b749039b3
-a49a2b04d9ab4bc1f31e0d625f6db3c327b9215cb6875f7a51cae66fc01e1f13
-cb4b51a80c12b5832ef1f4c22e45bd76c2642a8d3d9462a0d5e720b0b42dfd72
-7567900351201fb38daa603540e9700bb9bff936bb5287e0e8f0be90a7054807
-979456fc6ac637d5fe7172db067f48046f5256328f087a42dd77d1dbd469311a
-b1577ea0eb772f1b9e3a91d6a471f264121081379cd2a0c8d34790ef180df830
-497f081e631c0826ce2be04e5a5d6e1afa3faf45b78fe7e2ae3b81538c3f5968
-942bad3fea06c90bf93c96f9b868d97a1df4c0fc830c7ec97499339e2528a7e5
-6b2c6d11c6b9e2df39e06e660349bc81c369f5f676b2794ae6157107a123eba4
----[4]napcat.log 掉线/kick/错误码关键字---
-二维码解码URL: https://txz.qq.com/p?k=UbqX*Zflu0VJQfXLWIX*tKtA4WUJ-ktj&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-11-30 22:51:53 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-11-30 22:51:53 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-二维码解码URL: https://txz.qq.com/p?k=3UYTs0daHvFGm8TWg7vrWUon7RYSyGUY&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-11-30 22:51:54 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-11-30 22:53:54 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
-12-01 02:15:24 [[33mwarn[39m] [Core] [Login] 登录服务已断开，将允许重新获取二维码
-12-01 02:15:35 [[33mwarn[39m] [Core] [Login] 登录服务重连完成，正在获取二维码 {"requested":true,"msfStatus":1}
-12-01 02:15:35 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
-二维码解码URL: https://txz.qq.com/p?k=*QFjIOGW0Z8U8kzb-dUYN0WL3DXq42AV&f=1600001615
-如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
-12-01 02:15:36 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-12-01 02:17:37 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 10
----[5]bot.log 近20分钟 WS/掉线行---
-12-07 00:17:17 [WARNING] link_probe | [连接探针] [12-07 00:17:17.071] HEARTBEAT 状态跳变 online=True good=True 自启动累计心跳=1 self_id=3427943187
-12-07 00:56:31 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1557349194 from 1561950850@[群:590454333] '[json:data={"app":"com.tencent.tuwen.lua","bizsrc":"qqconnect.sdkshare","confi...]'
-12-07 00:59:36 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1399652579 from 1561950850@[群:562796842] '[json:data={"app":"com.tencent.tuwen.lua","bizsrc":"qqconnect.sdkshare","confi...]'
-12-07 02:11:39 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-07 02:11:59 [INFO] uvicorn | 127.0.0.1:53574 - "WebSocket /onebot/v11/ws" [accepted]
-12-07 02:11:59 [INFO] websockets | connection open
-12-07 02:11:59 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-12-07 02:11:59 [WARNING] link_probe | [连接探针] [12-07 02:11:59.878] LIFECYCLE sub_type=connect self_id=3427943187
-12-07 02:12:18 [WARNING] link_probe | [连接探针] [12-07 02:12:18.373] HEARTBEAT 状态跳变 online=True good=True 自启动累计心跳=1 self_id=3427943187
-12-07 02:17:31 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
----[6]四件套进程---
-10583 /root/bot/venv/bin/python main.py
-12219 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox
-12250 /root/Napcat/opt/QQ/qq --no-sandbox
----[7]tick心跳(60s连续=没冻)---
-2026-12-07 07:33:43
-2026-12-07 07:34:43
-2026-12-07 07:35:43
-=====取证完毕 07:36:31=====
+---[4]最新现场块(找12月)---
+---[5]三项可观测性改造文件---
+-rwxr-xr-x 1 root root   1300 11-27 /root/offline_snapshot.sh
+-rw-r--r-- 1 root root 838207 12-07 /root/webui_state.log
+-rwxr-xr-x 1 root root   1306 11-27 /root/webui_state_watch.sh
+快照目录份数:
+off_20261205_080025.txt
+off_20261205_081035.txt
+off_20261206_001908.txt
+off_20261207_021638.txt
+off_20261207_022215.txt
+---[6]napcat.log 最后离线行---
+---[7]napcat.log 文件时间---
+2026-12-01 12:13:08.030000000 +0800 100472049 /root/napcat.log
+=====核对完毕 08:01:02=====
