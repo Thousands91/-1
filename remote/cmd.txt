@@ -1,22 +1,18 @@
-288228
-echo "=====二维码状态只读核对 $(date '+%F %T')====="
-echo "---[1]相册码文件 大小/类型/头16字节---"
-ls -l /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
-stat -c 'size=%s' /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
-od -An -tx1 -N16 /sdcard/DCIM/Camera/asar_qr.png 2>/dev/null
-echo "---[2]源码文件 qrcode.png---"
-find /root/Napcat/opt/QQ/resources -name qrcode.png -exec ls -l {} \; 2>/dev/null
-find /root/Napcat/opt/QQ/resources -name qrcode.png -exec stat -c 'size=%s mtime=%y' {} \; 2>/dev/null
-SRC=$(find /root/Napcat/opt/QQ/resources -name qrcode.png 2>/dev/null | head -1)
-[ -n "$SRC" ] && od -An -tx1 -N16 "$SRC" 2>/dev/null
-echo "---[3]qr_status.log---"
-cat /root/qr_status.log 2>/dev/null || echo "不存在"
-echo "---[4]napcat.log 二维码/登录行(尾15)---"
-grep -aE "二维码|qrcode|Login Error|登录成功|扫码" /root/napcat.log 2>/dev/null | tail -15 | cut -c1-160
-echo "---[5]QQ进程与登录态---"
+288229
+echo "=====扫码后连接核对 $(date '+%T') 只读====="
+echo "---[1]登录权威判定---"
+bash /root/logincheck.sh 2>/dev/null | head -10
+echo "---[2]大脑进程---"
+pgrep -af "[m]ain.py" | head -2 || echo "无大脑!"
+echo "---[3]QQ进程数---"
+pgrep -f "[Q]Q/qq" | wc -l
 pgrep -af "[q]q -q" | head -2
-bash /root/logincheck.sh 2>/dev/null | head -8
-echo "---[6]遥控/autoheal存活---"
-pgrep -af "[r]emote_ctl" | head -2
-pgrep -af "[a]zar_autoheal" | head -2
+echo "---[4]bot.log 尾部WS握手行(尾20)---"
+tail -20 /root/bot.log 2>/dev/null | grep -aE "WebSocket|connect|Connected|握手|ERROR|Traceback|接收|处理" | tail -12 | cut -c1-150
+echo "---[5]bot.log 最后修改时间---"
+stat -c '%y %s' /root/bot.log 2>/dev/null
+echo "---[6]最近收消息(证明消息流进来)---"
+grep -aE "接收 <-" /root/napcat.log 2>/dev/null | tail -3 | cut -c1-130
+echo "---[7]autoheal告警相关---"
+tail -3 /root/autoheal.log 2>/dev/null | cut -c1-150 || echo "无autoheal.log"
 echo "=====核对完毕 $(date '+%T')====="
