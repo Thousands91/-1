@@ -1,10 +1,35 @@
-288225
-echo "=====autoheal结构 $(date '+%T')====="
-echo "-A-行数md5-"
-wc -l /root/azar_autoheal.sh 2>/dev/null
-md5sum /root/azar_autoheal.sh 2>/dev/null
-echo "-B-拉活/循环/offline_watch/snapshot-"
-grep -naE "while|sleep|offline_watch|offline_snapshot|snapshot|webui_state|pgrep|setsid|nohup" /root/azar_autoheal.sh 2>/dev/null | head -40
-echo "-C-末20行-"
-tail -20 /root/azar_autoheal.sh 2>/dev/null | cut -c1-150
-echo "=====完 $(date '+%T')====="
+288226
+echo "=====修复取证器守卫 $(date '+%T')====="
+# 步骤1: tar备份+校验(红线4)
+tar czf /root/azar_autoheal.tar_forensics_1207.tgz -C /root azar_autoheal.sh
+echo "[1]归档内容:"; tar tzf /root/azar_autoheal.tar_forensics_1207.tgz
+MDSRC=$(md5sum /root/azar_autoheal.sh | cut -d' ' -f1)
+MDTAR=$(tar xOf /root/azar_autoheal.tar_forensics_1207.tgz azar_autoheal.sh | md5sum | cut -d' ' -f1)
+echo "[1]源md5=$MDSRC 归档md5=$MDTAR"
+[ "$MDSRC" = "$MDTAR" ] && echo "[1]OK备份校验通过" || { echo "[1]FAIL备份无效,中止"; exit 1; }
+# 步骤2: python精确插入守卫(在webui_state_watch行后)
+python3 - <<'PY'
+p='/root/azar_autoheal.sh'
+lines=open(p).read().splitlines()
+new='  pgrep -f "[o]ffline_watch" >/dev/null || ( setsid nohup bash /root/offline_watch_v3.sh >> /root/offline_watch2.log 2>&1 < /dev/null & )'
+if any('offline_watch' in l for l in lines):
+    print('[2]守卫已存在,跳过')
+else:
+    idx=next((i for i,l in enumerate(lines) if 'webui_state_watch' in l),None)
+    if idx is None: print('[2]FAIL找不到插入锚点'); raise SystemExit(1)
+    lines.insert(idx+1,new)
+    open(p,'w').write('\n'.join(lines)+'\n')
+    print('[2]OK守卫已插入第%d行后'%(idx+1))
+PY
+[ $? -ne 0 ] && { echo "[2]FAIL回滚"; tar xOf /root/azar_autoheal.tar_forensics_1207.tgz azar_autoheal.sh > /root/azar_autoheal.sh; exit 1; }
+# 步骤3: 语法校验
+if bash -n /root/azar_autoheal.sh 2>/dev/null; then echo "[3]OK语法通过"; else echo "[3]FAIL语法错,回滚"; tar xOf /root/azar_autoheal.tar_forensics_1207.tgz azar_autoheal.sh > /root/azar_autoheal.sh; exit 1; fi
+echo "[3]守卫行:"; grep -na 'offline_watch' /root/azar_autoheal.sh | cut -c1-160
+# 步骤4: 立即手工拉起取证器
+pgrep -f "[o]ffline_watch" >/dev/null && echo "[4]取证器已在跑" || { setsid nohup bash /root/offline_watch_v3.sh >> /root/offline_watch2.log 2>&1 < /dev/null & echo "[4]已手工拉起"; }
+sleep 4
+echo "[4]进程:"; pgrep -af "[o]ffline_watch" || echo "[4]FAIL仍无进程"
+echo "[4]启动日志尾:"; tail -4 /root/offline_watch2.log 2>/dev/null | cut -c1-140
+# 步骤5: 复验取证器盯的日志路径状态
+stat -c '[5]napcat.log %y %s字节' /root/napcat.log 2>/dev/null
+echo "=====修复完毕 $(date '+%T')====="
