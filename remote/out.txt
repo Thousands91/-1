@@ -1,2 +1,57 @@
-<<<ALERT.txt>>>
-2026-12-08 00:21:09 阿萨尔掉线([未登录])! 本次在线2881分/间隔未知;已自愈,5分钟不恢复需本人扫码
+<<<task_288240.txt>>>
+===== 任务288240 12-08 00:22:31 =====
+--- 命令 ---
+echo "===== 解冻后状态核对 $(date '+%F %T') 只读 ====="
+echo "---[1]autoheal口径:改没改成[q]q---"
+grep -n 'Napcat/opt/QQ' /root/azar_autoheal.sh 2>/dev/null
+echo "口径计数:"; grep -c '\[q\]q' /root/azar_autoheal.sh 2>/dev/null
+echo "---[2]备份包在不在(确认288237走到第1步没)---"
+ls -la /root/azar_autoheal.tar_dualfix_1207.tgz 2>/dev/null || echo "无备份包"
+echo "---[3]QQ进程数(确认组A清没清)---"
+ps -eo pid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/qq' | grep -v grep
+echo "QQ主进程数:"; pgrep -fc '/root/Napcat/opt/QQ/qq' 2>/dev/null
+echo "---[4]孤儿Xvfb(父=1)---"
+ps -eo pid,ppid,cmd 2>/dev/null | awk '$2==1 && /[X]vfb/ {print}'
+echo "---[5]登录态权威---"
+bash /root/logincheck.sh 2>&1 | head -6
+echo "---[6]bot.log最后写入---"
+stat -c '%y' /root/bot.log 2>/dev/null || stat -c '%y' /data/data/com.termux/files/home/qq-bot-project/bot.log 2>/dev/null
+echo "=====END====="
+--- 输出 ---
+===== 解冻后状态核对 2026-12-08 00:22:32 只读 =====
+---[1]autoheal口径:改没改成[q]q---
+81:  pgrep -f '/root/Napcat/opt/QQ/qq -[q]' >/dev/null || {
+84:    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
+口径计数:
+0
+---[2]备份包在不在(确认288237走到第1步没)---
+无备份包
+---[3]QQ进程数(确认组A清没清)---
+15107 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox
+15138 /root/Napcat/opt/QQ/qq --no-sandbox
+15140 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+15142 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
+15203 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+15437 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+15462 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+15464 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+15465 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
+26472 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+QQ主进程数:
+10
+---[4]孤儿Xvfb(父=1)---
+12230     1 Xvfb :195 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.kK6Chu/Xauthority
+12497     1 Xvfb :196 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.KBVvfu/Xauthority
+15703     1 Xvfb :194 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.2huTOz/Xauthority
+27895     1 Xvfb :197 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.bF0Ws5/Xauthority
+28002     1 Xvfb :198 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.IUcljm/Xauthority
+---[5]登录态权威---
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/usr/lib/python3.10/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/usr/lib/python3.10/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+---[6]bot.log最后写入---
+2026-12-07 22:26:49.650000000 +0800
+=====END=====
