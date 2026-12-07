@@ -1,0 +1,10 @@
+288224
+echo "=====remote_ctl结构核对 $(date '+%T') 纯只读====="
+echo "---[1]文件基本信息---"
+wc -l /root/remote_ctl.sh /root/start_all.sh 2>/dev/null
+md5sum /root/remote_ctl.sh /root/start_all.sh 2>/dev/null
+echo "---[2]remote_ctl.sh 全部循环/拉活/函数结构---"
+grep -naE "while|for |function |pgrep|setsid|nohup|sleep|main.py|napcat|offline_watch|netmon|拉活|遥" /root/remote_ctl.sh 2>/dev/null | head -60
+echo "---[3]remote_ctl.sh 前50行---"
+sed -n '1,50p' /root/remote_ctl.sh 2>/dev/null | cut -c1-160
+echo "=====核对完毕 $(date '+%T')====="
