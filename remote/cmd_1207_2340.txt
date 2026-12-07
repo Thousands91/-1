@@ -1,0 +1,15 @@
+288235
+echo "===清双进程前取证 $(date '+%T') 只读==="
+echo "[1]QQ主进程(PID/PPID/etime/cmd):"
+ps -eo pid,ppid,etime,cmd 2>/dev/null | grep -E '[o]pt/QQ/[q]q --no-sandbox' | head -8
+echo "[2]xvfb-run壳:"
+ps -eo pid,ppid,etime,cmd 2>/dev/null | grep '[x]vfb-run' | head -8
+echo "[3]autoheal进程:"
+pgrep -af '[a]zar_autoheal' | head -3 || echo "无autoheal"
+echo "[4]autoheal最近动作:"
+grep -aE '拉起|QQ|掉线' /root/azar_autoheal.log 2>/dev/null | tail -5
+echo "[5]账密env计数(各QQ进程):"
+for p in $(pgrep -f '[o]pt/QQ/[q]q --no-sandbox' | head -6); do printf "pid%s:" $p; tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -c NAPCAT_QUICK; done
+echo "[6]autoheal拉起段(78-86行):"
+sed -n '78,86p' /root/azar_autoheal.sh 2>/dev/null
+echo "===END==="
