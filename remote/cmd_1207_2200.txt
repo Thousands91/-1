@@ -1,0 +1,16 @@
+288230
+echo "===== 扫码后二次失联核对 $(date '+%T') 只读 ====="
+echo "---[1]logincheck 权威判定---"
+timeout 15 bash /root/logincheck.sh 2>&1 | head -12
+echo "---[2]QQ进程(含启动时间)---"
+ps -eo pid,lstart,cmd 2>/dev/null | grep -E '[o]pt/QQ/[q]q|[q]q --no-sandbox' | head -6
+echo "---[3]扫码阶段(最近)---"
+grep -aE 'waiting_qrcode|waiting_scan|已登录|未登录|二维码' /root/qr_status.log 2>/dev/null | tail -8
+echo "---[4]bot.log时间+WS行---"
+stat -c '%y %s' /root/bot.log 2>/dev/null
+grep -aiE 'websocket|connected|closed by peer' /root/bot.log 2>/dev/null | tail -6
+echo "---[5]autoheal最近动作---"
+grep -aE '拉起|异常退出|掉线|自愈' /root/azar_autoheal.log 2>/dev/null | tail -8
+echo "---[6]最近收消息---"
+grep -aE '收到|群消息|message' /root/bot.log 2>/dev/null | tail -5
+echo "===== END ====="
