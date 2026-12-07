@@ -1,15 +1,20 @@
-288232
-echo "===== 又收不到核对 $(date '+%T') 只读 ====="
-echo "---[1]logincheck 权威判定---"
-timeout 15 bash /root/logincheck.sh 2>&1 | head -10
-echo "---[2]bot.log 尾部20行---"
-tail -20 /root/bot.log 2>/dev/null
-echo "---[3]最后收消息时间---"
-grep -aE '\[message\.(group|private)' /root/bot.log 2>/dev/null | tail -4
-echo "---[4]WS连接/断开时间线(22点后)---"
-grep -aE '22:[0-4][0-9]:.*(connected|connection open|closed by peer)' /root/bot.log 2>/dev/null | tail -10
-echo "---[5]登录台账末尾---"
-tail -8 /root/login_state.log 2>/dev/null
-echo "---[6]QQ进程数---"
+288233
+echo "===== 掉线真伪复查 $(date '+%T') 只读 ====="
+echo "---[1]bot.log 最后修改时间+大小(关键)---"
+stat -c 'mtime=%y size=%s' /root/bot.log 2>/dev/null
+echo "当前时刻: $(date '+%Y-%m-%d %H:%M:%S')"
+echo "---[2]bot.log 尾部15行---"
+tail -15 /root/bot.log 2>/dev/null
+echo "---[3]最后一条link_probe心跳时间---"
+grep -a 'link_probe' /root/bot.log 2>/dev/null | tail -2
+echo "---[4]WS连接/断开全时间线(今天)---"
+grep -aE '(connected|connection open|closed by peer)' /root/bot.log 2>/dev/null | tail -12
+echo "---[5]logincheck 权威判定---"
+timeout 15 bash /root/logincheck.sh 2>&1 | head -8
+echo "---[6]大脑进程---"
+pgrep -af "[m]ain.py" | head -3 || echo "无大脑!"
+echo "---[7]NapCat/QQ进程数---"
 ps -eo pid,cmd 2>/dev/null | grep -E '[o]pt/QQ/[q]q --no-sandbox' | wc -l
+echo "---[8]状态心跳文件---"
+tail -4 /root/status.txt 2>/dev/null
 echo "===== END ====="
