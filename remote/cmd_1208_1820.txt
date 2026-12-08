@@ -1,0 +1,15 @@
+288269
+echo "=== [1] 等待登录窗口30秒 ==="
+sleep 30
+echo "=== [2] bot.log connected计数 ==="
+grep -c connected /root/bot/bot/bot.log 2>/dev/null
+echo "=== [3] bot.log最后5行 ==="
+tail -5 /root/bot/bot/bot.log 2>/dev/null
+echo "=== [4] NapCat重启日志登录进展(最后20行关键字) ==="
+tail -40 /root/napcat-restart.log 2>/dev/null | grep -iE '登录|二维码|quick|快速|login|qrcode|等候|扫码' | tail -12
+echo "=== [5] 二维码文件时间 ==="
+stat -c '%y %s' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null
+echo "=== [6] QQ主进程 ==="
+ps -eo pid,ppid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/[q]q -q 3427943187' | grep -v grep | awk '{print $1,$2}'
+echo "=== [7] 时间 ==="; date '+%F %T'
+echo "=== END ==="
