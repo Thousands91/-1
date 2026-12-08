@@ -1,13 +1,7 @@
-288254
-echo "===== NapCat配置+日志 $(date '+%T') ====="
-echo "---[1]onebot配置---"
-cat /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/config/onebot11_3427943187.json 2>/dev/null
-echo "---[2]napcat日志全盘找(按时间)---"
-find /root /sdcard -type f \( -iname '*napcat*.log' -o -iname 'qq.log' -o -iname 'NapCat*.log' \) 2>/dev/null | while read f; do stat -c '%y %s %n' "$f" 2>/dev/null; done | sort -r | head -10
-echo "---[3]重启日志尾---"
-tail -15 /root/napcat-restart.log 2>/dev/null
-echo "---[4]大脑日志再等30秒后connected---"
-sleep 30
-grep -c 'connected' /root/bot/bot/bot.log 2>/dev/null
-tail -5 /root/bot/bot/bot.log 2>/dev/null
+288255
+L=/root/bot/bot/bot.log
+echo "NOW=$(date '+%T') SIZE=$(stat -c %s $L) MTIME=$(stat -c %y $L | cut -d. -f1)"
+echo "CONN=$(grep -c connected $L)"
+echo "CLIENT=$(grep -c 'Bot 3427943187 connected' $L)"
+echo "TAIL:"; tail -6 $L
 echo "=====END====="
