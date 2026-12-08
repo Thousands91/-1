@@ -1,65 +1,82 @@
-<<<task_288248.txt>>>
-===== 任务288248 12-08 13:23:17 =====
+<<<task_288249.txt>>>
+===== 任务288249 12-08 13:24:59 =====
 --- 命令 ---
-echo "===== 大脑启动链侦查 $(date '+%F %T') 只读 ====="
-echo "---[1]大脑进程完整信息---"
-ps -o pid,ppid,stat,lstart,cmd -p 10583 2>/dev/null
-echo "父进程:"; PPID=$(ps -o ppid= -p 10583 2>/dev/null | tr -d ' '); ps -o pid,cmd -p "$PPID" 2>/dev/null
-echo "---[2]cwd与启动相关文件---"
-echo "cwd: $(readlink /proc/10583/cwd 2>/dev/null)"
-ls -la /root/bot/bot/ 2>/dev/null | head -20
-echo "---[3]有没有大脑启动脚本---"
-for f in /root/start_bot.sh /root/bot/start.sh /root/bot/bot/start.sh /root/start_all.sh /root/azar_boot.sh; do [ -f "$f" ] && { echo "== $f =="; cat "$f" 2>/dev/null | head -40; }; done
-echo "---[4]autoheal里有没有拉大脑的逻辑---"
-grep -n 'main.py\|bot/venv\|\.sh.*bot\|python.*main' /root/azar_autoheal.sh 2>/dev/null
-echo "---[5]当前8080端口谁占---"
-netstat -tlnp 2>/dev/null | grep 8080
-echo "---[6]python venv实际路径---"
-ls -la /root/bot/venv/bin/python 2>/dev/null
+echo "===== 大脑看护侦查 $(date '+%F %T') 只读 ====="
+echo "---[1]父进程10581是谁---"
+ps -o pid,ppid,cmd -p 10581 2>/dev/null
+echo "---[2]autoheal有无大脑拉活---"
+grep -n 'main.py\|bot/venv\|cd /root/bot' /root/azar_autoheal.sh 2>/dev/null || echo "autoheal无大脑逻辑"
+echo "---[3]guard有无大脑拉活---"
+grep -n 'main.py\|bot/venv\|cd /root/bot' /root/azar_guard.sh 2>/dev/null || echo "guard无大脑逻辑"
+echo "---[4]start_all.sh大脑那段(完整)---"
+grep -n 'main.py\|bot/venv\|cd /root/bot' /root/start_all.sh 2>/dev/null || echo "start_all无大脑行"
+echo "---[5]全盘找谁拉main.py---"
+grep -rln 'main.py' /root/*.sh 2>/dev/null | head -10
+echo "---[6]main.py内容---"
+cat /root/bot/bot/main.py 2>/dev/null | head -40
 echo "=====END====="
 --- 输出 ---
-===== 大脑启动链侦查 2026-12-08 13:23:18 只读 =====
----[1]大脑进程完整信息---
-  PID  PPID STAT                  STARTED CMD
-10583 10581 S<l  Tue Apr  4 03:49:29 2023 /root/bot/venv/bin/python main.py
-父进程:
-bash: line 4: PPID: readonly variable
----[2]cwd与启动相关文件---
-cwd: /root/bot/bot
-total 0
-drwxr-xr-x  7 root root  3488 Nov 30 01:12 .
-drwxr-xr-x 11 root root  3488 Dec  7 02:11 ..
--rw-r--r--  1 root root   518 Nov 12 15:26 .env
--rw-r--r--  1 root root  1218 Nov 11 22:41 .env.example
-drwxr-xr-x  2 root root  3488 Dec  3 19:40 __pycache__
-drwxr-xr-x  2 root root  3488 Nov 11 22:41 assets
--rw-r--r--  1 root root     0 Dec  7 00:00 bot.log
--rw-r--r--  1 root root  2065 Nov 22 13:32 bot_run.log
--rw-r--r--  1 root root   705 Nov 11 22:41 config.py
-drwxr-xr-x  5 root root  3488 Dec  7 22:24 data
--rw-r--r--  1 root root 15283 Nov 23 04:02 doudizhu_engine.py
--rw-r--r--  1 root root   979 Nov 11 22:41 main.py
-drwxr-xr-x  3 root root  3488 Dec  3 16:23 persona
-drwxr-xr-x  3 root root  4096 Dec  6 19:00 plugins
--rw-r--r--  1 root root   461 Nov 11 22:41 pyproject.toml
--rw-r--r--  1 root root  1077 Nov 13 15:37 requirements.txt
--rw-r--r--  1 root root  7540 Nov 11 22:41 tests_test_games_full.py
--rw-r--r--  1 root root  4909 Nov 11 22:41 tests_test_mute_v2.py
----[3]有没有大脑启动脚本---
-== /root/start_all.sh ==
-#!/bin/bash
-termux-wake-lock
-nohup proot-distro login ubuntu -- bash -c 'cd /root && nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 & nohup bash /root/azar_guard.sh >> /root/azar_guard.log 2>&1 & cd /root/Napcat && nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox >> /root/napcat-restart.log 2>&1 & cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>python main.py > /root/bot.log 2>&11' > /dev/null 2>&1 &
-echo ==服务已全部拉起==
-echo 以后手机重启后: 打开Termux输入 bash start_all.sh 即可
-setsid nohup /root/bot/venv/bin/python /root/music_sign.py > /root/music_sign.log 2>&1 < /dev/null &
-pgrep -f 'bash /root/azar_autoheal.sh' >/dev/null || ( setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal.log 2>&1 < /dev/null & )
-pgrep -f 'bash /root/offline_watch.sh' >/dev/null || ( setsid nohup bash /root/offline_watch.sh >> /root/offline_watch2.log 2>&1 < /dev/null & )
-pgrep -f 'bash /root/azar_session_heal.[s]h' >/dev/null || ( setsid nohup bash /root/azar_session_heal.sh >> /root/session_heal.log 2>&1 < /dev/null & )
----[4]autoheal里有没有拉大脑的逻辑---
+===== 大脑看护侦查 2026-12-08 13:24:59 只读 =====
+---[1]父进程10581是谁---
+  PID  PPID CMD
+10581     1 bash
+---[2]autoheal有无大脑拉活---
 76:  pgrep -f '^/root/bot/venv/bin/python main[.]py$' >/dev/null || {
 79:    ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
----[5]当前8080端口谁占---
----[6]python venv实际路径---
-lrwxrwxrwx 1 root root 18 Nov 11 23:30 /root/bot/venv/bin/python -> python3
+---[3]guard有无大脑拉活---
+guard无大脑逻辑
+---[4]start_all.sh大脑那段(完整)---
+3:nohup proot-distro login ubuntu -- bash -c 'cd /root && nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 & nohup bash /root/azar_guard.sh >> /root/azar_guard.log 2>&1 & cd /root/Napcat && nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox >> /root/napcat-restart.log 2>&1 & cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>python main.py > /root/bot.log 2>&11' > /dev/null 2>&1 &
+6:setsid nohup /root/bot/venv/bin/python /root/music_sign.py > /root/music_sign.log 2>&1 < /dev/null &
+---[5]全盘找谁拉main.py---
+/root/azar_autoheal.sh
+/root/check.sh
+/root/morning.sh
+/root/recover_inner.sh
+/root/remote_ctl.sh
+/root/remote_ctl_v5.sh
+/root/remote_ctl_v6.sh
+/root/restart_bot.sh
+/root/start_all.sh
+---[6]main.py内容---
+"""
+NoneBot 启动入口
+"""
+
+import sys
+from pathlib import Path
+
+from nonebot import get_driver, init, load_plugins
+
+from config import config  # noqa: F401  导入即完成配置注册
+
+# 让 persona 能被插件 import
+sys.path.insert(0, str(Path(__file__).parent))
+
+# 初始化（NoneBot 2.x 的 init() 不接受参数）
+init()
+
+# 必须显式注册适配器，否则机器人收不到任何 QQ 消息
+from nonebot.adapters.onebot.v11 import Adapter  # noqa: E402
+
+get_driver().register_adapter(Adapter)
+
+# 加载所有插件
+plugins_path = Path(__file__).parent / "plugins"
+load_plugins(str(plugins_path))
+
+
+@get_driver().on_startup
+async def _startup():
+    from loguru import logger
+
+    logger.info("=" * 50)
+    logger.info("QQ 群机器人启动成功 ✅")
+    logger.info("OneBot v11 反向 WS：/onebot/v11/ws")
+    logger.info("请确认 NapCat / go-cqhttp 已登录")
+    logger.info("=" * 50)
+
+
+if __name__ == "__main__":
+    from nonebot import run
 =====END=====
