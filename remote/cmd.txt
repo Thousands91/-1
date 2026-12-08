@@ -1,13 +1,9 @@
-288256
-echo "===== WS配置+重连探测 $(date '+%T') ====="
-CFG=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/config/onebot11_3427943187.json
-echo "---[1]反向WS客户端配置---"
-grep -o 'websocketClients[^]]*]' "$CFG" 2>/dev/null | head -c 600
-echo ""
-echo "ws url计数: $(grep -c 'ws://127.0.0.1:8080' "$CFG" 2>/dev/null)"
-echo "enable计数: $(grep -c '"enable"[[:space:]]*:[[:space:]]*true' "$CFG" 2>/dev/null)"
-echo "---[2]link_probe日志(WS探针)---"
-for f in /root/bot/bot/link_probe.log /root/bot/bot/bot.log; do [ -f "$f" ] && { echo "== $f =="; stat -c '%y %s' "$f"; grep -iE 'HEARTBEAT|LIFECYCLE|connect' "$f" 2>/dev/null | tail -5; }; done
-echo "---[3]大脑日志再确认connected---"
-echo "connected=$(grep -c connected /root/bot/bot/bot.log) mtime=$(stat -c %y /root/bot/bot/bot.log|cut -d. -f1)"
+288257
+echo "===== guard看护WS状态 $(date '+%T') ====="
+echo "---[1]guard进程---"
+pgrep -af '[a]zar_guard' || echo "guard不在!"
+echo "---[2]guard日志尾(有没有重启NapCat动作)---"
+for f in /root/azar_guard.log /root/guard.log; do [ -f "$f" ] && { echo "== $f =="; stat -c '%y %s' "$f"; tail -12 "$f"; }; done
+echo "---[3]guard脚本LOG路径+WS判断---"
+grep -n 'LOG=\|connected\|restart\|napcat\|WebSocket' /root/azar_guard.sh 2>/dev/null | head -20
 echo "=====END====="
