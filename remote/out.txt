@@ -1,28 +1,33 @@
-<<<task_288256.txt>>>
-===== 任务288256 12-08 13:46:27 =====
+<<<task_288257.txt>>>
+===== 任务288257 12-08 13:51:42 =====
 --- 命令 ---
-echo "===== WS配置+重连探测 $(date '+%T') ====="
-CFG=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/config/onebot11_3427943187.json
-echo "---[1]反向WS客户端配置---"
-grep -o 'websocketClients[^]]*]' "$CFG" 2>/dev/null | head -c 600
-echo ""
-echo "ws url计数: $(grep -c 'ws://127.0.0.1:8080' "$CFG" 2>/dev/null)"
-echo "enable计数: $(grep -c '"enable"[[:space:]]*:[[:space:]]*true' "$CFG" 2>/dev/null)"
-echo "---[2]link_probe日志(WS探针)---"
-for f in /root/bot/bot/link_probe.log /root/bot/bot/bot.log; do [ -f "$f" ] && { echo "== $f =="; stat -c '%y %s' "$f"; grep -iE 'HEARTBEAT|LIFECYCLE|connect' "$f" 2>/dev/null | tail -5; }; done
-echo "---[3]大脑日志再确认connected---"
-echo "connected=$(grep -c connected /root/bot/bot/bot.log) mtime=$(stat -c %y /root/bot/bot/bot.log|cut -d. -f1)"
+echo "===== guard看护WS状态 $(date '+%T') ====="
+echo "---[1]guard进程---"
+pgrep -af '[a]zar_guard' || echo "guard不在!"
+echo "---[2]guard日志尾(有没有重启NapCat动作)---"
+for f in /root/azar_guard.log /root/guard.log; do [ -f "$f" ] && { echo "== $f =="; stat -c '%y %s' "$f"; tail -12 "$f"; }; done
+echo "---[3]guard脚本LOG路径+WS判断---"
+grep -n 'LOG=\|connected\|restart\|napcat\|WebSocket' /root/azar_guard.sh 2>/dev/null | head -20
 echo "=====END====="
 --- 输出 ---
-===== WS配置+重连探测 13:46:28 =====
----[1]反向WS客户端配置---
-
-ws url计数: 1
-enable计数: 1
----[2]link_probe日志(WS探针)---
-== /root/bot/bot/bot.log ==
-2026-12-08 13:27:29.980000000 +0800 2256
-12-08 13:27:29 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
----[3]大脑日志再确认connected---
-connected=0 mtime=2026-12-08 13:27:29
+===== guard看护WS状态 13:51:42 =====
+---[1]guard进程---
+13468 bash /root/azar_guard.sh
+16242 bash /root/azar_guard.sh
+---[2]guard日志尾(有没有重启NapCat动作)---
+== /root/guard.log ==
+2026-12-05 00:30:51.610000000 +0800 11
+Terminated
+---[3]guard脚本LOG路径+WS判断---
+6:#   —— 人工恢复途径: 扫码后 connected 自动清标记;或 rm /root/.guard_kicked
+10:# 规则4: 每小时最多重启3次,重启后冷却5分钟;登录成功(connected)自动清被踢标记
+11:LOG=/root/bot.log
+12:QR=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+19:  cd /root && nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 &
+21:can_restart() {
+39:  LAST=$(grep "WebSocket for Bot 3427943187" "$LOG" 2>/dev/null | tail -1)
+41:    *connected*)
+51:      if can_restart; then
+58:  # QQ活着但WS不在connected态
+75:  if can_restart; then
 =====END=====
