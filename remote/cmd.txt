@@ -1,14 +1,12 @@
-288259
-echo "=== [1] 大脑日志真身 mtime/size ==="
-stat -c '%y size=%s %n' /root/bot/bot/bot.log 2>/dev/null
-echo "=== [2] connected 计数(只看今天12-08) ==="
-grep -c 'connected' /root/bot/bot/bot.log 2>/dev/null
-echo "=== [3] 最后15行 ==="
-tail -15 /root/bot/bot/bot.log 2>/dev/null
-echo "=== [4] 大脑进程 ==="
-ps -eo pid,ppid,lstart,cmd 2>/dev/null | grep -E 'python.*main.py' | grep -v grep
-echo "=== [5] QQ进程组 ==="
-ps -eo pid,cmd 2>/dev/null | grep -E 'Napcat/opt/QQ/qq' | grep -v grep | head -8
-echo "=== [6] 现在时间 ==="
+288260
+echo "=== [1] NapCat 版本 ==="
+find /root/Napcat -name package.json -maxdepth 4 2>/dev/null | head -3 | while read f; do echo "--$f--"; grep -oE '"version"[^,]*' "$f" | head -2; done
+echo "=== [2] webui token 文件 ==="
+find /root/Napcat -name webui.json 2>/dev/null | while read f; do echo "--$f--"; cat "$f" 2>/dev/null; done
+echo "=== [3] 反向WS客户端配置 ==="
+find /root/Napcat -path '*config*' -name '*.json' 2>/dev/null | head -10 | while read f; do if grep -q 'websocketClients' "$f" 2>/dev/null; then echo "--$f--"; grep -oE '"websocketClients".{0,400}' "$f" 2>/dev/null | head -1; fi; done
+echo "=== [4] NapCat 端口监听 ==="
+netstat -tlnp 2>/dev/null | grep -E '3000|3001|6099|6199|8080' | head -10
+echo "=== [5] 当前时间 ==="
 date '+%F %T'
 echo "=== END ==="
