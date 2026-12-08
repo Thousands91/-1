@@ -1,12 +1,13 @@
-288260
-echo "=== [1] NapCat 版本 ==="
-find /root/Napcat -name package.json -maxdepth 4 2>/dev/null | head -3 | while read f; do echo "--$f--"; grep -oE '"version"[^,]*' "$f" | head -2; done
-echo "=== [2] webui token 文件 ==="
-find /root/Napcat -name webui.json 2>/dev/null | while read f; do echo "--$f--"; cat "$f" 2>/dev/null; done
-echo "=== [3] 反向WS客户端配置 ==="
-find /root/Napcat -path '*config*' -name '*.json' 2>/dev/null | head -10 | while read f; do if grep -q 'websocketClients' "$f" 2>/dev/null; then echo "--$f--"; grep -oE '"websocketClients".{0,400}' "$f" 2>/dev/null | head -1; fi; done
-echo "=== [4] NapCat 端口监听 ==="
-netstat -tlnp 2>/dev/null | grep -E '3000|3001|6099|6199|8080' | head -10
-echo "=== [5] 当前时间 ==="
-date '+%F %T'
+288261
+TOKEN=560aad98b99d
+HASH=$(proot-distro login ubuntu -- python3 -c "import hashlib;print(hashlib.sha256(('$TOKEN'+'.napcat').encode()).hexdigest())" 2>/dev/null | tail -1)
+echo "=== [1] hash前12: ${HASH:0:12} ==="
+CRED=$(timeout 10 curl -s -X POST http://127.0.0.1:6099/api/auth/login -H "Content-Type: application/json" -d "{\"hash\":\"$HASH\"}" 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('data',{}).get('Credential','') if isinstance(d.get('data'),dict) else '')" 2>/dev/null)
+echo "=== [2] credential前8: ${CRED:0:8} len=${#CRED} ==="
+echo "=== [3] 登录态 CheckLoginStatus ==="
+timeout 10 curl -s http://127.0.0.1:6099/api/QQLogin/CheckLoginStatus -H "Authorization: Bearer $CRED" 2>/dev/null | head -c 500
+echo ""
+echo "=== [4] WS客户端配置 GetConfig ==="
+timeout 10 curl -s -X POST http://127.0.0.1:6099/api/OB11Config/GetConfig -H "Authorization: Bearer $CRED" 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); s=json.dumps(d,ensure_ascii=False); i=s.find('websocketClients'); print(s[i:i+450] if i>=0 else s[:400])" 2>/dev/null
+echo "=== [5] 时间 ==="; date '+%F %T'
 echo "=== END ==="
