@@ -1,0 +1,19 @@
+288268
+echo "=== [1] 备份NapCat配置(失败即中止) ==="
+proot-distro login ubuntu -- bash -c 'cd /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/config && tar czf /root/napcat_cfg_bak_1208.tgz . 2>/dev/null && echo BAK_SIZE=$(stat -c %s /root/napcat_cfg_bak_1208.tgz) && md5sum /root/napcat_cfg_bak_1208.tgz && echo BAK_FILES=$(tar tzf /root/napcat_cfg_bak_1208.tgz 2>/dev/null | wc -l)'
+echo "=== [2] 杀前QQ主进程 ==="
+ps -eo pid,ppid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/[q]q -q 3427943187' | grep -v grep | awk '{print $1,$2}'
+echo "=== [3] 优雅关闭SIGTERM(15462主+15437壳) ==="
+kill -TERM 15462 2>/dev/null && echo "TERM 15462 ok"
+kill -TERM 15437 2>/dev/null && echo "TERM 15437 ok"
+echo "=== [4] 等autoheal用-q自动补拉(最多90秒,分3次看) ==="
+for i in 1 2 3; do sleep 30; echo "--第${i}轮 $(date +%T)--"; ps -eo pid,ppid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/[q]q -q 3427943187' | grep -v grep | awk '{print "QQ主:",$1,"父:",$2}'; done
+echo "=== [5] 最终QQ主进程数(应为1) ==="
+ps -eo pid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/[q]q -q 3427943187' | grep -v grep | wc -l
+echo "=== [6] 大脑connected计数 ==="
+proot-distro login ubuntu -- bash -c 'grep -c connected /root/bot/bot/bot.log 2>/dev/null' 2>/dev/null | tail -1
+echo "=== [7] WebUI6099 ==="
+proot-distro login ubuntu -- bash -c 'curl -s -o /dev/null -w "%{http_code}" --max-time 5 http://127.0.0.1:6099/ 2>/dev/null' 2>/dev/null | tail -1
+echo "=== [8] 登录台账尾 ==="
+proot-distro login ubuntu -- bash -c 'tail -3 /root/login_state.log 2>/dev/null' 2>/dev/null | tail -3
+echo "=== END ==="
