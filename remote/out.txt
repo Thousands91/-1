@@ -1,82 +1,29 @@
-<<<task_288249.txt>>>
-===== 任务288249 12-08 13:24:59 =====
+<<<ALERT.txt>>>
+2026-12-08 13:26:57 大脑进程异常退出,已自动拉起
+<<<task_288250.txt>>>
+===== 任务288250 12-08 13:26:47 =====
 --- 命令 ---
-echo "===== 大脑看护侦查 $(date '+%F %T') 只读 ====="
-echo "---[1]父进程10581是谁---"
-ps -o pid,ppid,cmd -p 10581 2>/dev/null
-echo "---[2]autoheal有无大脑拉活---"
-grep -n 'main.py\|bot/venv\|cd /root/bot' /root/azar_autoheal.sh 2>/dev/null || echo "autoheal无大脑逻辑"
-echo "---[3]guard有无大脑拉活---"
-grep -n 'main.py\|bot/venv\|cd /root/bot' /root/azar_guard.sh 2>/dev/null || echo "guard无大脑逻辑"
-echo "---[4]start_all.sh大脑那段(完整)---"
-grep -n 'main.py\|bot/venv\|cd /root/bot' /root/start_all.sh 2>/dev/null || echo "start_all无大脑行"
-echo "---[5]全盘找谁拉main.py---"
-grep -rln 'main.py' /root/*.sh 2>/dev/null | head -10
-echo "---[6]main.py内容---"
-cat /root/bot/bot/main.py 2>/dev/null | head -40
+echo "===== 重启大脑 $(date '+%F %T') ====="
+echo "---[1]重启前 pid---"
+pgrep -af '^/root/bot/venv/bin/python main[.]py$' || echo "重启前无大脑?"
+echo "---[2]杀大脑(让autoheal下一轮拉起)---"
+for p in $(pgrep -f '^/root/bot/venv/bin/python main[.]py$'); do kill "$p" 2>/dev/null && echo "killed大脑 $p"; done
+kill 10581 2>/dev/null && echo "killed父壳10581" || echo "父壳已不在"
+echo "---[3]等90秒(autoheal 60s一轮拉起)---"
+sleep 90
+echo "---[4]验证新大脑进程---"
+pgrep -af '^/root/bot/venv/bin/python main[.]py$' || echo "★无大脑进程,需手动兜底★"
+echo "---[5]验证日志写入(autoheal拉的写/root/bot/bot/bot.log)---"
+stat -c '%y %s %n' /root/bot/bot/bot.log 2>/dev/null
+tail -20 /root/bot/bot/bot.log 2>/dev/null
+echo "---[6]QQ登录态别被影响---"
+grep -o '在线\|掉线\|未登录' /root/login_state.log 2>/dev/null | tail -1
 echo "=====END====="
 --- 输出 ---
-===== 大脑看护侦查 2026-12-08 13:24:59 只读 =====
----[1]父进程10581是谁---
-  PID  PPID CMD
-10581     1 bash
----[2]autoheal有无大脑拉活---
-76:  pgrep -f '^/root/bot/venv/bin/python main[.]py$' >/dev/null || {
-79:    ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
----[3]guard有无大脑拉活---
-guard无大脑逻辑
----[4]start_all.sh大脑那段(完整)---
-3:nohup proot-distro login ubuntu -- bash -c 'cd /root && nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 & nohup bash /root/azar_guard.sh >> /root/azar_guard.log 2>&1 & cd /root/Napcat && nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox >> /root/napcat-restart.log 2>&1 & cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>python main.py > /root/bot.log 2>&11' > /dev/null 2>&1 &
-6:setsid nohup /root/bot/venv/bin/python /root/music_sign.py > /root/music_sign.log 2>&1 < /dev/null &
----[5]全盘找谁拉main.py---
-/root/azar_autoheal.sh
-/root/check.sh
-/root/morning.sh
-/root/recover_inner.sh
-/root/remote_ctl.sh
-/root/remote_ctl_v5.sh
-/root/remote_ctl_v6.sh
-/root/restart_bot.sh
-/root/start_all.sh
----[6]main.py内容---
-"""
-NoneBot 启动入口
-"""
-
-import sys
-from pathlib import Path
-
-from nonebot import get_driver, init, load_plugins
-
-from config import config  # noqa: F401  导入即完成配置注册
-
-# 让 persona 能被插件 import
-sys.path.insert(0, str(Path(__file__).parent))
-
-# 初始化（NoneBot 2.x 的 init() 不接受参数）
-init()
-
-# 必须显式注册适配器，否则机器人收不到任何 QQ 消息
-from nonebot.adapters.onebot.v11 import Adapter  # noqa: E402
-
-get_driver().register_adapter(Adapter)
-
-# 加载所有插件
-plugins_path = Path(__file__).parent / "plugins"
-load_plugins(str(plugins_path))
-
-
-@get_driver().on_startup
-async def _startup():
-    from loguru import logger
-
-    logger.info("=" * 50)
-    logger.info("QQ 群机器人启动成功 ✅")
-    logger.info("OneBot v11 反向 WS：/onebot/v11/ws")
-    logger.info("请确认 NapCat / go-cqhttp 已登录")
-    logger.info("=" * 50)
-
-
-if __name__ == "__main__":
-    from nonebot import run
-=====END=====
+===== 重启大脑 2026-12-08 13:26:47 =====
+---[1]重启前 pid---
+10583 /root/bot/venv/bin/python main.py
+---[2]杀大脑(让autoheal下一轮拉起)---
+killed大脑 10583
+killed父壳10581
+---[3]等90秒(autoheal 60s一轮拉起)---
