@@ -1,0 +1,13 @@
+288253
+echo "===== NapCat侧WS状态 $(date '+%T') ====="
+echo "---[1]NapCat进程---"
+pgrep -af '[o]pt/QQ/qq' | grep -v zygote | head -5
+echo "---[2]NapCat日志位置+mtime---"
+find /root/Napcat -name '*.log' 2>/dev/null | while read f; do stat -c '%y %s %n' "$f" 2>/dev/null; done | sort -r | head -8
+echo "---[3]最新日志里WS/连接相关---"
+LF=$(find /root/Napcat -name 'napcat*.log' -o -name '*launch*.log' 2>/dev/null | xargs -r ls -t 2>/dev/null | head -1)
+echo "最新日志文件: $LF"
+[ -n "$LF" ] && tail -30 "$LF" 2>/dev/null | grep -iE 'ws|connect|8080|onebot|error|disconnect' | tail -15
+echo "---[4]NapCat配置里ws地址---"
+find /root/Napcat -name '*.json' 2>/dev/null | xargs -r grep -l '8080\|onebot' 2>/dev/null | head -3
+echo "=====END====="
