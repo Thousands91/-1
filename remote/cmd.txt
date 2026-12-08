@@ -1,13 +1,15 @@
-288244
-echo "===== 未回复核查 $(date '+%F %T') 只读 ====="
-echo "---[1]bot.log最后写入时间---"
-for f in /root/bot.log /root/qq-bot-project/bot.log /data/data/com.termux/files/home/qq-bot-project/bot.log; do [ -f "$f" ] && stat -c '%y %n' "$f"; done
-echo "---[2]bot.log尾部(最近消息/WS)---"
-for f in /root/bot.log /root/qq-bot-project/bot.log /data/data/com.termux/files/home/qq-bot-project/bot.log; do if [ -f "$f" ]; then echo "== $f =="; tail -20 "$f"; break; fi; done
-echo "---[3]大脑进程---"
-ps -eo pid,cmd 2>/dev/null | grep '[m]ain.py' | grep -v grep
-echo "---[4]登录权威原文---"
-cat /root/login_state.log 2>/dev/null | tail -5
-echo "---[5]当前时刻---"
-date '+%F %T'
+288245
+echo "===== 大脑卡死定位 $(date '+%F %T') 只读 ====="
+echo "---[1]logincheck完整(判登录态)---"
+bash /root/logincheck.sh 2>&1 | head -12
+echo "---[2]login_state.log末尾带内容---"
+tail -8 /root/login_state.log 2>/dev/null | cat -A | head -20
+echo "---[3]bot.log原始尾部---"
+tail -25 /root/bot.log 2>/dev/null
+echo "---[4]bot.log字节数+mtime---"
+wc -c /root/bot.log 2>/dev/null; stat -c '%y' /root/bot.log 2>/dev/null
+echo "---[5]bot.log有没有别的位置---"
+find /root -name 'bot.log' -o -name 'nonebot.log' 2>/dev/null | head -10
+echo "---[6]大脑进程CPU---"
+ps -o pid,stat,etime,%cpu,%mem,cmd -p 10583 2>/dev/null
 echo "=====END====="
