@@ -1,7 +1,13 @@
-288255
-L=/root/bot/bot/bot.log
-echo "NOW=$(date '+%T') SIZE=$(stat -c %s $L) MTIME=$(stat -c %y $L | cut -d. -f1)"
-echo "CONN=$(grep -c connected $L)"
-echo "CLIENT=$(grep -c 'Bot 3427943187 connected' $L)"
-echo "TAIL:"; tail -6 $L
+288256
+echo "===== WS配置+重连探测 $(date '+%T') ====="
+CFG=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/config/onebot11_3427943187.json
+echo "---[1]反向WS客户端配置---"
+grep -o 'websocketClients[^]]*]' "$CFG" 2>/dev/null | head -c 600
+echo ""
+echo "ws url计数: $(grep -c 'ws://127.0.0.1:8080' "$CFG" 2>/dev/null)"
+echo "enable计数: $(grep -c '"enable"[[:space:]]*:[[:space:]]*true' "$CFG" 2>/dev/null)"
+echo "---[2]link_probe日志(WS探针)---"
+for f in /root/bot/bot/link_probe.log /root/bot/bot/bot.log; do [ -f "$f" ] && { echo "== $f =="; stat -c '%y %s' "$f"; grep -iE 'HEARTBEAT|LIFECYCLE|connect' "$f" 2>/dev/null | tail -5; }; done
+echo "---[3]大脑日志再确认connected---"
+echo "connected=$(grep -c connected /root/bot/bot/bot.log) mtime=$(stat -c %y /root/bot/bot/bot.log|cut -d. -f1)"
 echo "=====END====="
