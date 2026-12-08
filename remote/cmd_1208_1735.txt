@@ -1,0 +1,18 @@
+288262
+TOKEN=560aad98b99d
+echo "=== [0] 6099端口 ==="
+timeout 5 curl -s -o /dev/null -w 'port6099_http=%{http_code}\n' http://127.0.0.1:6099/ 2>&1
+echo "=== [1] hash(sha256sum) ==="
+HASH=$(printf '%s' "${TOKEN}.napcat" | sha256sum 2>/dev/null | awk '{print $1}')
+echo "hash=$HASH len=${#HASH}"
+echo "=== [2] auth login 原文前300 ==="
+RESP=$(timeout 10 curl -s -X POST http://127.0.0.1:6099/api/auth/login -H "Content-Type: application/json" -d "{\"hash\":\"$HASH\"}" 2>&1)
+echo "$RESP" | head -c 300
+echo ""
+echo "=== [3] credential ==="
+CRED=$(echo "$RESP" | sed -n 's/.*"Credential"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
+echo "cred前8=${CRED:0:8} len=${#CRED}"
+echo "=== [4] CheckLoginStatus ==="
+timeout 10 curl -s http://127.0.0.1:6099/api/QQLogin/CheckLoginStatus -H "Authorization: Bearer $CRED" 2>&1 | head -c 400
+echo ""
+echo "=== END ==="
