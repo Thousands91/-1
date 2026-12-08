@@ -1,33 +1,28 @@
-<<<task_288257.txt>>>
-===== 任务288257 12-08 13:51:42 =====
+<<<task_288258.txt>>>
+===== 任务288258 12-08 13:55:01 =====
 --- 命令 ---
-echo "===== guard看护WS状态 $(date '+%T') ====="
-echo "---[1]guard进程---"
-pgrep -af '[a]zar_guard' || echo "guard不在!"
-echo "---[2]guard日志尾(有没有重启NapCat动作)---"
-for f in /root/azar_guard.log /root/guard.log; do [ -f "$f" ] && { echo "== $f =="; stat -c '%y %s' "$f"; tail -12 "$f"; }; done
-echo "---[3]guard脚本LOG路径+WS判断---"
-grep -n 'LOG=\|connected\|restart\|napcat\|WebSocket' /root/azar_guard.sh 2>/dev/null | head -20
+echo "===== guard误判验证 $(date '+%T') ====="
+echo "---[1]guard读的/root/bot.log内容---"
+cat /root/bot.log 2>/dev/null
+echo "---[2]旧日志里有connected吗(让guard误判)---"
+echo "bot.log connected=$(grep -c connected /root/bot.log 2>/dev/null)"
+echo "bot.log WS行=$(grep -c 'WebSocket for Bot' /root/bot.log 2>/dev/null)"
+echo "---[3]真日志里的WS握手痕迹---"
+grep -iE 'websocket|connection|connect|handshake|closed by peer' /root/bot/bot/bot.log 2>/dev/null | tail -10
+echo "---[4]被踢标记在不在---"
+ls -la /root/.guard_kicked 2>/dev/null || echo "无被踢标记"
 echo "=====END====="
 --- 输出 ---
-===== guard看护WS状态 13:51:42 =====
----[1]guard进程---
-13468 bash /root/azar_guard.sh
-16242 bash /root/azar_guard.sh
----[2]guard日志尾(有没有重启NapCat动作)---
-== /root/guard.log ==
-2026-12-05 00:30:51.610000000 +0800 11
-Terminated
----[3]guard脚本LOG路径+WS判断---
-6:#   —— 人工恢复途径: 扫码后 connected 自动清标记;或 rm /root/.guard_kicked
-10:# 规则4: 每小时最多重启3次,重启后冷却5分钟;登录成功(connected)自动清被踢标记
-11:LOG=/root/bot.log
-12:QR=/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-19:  cd /root && nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 &
-21:can_restart() {
-39:  LAST=$(grep "WebSocket for Bot 3427943187" "$LOG" 2>/dev/null | tail -1)
-41:    *connected*)
-51:      if can_restart; then
-58:  # QQ活着但WS不在connected态
-75:  if can_restart; then
+===== guard误判验证 13:55:01 =====
+---[1]guard读的/root/bot.log内容---
+12-08 13:26:48 [INFO] uvicorn | Shutting down
+12-08 13:26:48 [INFO] uvicorn | Waiting for application shutdown.
+12-08 13:26:48 [INFO] uvicorn | Application shutdown complete.
+12-08 13:26:48 [INFO] uvicorn | Finished server process [10583]
+---[2]旧日志里有connected吗(让guard误判)---
+bot.log connected=0
+bot.log WS行=0
+---[3]真日志里的WS握手痕迹---
+---[4]被踢标记在不在---
+-rw-r--r-- 1 root root 11 Nov 23 05:03 /root/.guard_kicked
 =====END=====
