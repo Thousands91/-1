@@ -1,9 +1,12 @@
-288257
-echo "===== guard看护WS状态 $(date '+%T') ====="
-echo "---[1]guard进程---"
-pgrep -af '[a]zar_guard' || echo "guard不在!"
-echo "---[2]guard日志尾(有没有重启NapCat动作)---"
-for f in /root/azar_guard.log /root/guard.log; do [ -f "$f" ] && { echo "== $f =="; stat -c '%y %s' "$f"; tail -12 "$f"; }; done
-echo "---[3]guard脚本LOG路径+WS判断---"
-grep -n 'LOG=\|connected\|restart\|napcat\|WebSocket' /root/azar_guard.sh 2>/dev/null | head -20
+288258
+echo "===== guard误判验证 $(date '+%T') ====="
+echo "---[1]guard读的/root/bot.log内容---"
+cat /root/bot.log 2>/dev/null
+echo "---[2]旧日志里有connected吗(让guard误判)---"
+echo "bot.log connected=$(grep -c connected /root/bot.log 2>/dev/null)"
+echo "bot.log WS行=$(grep -c 'WebSocket for Bot' /root/bot.log 2>/dev/null)"
+echo "---[3]真日志里的WS握手痕迹---"
+grep -iE 'websocket|connection|connect|handshake|closed by peer' /root/bot/bot/bot.log 2>/dev/null | tail -10
+echo "---[4]被踢标记在不在---"
+ls -la /root/.guard_kicked 2>/dev/null || echo "无被踢标记"
 echo "=====END====="
