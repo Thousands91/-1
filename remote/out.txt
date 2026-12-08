@@ -1,29 +1,31 @@
-<<<ALERT.txt>>>
-2026-12-08 13:26:57 大脑进程异常退出,已自动拉起
-<<<task_288250.txt>>>
-===== 任务288250 12-08 13:26:47 =====
+<<<task_288251.txt>>>
+===== 任务288251 12-08 13:30:25 =====
 --- 命令 ---
-echo "===== 重启大脑 $(date '+%F %T') ====="
-echo "---[1]重启前 pid---"
-pgrep -af '^/root/bot/venv/bin/python main[.]py$' || echo "重启前无大脑?"
-echo "---[2]杀大脑(让autoheal下一轮拉起)---"
-for p in $(pgrep -f '^/root/bot/venv/bin/python main[.]py$'); do kill "$p" 2>/dev/null && echo "killed大脑 $p"; done
-kill 10581 2>/dev/null && echo "killed父壳10581" || echo "父壳已不在"
-echo "---[3]等90秒(autoheal 60s一轮拉起)---"
-sleep 90
-echo "---[4]验证新大脑进程---"
-pgrep -af '^/root/bot/venv/bin/python main[.]py$' || echo "★无大脑进程,需手动兜底★"
-echo "---[5]验证日志写入(autoheal拉的写/root/bot/bot/bot.log)---"
-stat -c '%y %s %n' /root/bot/bot/bot.log 2>/dev/null
-tail -20 /root/bot/bot/bot.log 2>/dev/null
-echo "---[6]QQ登录态别被影响---"
-grep -o '在线\|掉线\|未登录' /root/login_state.log 2>/dev/null | tail -1
+echo "===== 大脑重启终验 $(date '+%T') ====="
+echo "A大脑进程: $(pgrep -af '^/root/bot/venv/bin/python main[.]py$' || echo 无)"
+echo "B日志bot.log: $(stat -c '%y %s' /root/bot/bot/bot.log 2>/dev/null)"
+echo "C日志bot.log尾部:"
+tail -12 /root/bot/bot/bot.log 2>/dev/null
+echo "D名义日志/root/bot.log: $(stat -c '%y %s' /root/bot.log 2>/dev/null)"
+echo "E现在: $(date '+%F %T')"
 echo "=====END====="
 --- 输出 ---
-===== 重启大脑 2026-12-08 13:26:47 =====
----[1]重启前 pid---
-10583 /root/bot/venv/bin/python main.py
----[2]杀大脑(让autoheal下一轮拉起)---
-killed大脑 10583
-killed父壳10581
----[3]等90秒(autoheal 60s一轮拉起)---
+===== 大脑重启终验 13:30:31 =====
+A大脑进程: 3905 /root/bot/venv/bin/python main.py
+B日志bot.log: 2026-12-08 13:27:29.980000000 +0800 2256
+C日志bot.log尾部:
+12-08 13:27:29 [SUCCESS] nonebot | Running NoneBot...
+12-08 13:27:29 [SUCCESS] nonebot | Loaded adapters: OneBot V11
+12-08 13:27:29 [INFO] uvicorn | Started server process [3905]
+12-08 13:27:29 [INFO] uvicorn | Waiting for application startup.
+12-08 13:27:29 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
+12-08 13:27:29 [INFO] __main__ | ==================================================
+12-08 13:27:29 [INFO] __main__ | QQ 群机器人启动成功 ✅
+12-08 13:27:29 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
+12-08 13:27:29 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+12-08 13:27:29 [INFO] __main__ | ==================================================
+12-08 13:27:29 [INFO] uvicorn | Application startup complete.
+12-08 13:27:29 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+D名义日志/root/bot.log: 2026-12-08 13:26:48.630000000 +0800 239
+E现在: 2026-12-08 13:30:31
+=====END=====
