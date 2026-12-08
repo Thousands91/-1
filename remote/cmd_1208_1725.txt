@@ -1,0 +1,14 @@
+288259
+echo "=== [1] 大脑日志真身 mtime/size ==="
+stat -c '%y size=%s %n' /root/bot/bot/bot.log 2>/dev/null
+echo "=== [2] connected 计数(只看今天12-08) ==="
+grep -c 'connected' /root/bot/bot/bot.log 2>/dev/null
+echo "=== [3] 最后15行 ==="
+tail -15 /root/bot/bot/bot.log 2>/dev/null
+echo "=== [4] 大脑进程 ==="
+ps -eo pid,ppid,lstart,cmd 2>/dev/null | grep -E 'python.*main.py' | grep -v grep
+echo "=== [5] QQ进程组 ==="
+ps -eo pid,cmd 2>/dev/null | grep -E 'Napcat/opt/QQ/qq' | grep -v grep | head -8
+echo "=== [6] 现在时间 ==="
+date '+%F %T'
+echo "=== END ==="
