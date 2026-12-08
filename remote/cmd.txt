@@ -1,10 +1,13 @@
-288242
-echo "===根治终验 $(date '+%T')==="
-echo "A口径: $(grep -c '\[q\]q' /root/azar_autoheal.sh) | 语法: $(bash -n /root/azar_autoheal.sh 2>&1 && echo OK)"
-echo "B备份: $(ls /root/azar_autoheal.tar_dualfix_1208.tgz 2>/dev/null && echo 有||echo 无)"
-echo "C组A残留(qq空格--no-sandbox): $(ps -eo cmd 2>/dev/null | grep -c '/root/Napcat/opt/QQ/qq --no-san[d]box')"
-echo "D组B(带-q): $(ps -eo cmd 2>/dev/null | grep -c 'QQ/qq -q 3427943187' | head -1)"
-echo "E主进程明细:"
+288243
+echo "===== autoheal进程年龄+口径核对 $(date '+%F %T') 只读 ====="
+echo "---[1]autoheal进程(pid/启动时刻/已运行时长)---"
+ps -eo pid,lstart,etime,cmd 2>/dev/null | grep '[a]zar_autoheal' | grep -v grep
+echo "---[2]脚本文件口径(磁盘上的)---"
+grep -n 'Napcat/opt/QQ' /root/azar_autoheal.sh 2>/dev/null | head -2
+echo "口径计数[q]q: $(grep -c '\[q\]q' /root/azar_autoheal.sh 2>/dev/null)"
+echo "脚本mtime: $(stat -c '%y' /root/azar_autoheal.sh 2>/dev/null)"
+echo "---[3]当前QQ主进程(非zygote)---"
 ps -eo pid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/qq' | grep -v grep | grep -v zygote
-echo "F孤儿Xvfb: $(ps -eo pid,ppid,cmd 2>/dev/null | awk '$2==1 && /[X]vfb/' | wc -l)"
-echo "===END==="
+echo "---[4]登录态---"
+bash /root/logincheck.sh 2>&1 | head -4
+echo "=====END====="
