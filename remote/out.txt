@@ -1,49 +1,21 @@
-<<<task_288254.txt>>>
-===== 任务288254 12-08 13:41:08 =====
+<<<task_288255.txt>>>
+===== 任务288255 12-08 13:44:25 =====
 --- 命令 ---
-echo "===== NapCat配置+日志 $(date '+%T') ====="
-echo "---[1]onebot配置---"
-cat /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/config/onebot11_3427943187.json 2>/dev/null
-echo "---[2]napcat日志全盘找(按时间)---"
-find /root /sdcard -type f \( -iname '*napcat*.log' -o -iname 'qq.log' -o -iname 'NapCat*.log' \) 2>/dev/null | while read f; do stat -c '%y %s %n' "$f" 2>/dev/null; done | sort -r | head -10
-echo "---[3]重启日志尾---"
-tail -15 /root/napcat-restart.log 2>/dev/null
-echo "---[4]大脑日志再等30秒后connected---"
-sleep 30
-grep -c 'connected' /root/bot/bot/bot.log 2>/dev/null
-tail -5 /root/bot/bot/bot.log 2>/dev/null
+L=/root/bot/bot/bot.log
+echo "NOW=$(date '+%T') SIZE=$(stat -c %s $L) MTIME=$(stat -c %y $L | cut -d. -f1)"
+echo "CONN=$(grep -c connected $L)"
+echo "CLIENT=$(grep -c 'Bot 3427943187 connected' $L)"
+echo "TAIL:"; tail -6 $L
 echo "=====END====="
 --- 输出 ---
-===== NapCat配置+日志 13:41:09 =====
----[1]onebot配置---
-{
-  "network": {
-    "httpServers": [],
-    "httpSseServers": [],
-    "httpClients": [],
-    "websocketServers": [],
-    "websocketClients": [
-      {
-        "enable": true,
-        "url": "ws://127.0.0.1:8080/onebot/v11/ws",
-        "messagePostFormat": "array",
-        "reportSelfMessage": false,
-        "token": "",
-        "debug": false,
-        "heartInterval": 30000,
-        "reconnectInterval": 5000
-      }
-    ],
-    "plugins": []
-  },
-  "musicSignUrl": "http://127.0.0.1:10800/",
-  "enableLocalFile2Url": false,
-  "parseMultMsg": false,
-  "imageDownloadProxy": "",
-  "timeout": {
-    "baseTimeout": 10000,
-    "uploadSpeedKBps": 256,
-    "downloadSpeedKBps": 256,
-    "maxTimeout": 1800000
-  }
-}---[2]napcat日志全盘找(按时间)---
+NOW=13:44:25 SIZE=2256 MTIME=2026-12-08 13:27:29
+CONN=0
+CLIENT=0
+TAIL:
+12-08 13:27:29 [INFO] __main__ | QQ 群机器人启动成功 ✅
+12-08 13:27:29 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
+12-08 13:27:29 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+12-08 13:27:29 [INFO] __main__ | ==================================================
+12-08 13:27:29 [INFO] uvicorn | Application startup complete.
+12-08 13:27:29 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+=====END=====
