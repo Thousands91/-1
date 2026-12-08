@@ -1,39 +1,41 @@
-<<<ALERT.txt>>>
-2026-12-08 18:17:38 QQ进程异常退出,已自动拉起
-<<<task_288268.txt>>>
-===== 任务288268 12-08 18:17:16 =====
+<<<task_288269.txt>>>
+===== 任务288269 12-08 18:21:46 =====
 --- 命令 ---
-echo "=== [1] 备份NapCat配置(失败即中止) ==="
-proot-distro login ubuntu -- bash -c 'cd /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/config && tar czf /root/napcat_cfg_bak_1208.tgz . 2>/dev/null && echo BAK_SIZE=$(stat -c %s /root/napcat_cfg_bak_1208.tgz) && md5sum /root/napcat_cfg_bak_1208.tgz && echo BAK_FILES=$(tar tzf /root/napcat_cfg_bak_1208.tgz 2>/dev/null | wc -l)'
-echo "=== [2] 杀前QQ主进程 ==="
+echo "=== [1] 等待登录窗口30秒 ==="
+sleep 30
+echo "=== [2] bot.log connected计数 ==="
+grep -c connected /root/bot/bot/bot.log 2>/dev/null
+echo "=== [3] bot.log最后5行 ==="
+tail -5 /root/bot/bot/bot.log 2>/dev/null
+echo "=== [4] NapCat重启日志登录进展(最后20行关键字) ==="
+tail -40 /root/napcat-restart.log 2>/dev/null | grep -iE '登录|二维码|quick|快速|login|qrcode|等候|扫码' | tail -12
+echo "=== [5] 二维码文件时间 ==="
+stat -c '%y %s' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null
+echo "=== [6] QQ主进程 ==="
 ps -eo pid,ppid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/[q]q -q 3427943187' | grep -v grep | awk '{print $1,$2}'
-echo "=== [3] 优雅关闭SIGTERM(15462主+15437壳) ==="
-kill -TERM 15462 2>/dev/null && echo "TERM 15462 ok"
-kill -TERM 15437 2>/dev/null && echo "TERM 15437 ok"
-echo "=== [4] 等autoheal用-q自动补拉(最多90秒,分3次看) ==="
-for i in 1 2 3; do sleep 30; echo "--第${i}轮 $(date +%T)--"; ps -eo pid,ppid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/[q]q -q 3427943187' | grep -v grep | awk '{print "QQ主:",$1,"父:",$2}'; done
-echo "=== [5] 最终QQ主进程数(应为1) ==="
-ps -eo pid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/[q]q -q 3427943187' | grep -v grep | wc -l
-echo "=== [6] 大脑connected计数 ==="
-proot-distro login ubuntu -- bash -c 'grep -c connected /root/bot/bot/bot.log 2>/dev/null' 2>/dev/null | tail -1
-echo "=== [7] WebUI6099 ==="
-proot-distro login ubuntu -- bash -c 'curl -s -o /dev/null -w "%{http_code}" --max-time 5 http://127.0.0.1:6099/ 2>/dev/null' 2>/dev/null | tail -1
-echo "=== [8] 登录台账尾 ==="
-proot-distro login ubuntu -- bash -c 'tail -3 /root/login_state.log 2>/dev/null' 2>/dev/null | tail -3
+echo "=== [7] 时间 ==="; date '+%F %T'
 echo "=== END ==="
 --- 输出 ---
-=== [1] 备份NapCat配置(失败即中止) ===
-Error: attempted to run proot-distro in a proot session. Please check your system configuration to ensure that this program does not run under any other proot instance. Additionally check the target container to ensure it does not invoke proot-distro on a loop basis. With 100% confidence this is not a mistake. Do not send bug reports!
-=== [2] 杀前QQ主进程 ===
-15437 15434
-15462 15437
-=== [3] 优雅关闭SIGTERM(15462主+15437壳) ===
-TERM 15462 ok
-TERM 15437 ok
-=== [4] 等autoheal用-q自动补拉(最多90秒,分3次看) ===
---第1轮 18:17:51--
-QQ主: 10896 父: 10893
-QQ主: 10933 父: 10896
---第2轮 18:18:21--
-QQ主: 10896 父: 10893
-QQ主: 10933 父: 10896
+=== [1] 等待登录窗口30秒 ===
+=== [2] bot.log connected计数 ===
+0
+=== [3] bot.log最后5行 ===
+12-08 13:27:29 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+12-08 13:27:29 [INFO] __main__ | ==================================================
+12-08 13:27:29 [INFO] uvicorn | Application startup complete.
+12-08 13:27:29 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+12-08 17:46:08 [INFO] uvicorn | 127.0.0.1:58508 - "GET / HTTP/1.1" 404
+=== [4] NapCat重启日志登录进展(最后20行关键字) ===
+12-08 18:22:06 [[31merror[39m] [Core] [Login] Login Error,ErrType:  1  ErrCode: 3
+12-08 18:22:06 [[33mwarn[39m] 请扫描下面的二维码，然后在手Q上授权登录：
+二维码解码URL: https://txz.qq.com/p?k=ankzoSxWWotQ9upGy9K0W6*v3dDrpNj8&f=1600001615
+如果控制台二维码无法扫码，可以复制解码url到二维码生成网站生成二维码再扫码，也可以打开下方的二维码路径图片进行扫码。
+12-08 18:22:07 [[33mwarn[39m] 二维码已保存到 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+=== [5] 二维码文件时间 ===
+2026-12-08 18:22:07.030000000 +0800 595
+=== [6] QQ主进程 ===
+10896 10893
+10933 10896
+=== [7] 时间 ===
+2026-12-08 18:22:17
+=== END ===
