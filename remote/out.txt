@@ -1,24 +1,34 @@
-<<<task_288242.txt>>>
-===== 任务288242 12-08 00:30:47 =====
+<<<task_288243.txt>>>
+===== 任务288243 12-08 12:38:33 =====
 --- 命令 ---
-echo "===根治终验 $(date '+%T')==="
-echo "A口径: $(grep -c '\[q\]q' /root/azar_autoheal.sh) | 语法: $(bash -n /root/azar_autoheal.sh 2>&1 && echo OK)"
-echo "B备份: $(ls /root/azar_autoheal.tar_dualfix_1208.tgz 2>/dev/null && echo 有||echo 无)"
-echo "C组A残留(qq空格--no-sandbox): $(ps -eo cmd 2>/dev/null | grep -c '/root/Napcat/opt/QQ/qq --no-san[d]box')"
-echo "D组B(带-q): $(ps -eo cmd 2>/dev/null | grep -c 'QQ/qq -q 3427943187' | head -1)"
-echo "E主进程明细:"
+echo "===== autoheal进程年龄+口径核对 $(date '+%F %T') 只读 ====="
+echo "---[1]autoheal进程(pid/启动时刻/已运行时长)---"
+ps -eo pid,lstart,etime,cmd 2>/dev/null | grep '[a]zar_autoheal' | grep -v grep
+echo "---[2]脚本文件口径(磁盘上的)---"
+grep -n 'Napcat/opt/QQ' /root/azar_autoheal.sh 2>/dev/null | head -2
+echo "口径计数[q]q: $(grep -c '\[q\]q' /root/azar_autoheal.sh 2>/dev/null)"
+echo "脚本mtime: $(stat -c '%y' /root/azar_autoheal.sh 2>/dev/null)"
+echo "---[3]当前QQ主进程(非zygote)---"
 ps -eo pid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/qq' | grep -v grep | grep -v zygote
-echo "F孤儿Xvfb: $(ps -eo pid,ppid,cmd 2>/dev/null | awk '$2==1 && /[X]vfb/' | wc -l)"
-echo "===END==="
+echo "---[4]登录态---"
+bash /root/logincheck.sh 2>&1 | head -4
+echo "=====END====="
 --- 输出 ---
-===根治终验 00:30:47===
-A口径: 1 | 语法: OK
-B备份: /root/azar_autoheal.tar_dualfix_1208.tgz
-有
-C组A残留(qq空格--no-sandbox): 0
-D组B(带-q): 3
-E主进程明细:
+===== autoheal进程年龄+口径核对 2026-12-08 12:38:33 只读 =====
+---[1]autoheal进程(pid/启动时刻/已运行时长)---
+15434 Tue Apr  4 23:34:55 2023       00:00 bash /root/azar_autoheal.sh
+16241 Fri Mar 31 14:33:02 2023       00:00 bash /root/azar_autoheal.sh
+---[2]脚本文件口径(磁盘上的)---
+81:  pgrep -f '/root/Napcat/opt/QQ/[q]q' >/dev/null || {
+84:    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
+口径计数[q]q: 1
+脚本mtime: 2026-12-08 00:25:49.480000000 +0800
+---[3]当前QQ主进程(非zygote)---
 15437 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
 15462 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-F孤儿Xvfb: 0
-===END===
+---[4]登录态---
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/usr/lib/python3.10/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+=====END=====
