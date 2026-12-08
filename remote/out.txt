@@ -1,27 +1,49 @@
-<<<task_288253.txt>>>
-===== 任务288253 12-08 13:36:04 =====
+<<<task_288254.txt>>>
+===== 任务288254 12-08 13:41:08 =====
 --- 命令 ---
-echo "===== NapCat侧WS状态 $(date '+%T') ====="
-echo "---[1]NapCat进程---"
-pgrep -af '[o]pt/QQ/qq' | grep -v zygote | head -5
-echo "---[2]NapCat日志位置+mtime---"
-find /root/Napcat -name '*.log' 2>/dev/null | while read f; do stat -c '%y %s %n' "$f" 2>/dev/null; done | sort -r | head -8
-echo "---[3]最新日志里WS/连接相关---"
-LF=$(find /root/Napcat -name 'napcat*.log' -o -name '*launch*.log' 2>/dev/null | xargs -r ls -t 2>/dev/null | head -1)
-echo "最新日志文件: $LF"
-[ -n "$LF" ] && tail -30 "$LF" 2>/dev/null | grep -iE 'ws|connect|8080|onebot|error|disconnect' | tail -15
-echo "---[4]NapCat配置里ws地址---"
-find /root/Napcat -name '*.json' 2>/dev/null | xargs -r grep -l '8080\|onebot' 2>/dev/null | head -3
+echo "===== NapCat配置+日志 $(date '+%T') ====="
+echo "---[1]onebot配置---"
+cat /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/config/onebot11_3427943187.json 2>/dev/null
+echo "---[2]napcat日志全盘找(按时间)---"
+find /root /sdcard -type f \( -iname '*napcat*.log' -o -iname 'qq.log' -o -iname 'NapCat*.log' \) 2>/dev/null | while read f; do stat -c '%y %s %n' "$f" 2>/dev/null; done | sort -r | head -10
+echo "---[3]重启日志尾---"
+tail -15 /root/napcat-restart.log 2>/dev/null
+echo "---[4]大脑日志再等30秒后connected---"
+sleep 30
+grep -c 'connected' /root/bot/bot/bot.log 2>/dev/null
+tail -5 /root/bot/bot/bot.log 2>/dev/null
 echo "=====END====="
 --- 输出 ---
-===== NapCat侧WS状态 13:36:05 =====
----[1]NapCat进程---
-15437 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-15462 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
----[2]NapCat日志位置+mtime---
-2026-09-22 18:42:33.000000000 +0800 613 /root/Napcat/opt/QQ/resources/app/rsds.log
----[3]最新日志里WS/连接相关---
-最新日志文件: 
----[4]NapCat配置里ws地址---
-/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/config/onebot11_3427943187.json
-=====END=====
+===== NapCat配置+日志 13:41:09 =====
+---[1]onebot配置---
+{
+  "network": {
+    "httpServers": [],
+    "httpSseServers": [],
+    "httpClients": [],
+    "websocketServers": [],
+    "websocketClients": [
+      {
+        "enable": true,
+        "url": "ws://127.0.0.1:8080/onebot/v11/ws",
+        "messagePostFormat": "array",
+        "reportSelfMessage": false,
+        "token": "",
+        "debug": false,
+        "heartInterval": 30000,
+        "reconnectInterval": 5000
+      }
+    ],
+    "plugins": []
+  },
+  "musicSignUrl": "http://127.0.0.1:10800/",
+  "enableLocalFile2Url": false,
+  "parseMultMsg": false,
+  "imageDownloadProxy": "",
+  "timeout": {
+    "baseTimeout": 10000,
+    "uploadSpeedKBps": 256,
+    "downloadSpeedKBps": 256,
+    "maxTimeout": 1800000
+  }
+}---[2]napcat日志全盘找(按时间)---
