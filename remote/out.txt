@@ -1,32 +1,65 @@
-<<<task_288247.txt>>>
-===== 任务288247 12-08 12:54:49 =====
+<<<task_288248.txt>>>
+===== 任务288248 12-08 13:23:17 =====
 --- 命令 ---
-echo "===== 大脑输出定位 $(date '+%F %T') 只读 ====="
-echo "---[1]大脑进程10583状态+启动cmd---"
-ps -o pid,stat,wchan:20,cmd -p 10583 2>/dev/null
-tr '\0' ' ' < /proc/10583/cmdline 2>/dev/null; echo
+echo "===== 大脑启动链侦查 $(date '+%F %T') 只读 ====="
+echo "---[1]大脑进程完整信息---"
+ps -o pid,ppid,stat,lstart,cmd -p 10583 2>/dev/null
+echo "父进程:"; PPID=$(ps -o ppid= -p 10583 2>/dev/null | tr -d ' '); ps -o pid,cmd -p "$PPID" 2>/dev/null
+echo "---[2]cwd与启动相关文件---"
 echo "cwd: $(readlink /proc/10583/cwd 2>/dev/null)"
-echo "---[2]stdout/stderr指向(日志真身)---"
-echo "fd1: $(readlink /proc/10583/fd/1 2>/dev/null)"
-echo "fd2: $(readlink /proc/10583/fd/2 2>/dev/null)"
-echo "---[3]找今天在写的日志(mtime>12:00)---"
-find /root/bot /root/qq-bot-project /root/Napcat -type f \( -name '*.log' -o -name '*.txt' \) -newermt '2026-12-08 12:00' 2>/dev/null | head -20
-echo "---[4]WS连接(8080/3000/onebot)---"
-netstat -tlnp 2>/dev/null | grep -E '8080|3000|6099|onebot' | head
-echo "---[5]napcat最新日志---"
-for f in $(find /root/Napcat -name 'napcat*.log' 2>/dev/null | head -3); do stat -c '%y %s %n' "$f"; done
+ls -la /root/bot/bot/ 2>/dev/null | head -20
+echo "---[3]有没有大脑启动脚本---"
+for f in /root/start_bot.sh /root/bot/start.sh /root/bot/bot/start.sh /root/start_all.sh /root/azar_boot.sh; do [ -f "$f" ] && { echo "== $f =="; cat "$f" 2>/dev/null | head -40; }; done
+echo "---[4]autoheal里有没有拉大脑的逻辑---"
+grep -n 'main.py\|bot/venv\|\.sh.*bot\|python.*main' /root/azar_autoheal.sh 2>/dev/null
+echo "---[5]当前8080端口谁占---"
+netstat -tlnp 2>/dev/null | grep 8080
+echo "---[6]python venv实际路径---"
+ls -la /root/bot/venv/bin/python 2>/dev/null
 echo "=====END====="
 --- 输出 ---
-===== 大脑输出定位 2026-12-08 12:54:49 只读 =====
----[1]大脑进程10583状态+启动cmd---
-  PID STAT WCHAN                CMD
-10583 S<l  SyS_epoll_wait       /root/bot/venv/bin/python main.py
-/root/bot/venv/bin/python main.py 
+===== 大脑启动链侦查 2026-12-08 13:23:18 只读 =====
+---[1]大脑进程完整信息---
+  PID  PPID STAT                  STARTED CMD
+10583 10581 S<l  Tue Apr  4 03:49:29 2023 /root/bot/venv/bin/python main.py
+父进程:
+bash: line 4: PPID: readonly variable
+---[2]cwd与启动相关文件---
 cwd: /root/bot/bot
----[2]stdout/stderr指向(日志真身)---
-fd1: /root/bot.log
-fd2: /root/bot.log
----[3]找今天在写的日志(mtime>12:00)---
----[4]WS连接(8080/3000/onebot)---
----[5]napcat最新日志---
+total 0
+drwxr-xr-x  7 root root  3488 Nov 30 01:12 .
+drwxr-xr-x 11 root root  3488 Dec  7 02:11 ..
+-rw-r--r--  1 root root   518 Nov 12 15:26 .env
+-rw-r--r--  1 root root  1218 Nov 11 22:41 .env.example
+drwxr-xr-x  2 root root  3488 Dec  3 19:40 __pycache__
+drwxr-xr-x  2 root root  3488 Nov 11 22:41 assets
+-rw-r--r--  1 root root     0 Dec  7 00:00 bot.log
+-rw-r--r--  1 root root  2065 Nov 22 13:32 bot_run.log
+-rw-r--r--  1 root root   705 Nov 11 22:41 config.py
+drwxr-xr-x  5 root root  3488 Dec  7 22:24 data
+-rw-r--r--  1 root root 15283 Nov 23 04:02 doudizhu_engine.py
+-rw-r--r--  1 root root   979 Nov 11 22:41 main.py
+drwxr-xr-x  3 root root  3488 Dec  3 16:23 persona
+drwxr-xr-x  3 root root  4096 Dec  6 19:00 plugins
+-rw-r--r--  1 root root   461 Nov 11 22:41 pyproject.toml
+-rw-r--r--  1 root root  1077 Nov 13 15:37 requirements.txt
+-rw-r--r--  1 root root  7540 Nov 11 22:41 tests_test_games_full.py
+-rw-r--r--  1 root root  4909 Nov 11 22:41 tests_test_mute_v2.py
+---[3]有没有大脑启动脚本---
+== /root/start_all.sh ==
+#!/bin/bash
+termux-wake-lock
+nohup proot-distro login ubuntu -- bash -c 'cd /root && nohup bash /root/remote_ctl.sh >> /root/remote_ctl.log 2>&1 & nohup bash /root/azar_guard.sh >> /root/azar_guard.log 2>&1 & cd /root/Napcat && nohup xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox >> /root/napcat-restart.log 2>&1 & cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>python main.py > /root/bot.log 2>&11' > /dev/null 2>&1 &
+echo ==服务已全部拉起==
+echo 以后手机重启后: 打开Termux输入 bash start_all.sh 即可
+setsid nohup /root/bot/venv/bin/python /root/music_sign.py > /root/music_sign.log 2>&1 < /dev/null &
+pgrep -f 'bash /root/azar_autoheal.sh' >/dev/null || ( setsid nohup bash /root/azar_autoheal.sh >> /root/autoheal.log 2>&1 < /dev/null & )
+pgrep -f 'bash /root/offline_watch.sh' >/dev/null || ( setsid nohup bash /root/offline_watch.sh >> /root/offline_watch2.log 2>&1 < /dev/null & )
+pgrep -f 'bash /root/azar_session_heal.[s]h' >/dev/null || ( setsid nohup bash /root/azar_session_heal.sh >> /root/session_heal.log 2>&1 < /dev/null & )
+---[4]autoheal里有没有拉大脑的逻辑---
+76:  pgrep -f '^/root/bot/venv/bin/python main[.]py$' >/dev/null || {
+79:    ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
+---[5]当前8080端口谁占---
+---[6]python venv实际路径---
+lrwxrwxrwx 1 root root 18 Nov 11 23:30 /root/bot/venv/bin/python -> python3
 =====END=====
