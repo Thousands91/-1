@@ -1,69 +1,32 @@
-<<<task_288246.txt>>>
-===== 任务288246 12-08 12:53:04 =====
+<<<task_288247.txt>>>
+===== 任务288247 12-08 12:54:49 =====
 --- 命令 ---
-echo "===== 真实日志核查 $(date '+%F %T') 只读 ====="
-for f in /root/bot/bot/bot.log /root/bot/bot.log /root/asar-sync/logs/bot.log; do
-  if [ -f "$f" ]; then
-    echo "=== $f ==="
-    stat -c 'mtime=%y size=%s' "$f"
-    echo "--tail--"
-    tail -20 "$f"
-    echo ""
-  fi
-done
+echo "===== 大脑输出定位 $(date '+%F %T') 只读 ====="
+echo "---[1]大脑进程10583状态+启动cmd---"
+ps -o pid,stat,wchan:20,cmd -p 10583 2>/dev/null
+tr '\0' ' ' < /proc/10583/cmdline 2>/dev/null; echo
+echo "cwd: $(readlink /proc/10583/cwd 2>/dev/null)"
+echo "---[2]stdout/stderr指向(日志真身)---"
+echo "fd1: $(readlink /proc/10583/fd/1 2>/dev/null)"
+echo "fd2: $(readlink /proc/10583/fd/2 2>/dev/null)"
+echo "---[3]找今天在写的日志(mtime>12:00)---"
+find /root/bot /root/qq-bot-project /root/Napcat -type f \( -name '*.log' -o -name '*.txt' \) -newermt '2026-12-08 12:00' 2>/dev/null | head -20
+echo "---[4]WS连接(8080/3000/onebot)---"
+netstat -tlnp 2>/dev/null | grep -E '8080|3000|6099|onebot' | head
+echo "---[5]napcat最新日志---"
+for f in $(find /root/Napcat -name 'napcat*.log' 2>/dev/null | head -3); do stat -c '%y %s %n' "$f"; done
 echo "=====END====="
 --- 输出 ---
-===== 真实日志核查 2026-12-08 12:53:04 只读 =====
-=== /root/bot/bot/bot.log ===
-mtime=2026-12-07 00:00:56.870000000 +0800 size=0
---tail--
-
-=== /root/bot/bot.log ===
-mtime=2026-11-23 04:44:00.140000000 +0800 size=2323
---tail--
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
-11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
-11-23 04:43:59 [SUCCESS] nonebot | Running NoneBot...
-11-23 04:43:59 [SUCCESS] nonebot | Loaded adapters: OneBot V11
-11-23 04:43:59 [INFO] uvicorn | Started server process [16325]
-11-23 04:43:59 [INFO] uvicorn | Waiting for application startup.
-11-23 04:44:00 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
-11-23 04:44:00 [INFO] __main__ | ==================================================
-11-23 04:44:00 [INFO] __main__ | QQ 群机器人启动成功 ✅
-11-23 04:44:00 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
-11-23 04:44:00 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
-11-23 04:44:00 [INFO] __main__ | ==================================================
-11-23 04:44:00 [INFO] uvicorn | Application startup complete.
-11-23 04:44:00 [ERROR] uvicorn | [Errno 98] error while attempting to bind on address ('0.0.0.0', 8080): address already in use
-11-23 04:44:00 [INFO] uvicorn | Waiting for application shutdown.
-11-23 04:44:00 [INFO] uvicorn | Application shutdown complete.
-
-=== /root/asar-sync/logs/bot.log ===
-mtime=2026-11-11 23:33:15.650000000 +0800 size=9300
---tail--
-  File "/root/bot/venv/lib/python3.12/site-packages/nonebot/adapters/onebot/v11/bot.py", line 190, in send
-    return await bot.send_msg(**params)
-  File "/root/bot/venv/lib/python3.12/site-packages/nonebot/internal/adapter/bot.py", line 176, in call_api
-    raise exception
-  File "/root/bot/venv/lib/python3.12/site-packages/nonebot/internal/adapter/bot.py", line 128, in call_api
-    result = await self.adapter._call_api(self, api, **data)
-  File "/root/bot/venv/lib/python3.12/site-packages/nonebot/adapters/onebot/v11/adapter.py", line 177, in _call_api
-    raise NetworkError(f"WebSocket call api {api} timeout") from None
-nonebot.adapters.onebot.v11.exception.NetworkError: NetWorkError(message='WebSocket call api send_msg timeout')
-10-30 06:55:14 [INFO] uvicorn | 127.0.0.1:40412 - "GET / HTTP/1.1" 404
-10-30 11:16:50 [INFO] uvicorn | 127.0.0.1:44070 - "GET / HTTP/1.1" 404
-10-30 20:43:21 [INFO] uvicorn | 127.0.0.1:42970 - "GET / HTTP/1.1" 404
-10-30 20:43:22 [INFO] uvicorn | 127.0.0.1:37196 - "GET / HTTP/1.1" 404
-10-30 20:43:23 [INFO] uvicorn | 127.0.0.1:41276 - "GET / HTTP/1.1" 404
-10-30 21:03:25 [INFO] uvicorn | 127.0.0.1:41588 - "GET / HTTP/1.1" 404
-10-30 21:03:26 [INFO] uvicorn | 127.0.0.1:48758 - "GET / HTTP/1.1" 404
-10-30 21:03:26 [INFO] uvicorn | 127.0.0.1:43494 - "GET / HTTP/1.1" 404
-10-30 21:03:26 [INFO] uvicorn | 127.0.0.1:37866 - "GET / HTTP/1.1" 404
-10-30 21:03:27 [INFO] uvicorn | 127.0.0.1:45224 - "GET / HTTP/1.1" 404
-10-30 21:03:27 [INFO] uvicorn | 127.0.0.1:43702 - "GET / HTTP/1.1" 404
-
+===== 大脑输出定位 2026-12-08 12:54:49 只读 =====
+---[1]大脑进程10583状态+启动cmd---
+  PID STAT WCHAN                CMD
+10583 S<l  SyS_epoll_wait       /root/bot/venv/bin/python main.py
+/root/bot/venv/bin/python main.py 
+cwd: /root/bot/bot
+---[2]stdout/stderr指向(日志真身)---
+fd1: /root/bot.log
+fd2: /root/bot.log
+---[3]找今天在写的日志(mtime>12:00)---
+---[4]WS连接(8080/3000/onebot)---
+---[5]napcat最新日志---
 =====END=====
