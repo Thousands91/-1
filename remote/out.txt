@@ -1,53 +1,69 @@
-<<<task_288245.txt>>>
-===== 任务288245 12-08 12:47:59 =====
+<<<task_288246.txt>>>
+===== 任务288246 12-08 12:53:04 =====
 --- 命令 ---
-echo "===== 大脑卡死定位 $(date '+%F %T') 只读 ====="
-echo "---[1]logincheck完整(判登录态)---"
-bash /root/logincheck.sh 2>&1 | head -12
-echo "---[2]login_state.log末尾带内容---"
-tail -8 /root/login_state.log 2>/dev/null | cat -A | head -20
-echo "---[3]bot.log原始尾部---"
-tail -25 /root/bot.log 2>/dev/null
-echo "---[4]bot.log字节数+mtime---"
-wc -c /root/bot.log 2>/dev/null; stat -c '%y' /root/bot.log 2>/dev/null
-echo "---[5]bot.log有没有别的位置---"
-find /root -name 'bot.log' -o -name 'nonebot.log' 2>/dev/null | head -10
-echo "---[6]大脑进程CPU---"
-ps -o pid,stat,etime,%cpu,%mem,cmd -p 10583 2>/dev/null
+echo "===== 真实日志核查 $(date '+%F %T') 只读 ====="
+for f in /root/bot/bot/bot.log /root/bot/bot.log /root/asar-sync/logs/bot.log; do
+  if [ -f "$f" ]; then
+    echo "=== $f ==="
+    stat -c 'mtime=%y size=%s' "$f"
+    echo "--tail--"
+    tail -20 "$f"
+    echo ""
+  fi
+done
 echo "=====END====="
 --- 输出 ---
-===== 大脑卡死定位 2026-12-08 12:47:59 只读 =====
----[1]logincheck完整(判登录态)---
-Traceback (most recent call last):
-  File "<string>", line 3, in <module>
-  File "/usr/lib/python3.10/json/__init__.py", line 293, in load
-    return loads(fp.read(),
-  File "/usr/lib/python3.10/json/__init__.py", line 346, in loads
-    return _default_decoder.decode(s)
-  File "/usr/lib/python3.10/json/decoder.py", line 337, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-  File "/usr/lib/python3.10/json/decoder.py", line 355, in raw_decode
-    raise JSONDecodeError("Expecting value", s, err.value) from None
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
----[2]login_state.log末尾带内容---
-2026-12-08 12:11:55 $
-2026-12-08 12:16:57 $
-2026-12-08 12:21:58 $
-2026-12-08 12:26:59 $
-2026-12-08 12:32:00 $
-2026-12-08 12:37:01 $
-2026-12-08 12:42:02 $
-2026-12-08 12:47:03 $
----[3]bot.log原始尾部---
----[4]bot.log字节数+mtime---
-0 /root/bot.log
-2026-12-08 00:22:57.780000000 +0800
----[5]bot.log有没有别的位置---
-/root/bot/bot/bot.log
-/root/bot/bot.log
-/root/asar-sync/logs/bot.log
-/root/bot.log
----[6]大脑进程CPU---
-  PID STAT     ELAPSED %CPU %MEM CMD
-10583 t<l        00:00  0.0  1.2 /root/bot/venv/bin/python main.py
+===== 真实日志核查 2026-12-08 12:53:04 只读 =====
+=== /root/bot/bot/bot.log ===
+mtime=2026-12-07 00:00:56.870000000 +0800 size=0
+--tail--
+
+=== /root/bot/bot.log ===
+mtime=2026-11-23 04:44:00.140000000 +0800 size=2323
+--tail--
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
+11-23 04:43:59 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
+11-23 04:43:59 [SUCCESS] nonebot | Running NoneBot...
+11-23 04:43:59 [SUCCESS] nonebot | Loaded adapters: OneBot V11
+11-23 04:43:59 [INFO] uvicorn | Started server process [16325]
+11-23 04:43:59 [INFO] uvicorn | Waiting for application startup.
+11-23 04:44:00 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
+11-23 04:44:00 [INFO] __main__ | ==================================================
+11-23 04:44:00 [INFO] __main__ | QQ 群机器人启动成功 ✅
+11-23 04:44:00 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
+11-23 04:44:00 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+11-23 04:44:00 [INFO] __main__ | ==================================================
+11-23 04:44:00 [INFO] uvicorn | Application startup complete.
+11-23 04:44:00 [ERROR] uvicorn | [Errno 98] error while attempting to bind on address ('0.0.0.0', 8080): address already in use
+11-23 04:44:00 [INFO] uvicorn | Waiting for application shutdown.
+11-23 04:44:00 [INFO] uvicorn | Application shutdown complete.
+
+=== /root/asar-sync/logs/bot.log ===
+mtime=2026-11-11 23:33:15.650000000 +0800 size=9300
+--tail--
+  File "/root/bot/venv/lib/python3.12/site-packages/nonebot/adapters/onebot/v11/bot.py", line 190, in send
+    return await bot.send_msg(**params)
+  File "/root/bot/venv/lib/python3.12/site-packages/nonebot/internal/adapter/bot.py", line 176, in call_api
+    raise exception
+  File "/root/bot/venv/lib/python3.12/site-packages/nonebot/internal/adapter/bot.py", line 128, in call_api
+    result = await self.adapter._call_api(self, api, **data)
+  File "/root/bot/venv/lib/python3.12/site-packages/nonebot/adapters/onebot/v11/adapter.py", line 177, in _call_api
+    raise NetworkError(f"WebSocket call api {api} timeout") from None
+nonebot.adapters.onebot.v11.exception.NetworkError: NetWorkError(message='WebSocket call api send_msg timeout')
+10-30 06:55:14 [INFO] uvicorn | 127.0.0.1:40412 - "GET / HTTP/1.1" 404
+10-30 11:16:50 [INFO] uvicorn | 127.0.0.1:44070 - "GET / HTTP/1.1" 404
+10-30 20:43:21 [INFO] uvicorn | 127.0.0.1:42970 - "GET / HTTP/1.1" 404
+10-30 20:43:22 [INFO] uvicorn | 127.0.0.1:37196 - "GET / HTTP/1.1" 404
+10-30 20:43:23 [INFO] uvicorn | 127.0.0.1:41276 - "GET / HTTP/1.1" 404
+10-30 21:03:25 [INFO] uvicorn | 127.0.0.1:41588 - "GET / HTTP/1.1" 404
+10-30 21:03:26 [INFO] uvicorn | 127.0.0.1:48758 - "GET / HTTP/1.1" 404
+10-30 21:03:26 [INFO] uvicorn | 127.0.0.1:43494 - "GET / HTTP/1.1" 404
+10-30 21:03:26 [INFO] uvicorn | 127.0.0.1:37866 - "GET / HTTP/1.1" 404
+10-30 21:03:27 [INFO] uvicorn | 127.0.0.1:45224 - "GET / HTTP/1.1" 404
+10-30 21:03:27 [INFO] uvicorn | 127.0.0.1:43702 - "GET / HTTP/1.1" 404
+
 =====END=====
