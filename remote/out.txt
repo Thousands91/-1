@@ -1,19 +1,19 @@
-<<<task_288264.txt>>>
-===== 任务288264 12-08 17:46:07 =====
+<<<task_288265.txt>>>
+===== 任务288265 12-08 17:50:36 =====
 --- 命令 ---
-echo "=== [1] 所有监听端口(找6099) ==="
-netstat -tlnp 2>/dev/null | grep LISTEN | head -30
-echo "=== [2] 6099三地址探测 ==="
-for a in 127.0.0.1 localhost '[::1]'; do echo -n "$a -> "; timeout 5 curl -s -o /dev/null -w "http=%{http_code}\n" "http://${a}:6099/" 2>&1; done
-echo "=== [3] 8080大脑端口(对照) ==="
-timeout 5 curl -s -o /dev/null -w "8080 http=%{http_code}\n" http://127.0.0.1:8080/ 2>&1
+proot-distro login ubuntu -- bash -c '
+{
+echo "=== inner netstat 6099/8080 ==="
+netstat -tlnp 2>/dev/null | grep -E "6099|8080"
+echo "=== inner curl 127.0.0.1:6099 ==="
+timeout 6 curl -s -o /dev/null -w "http=%{http_code}\n" http://127.0.0.1:6099/ 2>&1
+echo "=== napcat webui相关进程 ==="
+ps -eo pid,cmd 2>/dev/null | grep -iE "webui|napcat" | grep -v grep | head -8
+echo "=== napcat日志最后webui行 ==="
+find /root/Napcat -name "*.log" 2>/dev/null | while read f; do grep -h -i "webui\|6099" "$f" 2>/dev/null | tail -2; done | tail -6
 echo "=== END ==="
+} > /tmp/webui_inner_out.txt 2>&1
+' 2>/dev/null
+cat /tmp/webui_inner_out.txt 2>/dev/null || echo "读取失败"
 --- 输出 ---
-=== [1] 所有监听端口(找6099) ===
-=== [2] 6099三地址探测 ===
-127.0.0.1 -> http=000
-localhost -> http=000
-[::1] -> http=000
-=== [3] 8080大脑端口(对照) ===
-8080 http=404
-=== END ===
+读取失败
