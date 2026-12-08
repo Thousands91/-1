@@ -1,0 +1,17 @@
+288250
+echo "===== 重启大脑 $(date '+%F %T') ====="
+echo "---[1]重启前 pid---"
+pgrep -af '^/root/bot/venv/bin/python main[.]py$' || echo "重启前无大脑?"
+echo "---[2]杀大脑(让autoheal下一轮拉起)---"
+for p in $(pgrep -f '^/root/bot/venv/bin/python main[.]py$'); do kill "$p" 2>/dev/null && echo "killed大脑 $p"; done
+kill 10581 2>/dev/null && echo "killed父壳10581" || echo "父壳已不在"
+echo "---[3]等90秒(autoheal 60s一轮拉起)---"
+sleep 90
+echo "---[4]验证新大脑进程---"
+pgrep -af '^/root/bot/venv/bin/python main[.]py$' || echo "★无大脑进程,需手动兜底★"
+echo "---[5]验证日志写入(autoheal拉的写/root/bot/bot/bot.log)---"
+stat -c '%y %s %n' /root/bot/bot/bot.log 2>/dev/null
+tail -20 /root/bot/bot/bot.log 2>/dev/null
+echo "---[6]QQ登录态别被影响---"
+grep -o '在线\|掉线\|未登录' /root/login_state.log 2>/dev/null | tail -1
+echo "=====END====="
