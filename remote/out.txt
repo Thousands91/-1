@@ -1,19 +1,27 @@
-<<<task_288251.txt>>>
-===== 任务288251 12-08 13:30:25 =====
+<<<task_288252.txt>>>
+===== 任务288252 12-08 13:33:27 =====
 --- 命令 ---
-echo "===== 大脑重启终验 $(date '+%T') ====="
-echo "A大脑进程: $(pgrep -af '^/root/bot/venv/bin/python main[.]py$' || echo 无)"
-echo "B日志bot.log: $(stat -c '%y %s' /root/bot/bot/bot.log 2>/dev/null)"
-echo "C日志bot.log尾部:"
-tail -12 /root/bot/bot/bot.log 2>/dev/null
-echo "D名义日志/root/bot.log: $(stat -c '%y %s' /root/bot.log 2>/dev/null)"
-echo "E现在: $(date '+%F %T')"
+echo "===== WS握手确认 $(date '+%T') ====="
+echo "---大脑日志最新20行---"
+tail -20 /root/bot/bot/bot.log 2>/dev/null
+echo "---connected计数---"
+grep -c 'connected\|Connected\|连接成功' /root/bot/bot/bot.log 2>/dev/null
+echo "---8080监听---"
+netstat -tln 2>/dev/null | grep 8080
+echo "---登录态---"
+bash /root/logincheck.sh 2>&1 | grep -E '在线|未登录|waiting|阶段' | head -5
 echo "=====END====="
 --- 输出 ---
-===== 大脑重启终验 13:30:31 =====
-A大脑进程: 3905 /root/bot/venv/bin/python main.py
-B日志bot.log: 2026-12-08 13:27:29.980000000 +0800 2256
-C日志bot.log尾部:
+===== WS握手确认 13:33:27 =====
+---大脑日志最新20行---
+12-08 13:27:28 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
+12-08 13:27:28 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
+12-08 13:27:29 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
+12-08 13:27:29 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
+12-08 13:27:29 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
+12-08 13:27:29 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+12-08 13:27:29 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
+12-08 13:27:29 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
 12-08 13:27:29 [SUCCESS] nonebot | Running NoneBot...
 12-08 13:27:29 [SUCCESS] nonebot | Loaded adapters: OneBot V11
 12-08 13:27:29 [INFO] uvicorn | Started server process [3905]
@@ -26,6 +34,8 @@ C日志bot.log尾部:
 12-08 13:27:29 [INFO] __main__ | ==================================================
 12-08 13:27:29 [INFO] uvicorn | Application startup complete.
 12-08 13:27:29 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
-D名义日志/root/bot.log: 2026-12-08 13:26:48.630000000 +0800 239
-E现在: 2026-12-08 13:30:31
+---connected计数---
+0
+---8080监听---
+---登录态---
 =====END=====
