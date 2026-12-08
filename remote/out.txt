@@ -1,23 +1,19 @@
-<<<task_288263.txt>>>
-===== 任务288263 12-08 17:39:01 =====
+<<<task_288264.txt>>>
+===== 任务288264 12-08 17:46:07 =====
 --- 命令 ---
-echo "=== [1] 容器内端口监听 6099/8080 ==="
-proot-distro login ubuntu -- bash -c 'netstat -tlnp 2>/dev/null | grep -E "6099|8080|3000|3001"' 2>/dev/null | head -10
-echo "=== [2] 容器内 curl 6099 ==="
-proot-distro login ubuntu -- bash -c 'timeout 8 curl -s -o /dev/null -w "http=%{http_code}\n" http://127.0.0.1:6099/' 2>/dev/null | tail -2
-echo "=== [3] NapCat进程命令行(看webui是否启用) ==="
-ps -eo pid,cmd 2>/dev/null | grep -iE 'napcat|qq -q' | grep -v grep | head -5
-echo "=== [4] 大脑日志最新connected数 ==="
-proot-distro login ubuntu -- bash -c 'grep -c connected /root/bot/bot/bot.log; stat -c "%y" /root/bot/bot/bot.log' 2>/dev/null | tail -3
+echo "=== [1] 所有监听端口(找6099) ==="
+netstat -tlnp 2>/dev/null | grep LISTEN | head -30
+echo "=== [2] 6099三地址探测 ==="
+for a in 127.0.0.1 localhost '[::1]'; do echo -n "$a -> "; timeout 5 curl -s -o /dev/null -w "http=%{http_code}\n" "http://${a}:6099/" 2>&1; done
+echo "=== [3] 8080大脑端口(对照) ==="
+timeout 5 curl -s -o /dev/null -w "8080 http=%{http_code}\n" http://127.0.0.1:8080/ 2>&1
 echo "=== END ==="
 --- 输出 ---
-=== [1] 容器内端口监听 6099/8080 ===
-=== [2] 容器内 curl 6099 ===
-=== [3] NapCat进程命令行(看webui是否启用) ===
-15437 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-15462 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-15464 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-15465 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
-26472 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-=== [4] 大脑日志最新connected数 ===
+=== [1] 所有监听端口(找6099) ===
+=== [2] 6099三地址探测 ===
+127.0.0.1 -> http=000
+localhost -> http=000
+[::1] -> http=000
+=== [3] 8080大脑端口(对照) ===
+8080 http=404
 === END ===
