@@ -1,9 +1,11 @@
-288251
-echo "===== 大脑重启终验 $(date '+%T') ====="
-echo "A大脑进程: $(pgrep -af '^/root/bot/venv/bin/python main[.]py$' || echo 无)"
-echo "B日志bot.log: $(stat -c '%y %s' /root/bot/bot/bot.log 2>/dev/null)"
-echo "C日志bot.log尾部:"
-tail -12 /root/bot/bot/bot.log 2>/dev/null
-echo "D名义日志/root/bot.log: $(stat -c '%y %s' /root/bot.log 2>/dev/null)"
-echo "E现在: $(date '+%F %T')"
+288252
+echo "===== WS握手确认 $(date '+%T') ====="
+echo "---大脑日志最新20行---"
+tail -20 /root/bot/bot/bot.log 2>/dev/null
+echo "---connected计数---"
+grep -c 'connected\|Connected\|连接成功' /root/bot/bot/bot.log 2>/dev/null
+echo "---8080监听---"
+netstat -tln 2>/dev/null | grep 8080
+echo "---登录态---"
+bash /root/logincheck.sh 2>&1 | grep -E '在线|未登录|waiting|阶段' | head -5
 echo "=====END====="
