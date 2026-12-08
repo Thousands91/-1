@@ -1,0 +1,7 @@
+288255
+L=/root/bot/bot/bot.log
+echo "NOW=$(date '+%T') SIZE=$(stat -c %s $L) MTIME=$(stat -c %y $L | cut -d. -f1)"
+echo "CONN=$(grep -c connected $L)"
+echo "CLIENT=$(grep -c 'Bot 3427943187 connected' $L)"
+echo "TAIL:"; tail -6 $L
+echo "=====END====="
