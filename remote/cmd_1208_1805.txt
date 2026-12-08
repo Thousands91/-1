@@ -1,0 +1,12 @@
+288266
+echo "=== [1] NapCat当前进程组(完整命令行) ==="
+ps -eo pid,ppid,cmd 2>/dev/null | grep -E 'Napcat/opt/QQ/qq|xvfb-run' | grep -v grep | head -12
+echo "=== [2] autoheal拉NapCat那几行 ==="
+grep -nE 'napcat|Napcat|QQ/qq|15437|restart' /root/azar_autoheal.sh 2>/dev/null | head -20
+echo "=== [3] autoheal进程 ==="
+ps -eo pid,ppid,cmd 2>/dev/null | grep -E 'azar_autoheal' | grep -v grep | head -4
+echo "=== [4] 登录态/票据文件 ==="
+proot-distro login ubuntu -- bash -c 'ls -la /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/ 2>/dev/null | head -20' 2>/dev/null
+echo "=== [5] 会话/快速登录相关文件 ==="
+proot-distro login ubuntu -- bash -c 'find /root/Napcat -iname "*session*" -o -iname "*quick*" -o -iname "*device*" 2>/dev/null | head -15' 2>/dev/null
+echo "=== END ==="
