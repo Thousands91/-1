@@ -1,17 +1,15 @@
-288248
-echo "===== 大脑启动链侦查 $(date '+%F %T') 只读 ====="
-echo "---[1]大脑进程完整信息---"
-ps -o pid,ppid,stat,lstart,cmd -p 10583 2>/dev/null
-echo "父进程:"; PPID=$(ps -o ppid= -p 10583 2>/dev/null | tr -d ' '); ps -o pid,cmd -p "$PPID" 2>/dev/null
-echo "---[2]cwd与启动相关文件---"
-echo "cwd: $(readlink /proc/10583/cwd 2>/dev/null)"
-ls -la /root/bot/bot/ 2>/dev/null | head -20
-echo "---[3]有没有大脑启动脚本---"
-for f in /root/start_bot.sh /root/bot/start.sh /root/bot/bot/start.sh /root/start_all.sh /root/azar_boot.sh; do [ -f "$f" ] && { echo "== $f =="; cat "$f" 2>/dev/null | head -40; }; done
-echo "---[4]autoheal里有没有拉大脑的逻辑---"
-grep -n 'main.py\|bot/venv\|\.sh.*bot\|python.*main' /root/azar_autoheal.sh 2>/dev/null
-echo "---[5]当前8080端口谁占---"
-netstat -tlnp 2>/dev/null | grep 8080
-echo "---[6]python venv实际路径---"
-ls -la /root/bot/venv/bin/python 2>/dev/null
+288249
+echo "===== 大脑看护侦查 $(date '+%F %T') 只读 ====="
+echo "---[1]父进程10581是谁---"
+ps -o pid,ppid,cmd -p 10581 2>/dev/null
+echo "---[2]autoheal有无大脑拉活---"
+grep -n 'main.py\|bot/venv\|cd /root/bot' /root/azar_autoheal.sh 2>/dev/null || echo "autoheal无大脑逻辑"
+echo "---[3]guard有无大脑拉活---"
+grep -n 'main.py\|bot/venv\|cd /root/bot' /root/azar_guard.sh 2>/dev/null || echo "guard无大脑逻辑"
+echo "---[4]start_all.sh大脑那段(完整)---"
+grep -n 'main.py\|bot/venv\|cd /root/bot' /root/start_all.sh 2>/dev/null || echo "start_all无大脑行"
+echo "---[5]全盘找谁拉main.py---"
+grep -rln 'main.py' /root/*.sh 2>/dev/null | head -10
+echo "---[6]main.py内容---"
+cat /root/bot/bot/main.py 2>/dev/null | head -40
 echo "=====END====="
