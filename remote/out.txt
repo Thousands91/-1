@@ -1,36 +1,12 @@
-<<<task_288266.txt>>>
-===== 任务288266 12-08 18:06:07 =====
+<<<task_288267.txt>>>
+===== 任务288267 12-08 18:11:15 =====
 --- 命令 ---
-echo "=== [1] NapCat当前进程组(完整命令行) ==="
-ps -eo pid,ppid,cmd 2>/dev/null | grep -E 'Napcat/opt/QQ/qq|xvfb-run' | grep -v grep | head -12
-echo "=== [2] autoheal拉NapCat那几行 ==="
-grep -nE 'napcat|Napcat|QQ/qq|15437|restart' /root/azar_autoheal.sh 2>/dev/null | head -20
-echo "=== [3] autoheal进程 ==="
-ps -eo pid,ppid,cmd 2>/dev/null | grep -E 'azar_autoheal' | grep -v grep | head -4
-echo "=== [4] 登录态/票据文件 ==="
-proot-distro login ubuntu -- bash -c 'ls -la /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/ 2>/dev/null | head -20' 2>/dev/null
-echo "=== [5] 会话/快速登录相关文件 ==="
-proot-distro login ubuntu -- bash -c 'find /root/Napcat -iname "*session*" -o -iname "*quick*" -o -iname "*device*" 2>/dev/null | head -15' 2>/dev/null
+echo "=== [1] autoheal第70-100行(NapCat守护逻辑) ==="
+proot-distro login ubuntu -- bash -c 'sed -n "70,100p" /root/azar_autoheal.sh' 2>/dev/null
+echo "=== [2] restart_napcat函数定义位置 ==="
+proot-distro login ubuntu -- bash -c 'grep -rn "restart_napcat" /root/*.sh 2>/dev/null | head -15' 2>/dev/null
 echo "=== END ==="
 --- 输出 ---
-=== [1] NapCat当前进程组(完整命令行) ===
-15437 15434 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-15455 15437 Xvfb :201 -screen 0 1280x1024x24 -nolisten tcp -auth /tmp/xvfb-run.Uz2Vgy/Xauthority
-15462 15437 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
-15464 15462 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-15465 15462 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
-26472 15464 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-=== [2] autoheal拉NapCat那几行 ===
-11:#       从 napcat.log 取最后一条 发送->/接收<- 的时间戳算间隔，长期积累数据验证猜想。
-75:  # ① 进程存活守护（掉线后的 NapCat 重启由 worker 的 restart_napcat 负责，这里只保"进程在"）
-81:  pgrep -f '/root/Napcat/opt/QQ/[q]q' >/dev/null || {
-84:    ( cd /root/Napcat && setsid nohup xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512 >> /root/napcat-restart.log 2>&1 < /dev/null & )
-120:        _LT=$(grep "发送 ->" /root/napcat.log 2>/dev/null | grep -oE "11-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}" | tail -1)
-121:        _LR=$(grep "接收 <-" /root/napcat.log 2>/dev/null | grep -oE "11-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}" | tail -1)
-=== [3] autoheal进程 ===
- 3904     1 bash /root/azar_autoheal.sh
-15434     1 bash /root/azar_autoheal.sh
-16241     1 bash /root/azar_autoheal.sh
-=== [4] 登录态/票据文件 ===
-=== [5] 会话/快速登录相关文件 ===
+=== [1] autoheal第70-100行(NapCat守护逻辑) ===
+=== [2] restart_napcat函数定义位置 ===
 === END ===
