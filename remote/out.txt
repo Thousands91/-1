@@ -1,28 +1,48 @@
-<<<task_288258.txt>>>
-===== 任务288258 12-08 13:55:01 =====
+<<<task_288259.txt>>>
+===== 任务288259 12-08 17:26:16 =====
 --- 命令 ---
-echo "===== guard误判验证 $(date '+%T') ====="
-echo "---[1]guard读的/root/bot.log内容---"
-cat /root/bot.log 2>/dev/null
-echo "---[2]旧日志里有connected吗(让guard误判)---"
-echo "bot.log connected=$(grep -c connected /root/bot.log 2>/dev/null)"
-echo "bot.log WS行=$(grep -c 'WebSocket for Bot' /root/bot.log 2>/dev/null)"
-echo "---[3]真日志里的WS握手痕迹---"
-grep -iE 'websocket|connection|connect|handshake|closed by peer' /root/bot/bot/bot.log 2>/dev/null | tail -10
-echo "---[4]被踢标记在不在---"
-ls -la /root/.guard_kicked 2>/dev/null || echo "无被踢标记"
-echo "=====END====="
+echo "=== [1] 大脑日志真身 mtime/size ==="
+stat -c '%y size=%s %n' /root/bot/bot/bot.log 2>/dev/null
+echo "=== [2] connected 计数(只看今天12-08) ==="
+grep -c 'connected' /root/bot/bot/bot.log 2>/dev/null
+echo "=== [3] 最后15行 ==="
+tail -15 /root/bot/bot/bot.log 2>/dev/null
+echo "=== [4] 大脑进程 ==="
+ps -eo pid,ppid,lstart,cmd 2>/dev/null | grep -E 'python.*main.py' | grep -v grep
+echo "=== [5] QQ进程组 ==="
+ps -eo pid,cmd 2>/dev/null | grep -E 'Napcat/opt/QQ/qq' | grep -v grep | head -8
+echo "=== [6] 现在时间 ==="
+date '+%F %T'
+echo "=== END ==="
 --- 输出 ---
-===== guard误判验证 13:55:01 =====
----[1]guard读的/root/bot.log内容---
-12-08 13:26:48 [INFO] uvicorn | Shutting down
-12-08 13:26:48 [INFO] uvicorn | Waiting for application shutdown.
-12-08 13:26:48 [INFO] uvicorn | Application shutdown complete.
-12-08 13:26:48 [INFO] uvicorn | Finished server process [10583]
----[2]旧日志里有connected吗(让guard误判)---
-bot.log connected=0
-bot.log WS行=0
----[3]真日志里的WS握手痕迹---
----[4]被踢标记在不在---
--rw-r--r-- 1 root root 11 Nov 23 05:03 /root/.guard_kicked
-=====END=====
+=== [1] 大脑日志真身 mtime/size ===
+2026-12-08 13:27:29.980000000 +0800 size=2256 /root/bot/bot/bot.log
+=== [2] connected 计数(只看今天12-08) ===
+0
+=== [3] 最后15行 ===
+12-08 13:27:29 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+12-08 13:27:29 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
+12-08 13:27:29 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
+12-08 13:27:29 [SUCCESS] nonebot | Running NoneBot...
+12-08 13:27:29 [SUCCESS] nonebot | Loaded adapters: OneBot V11
+12-08 13:27:29 [INFO] uvicorn | Started server process [3905]
+12-08 13:27:29 [INFO] uvicorn | Waiting for application startup.
+12-08 13:27:29 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
+12-08 13:27:29 [INFO] __main__ | ==================================================
+12-08 13:27:29 [INFO] __main__ | QQ 群机器人启动成功 ✅
+12-08 13:27:29 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
+12-08 13:27:29 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+12-08 13:27:29 [INFO] __main__ | ==================================================
+12-08 13:27:29 [INFO] uvicorn | Application startup complete.
+12-08 13:27:29 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+=== [4] 大脑进程 ===
+ 3905  3904 Wed Apr  5 15:05:02 2023 /root/bot/venv/bin/python main.py
+=== [5] QQ进程组 ===
+15437 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+15462 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+15464 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+15465 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
+26472 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+=== [6] 现在时间 ===
+2026-12-08 17:26:17
+=== END ===
