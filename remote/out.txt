@@ -1,33 +1,23 @@
-<<<task_288262.txt>>>
-===== 任务288262 12-08 17:37:00 =====
+<<<task_288263.txt>>>
+===== 任务288263 12-08 17:39:01 =====
 --- 命令 ---
-TOKEN=560aad98b99d
-echo "=== [0] 6099端口 ==="
-timeout 5 curl -s -o /dev/null -w 'port6099_http=%{http_code}\n' http://127.0.0.1:6099/ 2>&1
-echo "=== [1] hash(sha256sum) ==="
-HASH=$(printf '%s' "${TOKEN}.napcat" | sha256sum 2>/dev/null | awk '{print $1}')
-echo "hash=$HASH len=${#HASH}"
-echo "=== [2] auth login 原文前300 ==="
-RESP=$(timeout 10 curl -s -X POST http://127.0.0.1:6099/api/auth/login -H "Content-Type: application/json" -d "{\"hash\":\"$HASH\"}" 2>&1)
-echo "$RESP" | head -c 300
-echo ""
-echo "=== [3] credential ==="
-CRED=$(echo "$RESP" | sed -n 's/.*"Credential"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)
-echo "cred前8=${CRED:0:8} len=${#CRED}"
-echo "=== [4] CheckLoginStatus ==="
-timeout 10 curl -s http://127.0.0.1:6099/api/QQLogin/CheckLoginStatus -H "Authorization: Bearer $CRED" 2>&1 | head -c 400
-echo ""
+echo "=== [1] 容器内端口监听 6099/8080 ==="
+proot-distro login ubuntu -- bash -c 'netstat -tlnp 2>/dev/null | grep -E "6099|8080|3000|3001"' 2>/dev/null | head -10
+echo "=== [2] 容器内 curl 6099 ==="
+proot-distro login ubuntu -- bash -c 'timeout 8 curl -s -o /dev/null -w "http=%{http_code}\n" http://127.0.0.1:6099/' 2>/dev/null | tail -2
+echo "=== [3] NapCat进程命令行(看webui是否启用) ==="
+ps -eo pid,cmd 2>/dev/null | grep -iE 'napcat|qq -q' | grep -v grep | head -5
+echo "=== [4] 大脑日志最新connected数 ==="
+proot-distro login ubuntu -- bash -c 'grep -c connected /root/bot/bot/bot.log; stat -c "%y" /root/bot/bot/bot.log' 2>/dev/null | tail -3
 echo "=== END ==="
 --- 输出 ---
-=== [0] 6099端口 ===
-port6099_http=000
-=== [1] hash(sha256sum) ===
-hash=8f0bd09f6429aedc9f65d7deb84b9cce8bbc85a38813e5f59996d40f7407532c len=64
-=== [2] auth login 原文前300 ===
-
-
-=== [3] credential ===
-cred前8= len=0
-=== [4] CheckLoginStatus ===
-
+=== [1] 容器内端口监听 6099/8080 ===
+=== [2] 容器内 curl 6099 ===
+=== [3] NapCat进程命令行(看webui是否启用) ===
+15437 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+15462 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+15464 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+15465 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
+26472 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+=== [4] 大脑日志最新connected数 ===
 === END ===
