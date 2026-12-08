@@ -1,0 +1,16 @@
+288247
+echo "===== 大脑输出定位 $(date '+%F %T') 只读 ====="
+echo "---[1]大脑进程10583状态+启动cmd---"
+ps -o pid,stat,wchan:20,cmd -p 10583 2>/dev/null
+tr '\0' ' ' < /proc/10583/cmdline 2>/dev/null; echo
+echo "cwd: $(readlink /proc/10583/cwd 2>/dev/null)"
+echo "---[2]stdout/stderr指向(日志真身)---"
+echo "fd1: $(readlink /proc/10583/fd/1 2>/dev/null)"
+echo "fd2: $(readlink /proc/10583/fd/2 2>/dev/null)"
+echo "---[3]找今天在写的日志(mtime>12:00)---"
+find /root/bot /root/qq-bot-project /root/Napcat -type f \( -name '*.log' -o -name '*.txt' \) -newermt '2026-12-08 12:00' 2>/dev/null | head -20
+echo "---[4]WS连接(8080/3000/onebot)---"
+netstat -tlnp 2>/dev/null | grep -E '8080|3000|6099|onebot' | head
+echo "---[5]napcat最新日志---"
+for f in $(find /root/Napcat -name 'napcat*.log' 2>/dev/null | head -3); do stat -c '%y %s %n' "$f"; done
+echo "=====END====="
