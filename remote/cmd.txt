@@ -1,13 +1,13 @@
-288243
-echo "===== autoheal进程年龄+口径核对 $(date '+%F %T') 只读 ====="
-echo "---[1]autoheal进程(pid/启动时刻/已运行时长)---"
-ps -eo pid,lstart,etime,cmd 2>/dev/null | grep '[a]zar_autoheal' | grep -v grep
-echo "---[2]脚本文件口径(磁盘上的)---"
-grep -n 'Napcat/opt/QQ' /root/azar_autoheal.sh 2>/dev/null | head -2
-echo "口径计数[q]q: $(grep -c '\[q\]q' /root/azar_autoheal.sh 2>/dev/null)"
-echo "脚本mtime: $(stat -c '%y' /root/azar_autoheal.sh 2>/dev/null)"
-echo "---[3]当前QQ主进程(非zygote)---"
-ps -eo pid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/qq' | grep -v grep | grep -v zygote
-echo "---[4]登录态---"
-bash /root/logincheck.sh 2>&1 | head -4
+288244
+echo "===== 未回复核查 $(date '+%F %T') 只读 ====="
+echo "---[1]bot.log最后写入时间---"
+for f in /root/bot.log /root/qq-bot-project/bot.log /data/data/com.termux/files/home/qq-bot-project/bot.log; do [ -f "$f" ] && stat -c '%y %n' "$f"; done
+echo "---[2]bot.log尾部(最近消息/WS)---"
+for f in /root/bot.log /root/qq-bot-project/bot.log /data/data/com.termux/files/home/qq-bot-project/bot.log; do if [ -f "$f" ]; then echo "== $f =="; tail -20 "$f"; break; fi; done
+echo "---[3]大脑进程---"
+ps -eo pid,cmd 2>/dev/null | grep '[m]ain.py' | grep -v grep
+echo "---[4]登录权威原文---"
+cat /root/login_state.log 2>/dev/null | tail -5
+echo "---[5]当前时刻---"
+date '+%F %T'
 echo "=====END====="
