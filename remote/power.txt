@@ -1,1 +1,1 @@
-[12-10 15:08:26] batt=7% chg=DISCHARGING boot=12-05 03:20:29 rc=13472
+[12-10 15:13:42] batt=7% chg=DISCHARGING boot=12-05 03:20:29 rc=13472
