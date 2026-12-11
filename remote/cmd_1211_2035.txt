@@ -1,36 +1,36 @@
-288284
-echo "===== 任务288284 联网抓取真机实测(只读,仅发网络请求,不改配置) ====="
+288285
+echo "===== 任务288285 只读:换搜索源试抓(不改配置) ====="
 PYBIN=/root/bot/venv/bin/python
-[ ! -x "$PYBIN" ] && PYBIN=$(command -v python3)
-echo "PYBIN=$PYBIN"
 timeout 55 "$PYBIN" - <<'PYEOF'
 # -*- coding: utf-8 -*-
-import sys, time, re
-print("python:", sys.version.split()[0])
-try:
-    import requests
-    print("requests OK:", requests.__version__)
-except Exception as e:
-    print("requests FAIL:", type(e).__name__, e)
-    sys.exit(0)
-UA = "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
-H = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"}
-BLOCK = ("安全验证","百度安全","验证码","人机验证","captcha","unusual traffic")
-q = "潘越云是谁"
-for name, url, param in (("搜狗","https://www.sogou.com/web","query"),("百度","https://www.baidu.com/s","wd")):
+import time, re, requests
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+H = {"User-Agent": UA, "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"}
+BLOCK = ("captcha","unusual traffic","验证","verify","robot check")
+q = "潘越云 是谁"
+tests = [
+  ("Bing国际", "https://www.bing.com/search", {"q": q}),
+  ("Bing中国", "https://cn.bing.com/search", {"q": q}),
+  ("DuckDuckGo", "https://html.duckduckgo.com/html/", {"q": q}),
+  ("Sogou微信", "https://www.sogou.com/web", {"query": q, "ie": "utf8"}),
+]
+for name, url, params in tests:
     t0 = time.time()
     try:
-        r = requests.get(url, params={param: q}, headers=H, timeout=8)
+        r = requests.get(url, params=params, headers=H, timeout=8)
         r.encoding = "utf-8"
         html = r.text
-        blocked = [w for w in BLOCK if w in html]
-        h3 = re.findall(r"<h3[^>]*>(.*?)</h3>", html, re.S)
-        print("[%s] status=%s len=%d time=%.1fs h3=%d blocked=%s" % (
-            name, r.status_code, len(html), time.time()-t0, len(h3), blocked))
+        blocked = [w for w in BLOCK if w.lower() in html.lower()]
+        h3 = re.findall(r"<h2[^>]*>.*?<a[^>]*>(.*?)</a>.*?</h2>", html, re.S) or re.findall(r"<h3[^>]*>(.*?)</h3>", html, re.S)
+        titles = []
         for m in h3[:3]:
-            title = re.sub(r"<[^>]+>", "", m)
-            title = re.sub(r"\s+", " ", title).strip()
-            print("   title:", title[:60])
+            t = re.sub(r"<[^>]+>", "", m)
+            t = re.sub(r"\s+", " ", t).strip()
+            if t: titles.append(t[:50])
+        print("[%s] status=%s len=%d time=%.1fs results=%d blocked=%s" % (
+            name, r.status_code, len(html), time.time()-t0, len(h3), blocked))
+        for t in titles:
+            print("   >", t)
     except Exception as e:
         print("[%s] EXCEPTION %s: %s time=%.1fs" % (name, type(e).__name__, e, time.time()-t0))
 PYEOF
