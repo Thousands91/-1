@@ -1,42 +1,10 @@
-288294
+288295
 AUTO
-echo "===== 坑171判定词族部署 $(date '+%m-%d %H:%M:%S') ====="
-T=/root/bot/bot/plugins/ai_chat.py
-EXPECT=d8883adcf951576356ce49cd9102629b
-echo "当前设备md5=$(md5sum $T | cut -d' ' -f1)（应为ef719113开头）"
-ok=0
-for i in 1 2 3; do
-  curl -sL --max-time 10 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_factre_1212/ai_chat.py?cb=$(date +%s%N)" -o /tmp/aichat_new2.py && ok=1 && break
-  sleep 2
-done
-[ $ok -eq 1 ] || { echo "下载3次全败,中止,设备未动"; exit 1; }
-GOT=$(md5sum /tmp/aichat_new2.py | cut -d' ' -f1)
-echo "下载md5=$GOT"
-[ "$GOT" = "$EXPECT" ] || { echo "md5闸门不通过,中止,设备未动"; exit 1; }
-/root/bot/venv/bin/python -m py_compile /tmp/aichat_new2.py && echo "语法OK" || { echo "语法错误,中止,设备未动"; exit 1; }
-cp -f "$T" "$T.bak_factre_1212" && echo "备份OK bak_factre_1212=$(md5sum $T.bak_factre_1212 | cut -d' ' -f1)"
-cp -f /tmp/aichat_new2.py "$T.new" && rm -f /tmp/aichat_new2.py
-mv -f "$T.new" "$T" && echo "落地OK 新md5=$(md5sum $T | cut -d' ' -f1)"
-echo "--- 重启大脑(只杀main.py不动NapCat) ---"
-PYB=/root/bot/venv/bin/python
-MN=main
-pkill -f "$PYB $MN.py" 2>/dev/null; sleep 3
-pgrep -f "$PYB $MN.py" >/dev/null || ( cd /root/bot/bot && setsid nohup "$PYB" "$MN.py" >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
-sleep 12
-NEWPID=$(pgrep -f "$PYB $MN.py" | head -1)
-[ -n "$NEWPID" ] && echo "大脑进程在 PID=$NEWPID" || echo "大脑未起!"
-echo "--- 设备上真验证新判定 ---"
-timeout 30 $PYB - <<'PYV'
-import re
-FACT = re.compile(
-    r"是谁|叫什么|什么名字|哪一年|哪年|什么时候|多少|几几年|"
-    r"哪(?:一)?[个首部张位首歌名期届场次枚辆页道款集季家本篇座间名支台栋条句步颗]|出自|作者|原型|"
-    r"的?父亲|的?母亲|的?儿子|的?女儿|的?老婆|的?丈夫|主演|导演|发行|上映|"
-    r"最新|现在.{0,4}(?:多少|几|哪)|是不是|有没有|对不对|你知道吗|你知不知道"
-)
-for t in ("潘越云最火的歌是哪首", "潘越云是谁"):
-    print(t, "->", bool(FACT.search(t)))
-PYV
-echo "--- bot.log 尾部 ---"
-tail -8 /root/bot/bot/bot.log
+echo "===== 00:07重启后连接态确认(只读) ====="
+L=/root/bot/bot/bot.log
+grep -E "Succeeded to load plugin" $L | tail -3 | head -3
+grep -cE "Succeeded to load plugin" $L | tail -1
+grep -E "Bot 3427943187 connected" $L | tail -2
+grep -cE "ERROR|Traceback" $L
+pgrep -f "venv/bin/python main.py" | head -2
 echo "===== END ====="
