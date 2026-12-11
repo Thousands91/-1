@@ -1,40 +1,23 @@
-<<<task_288292.txt>>>
-===== 任务288292 12-11 21:30:47 =====
+<<<task_288293.txt>>>
+===== 任务288293 12-12 00:02:15 =====
 --- 命令 ---
 AUTO
-echo "===== 360搜索设备实测(只读) $(date '+%m-%d %H:%M:%S') ====="
-timeout 60 /root/bot/venv/bin/python - <<'PYEOF2'
-import requests, re, time
-UA = ("Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36")
-H = {"User-Agent": UA, "Accept-Language": "zh-CN,zh;q=0.9"}
-for name, url, params in (("360PC", "https://www.so.com/s", {"q": "潘越云是谁"}),
-                          ("360移动", "https://m.so.com/s", {"q": "潘越云是谁"})):
-    t0 = time.time()
-    try:
-        r = requests.get(url, params=params, headers=H, timeout=10)
-        r.encoding = "utf-8"
-        html = r.text
-        blocked = [w for w in ("验证码","captcha","安全验证") if w in html]
-        h3 = re.findall(r"<h3[^>]*>(.*?)</h3>", html, re.S)
-        print("[%s] %s %dB %.1fs h3=%d 拦截=%s" % (name, r.status_code, len(html), time.time()-t0, len(h3), blocked or "无"))
-        for h in h3[:4]:
-            t = re.sub(r"<[^>]+>", "", h).strip()
-            if 4 <= len(t) <= 90:
-                print("  -", t[:50])
-    except Exception as e:
-        print("[%s] EXC %s %.1fs" % (name, type(e).__name__, time.time()-t0))
-PYEOF2
+echo "===== 23:58 联网判定取证(只读) $(date '+%m-%d %H:%M:%S') ====="
+L=/root/bot/bot/bot.log
+echo "--- 23:55后 ask/ans/联网/存疑 行 ---"
+grep -E "23:5[5-9]" $L | grep -E "ask=|ans=|联网|存疑|fact|dodge|搜索" | tail -20
+echo "--- 23:50后 联网相关全量 ---"
+grep -E "23:(5[0-9])" $L | grep -E "\[联网\]|\[存疑\]" | tail -10
+echo "--- 21:00以来 联网触发统计 ---"
+grep -c "走百度移动" $L; grep -c "所有搜索源" $L; grep -c "\[存疑\]" $L
 echo "===== END ====="
 --- 输出 ---
 bash: line 1: AUTO: command not found
-===== 360搜索设备实测(只读) 12-11 21:30:47 =====
-[360PC] 200 355171B 22.1s h3=14 拦截=无
-  - 离别赋(潘越云演唱歌曲)
-  - 歌坛天后潘越云:曾经火遍大江南北,因为何事现在销声匿迹了? 黄光 音乐 歌声
-  - 潘越云是谁的相关推荐
-[360移动] 200 361650B 22.7s h3=14 拦截=无
-  - 潘越云,华语乐坛曾经的一姐,婚姻不幸,三毛说她是埃及艳后转世 专栏文章
-  - 离别赋(潘越云演唱歌曲)
-  - 潘越云是谁的相关推荐
+===== 23:58 联网判定取证(只读) 12-12 00:02:17 =====
+--- 23:55后 ask/ans/联网/存疑 行 ---
+--- 23:50后 联网相关全量 ---
+--- 21:00以来 联网触发统计 ---
+0
+0
+1
 ===== END =====
