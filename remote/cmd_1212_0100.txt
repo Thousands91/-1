@@ -1,0 +1,14 @@
+288305
+AUTO
+L=/root/bot/bot/bot.log
+echo "--- 实例(应恰好1) ---"
+pgrep -f "venv/bin/python main.py"
+echo "--- 落盘md5(应ce6a0cca) ---"
+md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1
+echo "--- WS最新 ---"
+grep "Bot 3427943187 connected" $L | tail -1
+echo "--- ai_chat加载 ---"
+grep 'Succeeded to load plugin "ai_chat"' $L | tail -1
+echo "--- 错误 ---"
+tail -20 $L | grep -E "ERROR|Traceback" || echo "无错误"
+echo END
