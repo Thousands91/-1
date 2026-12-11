@@ -1,2 +1,42 @@
-<<<ALERT.txt>>>
-2026-12-11 19:33:49 阿萨尔已恢复在线
+<<<task_288273.txt>>>
+===== 任务288273 12-11 19:35:07 =====
+--- 命令 ---
+echo "=== 扫码收到回复后站稳核验 12-11 19:34 ==="
+echo "[1]权威登录判定:"
+timeout 15 bash /root/logincheck.sh 2>&1 | head -8
+echo "[2]大脑日志真身最后写入(有新消息=真站稳):"
+stat -c 'mtime=%y size=%s' /root/bot.log 2>&1
+echo "--bot.log尾部8行:"
+tail -8 /root/bot.log 2>&1
+echo "[3]QQ进程(应单实例):"
+ps -eo pid,cmd | grep -E '[q]q --no-sandbox|[q]q -q|[o]pt/QQ/qq' | head -6
+echo "[4]当前时间:"
+date '+%F %T'
+echo "=== END ==="
+--- 输出 ---
+=== 扫码收到回复后站稳核验 12-11 19:34 ===
+[1]权威登录判定:
+=== 登录状态（权威判定）===
+[在线] 已登录，一切正常
+阶段: ready
+最近错误: 无
+[2]大脑日志真身最后写入(有新消息=真站稳):
+mtime=2026-12-11 19:34:53.880000000 +0800 size=9102
+--bot.log尾部8行:
+12-11 19:34:09 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796988849, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:34:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1014418957 from 1561950850@[群:590454333] '[at:qq=3427943187] 抽签'
+12-11 19:34:22 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=27)
+12-11 19:34:23 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 19:34:23 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 19:34:26 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=27) running complete
+12-11 19:34:53 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 19:34:53 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+[3]QQ进程(应单实例):
+15817 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+16039 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+16079 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+16080 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
+16135 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+[4]当前时间:
+2026-12-11 19:35:08
+=== END ===
