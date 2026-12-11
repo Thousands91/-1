@@ -1,0 +1,16 @@
+288279
+echo "===新大脑6168日志去向 $(date '+%T') ==="
+echo "[1]新进程fd1/fd2指向:"
+ls -l /proc/6168/fd/1 /proc/6168/fd/2 2>/dev/null
+echo "[2]两个日志mtime/size:"
+stat -c '%y %s %n' /root/bot.log /root/bot/bot/bot.log 2>/dev/null
+echo "[3]新进程日志里的connected和加载(找所有可能路径):"
+for L in /root/bot.log /root/bot/bot/bot.log; do
+  echo "  --$L--"
+  grep -i 'connected' "$L" 2>/dev/null | tail -2
+  grep -iE 'Succeeded|Failed' "$L" 2>/dev/null | tail -5
+  tail -4 "$L" 2>/dev/null
+done
+echo "[4]当前消息流入时间(任意日志最新一条):"
+tail -3 /root/bot.log 2>/dev/null
+echo "===完 $(date '+%T') ==="
