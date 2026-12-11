@@ -1,25 +1,98 @@
-<<<task_288281.txt>>>
-===== 任务288281 12-11 20:27:52 =====
+<<<task_288282.txt>>>
+===== 任务288282 12-11 20:29:25 =====
 --- 命令 ---
-echo "===== 任务288281 只读取证:20:18-20:22完整对话窗 ====="
+echo "===== 任务288282 只读取证:19:40-19:42原始日志整段 ====="
 LF=/root/bot.log
-echo "--- [1] 20:18-20:22 所有 ask 行(原文,截断每条到200字) ---"
-timeout 8 awk '/12-11 20:1[89]:|12-11 20:2[012]:/ && /ask=/{print substr($0,1,230)}' "$LF" 2>/dev/null | head -40
-echo "--- [2] 同一时段的防复读/重答/降级/超时日志 ---"
-timeout 8 awk '/12-11 20:1[89]:|12-11 20:2[012]:/ && /防复读|重答|降级|超时|RateLimit|Timeout|错误|ERROR|WARN/{print substr($0,1,200)}' "$LF" 2>/dev/null | head -40
-echo "--- [3] 两个日志各自最后修改时间 ---"
-timeout 8 stat -c '%y %n' /root/bot.log /root/bot/bot/bot.log 2>/dev/null
-echo "--- [4] 内层日志20点段(若有) ---"
-timeout 8 awk '/12-11 20:/ && /ask=/{print substr($0,1,230)}' /root/bot/bot/bot.log 2>/dev/null | head -20
+echo "--- [1] 19:39:45 到 19:42:00 全部日志行(不截断) ---"
+timeout 8 awk '/12-11 19:3[9]:|12-11 19:4[012]:/{print}' "$LF" 2>/dev/null | head -120
 echo "===== 结束 ====="
 --- 输出 ---
-===== 任务288281 只读取证:20:18-20:22完整对话窗 =====
---- [1] 20:18-20:22 所有 ask 行(原文,截断每条到200字) ---
---- [2] 同一时段的防复读/重答/降级/超时日志 ---
---- [3] 两个日志各自最后修改时间 ---
-2026-12-11 20:07:27.140000000 +0800 /root/bot.log
-2026-12-11 20:27:26.350000000 +0800 /root/bot/bot/bot.log
---- [4] 内层日志20点段(若有) ---
-12-11 20:21:19 [INFO] ai_chat | [核对·调试] ask='潘越云是谁' lead=False contra=False agree=False dodge=True ans='书上没记。'
-12-11 20:21:47 [INFO] ai_chat | [核对·调试] ask='（对方引用了一条消息（这条消息来自QQ号 1617095026）：「（引用一张图片，画面：四六鸡）」，然后对我说：）（没另写字）\n【要�
+===== 任务288282 只读取证:19:40-19:42原始日志整段 =====
+--- [1] 19:39:45 到 19:42:00 全部日志行(不截断) ---
+12-11 19:39:23 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 19:39:23 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 19:39:37 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989177, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 1}
+12-11 19:39:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989180, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:39:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989180, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:39:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1685548482 from 1561950850 '新到了什么书'
+12-11 19:39:40 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=108)
+12-11 19:39:40 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=204)
+12-11 19:39:40 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=108) running complete
+12-11 19:39:40 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=204) running complete
+12-11 19:39:40 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-11 19:39:40 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-11 19:39:40 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
+12-11 19:39:41 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-11 19:39:41 [WARNING] ai_chat | [模型降级] glm-4.5-flash 调用失败(RateLimitError)，尝试下一个
+12-11 19:39:41 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989181, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:39:42 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989182, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 2}
+12-11 19:39:45 [INFO] ai_chat | [核对·调试] ask='新到了什么书' lead=False contra=False agree=False dodge=False ans='《不合时宜的思想》和《哲学史入门》。这些书里包含了些新观点和新见解。'
+12-11 19:39:47 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+12-11 19:39:53 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 19:39:54 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 19:40:03 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989203, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 1}
+12-11 19:40:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989207, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:40:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989207, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:40:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1063976013 from 1561950850 '不要聊书了'
+12-11 19:40:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989208, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 2}
+12-11 19:40:08 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=108)
+12-11 19:40:08 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=204)
+12-11 19:40:09 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=108) running complete
+12-11 19:40:09 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=204) running complete
+12-11 19:40:09 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-11 19:40:09 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-11 19:40:09 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
+12-11 19:40:10 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-11 19:40:10 [WARNING] ai_chat | [模型降级] glm-4.5-flash 调用失败(RateLimitError)，尝试下一个
+12-11 19:40:15 [INFO] ai_chat | [核对·调试] ask='不要聊书了' lead=False contra=False agree=False dodge=False ans='您这是在询问城里最近的饮食风尚吗？'
+12-11 19:40:20 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+12-11 19:40:24 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 19:40:24 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 19:40:53 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 19:40:53 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 19:40:54 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989254, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 1}
+12-11 19:40:56 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989256, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:40:56 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989256, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:40:57 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 1721023565 from 1561950850 '我没问'
+12-11 19:40:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=108)
+12-11 19:40:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=204)
+12-11 19:40:57 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=108) running complete
+12-11 19:40:57 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=204) running complete
+12-11 19:40:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-11 19:40:57 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-11 19:40:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
+12-11 19:40:59 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989259, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 2}
+12-11 19:41:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989262, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:41:03 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-11 19:41:03 [WARNING] ai_chat | [模型降级] glm-4.5-flash 调用失败(RateLimitError)，尝试下一个
+12-11 19:41:08 [INFO] ai_chat | [核对·调试] ask='我没问' lead=False contra=False agree=False dodge=False ans='您这是在询问城里的新鲜事吗？'
+12-11 19:41:08 [INFO] ai_chat | [防复读] 与近期回复雷同，重答：'您这是在询问城里的新鲜事吗？'
+12-11 19:41:13 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-11 19:41:13 [WARNING] ai_chat | [模型降级] glm-4.5-flash 调用失败(RateLimitError)，尝试下一个
+12-11 19:41:22 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+12-11 19:41:24 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 19:41:24 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 19:41:37 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989297, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 1}
+12-11 19:41:38 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989297, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:41:38 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989298, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:41:38 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 37152801 from 1561950850 '？'
+12-11 19:41:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=108)
+12-11 19:41:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.games, lineno=204)
+12-11 19:41:39 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=108) running complete
+12-11 19:41:39 [INFO] nonebot | Matcher(type='message', module=plugins.games, lineno=204) running complete
+12-11 19:41:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-11 19:41:39 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-11 19:41:40 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
+12-11 19:41:41 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-11 19:41:41 [WARNING] ai_chat | [模型降级] glm-4.5-flash 调用失败(RateLimitError)，尝试下一个
+12-11 19:41:42 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989302, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '对方正在输入...', 'event_type': 2}
+12-11 19:41:43 [SUCCESS] nonebot | OneBot V11 3427943187 | [notice.notify.input_status]: {'time': 1796989303, 'self_id': 3427943187, 'post_type': 'notice', 'notice_type': 'notify', 'sub_type': 'input_status', 'user_id': 1561950850, 'group_id': 0, 'status_text': '', 'event_type': 2}
+12-11 19:41:44 [INFO] ai_chat | [核对·调试] ask='？' lead=False contra=False agree=False dodge=False ans='哦，是吗？那您对哪方面的书籍感兴趣呢？'
+12-11 19:41:45 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+12-11 19:41:53 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 19:41:53 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 19:42:23 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 19:42:24 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 19:42:53 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 19:42:53 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
 ===== 结束 =====
