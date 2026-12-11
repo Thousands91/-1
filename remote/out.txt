@@ -1,43 +1,41 @@
-<<<task_288276.txt>>>
-===== 任务288276 12-11 20:05:34 =====
+<<<ALERT.txt>>>
+2026-12-11 20:07:57 大脑进程异常退出,已自动拉起
+<<<task_288277.txt>>>
+===== 任务288277 12-11 20:07:26 =====
 --- 命令 ---
-echo "===部署dedup2复读修复 12-11 $(date '+%F %T') ==="
-cd /root/bot/bot/plugins || exit 1
-TARGET=/root/bot/bot/plugins/ai_chat.py
-EXPECT=5136d47b416c0cb26096c0fa475c5682
-echo "---[1]当前在役版本留档---"
-md5sum "$TARGET"
-echo "---[2]匿名raw下载+md5闸门---"
-curl -sL --max-time 90 -o ai_chat.py.dedup2 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_dedup2_1211/ai_chat.py?cb=$(date +%s%N)" || echo "下载FAIL"
-GOT=$(md5sum ai_chat.py.dedup2 2>/dev/null | cut -d' ' -f1)
-echo "实收md5: $GOT"
-echo "期望md5: $EXPECT"
-if [ "$GOT" != "$EXPECT" ]; then echo "★md5闸门拦截,零损伤,不动在役文件★"; rm -f ai_chat.py.dedup2; else
-  echo "---[3]py_compile校验---"
-  /root/bot/venv/bin/python -m py_compile ai_chat.py.dedup2 && echo "py_compile OK" || echo "py_compile FAIL"
-  if /root/bot/venv/bin/python -m py_compile ai_chat.py.dedup2 2>/dev/null; then
-    echo "---[4]备份+原子替换---"
-    cp "$TARGET" "$TARGET.bak_dedup2_before" && echo "BACKUP_OK md5=$(md5sum $TARGET.bak_dedup2_before|cut -d' ' -f1)"
-    mv ai_chat.py.dedup2 "$TARGET" && echo "REPLACE_OK"
-    echo "---[5]落盘确认---"
-    md5sum "$TARGET"
-    echo "二次校验锚点: $(grep -c '确定性兜底\|_dedup2' $TARGET)"
-  else echo "py_compile未过,不替换"; fi
+echo "===重启大脑加载dedup2 12-11 $(date '+%T') ==="
+echo "[1]旧大脑进程:"
+pgrep -af '[m]ain.py' | head -5
+echo "[2]kill旧大脑(方括号隔离,不动NapCat/QQ):"
+for p in $(pgrep -f '[m]ain.py'); do kill "$p" 2>/dev/null && echo "  killed $p"; done
+echo "[3]等待autoheal自动拉起(每60s一轮,最多80s):"
+for i in 1 2 3 4; do
+  sleep 20
+  NP=$(pgrep -f '[m]ain.py' | head -1)
+  echo "  第${i}轮($((i*20))s): newpid=$NP"
+  [ -n "$NP" ] && break
+done
+echo "[4]若autoheal没拉起,手动兜底拉起:"
+if [ -z "$(pgrep -f '[m]ain.py' | head -1)" ]; then
+  ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & )
+  sleep 15
+  echo "  手动拉起后pid=$(pgrep -f '[m]ain.py'|head -1)"
+else
+  echo "  autoheal已拉起,无需手动"
 fi
-echo "===部署落位完成 $(date '+%T') ==="
+echo "[5]等待NapCat WS重连(reconnectInterval=5000):"
+sleep 20
+echo "===结果 $(date '+%T') ==="
 --- 输出 ---
-===部署dedup2复读修复 12-11 2026-12-11 20:05:34 ===
----[1]当前在役版本留档---
-632f724d5bc4d42291909b123ff5962a  /root/bot/bot/plugins/ai_chat.py
----[2]匿名raw下载+md5闸门---
-实收md5: 5136d47b416c0cb26096c0fa475c5682
-期望md5: 5136d47b416c0cb26096c0fa475c5682
----[3]py_compile校验---
-py_compile OK
----[4]备份+原子替换---
-BACKUP_OK md5=632f724d5bc4d42291909b123ff5962a
-REPLACE_OK
----[5]落盘确认---
-5136d47b416c0cb26096c0fa475c5682  /root/bot/bot/plugins/ai_chat.py
-二次校验锚点: 2
-===部署落位完成 20:05:47 ===
+===重启大脑加载dedup2 12-11 20:07:26 ===
+[1]旧大脑进程:
+15813 /root/bot/venv/bin/python main.py
+[2]kill旧大脑(方括号隔离,不动NapCat/QQ):
+  killed 15813
+[3]等待autoheal自动拉起(每60s一轮,最多80s):
+  第1轮(20s): newpid=
+  第2轮(40s): newpid=6168
+[4]若autoheal没拉起,手动兜底拉起:
+  autoheal已拉起,无需手动
+[5]等待NapCat WS重连(reconnectInterval=5000):
+===结果 20:08:27 ===
