@@ -1,61 +1,77 @@
-<<<task_288287.txt>>>
-===== 任务288287 12-11 20:43:28 =====
+<<<task_288288.txt>>>
+===== 任务288288 12-11 20:56:05 =====
 --- 命令 ---
-echo "===== 任务288287 只读:多源中文质量实测(设备出口) ====="
-PYBIN=/root/bot/venv/bin/python
-[ ! -x "$PYBIN" ] && PYBIN=$(command -v python3)
-timeout 55 "$PYBIN" - <<'PYEOF'
-# -*- coding: utf-8 -*-
-import re, time, requests
-from bs4 import BeautifulSoup
-H = {"User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36", "Accept-Language": "zh-CN,zh;q=0.9"}
-q = "潘越云是谁"
-tests = [
-  ("百度移动", "https://m.baidu.com/s", {"word": q}, "h3"),
-  ("360", "https://www.so.com/s", {"q": q}, "h3"),
-  ("头条", "https://so.toutiao.com/search", {"keyword": q}, "h3"),
-  ("Bing加词条", "https://cn.bing.com/search", {"q": "潘越云 台湾歌手"}, "h2"),
-]
-for name, url, params, tag in tests:
-    t0=time.time()
-    try:
-        r = requests.get(url, params=params, headers=H, timeout=8)
-        r.encoding="utf-8"
-        soup=BeautifulSoup(r.text,"html.parser")
-        blocks=soup.select(".result, .res-list, li.b_algo, .cs-search-result") or []
-        titles=[]
-        for b in blocks[:6]:
-            h=b.select_one("h3") or b.select_one("h2")
-            if h:
-                t=h.get_text(" ",strip=True)
-                if len(t)>=4 and "潘" in t: titles.append(t[:45])
-        if not titles:
-            for h in soup.select(tag)[:6]:
-                t=h.get_text(" ",strip=True)
-                if len(t)>=4: titles.append(t[:45])
-        full="潘越云" in r.text; singer="歌手" in r.text
-        print("[%s] %.1fs len=%d 全称=%s 歌手=%s hits=%d" % (name,time.time()-t0,len(r.text),full,singer,len(titles)))
-        for t in titles[:4]: print("   >",t)
-    except Exception as e:
-        print("[%s] EXC %s: %s" % (name,type(e).__name__,str(e)[:60]))
-PYEOF
-echo "===== 结束 ====="
+AUTO
+echo "===== 坑170搜索源切换部署 $(date '+%m-%d %H:%M:%S') ====="
+T=/root/bot/bot/plugins/ai_chat.py
+EXPECT=ef7191132b22e1d95217cdb174806113
+echo "当前设备md5=$(md5sum $T | cut -d' ' -f1)（应为5136d47b开头）"
+echo "--- 1.匿名raw下载(≤10s,失败重试2次) ---"
+ok=0
+for i in 1 2 3; do
+  curl -sL --max-time 10 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_search_1211/ai_chat.py?cb=$(date +%s%N)" -o /tmp/aichat_new.py && ok=1 && break
+  sleep 2
+done
+[ $ok -eq 1 ] || { echo "下载3次全败,中止,设备未动"; exit 1; }
+GOT=$(md5sum /tmp/aichat_new.py | cut -d' ' -f1)
+echo "下载md5=$GOT"
+[ "$GOT" = "$EXPECT" ] || { echo "md5闸门不通过,中止,设备未动"; exit 1; }
+echo "--- 2. py_compile 语法校验 ---"
+/root/bot/venv/bin/python -m py_compile /tmp/aichat_new.py && echo "语法OK" || { echo "语法错误,中止,设备未动"; exit 1; }
+echo "--- 3. 备份当前版 ---"
+cp -f "$T" "$T.bak_preSearch_1211" && echo "备份OK bak_preSearch_1211=$(md5sum $T.bak_preSearch_1211 | cut -d' ' -f1)"
+echo "--- 4. 同目录暂存+原子mv ---"
+cp -f /tmp/aichat_new.py "$T.new" && rm -f /tmp/aichat_new.py
+mv -f "$T.new" "$T" && echo "落地OK 新md5=$(md5sum $T | cut -d' ' -f1)"
+echo "--- 5. 重启大脑(变量拼接防pkill自伤,只杀main.py不动NapCat) ---"
+PYB=/root/bot/venv/bin/python
+MN=main
+pkill -f "$PYB $MN.py" 2>/dev/null; sleep 3
+pgrep -f "$PYB $MN.py" >/dev/null || ( cd /root/bot/bot && setsid nohup "$PYB" "$MN.py" >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
+sleep 12
+NEWPID=$(pgrep -f "$PYB $MN.py" | head -1)
+[ -n "$NEWPID" ] && echo "大脑进程在 PID=$NEWPID" || echo "大脑未起!"
+echo "--- 6. bot.log 尾部(插件加载/WS重连/锚点) ---"
+tail -25 /root/bot/bot/bot.log
+echo "===== END ====="
 --- 输出 ---
-===== 任务288287 只读:多源中文质量实测(设备出口) =====
-[百度移动] 2.4s len=1925646 全称=True 歌手=True hits=6
-   > 我们的歌第5季即将启动，网传前辈歌手阵容有 #廖昌永  # 潘越云 #钟镇涛  #苏有朋 
-   > ...华语乐坛|周华健|张惠妹|李宗盛|流行音乐| 潘越云 |...
-   > 她 是谁 ( 潘越云 演唱歌曲) - 百度百科
-   > 《她 是谁 》歌曲全解析: 潘越云 、孟佳等7个版本原唱及歌词含义...
-[360] 28.9s len=355625 全称=True 歌手=True hits=4
-   > 离别赋( 潘越云 演唱歌曲)
-   > 潘越云 ,华语乐坛曾经的一姐,婚姻不幸,三毛说她是埃及艳后转世 专栏文章
-   > 潘越云是谁的相关推荐
-   > 潘越云 简介
-[头条] 9.1s len=1835461 全称=True 歌手=True hits=0
-[Bing加词条] 5.8s len=64516 全称=True 歌手=True hits=5
-   > 潘 （汉语汉字）_百度百科
-   > 潘 （希腊神话中的牧神、自然之神、山林田野之神）_百度百科
-   > 潘 （pān）- 潘 的意思与解释 | 汉语国学
-   > 潘 _ 潘 怎么读_ 潘 的意思 - 汉语字典
-===== 结束 =====
+bash: line 1: AUTO: command not found
+===== 坑170搜索源切换部署 12-11 20:56:05 =====
+当前设备md5=5136d47b416c0cb26096c0fa475c5682（应为5136d47b开头）
+--- 1.匿名raw下载(≤10s,失败重试2次) ---
+下载md5=ef7191132b22e1d95217cdb174806113
+--- 2. py_compile 语法校验 ---
+语法OK
+--- 3. 备份当前版 ---
+备份OK bak_preSearch_1211=5136d47b416c0cb26096c0fa475c5682
+--- 4. 同目录暂存+原子mv ---
+落地OK 新md5=ef7191132b22e1d95217cdb174806113
+--- 5. 重启大脑(变量拼接防pkill自伤,只杀main.py不动NapCat) ---
+大脑进程在 PID=21767
+--- 6. bot.log 尾部(插件加载/WS重连/锚点) ---
+12-11 20:55:39 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-11 20:55:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
+12-11 20:55:39 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+12-11 20:55:55 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 564774732 from 1062461846@[群:590454333] '[image:summary=,file=63F31E7225C45E18DCF20BE863C12B42.png,sub_type=0,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhS482NN...,file_size=1841695]'
+12-11 20:55:55 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-11 20:55:55 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-11 20:55:55 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
+12-11 20:55:55 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+12-11 20:55:56 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 20:55:56 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 20:55:57 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1033050037 from 1062461846@[群:590454333] '以及有卡牌效果'
+12-11 20:55:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-11 20:55:57 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-11 20:55:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
+12-11 20:55:57 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+12-11 20:56:13 [INFO] uvicorn | Shutting down
+12-11 20:56:13 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
+12-11 20:56:13 [INFO] uvicorn | Waiting for application shutdown.
+12-11 20:56:13 [INFO] uvicorn | Application shutdown complete.
+12-11 20:56:13 [INFO] uvicorn | Finished server process [6168]
+12-11 20:56:20 [SUCCESS] nonebot | NoneBot is initializing...
+12-11 20:56:20 [INFO] nonebot | Current Env: prod
+12-11 20:56:27 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+12-11 20:56:28 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
+12-11 20:56:28 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
+===== END =====
