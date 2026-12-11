@@ -1,0 +1,11 @@
+288300
+AUTO
+echo "--- main.py 实例数 ---"
+pgrep -f "venv/bin/python main.py"
+echo "--- 各实例启动时间/命令行 ---"
+for p in $(pgrep -f "venv/bin/python main.py"); do ps -o pid,lstart,etime,args -p $p | tail -1; done
+echo "--- WS 最新连接(是否有新一次connected) ---"
+grep "Bot 3427943187 connected" /root/bot/bot/bot.log | tail -3
+echo "--- bot.log 尾部5行 ---"
+tail -5 /root/bot/bot/bot.log
+echo END
