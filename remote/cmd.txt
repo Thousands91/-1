@@ -1,26 +1,11 @@
-288292
+288293
 AUTO
-echo "===== 360搜索设备实测(只读) $(date '+%m-%d %H:%M:%S') ====="
-timeout 60 /root/bot/venv/bin/python - <<'PYEOF2'
-import requests, re, time
-UA = ("Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36")
-H = {"User-Agent": UA, "Accept-Language": "zh-CN,zh;q=0.9"}
-for name, url, params in (("360PC", "https://www.so.com/s", {"q": "潘越云是谁"}),
-                          ("360移动", "https://m.so.com/s", {"q": "潘越云是谁"})):
-    t0 = time.time()
-    try:
-        r = requests.get(url, params=params, headers=H, timeout=10)
-        r.encoding = "utf-8"
-        html = r.text
-        blocked = [w for w in ("验证码","captcha","安全验证") if w in html]
-        h3 = re.findall(r"<h3[^>]*>(.*?)</h3>", html, re.S)
-        print("[%s] %s %dB %.1fs h3=%d 拦截=%s" % (name, r.status_code, len(html), time.time()-t0, len(h3), blocked or "无"))
-        for h in h3[:4]:
-            t = re.sub(r"<[^>]+>", "", h).strip()
-            if 4 <= len(t) <= 90:
-                print("  -", t[:50])
-    except Exception as e:
-        print("[%s] EXC %s %.1fs" % (name, type(e).__name__, time.time()-t0))
-PYEOF2
+echo "===== 23:58 联网判定取证(只读) $(date '+%m-%d %H:%M:%S') ====="
+L=/root/bot/bot/bot.log
+echo "--- 23:55后 ask/ans/联网/存疑 行 ---"
+grep -E "23:5[5-9]" $L | grep -E "ask=|ans=|联网|存疑|fact|dodge|搜索" | tail -20
+echo "--- 23:50后 联网相关全量 ---"
+grep -E "23:(5[0-9])" $L | grep -E "\[联网\]|\[存疑\]" | tail -10
+echo "--- 21:00以来 联网触发统计 ---"
+grep -c "走百度移动" $L; grep -c "所有搜索源" $L; grep -c "\[存疑\]" $L
 echo "===== END ====="
