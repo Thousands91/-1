@@ -1,30 +1,39 @@
-<<<task_288300.txt>>>
-===== 任务288300 12-12 00:40:34 =====
+<<<task_288301.txt>>>
+===== 任务288301 12-12 00:41:34 =====
 --- 命令 ---
 AUTO
-echo "--- main.py 实例数 ---"
+D=/root/bot/bot/plugins/ai_chat.py
+L=/root/bot/bot/bot.log
+echo "--- 落盘代码md5(应3bf1f124) ---"
+md5sum $D | cut -d' ' -f1
+OLD=$(pgrep -f "venv/bin/python main.py")
+echo "--- 杀旧大脑 PID: $OLD ---"
+kill $OLD
+sleep 4
+pgrep -f "venv/bin/python main.py" || echo "✅旧进程已退"
+cd /root/bot/bot && nohup ./venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 &
+sleep 10
+echo "--- 新实例(应恰好1个) ---"
 pgrep -f "venv/bin/python main.py"
-echo "--- 各实例启动时间/命令行 ---"
-for p in $(pgrep -f "venv/bin/python main.py"); do ps -o pid,lstart,etime,args -p $p | tail -1; done
-echo "--- WS 最新连接(是否有新一次connected) ---"
-grep "Bot 3427943187 connected" /root/bot/bot/bot.log | tail -3
-echo "--- bot.log 尾部5行 ---"
-tail -5 /root/bot/bot/bot.log
+sleep 12
+echo "--- WS ---"
+grep "Bot 3427943187 connected" $L | tail -1
+echo "--- ai_chat加载 ---"
+grep 'Succeeded to load plugin "ai_chat"' $L | tail -1
+echo "--- 尾部错误 ---"
+tail -25 $L | grep -E "ERROR|Traceback" || echo "无错误"
 echo END
 --- 输出 ---
 bash: line 1: AUTO: command not found
---- main.py 实例数 ---
-25215
---- 各实例启动时间/命令行 ---
-25215 Wed Mar 29 05:38:37 2023       00:00 /root/bot/venv/bin/python main.py
---- WS 最新连接(是否有新一次connected) ---
-12-11 20:56:33 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-12-12 00:07:55 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+--- 落盘代码md5(应3bf1f124) ---
+3bf1f12452721da956999352ea749b90
+--- 杀旧大脑 PID: 25215 ---
+✅旧进程已退
+--- 新实例(应恰好1个) ---
+--- WS ---
 12-12 00:26:15 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
---- bot.log 尾部5行 ---
-12-12 00:40:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 794707831 from 1561950850@[群:562796842] '？'
-12-12 00:40:33 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-12 00:40:33 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-12 00:40:33 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-12 00:40:33 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+--- ai_chat加载 ---
+12-12 00:26:10 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+--- 尾部错误 ---
+无错误
 END
