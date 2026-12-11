@@ -1,0 +1,12 @@
+288309
+AUTO
+L=/root/bot/bot/bot.log
+echo "--- 实例 ---"
+pgrep -f "venv/bin/python main.py"
+echo "--- WS最新 ---"
+grep "Bot 3427943187 connected" $L | tail -1
+echo "--- ai_chat加载 ---"
+grep 'Succeeded to load plugin "ai_chat"' $L | tail -1
+echo "--- 错误 ---"
+tail -20 $L | grep -E "ERROR|Traceback" || echo "无错误"
+echo END
