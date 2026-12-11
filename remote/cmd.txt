@@ -1,12 +1,54 @@
-288309
+288310
 AUTO
-L=/root/bot/bot/bot.log
-echo "--- 实例 ---"
-pgrep -f "venv/bin/python main.py"
-echo "--- WS最新 ---"
-grep "Bot 3427943187 connected" $L | tail -1
-echo "--- ai_chat加载 ---"
-grep 'Succeeded to load plugin "ai_chat"' $L | tail -1
-echo "--- 错误 ---"
-tail -20 $L | grep -E "ERROR|Traceback" || echo "无错误"
+PY=/root/bot/venv/bin/python
+cat > /tmp/devtest_176.py <<'PYEOF2'
+# -*- coding: utf-8 -*-
+# 设备侧真跑：用与现网相同的 venv python 验证坑175/176 修复单元
+import re, sys
+src = open("/root/bot/bot/plugins/ai_chat.py", encoding="utf-8").read()
+import logging
+ns = {"re": re, "logger": logging.getLogger("t")}
+s1 = src[src.index("_SEARCH_TAG_RE = "):src.index("# 坑172：备忘改挂")]
+exec(s1, ns)
+strip, share = ns["_strip_search_tags"], ns["_share_core"]
+FACT, ANYTAG = ns["_FACT_RE"], ns["_SEARCH_TAG_ANY_RE"]
+def grab(name):
+    lines = src.split("\n")
+    i = max(j for j, l in enumerate(lines) if l.startswith(name + " "))
+    depth = 0; buf = []
+    for l in lines[i:]:
+        buf.append(l); depth += l.count("(") - l.count(")") + l.count("[") - l.count("]")
+        if depth <= 0 and "=" in buf[0]: break
+    exec("\n".join(buf), ns)
+grab("_FACT_FOLLOWUP_RE"); FOLLOW = ns["_FACT_FOLLOWUP_RE"]
+
+fails = 0
+def t(n, got, want):
+    global fails
+    ok = got == want
+    fails += 0 if ok else 1
+    print(("PASS" if ok else "FAIL"), n, "|", repr(got))
+
+def gate(ask, forced):
+    return bool(FACT.search(ask) or FOLLOW.search(ask) or share(ask, forced))
+
+# 坑176：闸门
+t("在吗掐", gate("在吗", "潘越云"), False)
+t("嗯掐", gate("嗯", "潘越云"), False)
+t("潘越云呢放", gate("潘越云呢", "潘越云"), True)
+t("哪首放", gate("潘越云最火的歌是哪首", "潘越云最火的歌"), True)
+t("齐豫是谁放", gate("齐豫是谁", "齐豫"), True)
+t("详细讲讲放", gate("详细讲讲齐豫", "齐豫"), True)
+# 坑175：标记剥除
+t("标记剥离", strip("【搜:潘越云】她在歌坛很有名。"), "她在歌坛很有名。")
+t("半角变体", strip("[搜:齐豫] 她有名"), "她有名")
+t("无标记不动", strip("书上没记。"), "书上没记。")
+# 旧坑回归快查：lore闸"苏丹"在表里
+t("苏丹在lore表", bool(__import__("re").search("苏丹", src[src.index("_IN_LORE_RE"):src.index("_IN_LORE_RE")+400])), True)
+print("device_test_fails=%d" % fails)
+sys.exit(1 if fails else 0)
+PYEOF2
+$PY /tmp/devtest_176.py
+echo "--- 现网自01:14以来有无错误 ---"
+tail -40 /root/bot/bot/bot.log | grep -E "ERROR|Traceback" || echo "无错误"
 echo END
