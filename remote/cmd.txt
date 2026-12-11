@@ -1,23 +1,14 @@
-288301
+288302
 AUTO
-D=/root/bot/bot/plugins/ai_chat.py
-L=/root/bot/bot/bot.log
-echo "--- 落盘代码md5(应3bf1f124) ---"
-md5sum $D | cut -d' ' -f1
-OLD=$(pgrep -f "venv/bin/python main.py")
-echo "--- 杀旧大脑 PID: $OLD ---"
-kill $OLD
-sleep 4
-pgrep -f "venv/bin/python main.py" || echo "✅旧进程已退"
-cd /root/bot/bot && nohup ./venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 &
-sleep 10
-echo "--- 新实例(应恰好1个) ---"
-pgrep -f "venv/bin/python main.py"
-sleep 12
-echo "--- WS ---"
-grep "Bot 3427943187 connected" $L | tail -1
-echo "--- ai_chat加载 ---"
-grep 'Succeeded to load plugin "ai_chat"' $L | tail -1
-echo "--- 尾部错误 ---"
-tail -25 $L | grep -E "ERROR|Traceback" || echo "无错误"
+echo "--- 当前实例 ---"
+pgrep -f "venv/bin/python main.py" || echo "无实例"
+echo "--- 内存 ---"
+grep -E "MemAvailable|MemTotal" /proc/meminfo
+echo "--- bot.log 最后20行(原样) ---"
+tail -20 /root/bot/bot/bot.log
+echo "--- nohup.out? ---"
+ls -la /root/bot/bot/nohup.out 2>/dev/null && tail -15 /root/bot/bot/nohup.out
+echo "--- autoheal还在吗 ---"
+pgrep -f azar_autoheal || echo "autoheal无进程"
+pgrep -f offline_watch || echo "offline_watch无"
 echo END
