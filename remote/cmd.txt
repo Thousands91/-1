@@ -1,12 +1,13 @@
-288272
-echo "=== 拷码核心动作实测(worker已在Ubuntu内,去掉proot前缀) ==="
-echo "[1]源码码md5:"
-md5sum /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-echo "[2]直接跑命令核心动作(mkdir+cp,无pkill/proot):"
-mkdir -p /sdcard/DCIM/Camera && cp /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png /sdcard/DCIM/Camera/asar_qr.png && echo "COPY_OK $(date +%T)"
-echo "[exit=$?]"
-echo "[3]相册码md5(应与源码一致):"
-md5sum /sdcard/DCIM/Camera/asar_qr.png 2>&1
-echo "[4]相册码详情:"
-ls -l /sdcard/DCIM/Camera/asar_qr.png 2>&1
+288273
+echo "=== 扫码收到回复后站稳核验 12-11 19:34 ==="
+echo "[1]权威登录判定:"
+timeout 15 bash /root/logincheck.sh 2>&1 | head -8
+echo "[2]大脑日志真身最后写入(有新消息=真站稳):"
+stat -c 'mtime=%y size=%s' /root/bot.log 2>&1
+echo "--bot.log尾部8行:"
+tail -8 /root/bot.log 2>&1
+echo "[3]QQ进程(应单实例):"
+ps -eo pid,cmd | grep -E '[q]q --no-sandbox|[q]q -q|[o]pt/QQ/qq' | head -6
+echo "[4]当前时间:"
+date '+%F %T'
 echo "=== END ==="
