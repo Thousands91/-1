@@ -1,30 +1,12 @@
-288280
-echo "===== 任务288280 只读取证:复读复发定位(零写操作) ====="
-echo "--- [1] 当前 ai_chat.py md5(期望5136d47b) ---"
-timeout 8 md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null || echo "路径A无"
-timeout 8 md5sum /root/bot/plugins/ai_chat.py 2>/dev/null || echo "路径B无"
-echo "--- [2] 大脑进程PID与启动时刻 ---"
-for p in /proc/[0-9]*; do
-  c=$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)
-  case "$c" in
-    *python*bot*|*nb-cli*|*nonebot*)
-      pid=${p#/proc/}
-      st=$(stat -c '%y' "$p" 2>/dev/null | cut -d'.' -f1)
-      echo "PID=$pid START=$st CMD=$c" ;;
-  esac
-done
-echo "--- [3] 大脑真实日志路径(按fd) ---"
-BPID=$(for p in /proc/[0-9]*; do c=$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null); case "$c" in *python*bot*) echo ${p#/proc/};; esac; done | head -1)
-echo "BPID=$BPID"
-[ -n "$BPID" ] && timeout 8 ls -l /proc/$BPID/fd/1 /proc/$BPID/fd/2 2>/dev/null
-echo "--- [4] 最近饮食风尚/防复读日志(两个候选路径) ---"
-for LF in /root/bot/bot/bot.log /root/bot.log; do
-  echo "### LOG=$LF"
-  [ -f "$LF" ] && timeout 8 grep -nE "饮食风尚|防复读|复读" "$LF" 2>/dev/null | tail -25 || echo "无此文件"
-done
-echo "--- [5] 最近20:1x-20:2x 的 ask 行 ---"
-for LF in /root/bot/bot/bot.log /root/bot.log; do
-  echo "### LOG=$LF"
-  [ -f "$LF" ] && timeout 8 grep -nE "ask=" "$LF" 2>/dev/null | tail -20 || echo "无此文件"
-done
-echo "===== 取证结束 ====="
+288281
+echo "===== 任务288281 只读取证:20:18-20:22完整对话窗 ====="
+LF=/root/bot.log
+echo "--- [1] 20:18-20:22 所有 ask 行(原文,截断每条到200字) ---"
+timeout 8 awk '/12-11 20:1[89]:|12-11 20:2[012]:/ && /ask=/{print substr($0,1,230)}' "$LF" 2>/dev/null | head -40
+echo "--- [2] 同一时段的防复读/重答/降级/超时日志 ---"
+timeout 8 awk '/12-11 20:1[89]:|12-11 20:2[012]:/ && /防复读|重答|降级|超时|RateLimit|Timeout|错误|ERROR|WARN/{print substr($0,1,200)}' "$LF" 2>/dev/null | head -40
+echo "--- [3] 两个日志各自最后修改时间 ---"
+timeout 8 stat -c '%y %n' /root/bot.log /root/bot/bot/bot.log 2>/dev/null
+echo "--- [4] 内层日志20点段(若有) ---"
+timeout 8 awk '/12-11 20:/ && /ask=/{print substr($0,1,230)}' /root/bot/bot/bot.log 2>/dev/null | head -20
+echo "===== 结束 ====="
