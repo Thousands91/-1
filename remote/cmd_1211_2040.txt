@@ -1,0 +1,40 @@
+288287
+echo "===== 任务288287 只读:多源中文质量实测(设备出口) ====="
+PYBIN=/root/bot/venv/bin/python
+[ ! -x "$PYBIN" ] && PYBIN=$(command -v python3)
+timeout 55 "$PYBIN" - <<'PYEOF'
+# -*- coding: utf-8 -*-
+import re, time, requests
+from bs4 import BeautifulSoup
+H = {"User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36", "Accept-Language": "zh-CN,zh;q=0.9"}
+q = "潘越云是谁"
+tests = [
+  ("百度移动", "https://m.baidu.com/s", {"word": q}, "h3"),
+  ("360", "https://www.so.com/s", {"q": q}, "h3"),
+  ("头条", "https://so.toutiao.com/search", {"keyword": q}, "h3"),
+  ("Bing加词条", "https://cn.bing.com/search", {"q": "潘越云 台湾歌手"}, "h2"),
+]
+for name, url, params, tag in tests:
+    t0=time.time()
+    try:
+        r = requests.get(url, params=params, headers=H, timeout=8)
+        r.encoding="utf-8"
+        soup=BeautifulSoup(r.text,"html.parser")
+        blocks=soup.select(".result, .res-list, li.b_algo, .cs-search-result") or []
+        titles=[]
+        for b in blocks[:6]:
+            h=b.select_one("h3") or b.select_one("h2")
+            if h:
+                t=h.get_text(" ",strip=True)
+                if len(t)>=4 and "潘" in t: titles.append(t[:45])
+        if not titles:
+            for h in soup.select(tag)[:6]:
+                t=h.get_text(" ",strip=True)
+                if len(t)>=4: titles.append(t[:45])
+        full="潘越云" in r.text; singer="歌手" in r.text
+        print("[%s] %.1fs len=%d 全称=%s 歌手=%s hits=%d" % (name,time.time()-t0,len(r.text),full,singer,len(titles)))
+        for t in titles[:4]: print("   >",t)
+    except Exception as e:
+        print("[%s] EXC %s: %s" % (name,type(e).__name__,str(e)[:60]))
+PYEOF
+echo "===== 结束 ====="
