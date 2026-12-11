@@ -1,2 +1,40 @@
-<<<ALERT.txt>>>
-2026-12-11 19:20:20 阿萨尔掉线([未登录])! 本次在线?分/间隔未知;已自愈,5分钟不恢复需本人扫码
+<<<task_288270.txt>>>
+===== 任务288270 12-11 19:24:43 =====
+--- 命令 ---
+echo "=== 断电重启后只读核对 12-11 ==="
+echo "[1]权威登录判定:"
+timeout 15 bash /root/logincheck.sh 2>&1 | head -12
+echo "[2]QQ进程+账密env(断电应已清零):"
+ps -eo pid,cmd | grep -E '[q]q --no-sandbox|[q]q -q|[o]pt/QQ/qq' | head -8
+echo "--账密env计数(/proc):"
+c=0; for p in $(pgrep -f '[o]pt/QQ/qq' 2>/dev/null); do n=$(tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -c 'NAPCAT_QUICK'); c=$((c+n)); done; echo "env_HIT=$c"
+echo "[3]NapCat进程:"
+pgrep -af '[n]apcat|[N]apCat' | head -5
+echo "[4]大脑进程:"
+pgrep -af '[m]ain.py' | head -5
+echo "[5]onebot11配置WS客户端(断电不丢磁盘):"
+find /root/Napcat -name 'onebot11_*.json' 2>/dev/null | head -3 | while read f; do echo "$f:"; grep -o '"websocketClients"[^]]*' "$f" 2>/dev/null | head -c 300; echo; done
+echo "=== END ==="
+--- 输出 ---
+=== 断电重启后只读核对 12-11 ===
+[1]权威登录判定:
+=== 登录状态（权威判定）===
+[未登录] 当前没有有效会话
+阶段: waiting_qrcode
+最近错误: 无
+[2]QQ进程+账密env(断电应已清零):
+15817 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+16039 /root/Napcat/opt/QQ/qq -q 3427943187 --no-sandbox --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --js-flags=--max-old-space-size=512
+16079 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+16080 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
+16135 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
+--账密env计数(/proc):
+env_HIT=0
+[3]NapCat进程:
+[4]大脑进程:
+15813 /root/bot/venv/bin/python main.py
+[5]onebot11配置WS客户端(断电不丢磁盘):
+/root/Napcat/opt/QQ/resources/app/app_launcher/napcat/config/onebot11_3427943187.json:
+"websocketClients": [
+
+=== END ===
