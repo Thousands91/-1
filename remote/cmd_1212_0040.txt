@@ -1,11 +1,23 @@
-288300
+288301
 AUTO
-echo "--- main.py 实例数 ---"
+D=/root/bot/bot/plugins/ai_chat.py
+L=/root/bot/bot/bot.log
+echo "--- 落盘代码md5(应3bf1f124) ---"
+md5sum $D | cut -d' ' -f1
+OLD=$(pgrep -f "venv/bin/python main.py")
+echo "--- 杀旧大脑 PID: $OLD ---"
+kill $OLD
+sleep 4
+pgrep -f "venv/bin/python main.py" || echo "✅旧进程已退"
+cd /root/bot/bot && nohup ./venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 &
+sleep 10
+echo "--- 新实例(应恰好1个) ---"
 pgrep -f "venv/bin/python main.py"
-echo "--- 各实例启动时间/命令行 ---"
-for p in $(pgrep -f "venv/bin/python main.py"); do ps -o pid,lstart,etime,args -p $p | tail -1; done
-echo "--- WS 最新连接(是否有新一次connected) ---"
-grep "Bot 3427943187 connected" /root/bot/bot/bot.log | tail -3
-echo "--- bot.log 尾部5行 ---"
-tail -5 /root/bot/bot/bot.log
+sleep 12
+echo "--- WS ---"
+grep "Bot 3427943187 connected" $L | tail -1
+echo "--- ai_chat加载 ---"
+grep 'Succeeded to load plugin "ai_chat"' $L | tail -1
+echo "--- 尾部错误 ---"
+tail -25 $L | grep -E "ERROR|Traceback" || echo "无错误"
 echo END
