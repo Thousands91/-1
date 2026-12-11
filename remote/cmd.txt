@@ -1,33 +1,26 @@
-288290
+288291
 AUTO
-echo "===== 坑170真跑抓取(修正提取) $(date '+%m-%d %H:%M:%S') ====="
+echo "===== 坑170真跑抓取(整段切片法) $(date '+%m-%d %H:%M:%S') ====="
 timeout 50 /root/bot/venv/bin/python - <<'PYEOF2'
-import re, logging, time
+import re, time, logging
 logging.basicConfig(level=logging.WARNING)
 SRC = "/root/bot/bot/plugins/ai_chat.py"
-lines = open(SRC, encoding="utf-8").read().split("\n")
-def grab(name):
-    idx = next(i for i,l in enumerate(lines) if l.startswith("def "+name+"(") or l.startswith(name+" ="))
-    buf = [lines[idx]]
-    for l in lines[idx+1:]:
-        if l and not l[0].isspace():
-            break
-        buf.append(l)
-    exec("\n".join(buf), ns)
-ns = {"re": re, "_re_mod": re}
-grab("_BLOCK_WORDS"); grab("_SCRAPE_UA"); grab("_SCRAPE_HEADERS")
-grab("_html_clean"); grab("_query_core"); grab("_scrape_mbaidu"); grab("_scrape_bing")
-import types, sys
-sys.modules["requests"] = types.ModuleType("requests")  # 占位,函数内部会真import覆盖
-t0=time.time()
+src = open(SRC, encoding="utf-8").read()
+# 整段切片：从 _SCRAPE_UA 到 _search_via_scrape 结束（trim_to_sentences 前），一次 exec
+start = src.index("_SCRAPE_UA = (")
+end = src.index("def trim_to_sentences")
+ns = {"re": re, "_re_mod": re, "_time": time,
+      "logger": logging.getLogger("stub"),
+      "_search_cooldown": type("C", (), {"scrape_until": 0})()}
+exec(src[start:end], ns)
 r1 = ns["_scrape_mbaidu"]("潘越云是谁")
-print("百度移动: %.1fs, %d条" % (time.time()-t0, len(r1) if r1 else 0))
-for t2,s in (r1 or [])[:3]: print("  -", t2[:44], "|", s[:44])
+print("百度移动: %d条" % (len(r1) if r1 else 0))
+for t2, s in (r1 or [])[:3]:
+    print("  -", t2[:44], "|", s[:44])
 core = ns["_query_core"]("潘越云是谁")
 print("核心词过滤后:", len([x for x in (r1 or []) if core in f"{x[0]}{x[1]}"]), "条 (core=%s)" % core)
-t0=time.time()
 r2 = ns["_scrape_bing"]("潘越云是谁")
-print("Bing: %.1fs, %d条, 过滤后%d条" % (time.time()-t0, len(r2) if r2 else 0,
+print("Bing: %d条, 过滤后%d条" % (len(r2) if r2 else 0,
       len([x for x in (r2 or []) if core in f"{x[0]}{x[1]}"])))
 PYEOF2
 echo "===== END ====="
