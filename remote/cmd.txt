@@ -1,12 +1,12 @@
-288308
+288309
 AUTO
-echo "--- autoheal/offline_watch 进程 ---"
-pgrep -af azar_autoheal || echo "autoheal无"
-pgrep -af offline_watch || echo "watch无"
-echo "--- ALERT尾3 ---"
-tail -3 /root/bot/ALERT.txt 2>/dev/null || tail -3 /root/bot/bot/ALERT.txt 2>/dev/null || echo "无ALERT"
-echo "--- 大脑进程(此刻) ---"
-pgrep -f "venv/bin/python main.py" || echo "无实例"
-echo "--- autoheal 日志尾5 ---"
-tail -5 /root/bot/autoheal.log 2>/dev/null || tail -5 /root/bot/bot/autoheal.log 2>/dev/null || echo "无autoheal日志"
+L=/root/bot/bot/bot.log
+echo "--- 实例 ---"
+pgrep -f "venv/bin/python main.py"
+echo "--- WS最新 ---"
+grep "Bot 3427943187 connected" $L | tail -1
+echo "--- ai_chat加载 ---"
+grep 'Succeeded to load plugin "ai_chat"' $L | tail -1
+echo "--- 错误 ---"
+tail -20 $L | grep -E "ERROR|Traceback" || echo "无错误"
 echo END
