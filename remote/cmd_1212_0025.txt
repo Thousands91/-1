@@ -1,0 +1,8 @@
+288297
+AUTO
+L=/root/bot/bot/bot.log
+grep -E "Bot 3427943187 connected" $L | tail -1
+grep -c "Succeeded to load plugin" $L
+tail -3 $L | grep -E "ERROR|Traceback" || echo "无错误"
+pgrep -f "venv/bin/python main.py" | head -1
+echo "END"
