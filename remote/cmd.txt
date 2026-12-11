@@ -1,16 +1,30 @@
-288279
-echo "===新大脑6168日志去向 $(date '+%T') ==="
-echo "[1]新进程fd1/fd2指向:"
-ls -l /proc/6168/fd/1 /proc/6168/fd/2 2>/dev/null
-echo "[2]两个日志mtime/size:"
-stat -c '%y %s %n' /root/bot.log /root/bot/bot/bot.log 2>/dev/null
-echo "[3]新进程日志里的connected和加载(找所有可能路径):"
-for L in /root/bot.log /root/bot/bot/bot.log; do
-  echo "  --$L--"
-  grep -i 'connected' "$L" 2>/dev/null | tail -2
-  grep -iE 'Succeeded|Failed' "$L" 2>/dev/null | tail -5
-  tail -4 "$L" 2>/dev/null
+288280
+echo "===== 任务288280 只读取证:复读复发定位(零写操作) ====="
+echo "--- [1] 当前 ai_chat.py md5(期望5136d47b) ---"
+timeout 8 md5sum /root/bot/bot/plugins/ai_chat.py 2>/dev/null || echo "路径A无"
+timeout 8 md5sum /root/bot/plugins/ai_chat.py 2>/dev/null || echo "路径B无"
+echo "--- [2] 大脑进程PID与启动时刻 ---"
+for p in /proc/[0-9]*; do
+  c=$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)
+  case "$c" in
+    *python*bot*|*nb-cli*|*nonebot*)
+      pid=${p#/proc/}
+      st=$(stat -c '%y' "$p" 2>/dev/null | cut -d'.' -f1)
+      echo "PID=$pid START=$st CMD=$c" ;;
+  esac
 done
-echo "[4]当前消息流入时间(任意日志最新一条):"
-tail -3 /root/bot.log 2>/dev/null
-echo "===完 $(date '+%T') ==="
+echo "--- [3] 大脑真实日志路径(按fd) ---"
+BPID=$(for p in /proc/[0-9]*; do c=$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null); case "$c" in *python*bot*) echo ${p#/proc/};; esac; done | head -1)
+echo "BPID=$BPID"
+[ -n "$BPID" ] && timeout 8 ls -l /proc/$BPID/fd/1 /proc/$BPID/fd/2 2>/dev/null
+echo "--- [4] 最近饮食风尚/防复读日志(两个候选路径) ---"
+for LF in /root/bot/bot/bot.log /root/bot.log; do
+  echo "### LOG=$LF"
+  [ -f "$LF" ] && timeout 8 grep -nE "饮食风尚|防复读|复读" "$LF" 2>/dev/null | tail -25 || echo "无此文件"
+done
+echo "--- [5] 最近20:1x-20:2x 的 ask 行 ---"
+for LF in /root/bot/bot/bot.log /root/bot.log; do
+  echo "### LOG=$LF"
+  [ -f "$LF" ] && timeout 8 grep -nE "ask=" "$LF" 2>/dev/null | tail -20 || echo "无此文件"
+done
+echo "===== 取证结束 ====="
