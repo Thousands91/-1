@@ -1,56 +1,32 @@
-<<<task_288289.txt>>>
-===== 任务288289 12-11 20:58:22 =====
+<<<task_288290.txt>>>
+===== 任务288290 12-11 21:03:36 =====
 --- 命令 ---
 AUTO
-echo "===== 坑170部署验收 $(date '+%m-%d %H:%M:%S') ====="
-PYB=/root/bot/venv/bin/python
-T=/root/bot/bot/plugins/ai_chat.py
-echo "--- 1.落盘md5与锚点 ---"
-md5sum $T | cut -d' ' -f1
-grep -c "_scrape_mbaidu\|_query_core\|所有搜索源都没抓到期" $T
-echo "--- 2.大脑进程与WS状态 ---"
-pgrep -f "$PYB main.py" | head -3
-echo "启动后日志关键行:"
-grep -E "Succeeded|connected|accepted|ERROR|Traceback" /root/bot/bot/bot.log | tail -12
-echo "--- 3.真跑新搜索链(只读网络测试) ---"
-cd /root/bot/bot && timeout 40 $PYB - <<'PYEOF'
-import sys, logging
-logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-sys.path.insert(0, "/root/bot/bot")
-# 只加载函数，不加载插件主体
-import importlib.util, types
-spec = importlib.util.spec_from_file_location("acx", "/root/bot/bot/plugins/ai_chat.py")
-try:
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-except Exception as e:
-    print("整模块加载失败(预期内,nonebot依赖):", type(e).__name__)
-PYEOF
-echo "--- 3b.直接源码级调用抓取函数 ---"
-timeout 40 $PYB - <<'PYEOF2'
-import sys, re, logging
-logging.basicConfig(level=logging.INFO)
+echo "===== 坑170真跑抓取(修正提取) $(date '+%m-%d %H:%M:%S') ====="
+timeout 50 /root/bot/venv/bin/python - <<'PYEOF2'
+import re, logging, time
+logging.basicConfig(level=logging.WARNING)
 SRC = "/root/bot/bot/plugins/ai_chat.py"
 lines = open(SRC, encoding="utf-8").read().split("\n")
-ns = {"re": re, "_re_mod": re, "_BLOCK_WORDS": ("安全验证","百度安全","验证码","人机验证","captcha","unusual traffic")}
-def grab(var_or_fn, is_fn=True):
-    idx = next(i for i,l in enumerate(lines) if (l.startswith("def "+var_or_fn+"(") if is_fn else l.startswith(var_or_fn+" =")))
-    buf=[]; depth=0
-    for l in lines[idx:]:
-        buf.append(l); depth += l.count("(")-l.count(")")+l.count("{")-l.count("}")+l.count("[")-l.count("]")
-        if depth <= 0: break
+def grab(name):
+    idx = next(i for i,l in enumerate(lines) if l.startswith("def "+name+"(") or l.startswith(name+" ="))
+    buf = [lines[idx]]
+    for l in lines[idx+1:]:
+        if l and not l[0].isspace():
+            break
+        buf.append(l)
     exec("\n".join(buf), ns)
-grab("_SCRAPE_UA", False); grab("_SCRAPE_HEADERS", False); grab("_BLOCK_WORDS", False)
-grab("_html_clean"); grab("_query_core"); grab("_scrape_mbaidu"); grab("_scrape_bing"); grab("_relevance")
-import time
+ns = {"re": re, "_re_mod": re}
+grab("_BLOCK_WORDS"); grab("_SCRAPE_UA"); grab("_SCRAPE_HEADERS")
+grab("_html_clean"); grab("_query_core"); grab("_scrape_mbaidu"); grab("_scrape_bing")
+import types, sys
+sys.modules["requests"] = types.ModuleType("requests")  # 占位,函数内部会真import覆盖
 t0=time.time()
 r1 = ns["_scrape_mbaidu"]("潘越云是谁")
 print("百度移动: %.1fs, %d条" % (time.time()-t0, len(r1) if r1 else 0))
-if r1:
-    for t2,s in r1[:3]: print("  -", t2[:40], "|", s[:40])
+for t2,s in (r1 or [])[:3]: print("  -", t2[:44], "|", s[:44])
 core = ns["_query_core"]("潘越云是谁")
-good = [x for x in (r1 or []) if core in f"{x[0]}{x[1]}"]
-print("核心词过滤后保留:", len(good), "条, 核心=", core)
+print("核心词过滤后:", len([x for x in (r1 or []) if core in f"{x[0]}{x[1]}"]), "条 (core=%s)" % core)
 t0=time.time()
 r2 = ns["_scrape_bing"]("潘越云是谁")
 print("Bing: %.1fs, %d条, 过滤后%d条" % (time.time()-t0, len(r2) if r2 else 0,
@@ -59,33 +35,12 @@ PYEOF2
 echo "===== END ====="
 --- 输出 ---
 bash: line 1: AUTO: command not found
-===== 坑170部署验收 12-11 20:58:22 =====
---- 1.落盘md5与锚点 ---
-ef7191132b22e1d95217cdb174806113
-5
---- 2.大脑进程与WS状态 ---
-21767
-启动后日志关键行:
-12-11 20:56:30 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
-12-11 20:56:30 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
-12-11 20:56:30 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-12-11 20:56:30 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
-12-11 20:56:30 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
-12-11 20:56:30 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
-12-11 20:56:30 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
-12-11 20:56:30 [SUCCESS] nonebot | Succeeded to load plugin "link_probe" from "plugins.link_probe"
-12-11 20:56:30 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
-12-11 20:56:30 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
-12-11 20:56:33 [INFO] uvicorn | 127.0.0.1:35476 - "WebSocket /onebot/v11/ws" [accepted]
-12-11 20:56:33 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
---- 3.真跑新搜索链(只读网络测试) ---
-整模块加载失败(预期内,nonebot依赖): ValueError
---- 3b.直接源码级调用抓取函数 ---
+===== 坑170真跑抓取(修正提取) 12-11 21:03:36 =====
 Traceback (most recent call last):
   File "<stdin>", line 14, in <module>
   File "<stdin>", line 12, in grab
   File "<string>", line 1
-    def _html_clean(s: str) -> str:
-                                   ^
-IndentationError: expected an indented block after function definition on line 1
+    _SCRAPE_UA = (
+                 ^
+SyntaxError: '(' was never closed
 ===== END =====
