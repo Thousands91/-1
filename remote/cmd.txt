@@ -1,12 +1,6 @@
-288281
-echo "===== 任务288281 只读取证:20:18-20:22完整对话窗 ====="
+288282
+echo "===== 任务288282 只读取证:19:40-19:42原始日志整段 ====="
 LF=/root/bot.log
-echo "--- [1] 20:18-20:22 所有 ask 行(原文,截断每条到200字) ---"
-timeout 8 awk '/12-11 20:1[89]:|12-11 20:2[012]:/ && /ask=/{print substr($0,1,230)}' "$LF" 2>/dev/null | head -40
-echo "--- [2] 同一时段的防复读/重答/降级/超时日志 ---"
-timeout 8 awk '/12-11 20:1[89]:|12-11 20:2[012]:/ && /防复读|重答|降级|超时|RateLimit|Timeout|错误|ERROR|WARN/{print substr($0,1,200)}' "$LF" 2>/dev/null | head -40
-echo "--- [3] 两个日志各自最后修改时间 ---"
-timeout 8 stat -c '%y %n' /root/bot.log /root/bot/bot/bot.log 2>/dev/null
-echo "--- [4] 内层日志20点段(若有) ---"
-timeout 8 awk '/12-11 20:/ && /ask=/{print substr($0,1,230)}' /root/bot/bot/bot.log 2>/dev/null | head -20
+echo "--- [1] 19:39:45 到 19:42:00 全部日志行(不截断) ---"
+timeout 8 awk '/12-11 19:3[9]:|12-11 19:4[012]:/{print}' "$LF" 2>/dev/null | head -120
 echo "===== 结束 ====="
