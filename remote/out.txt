@@ -1,90 +1,17 @@
-<<<task_288296.txt>>>
-===== 任务288296 12-12 00:25:51 =====
+<<<task_288297.txt>>>
+===== 任务288297 12-12 00:28:26 =====
 --- 命令 ---
 AUTO
-echo "===== 坑172模型判定重构部署 $(date '+%m-%d %H:%M:%S') ====="
-T=/root/bot/bot/plugins/ai_chat.py
-EXPECT=2b7992efaf4f2f21f4294f6c22c6dbcc
-echo "当前设备md5=$(md5sum $T | cut -d' ' -f1)（应为d8883adc开头）"
-ok=0
-for i in 1 2 3; do
-  curl -sL --max-time 10 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_modeldecide_1212/ai_chat.py?cb=$(date +%s%N)" -o /tmp/ac3.py && ok=1 && break
-  sleep 2
-done
-[ $ok -eq 1 ] || { echo "下载3次全败,中止,设备未动"; exit 1; }
-GOT=$(md5sum /tmp/ac3.py | cut -d' ' -f1)
-echo "下载md5=$GOT"
-[ "$GOT" = "$EXPECT" ] || { echo "md5闸门不通过,中止,设备未动"; exit 1; }
-/root/bot/venv/bin/python -m py_compile /tmp/ac3.py && echo "语法OK" || { echo "语法错误,中止,设备未动"; exit 1; }
-cp -f "$T" "$T.bak_modeldecide_1212" && echo "备份OK=$(md5sum $T.bak_modeldecide_1212 | cut -d' ' -f1)"
-cp -f /tmp/ac3.py "$T.new" && rm -f /tmp/ac3.py
-mv -f "$T.new" "$T" && echo "落地OK 新md5=$(md5sum $T | cut -d' ' -f1)"
-echo "--- 锚点核对 ---"
-grep -c "_SEARCH_TAG_HINT" $T
-grep -c "_FACT_FOLLOWUP_RE" $T
-grep -c "模型漏报搜词但答成躲闪" $T
-echo "--- 重启大脑(只杀main.py不动NapCat) ---"
-PYB=/root/bot/venv/bin/python
-MN=main
-pkill -f "$PYB $MN.py" 2>/dev/null; sleep 3
-pgrep -f "$PYB $MN.py" >/dev/null || ( cd /root/bot/bot && setsid nohup "$PYB" "$MN.py" >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
-sleep 12
-NEWPID=$(pgrep -f "$PYB $MN.py" | head -1)
-[ -n "$NEWPID" ] && echo "大脑进程在 PID=$NEWPID" || echo "大脑未起!"
-echo "--- 设备端判定真验证 ---"
-timeout 30 $PYB - <<'PYV'
-import re
-src = open("/root/bot/bot/plugins/ai_chat.py", encoding="utf-8").read()
-lines = src.split("\n")
-ns = {"re": re, "_re_mod": re, "Dict": dict}
-def grab(name):
-    idx = max(i for i, l in enumerate(lines)
-              if l.startswith(name + " =") or l.startswith(name + ":"))
-    depth = 0; buf = []
-    for l in lines[idx:]:
-        buf.append(l); depth += l.count("(")-l.count(")")+l.count("{")-l.count("}")+l.count("[")-l.count("]")
-        if depth <= 0: break
-    s = "\n".join(buf)
-    if ": Dict" in s: s = s.replace(": Dict", ": ")
-    exec(s, ns)
-grab("_DODGE_RE"); grab("_IN_LORE_RE"); grab("_ASK_ABILITY_RE"); grab("_FACT_RE"); grab("_FACT_FOLLOWUP_RE")
-def rescue(fq, answer, ask):
-    if fq or not answer: return None
-    if not ns["_DODGE_RE"].search(answer): return None
-    if ns["_IN_LORE_RE"].search(ask): return None
-    if ns["_ASK_ABILITY_RE"].search(ask): return None
-    if ns["_FACT_RE"].search(ask) or ns["_FACT_FOLLOWUP_RE"].search(ask): return ask
-    return None
-print("躲闪+哪首→补搜:", rescue(None, "书上没记这首歌。", "潘越云最火的歌是哪首") is not None)
-print("躲闪+苏丹是谁→不搜:", rescue(None, "书上没记这话。", "苏丹是谁") is None)
-print("短跟随正则复位(嗯嗯接着→match):", bool(ns["_FOLLOWUP_RE"] if "_FOLLOWUP_RE" in ns else re.compile(r"^(嗯+|哦+)").match("嗯嗯好的接着说")))
-PYV
-echo "--- bot.log 尾部 ---"
-tail -6 /root/bot/bot/bot.log
-echo "===== END ====="
+L=/root/bot/bot/bot.log
+grep -E "Bot 3427943187 connected" $L | tail -1
+grep -c "Succeeded to load plugin" $L
+tail -3 $L | grep -E "ERROR|Traceback" || echo "无错误"
+pgrep -f "venv/bin/python main.py" | head -1
+echo "END"
 --- 输出 ---
 bash: line 1: AUTO: command not found
-===== 坑172模型判定重构部署 12-12 00:25:51 =====
-当前设备md5=d8883adcf951576356ce49cd9102629b（应为d8883adc开头）
-下载md5=2b7992efaf4f2f21f4294f6c22c6dbcc
-语法OK
-备份OK=d8883adcf951576356ce49cd9102629b
-落地OK 新md5=2b7992efaf4f2f21f4294f6c22c6dbcc
---- 锚点核对 ---
-2
-3
-1
---- 重启大脑(只杀main.py不动NapCat) ---
-大脑进程在 PID=25215
---- 设备端判定真验证 ---
-躲闪+哪首→补搜: True
-躲闪+苏丹是谁→不搜: True
-短跟随正则复位(嗯嗯接着→match): True
---- bot.log 尾部 ---
-12-12 00:26:11 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
-12-12 00:26:11 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
-12-12 00:26:11 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
-12-12 00:26:11 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
-12-12 00:26:11 [SUCCESS] nonebot | Running NoneBot...
-12-12 00:26:11 [SUCCESS] nonebot | Loaded adapters: OneBot V11
-===== END =====
+12-12 00:26:15 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+52
+无错误
+25215
+END
