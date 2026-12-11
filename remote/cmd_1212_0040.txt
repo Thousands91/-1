@@ -1,14 +1,13 @@
-288302
+288303
 AUTO
-echo "--- 当前实例 ---"
-pgrep -f "venv/bin/python main.py" || echo "无实例"
-echo "--- 内存 ---"
-grep -E "MemAvailable|MemTotal" /proc/meminfo
-echo "--- bot.log 最后20行(原样) ---"
-tail -20 /root/bot/bot/bot.log
-echo "--- nohup.out? ---"
-ls -la /root/bot/bot/nohup.out 2>/dev/null && tail -15 /root/bot/bot/nohup.out
-echo "--- autoheal还在吗 ---"
-pgrep -f azar_autoheal || echo "autoheal无进程"
-pgrep -f offline_watch || echo "offline_watch无"
+echo "--- 实例(应恰好1) ---"
+pgrep -f "venv/bin/python main.py"
+echo "--- WS最新 ---"
+grep "Bot 3427943187 connected" /root/bot/bot/bot.log | tail -1
+echo "--- ai_chat加载 ---"
+grep 'Succeeded to load plugin "ai_chat"' /root/bot/bot/bot.log | tail -1
+echo "--- 错误 ---"
+tail -20 /root/bot/bot/bot.log | grep -E "ERROR|Traceback" || echo "无错误"
+echo "--- autoheal/alert ---"
+tail -2 /root/bot/ALERT.txt 2>/dev/null || tail -2 /root/bot/bot/ALERT.txt 2>/dev/null
 echo END
