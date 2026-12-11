@@ -1,12 +1,12 @@
-288271
-echo "=== 拷码命令实测 12-11 ==="
-echo "[1]源码文件(大小/时间):"
-ls -l /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-echo "[2]设备当前时间:"
-date '+%F %T'
-echo "[3]实测用户那条拷码命令(无pkill不会自杀):"
-proot-distro login ubuntu -- bash -c 'mkdir -p /sdcard/DCIM/Camera; cp /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png /sdcard/DCIM/Camera/asar_qr.png && echo 码已进相册 $(date +%T)'
+288272
+echo "=== 拷码核心动作实测(worker已在Ubuntu内,去掉proot前缀) ==="
+echo "[1]源码码md5:"
+md5sum /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "[2]直接跑命令核心动作(mkdir+cp,无pkill/proot):"
+mkdir -p /sdcard/DCIM/Camera && cp /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png /sdcard/DCIM/Camera/asar_qr.png && echo "COPY_OK $(date +%T)"
 echo "[exit=$?]"
-echo "[4]核验相册码(大小/时间):"
+echo "[3]相册码md5(应与源码一致):"
+md5sum /sdcard/DCIM/Camera/asar_qr.png 2>&1
+echo "[4]相册码详情:"
 ls -l /sdcard/DCIM/Camera/asar_qr.png 2>&1
 echo "=== END ==="
