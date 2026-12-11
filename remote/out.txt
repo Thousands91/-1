@@ -1,39 +1,54 @@
-<<<task_288278.txt>>>
-===== 任务288278 12-11 20:10:45 =====
+<<<task_288279.txt>>>
+===== 任务288279 12-11 20:11:59 =====
 --- 命令 ---
-echo "===重启后验收dedup2 $(date '+%T') ==="
-echo "[1]大脑进程单实例:"
-pgrep -af '[m]ain.py' | head -5
-echo "真python进程数: $(ps -eo cmd|grep -c '^/root/bot/venv/bin/python main.py')"
-echo "[2]磁盘md5(应5136d47b):"
-md5sum /root/bot/bot/plugins/ai_chat.py
-echo "[3]插件加载情况(近2小时):"
-tail -300 /root/bot.log 2>/dev/null | grep -iE 'Succeeded|Failed|加载|loaded' | tail -18
-echo "[4]WS重连connected(重启后时间):"
-grep -i 'connected' /root/bot.log 2>/dev/null | tail -3
-echo "[5]消息流入(尾8行):"
-tail -8 /root/bot.log 2>/dev/null
-echo "[6]登录态:"
-grep -o '登录:在线\|登录:掉线' /workspace/status.txt 2>/dev/null | tail -1
-echo "===验收完 $(date '+%T') ==="
+echo "===新大脑6168日志去向 $(date '+%T') ==="
+echo "[1]新进程fd1/fd2指向:"
+ls -l /proc/6168/fd/1 /proc/6168/fd/2 2>/dev/null
+echo "[2]两个日志mtime/size:"
+stat -c '%y %s %n' /root/bot.log /root/bot/bot/bot.log 2>/dev/null
+echo "[3]新进程日志里的connected和加载(找所有可能路径):"
+for L in /root/bot.log /root/bot/bot/bot.log; do
+  echo "  --$L--"
+  grep -i 'connected' "$L" 2>/dev/null | tail -2
+  grep -iE 'Succeeded|Failed' "$L" 2>/dev/null | tail -5
+  tail -4 "$L" 2>/dev/null
+done
+echo "[4]当前消息流入时间(任意日志最新一条):"
+tail -3 /root/bot.log 2>/dev/null
+echo "===完 $(date '+%T') ==="
 --- 输出 ---
-===重启后验收dedup2 20:10:45 ===
-[1]大脑进程单实例:
-6168 /root/bot/venv/bin/python main.py
-真python进程数: 1
-[2]磁盘md5(应5136d47b):
-5136d47b416c0cb26096c0fa475c5682  /root/bot/bot/plugins/ai_chat.py
-[3]插件加载情况(近2小时):
-[4]WS重连connected(重启后时间):
+===新大脑6168日志去向 20:11:59 ===
+[1]新进程fd1/fd2指向:
+l-wx------ 1 root root 64 Dec 11 20:11 /proc/6168/fd/1 -> /root/bot/bot/bot.log
+l-wx------ 1 root root 64 Dec 11 20:11 /proc/6168/fd/2 -> /root/bot/bot/bot.log
+[2]两个日志mtime/size:
+2026-12-11 20:07:27.140000000 +0800 50419 /root/bot.log
+2026-12-11 20:11:55.970000000 +0800 5635 /root/bot/bot/bot.log
+[3]新进程日志里的connected和加载(找所有可能路径):
+  --/root/bot.log--
 12-11 19:32:54 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-[5]消息流入(尾8行):
-12-11 20:06:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:07:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:07:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:07:27 [INFO] uvicorn | Shutting down
+12-11 19:19:22 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+12-11 19:19:22 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+12-11 19:19:22 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
+12-11 19:19:22 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
+12-11 19:19:22 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
 12-11 20:07:27 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
 12-11 20:07:27 [INFO] uvicorn | Waiting for application shutdown.
 12-11 20:07:27 [INFO] uvicorn | Application shutdown complete.
 12-11 20:07:27 [INFO] uvicorn | Finished server process [15813]
-[6]登录态:
-===验收完 20:10:46 ===
+  --/root/bot/bot/bot.log--
+12-11 20:08:17 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+12-11 20:08:16 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
+12-11 20:08:16 [SUCCESS] nonebot | Succeeded to load plugin "doudizhu" from "plugins.doudizhu"
+12-11 20:08:16 [SUCCESS] nonebot | Succeeded to load plugin "news" from "plugins.news"
+12-11 20:08:16 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
+12-11 20:08:16 [SUCCESS] nonebot | Succeeded to load plugin "book_find" from "plugins.book_find"
+12-11 20:11:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 20:11:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 20:11:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 20:11:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+[4]当前消息流入时间(任意日志最新一条):
+12-11 20:07:27 [INFO] uvicorn | Waiting for application shutdown.
+12-11 20:07:27 [INFO] uvicorn | Application shutdown complete.
+12-11 20:07:27 [INFO] uvicorn | Finished server process [15813]
+===完 20:11:59 ===
