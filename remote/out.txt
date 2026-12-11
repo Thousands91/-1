@@ -1,26 +1,26 @@
-<<<task_288271.txt>>>
-===== 任务288271 12-11 19:28:02 =====
+<<<task_288272.txt>>>
+===== 任务288272 12-11 19:30:01 =====
 --- 命令 ---
-echo "=== 拷码命令实测 12-11 ==="
-echo "[1]源码文件(大小/时间):"
-ls -l /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
-echo "[2]设备当前时间:"
-date '+%F %T'
-echo "[3]实测用户那条拷码命令(无pkill不会自杀):"
-proot-distro login ubuntu -- bash -c 'mkdir -p /sdcard/DCIM/Camera; cp /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png /sdcard/DCIM/Camera/asar_qr.png && echo 码已进相册 $(date +%T)'
+echo "=== 拷码核心动作实测(worker已在Ubuntu内,去掉proot前缀) ==="
+echo "[1]源码码md5:"
+md5sum /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>&1
+echo "[2]直接跑命令核心动作(mkdir+cp,无pkill/proot):"
+mkdir -p /sdcard/DCIM/Camera && cp /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png /sdcard/DCIM/Camera/asar_qr.png && echo "COPY_OK $(date +%T)"
 echo "[exit=$?]"
-echo "[4]核验相册码(大小/时间):"
+echo "[3]相册码md5(应与源码一致):"
+md5sum /sdcard/DCIM/Camera/asar_qr.png 2>&1
+echo "[4]相册码详情:"
 ls -l /sdcard/DCIM/Camera/asar_qr.png 2>&1
 echo "=== END ==="
 --- 输出 ---
-=== 拷码命令实测 12-11 ===
-[1]源码文件(大小/时间):
--rw-r--r-- 1 root root 600 Dec 11 19:27 /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
-[2]设备当前时间:
-2026-12-11 19:28:02
-[3]实测用户那条拷码命令(无pkill不会自杀):
-Error: attempted to run proot-distro in a proot session. Please check your system configuration to ensure that this program does not run under any other proot instance. Additionally check the target container to ensure it does not invoke proot-distro on a loop basis. With 100% confidence this is not a mistake. Do not send bug reports!
-[exit=1]
-[4]核验相册码(大小/时间):
--rw-rw---- 1 root aid_everybody 595 Dec 11 19:19 /sdcard/DCIM/Camera/asar_qr.png
+=== 拷码核心动作实测(worker已在Ubuntu内,去掉proot前缀) ===
+[1]源码码md5:
+ebd77c594f190ee1a7252c301a9e2c19  /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png
+[2]直接跑命令核心动作(mkdir+cp,无pkill/proot):
+COPY_OK 19:30:01
+[exit=0]
+[3]相册码md5(应与源码一致):
+ebd77c594f190ee1a7252c301a9e2c19  /sdcard/DCIM/Camera/asar_qr.png
+[4]相册码详情:
+-rw-rw---- 1 root aid_everybody 597 Dec 11 19:30 /sdcard/DCIM/Camera/asar_qr.png
 === END ===
