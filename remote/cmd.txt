@@ -1,16 +1,16 @@
-288278
-echo "===重启后验收dedup2 $(date '+%T') ==="
-echo "[1]大脑进程单实例:"
-pgrep -af '[m]ain.py' | head -5
-echo "真python进程数: $(ps -eo cmd|grep -c '^/root/bot/venv/bin/python main.py')"
-echo "[2]磁盘md5(应5136d47b):"
-md5sum /root/bot/bot/plugins/ai_chat.py
-echo "[3]插件加载情况(近2小时):"
-tail -300 /root/bot.log 2>/dev/null | grep -iE 'Succeeded|Failed|加载|loaded' | tail -18
-echo "[4]WS重连connected(重启后时间):"
-grep -i 'connected' /root/bot.log 2>/dev/null | tail -3
-echo "[5]消息流入(尾8行):"
-tail -8 /root/bot.log 2>/dev/null
-echo "[6]登录态:"
-grep -o '登录:在线\|登录:掉线' /workspace/status.txt 2>/dev/null | tail -1
-echo "===验收完 $(date '+%T') ==="
+288279
+echo "===新大脑6168日志去向 $(date '+%T') ==="
+echo "[1]新进程fd1/fd2指向:"
+ls -l /proc/6168/fd/1 /proc/6168/fd/2 2>/dev/null
+echo "[2]两个日志mtime/size:"
+stat -c '%y %s %n' /root/bot.log /root/bot/bot/bot.log 2>/dev/null
+echo "[3]新进程日志里的connected和加载(找所有可能路径):"
+for L in /root/bot.log /root/bot/bot/bot.log; do
+  echo "  --$L--"
+  grep -i 'connected' "$L" 2>/dev/null | tail -2
+  grep -iE 'Succeeded|Failed' "$L" 2>/dev/null | tail -5
+  tail -4 "$L" 2>/dev/null
+done
+echo "[4]当前消息流入时间(任意日志最新一条):"
+tail -3 /root/bot.log 2>/dev/null
+echo "===完 $(date '+%T') ==="
