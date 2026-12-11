@@ -1,0 +1,19 @@
+288274
+echo "=== 重启安全性取证 ==="
+echo "[1]大脑日志两路径状态:"
+for L in /root/bot.log /root/bot/bot/bot.log; do
+  if [ -f "$L" ]; then stat -c "  $L mtime=%y size=%s" "$L"; else echo "  $L MISSING"; fi
+done
+echo "[2]真身日志尾15行(过滤关键行):"
+tail -15 /root/bot/bot/bot.log 2>/dev/null | grep -iE 'connected|connect|probe|complete|\[at\]|running' | tail -8
+echo "[3]最近消息流入:"
+tail -50 /root/bot/bot/bot.log 2>/dev/null | grep -E '\[at\]|complete|处理完成' | tail -4
+echo "[4]进程:"
+ps -eo pid,ppid,cmd 2>/dev/null | grep -E '[m]ain.py|[o]pt/QQ/qq' | head -8
+echo "QQ进程数: $(pgrep -f '[o]pt/QQ/qq' | wc -l)"
+echo "[5]WebUI6099: $(timeout 3 curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:6099/ 2>/dev/null || echo FAIL)"
+echo "[6]autoheal拉大脑姿势:"
+grep -n 'main.py' /root/azar_autoheal.sh 2>/dev/null | head -4
+echo "[7]NapCat WS配置:"
+find /root/Napcat -name 'onebot11*.json' 2>/dev/null | head -2 | while read f; do echo "  --$f--"; grep -oE '"(reconnectInterval|enable|url)"[^,}]*' "$f" | head -8; done
+echo "=== END ==="
