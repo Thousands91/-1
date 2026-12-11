@@ -1,4 +1,4 @@
-288299
+288300
 AUTO
 echo "--- main.py 实例数 ---"
 pgrep -f "venv/bin/python main.py"
