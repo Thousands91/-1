@@ -1,0 +1,19 @@
+288304
+AUTO
+set -e
+D=/root/bot/bot/plugins/ai_chat.py
+L=/root/bot/bot/bot.log
+curl -sL --max-time 60 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_tagleak_1212/ai_chat.py?cb=$(date +%s%N)" -o /root/deploy_tmp/ai_chat_new2.py
+GOT=$(md5sum /root/deploy_tmp/ai_chat_new2.py | cut -d' ' -f1)
+echo "下载md5: $GOT"
+[ "$GOT" = "ce6a0ccae63916548c46c627a73e12f1" ] || { echo "❌md5不符,中止"; exit 1; }
+echo "✅md5闸门"
+PY=/root/bot/venv/bin/python
+$PY -m py_compile /root/deploy_tmp/ai_chat_new2.py && echo "✅编译OK"
+cp $D /root/bot/bot/plugins/ai_chat.py.bak_tagleak_1212
+echo "备份md5: $(md5sum /root/bot/bot/plugins/ai_chat.py.bak_tagleak_1212 | cut -d' ' -f1) (应3bf1f124)"
+mv /root/deploy_tmp/ai_chat_new2.py $D
+echo "落盘md5: $(md5sum $D | cut -d' ' -f1)"
+echo "--- 杀旧大脑,靠autoheal拉起(坑174教训B) ---"
+kill $(pgrep -f "venv/bin/python main.py") && echo "已杀旧进程"
+echo "===== 落地OK,等待autoheal ====="
