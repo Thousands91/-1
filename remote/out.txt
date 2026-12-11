@@ -1,2 +1,25 @@
-<<<ALERT.txt>>>
-2026-12-12 01:14:04 大脑进程异常退出,已自动拉起
+<<<task_288309.txt>>>
+===== 任务288309 12-12 01:16:41 =====
+--- 命令 ---
+AUTO
+L=/root/bot/bot/bot.log
+echo "--- 实例 ---"
+pgrep -f "venv/bin/python main.py"
+echo "--- WS最新 ---"
+grep "Bot 3427943187 connected" $L | tail -1
+echo "--- ai_chat加载 ---"
+grep 'Succeeded to load plugin "ai_chat"' $L | tail -1
+echo "--- 错误 ---"
+tail -20 $L | grep -E "ERROR|Traceback" || echo "无错误"
+echo END
+--- 输出 ---
+bash: line 1: AUTO: command not found
+--- 实例 ---
+17849
+--- WS最新 ---
+12-12 01:14:24 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+--- ai_chat加载 ---
+12-12 01:14:23 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+--- 错误 ---
+无错误
+END
