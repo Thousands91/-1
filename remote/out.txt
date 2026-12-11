@@ -1,63 +1,61 @@
-<<<task_288286.txt>>>
-===== 任务288286 12-11 20:41:50 =====
+<<<task_288287.txt>>>
+===== 任务288287 12-11 20:43:28 =====
 --- 命令 ---
-echo "===== 任务288286 只读:Bing抓取质量验证(完整解析) ====="
+echo "===== 任务288287 只读:多源中文质量实测(设备出口) ====="
 PYBIN=/root/bot/venv/bin/python
+[ ! -x "$PYBIN" ] && PYBIN=$(command -v python3)
 timeout 55 "$PYBIN" - <<'PYEOF'
 # -*- coding: utf-8 -*-
 import re, time, requests
 from bs4 import BeautifulSoup
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-H = {"User-Agent": UA, "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"}
-for q in ["潘越云是谁", "周杰伦是谁", "齐豫是谁"]:
-    t0 = time.time()
+H = {"User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36", "Accept-Language": "zh-CN,zh;q=0.9"}
+q = "潘越云是谁"
+tests = [
+  ("百度移动", "https://m.baidu.com/s", {"word": q}, "h3"),
+  ("360", "https://www.so.com/s", {"q": q}, "h3"),
+  ("头条", "https://so.toutiao.com/search", {"keyword": q}, "h3"),
+  ("Bing加词条", "https://cn.bing.com/search", {"q": "潘越云 台湾歌手"}, "h2"),
+]
+for name, url, params, tag in tests:
+    t0=time.time()
     try:
-        r = requests.get("https://cn.bing.com/search", params={"q": q}, headers=H, timeout=8)
-        r.encoding = "utf-8"
-        soup = BeautifulSoup(r.text, "html.parser")
-        items = []
-        for li in soup.select("li.b_algo")[:5]:
-            h2 = li.select_one("h2")
-            p = li.select_one(".b_caption p") or li.select_one("p")
-            if h2:
-                title = h2.get_text(" ", strip=True)
-                body = p.get_text(" ", strip=True) if p else ""
-                items.append((title[:50], body[:90]))
-        print("== q=%s time=%.1fs count=%d ==" % (q, time.time()-t0, len(items)))
-        for t, b in items[:4]:
-            print("  T:", t)
-            print("  B:", b)
+        r = requests.get(url, params=params, headers=H, timeout=8)
+        r.encoding="utf-8"
+        soup=BeautifulSoup(r.text,"html.parser")
+        blocks=soup.select(".result, .res-list, li.b_algo, .cs-search-result") or []
+        titles=[]
+        for b in blocks[:6]:
+            h=b.select_one("h3") or b.select_one("h2")
+            if h:
+                t=h.get_text(" ",strip=True)
+                if len(t)>=4 and "潘" in t: titles.append(t[:45])
+        if not titles:
+            for h in soup.select(tag)[:6]:
+                t=h.get_text(" ",strip=True)
+                if len(t)>=4: titles.append(t[:45])
+        full="潘越云" in r.text; singer="歌手" in r.text
+        print("[%s] %.1fs len=%d 全称=%s 歌手=%s hits=%d" % (name,time.time()-t0,len(r.text),full,singer,len(titles)))
+        for t in titles[:4]: print("   >",t)
     except Exception as e:
-        print("== q=%s EXCEPTION %s: %s ==" % (q, type(e).__name__, e))
+        print("[%s] EXC %s: %s" % (name,type(e).__name__,str(e)[:60]))
 PYEOF
 echo "===== 结束 ====="
 --- 输出 ---
-===== 任务288286 只读:Bing抓取质量验证(完整解析) =====
-== q=潘越云是谁 time=6.2s count=5 ==
-  T: 潘 （汉语汉字）_百度百科
-  B: 潘（拼音：pān）是汉语常用字，意水出河道，淹过道路和田地，故潘指河水漫流无方向的状态，类似沼泽滩。 潘字起源于地名，后当 …
-  T: 潘 （希腊神话中的牧神、自然之神、山林田野之神）_百度百科
-  B: 潘（Pan，古希腊语：Πάν），希腊神话中的牧神、自然之神、山林田野之神，起源于古希腊阿卡迪亚（Arcadia）的地方神，在这个地 …
-  T: 潘 （pān）- 潘 的意思与解释 | 汉语国学
-  B: 〈名词〉 1. 淘米水 。 用例 潘 水（淘米水）； 潘 沐（洗头用的淘米水）； 潘 泔（淘米水）； 潘 澜（淘米水） 英译 water of …
-  T: 潘 _ 潘 怎么读_ 潘 的意思 - 汉语字典
-  B: 潘ㄆㄢpān 名 淘米汁，俗称为「洗米水」。 《左传·哀公十四年》：「使疾，而遗之潘沐。 」晋·杜预·注：「潘，米汁，可以沐头。 」 …
-== q=周杰伦是谁 time=1.0s count=5 ==
-  T: 周 （汉语汉字）_百度百科
-  B: 周（读音zhōu）是汉字通用规范一级字（常用字）。 [1]此字始见于商代甲骨文。 [2]甲骨文中的“周”字像在一块田地里密植上庄稼的样 … 阅读更多
-  T: 周朝（中国历史朝代）_百度百科
-  B: [154-155] 首都“ 宗周 ”位于现陕西省 西安市 沣河两岸，又分为两部分：文王兴起于周原建丰邑在河西，周武王建镐京处河东，之所以 … 阅读更多
-  T: 周 （zhōu）- 周 的意思与解释 | 汉语国学
-  B: 概览： “周”字读作 zhōu，部首为口，总笔画为8画。 字义：圈子，环绕。 圈子，环绕。 用例 ～围。 ～天。 ～转（ zhuǎn ）。 ～ … 阅读更多
-  T: 《 周 》的拼音, 周 字的意思、组词、部首、笔画、笔顺 - 汉语查
-  B: 1 天前 · 甲骨文字形，在“田”里加四点，郭沫若认为“周象田中有种植之形。 ”有稠密和周遍的意思。 小篆析为会意，从用口。 段玉裁认 … 阅读更多
-== q=齐豫是谁 time=0.9s count=5 ==
-  T: 齐 （汉语汉字）_百度百科
-  B: 2026年8月28日 · 齐（qí、jì、zī或者zhāi），为现代汉语一级字（常用字），该字最早见于商代甲骨文，本义就是谷穗整齐，后引申为 …
-  T: 齐 （qí、jì、zī、zhāi）- 齐 的意思与解释 | 汉语国学
-  B: “齐”是多音字，读作 qí、jì、zī、zhāi，部首为齐，总笔画为6画。 读作 qí 时，字义：东西的一头平或排成一条直线。 汉语国学还提供“ …
-  T: 齐国（中国先秦时期诸侯国）_百度百科
-  B: 齐的始封君为太公望，周武王灭商后首封太公望于营丘（今山东淄博东北）建国。 春秋初年，齐仍是东方强国。 齐桓公在位期间，任 …
-  T: 齐 怎么读_ 齐 的拼音 - 新华字典
-  B: 6 天之前 · 齐 （齊） jì ㄐㄧˋ 调剂：夫匠者手巧也，而医者～药也。 后作“剂”。 药剂：处～不过数种。 后作“剂”。 界限；分际：百 …
+===== 任务288287 只读:多源中文质量实测(设备出口) =====
+[百度移动] 2.4s len=1925646 全称=True 歌手=True hits=6
+   > 我们的歌第5季即将启动，网传前辈歌手阵容有 #廖昌永  # 潘越云 #钟镇涛  #苏有朋 
+   > ...华语乐坛|周华健|张惠妹|李宗盛|流行音乐| 潘越云 |...
+   > 她 是谁 ( 潘越云 演唱歌曲) - 百度百科
+   > 《她 是谁 》歌曲全解析: 潘越云 、孟佳等7个版本原唱及歌词含义...
+[360] 28.9s len=355625 全称=True 歌手=True hits=4
+   > 离别赋( 潘越云 演唱歌曲)
+   > 潘越云 ,华语乐坛曾经的一姐,婚姻不幸,三毛说她是埃及艳后转世 专栏文章
+   > 潘越云是谁的相关推荐
+   > 潘越云 简介
+[头条] 9.1s len=1835461 全称=True 歌手=True hits=0
+[Bing加词条] 5.8s len=64516 全称=True 歌手=True hits=5
+   > 潘 （汉语汉字）_百度百科
+   > 潘 （希腊神话中的牧神、自然之神、山林田野之神）_百度百科
+   > 潘 （pān）- 潘 的意思与解释 | 汉语国学
+   > 潘 _ 潘 怎么读_ 潘 的意思 - 汉语字典
 ===== 结束 =====
