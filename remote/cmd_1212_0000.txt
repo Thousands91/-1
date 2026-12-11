@@ -1,0 +1,11 @@
+288293
+AUTO
+echo "===== 23:58 联网判定取证(只读) $(date '+%m-%d %H:%M:%S') ====="
+L=/root/bot/bot/bot.log
+echo "--- 23:55后 ask/ans/联网/存疑 行 ---"
+grep -E "23:5[5-9]" $L | grep -E "ask=|ans=|联网|存疑|fact|dodge|搜索" | tail -20
+echo "--- 23:50后 联网相关全量 ---"
+grep -E "23:(5[0-9])" $L | grep -E "\[联网\]|\[存疑\]" | tail -10
+echo "--- 21:00以来 联网触发统计 ---"
+grep -c "走百度移动" $L; grep -c "所有搜索源" $L; grep -c "\[存疑\]" $L
+echo "===== END ====="
