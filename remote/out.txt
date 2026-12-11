@@ -1,27 +1,31 @@
-<<<task_288303.txt>>>
-===== 任务288303 12-12 00:45:55 =====
+<<<task_288304.txt>>>
+===== 任务288304 12-12 01:00:29 =====
 --- 命令 ---
 AUTO
-echo "--- 实例(应恰好1) ---"
-pgrep -f "venv/bin/python main.py"
-echo "--- WS最新 ---"
-grep "Bot 3427943187 connected" /root/bot/bot/bot.log | tail -1
-echo "--- ai_chat加载 ---"
-grep 'Succeeded to load plugin "ai_chat"' /root/bot/bot/bot.log | tail -1
-echo "--- 错误 ---"
-tail -20 /root/bot/bot/bot.log | grep -E "ERROR|Traceback" || echo "无错误"
-echo "--- autoheal/alert ---"
-tail -2 /root/bot/ALERT.txt 2>/dev/null || tail -2 /root/bot/bot/ALERT.txt 2>/dev/null
-echo END
+set -e
+D=/root/bot/bot/plugins/ai_chat.py
+L=/root/bot/bot/bot.log
+curl -sL --max-time 60 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_tagleak_1212/ai_chat.py?cb=$(date +%s%N)" -o /root/deploy_tmp/ai_chat_new2.py
+GOT=$(md5sum /root/deploy_tmp/ai_chat_new2.py | cut -d' ' -f1)
+echo "下载md5: $GOT"
+[ "$GOT" = "ce6a0ccae63916548c46c627a73e12f1" ] || { echo "❌md5不符,中止"; exit 1; }
+echo "✅md5闸门"
+PY=/root/bot/venv/bin/python
+$PY -m py_compile /root/deploy_tmp/ai_chat_new2.py && echo "✅编译OK"
+cp $D /root/bot/bot/plugins/ai_chat.py.bak_tagleak_1212
+echo "备份md5: $(md5sum /root/bot/bot/plugins/ai_chat.py.bak_tagleak_1212 | cut -d' ' -f1) (应3bf1f124)"
+mv /root/deploy_tmp/ai_chat_new2.py $D
+echo "落盘md5: $(md5sum $D | cut -d' ' -f1)"
+echo "--- 杀旧大脑,靠autoheal拉起(坑174教训B) ---"
+kill $(pgrep -f "venv/bin/python main.py") && echo "已杀旧进程"
+echo "===== 落地OK,等待autoheal ====="
 --- 输出 ---
 bash: line 1: AUTO: command not found
---- 实例(应恰好1) ---
-6820
---- WS最新 ---
-12-12 00:42:42 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
---- ai_chat加载 ---
-12-12 00:42:38 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
---- 错误 ---
-无错误
---- autoheal/alert ---
-END
+下载md5: ce6a0ccae63916548c46c627a73e12f1
+✅md5闸门
+✅编译OK
+备份md5: 3bf1f12452721da956999352ea749b90 (应3bf1f124)
+落盘md5: ce6a0ccae63916548c46c627a73e12f1
+--- 杀旧大脑,靠autoheal拉起(坑174教训B) ---
+已杀旧进程
+===== 落地OK,等待autoheal =====
