@@ -1,24 +1,16 @@
-288277
-echo "===重启大脑加载dedup2 12-11 $(date '+%T') ==="
-echo "[1]旧大脑进程:"
+288278
+echo "===重启后验收dedup2 $(date '+%T') ==="
+echo "[1]大脑进程单实例:"
 pgrep -af '[m]ain.py' | head -5
-echo "[2]kill旧大脑(方括号隔离,不动NapCat/QQ):"
-for p in $(pgrep -f '[m]ain.py'); do kill "$p" 2>/dev/null && echo "  killed $p"; done
-echo "[3]等待autoheal自动拉起(每60s一轮,最多80s):"
-for i in 1 2 3 4; do
-  sleep 20
-  NP=$(pgrep -f '[m]ain.py' | head -1)
-  echo "  第${i}轮($((i*20))s): newpid=$NP"
-  [ -n "$NP" ] && break
-done
-echo "[4]若autoheal没拉起,手动兜底拉起:"
-if [ -z "$(pgrep -f '[m]ain.py' | head -1)" ]; then
-  ( cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot.log 2>&1 < /dev/null & )
-  sleep 15
-  echo "  手动拉起后pid=$(pgrep -f '[m]ain.py'|head -1)"
-else
-  echo "  autoheal已拉起,无需手动"
-fi
-echo "[5]等待NapCat WS重连(reconnectInterval=5000):"
-sleep 20
-echo "===结果 $(date '+%T') ==="
+echo "真python进程数: $(ps -eo cmd|grep -c '^/root/bot/venv/bin/python main.py')"
+echo "[2]磁盘md5(应5136d47b):"
+md5sum /root/bot/bot/plugins/ai_chat.py
+echo "[3]插件加载情况(近2小时):"
+tail -300 /root/bot.log 2>/dev/null | grep -iE 'Succeeded|Failed|加载|loaded' | tail -18
+echo "[4]WS重连connected(重启后时间):"
+grep -i 'connected' /root/bot.log 2>/dev/null | tail -3
+echo "[5]消息流入(尾8行):"
+tail -8 /root/bot.log 2>/dev/null
+echo "[6]登录态:"
+grep -o '登录:在线\|登录:掉线' /workspace/status.txt 2>/dev/null | tail -1
+echo "===验收完 $(date '+%T') ==="
