@@ -1,6 +1,16 @@
-288282
-echo "===== 任务288282 只读取证:19:40-19:42原始日志整段 ====="
-LF=/root/bot.log
-echo "--- [1] 19:39:45 到 19:42:00 全部日志行(不截断) ---"
-timeout 8 awk '/12-11 19:3[9]:|12-11 19:4[012]:/{print}' "$LF" 2>/dev/null | head -120
+288283
+echo "===== 任务288283 只读取证:潘越云是谁为何没联网 ====="
+echo "--- [1] /root/bot.log 里所有'潘越云'相关行(不截断) ---"
+timeout 8 grep -n "潘越云" /root/bot.log 2>/dev/null | head -30
+echo "--- [2] 20:20:00-20:22:00 的[联网]行 ---"
+timeout 8 awk '/12-11 20:2[012]:/ && /联网/{print}' /root/bot.log 2>/dev/null | head -30
+echo "--- [3] 20:21 那条前后20行(按行号定位) ---"
+LN=$(timeout 8 grep -n "ask='潘越云是谁'" /root/bot.log 2>/dev/null | tail -1 | cut -d: -f1)
+echo "命中行号LN=$LN"
+if [ -n "$LN" ]; then
+  S=$((LN-5)); [ $S -lt 1 ] && S=1; E=$((LN+15))
+  timeout 8 sed -n "${S},${E}p" /root/bot.log 2>/dev/null | cut -c1-200
+fi
+echo "--- [4] 另一个日志里潘越云/联网 ---"
+timeout 8 grep -nE "潘越云|\[联网\]" /root/bot/bot/bot.log 2>/dev/null | tail -20 | cut -c1-200
 echo "===== 结束 ====="
