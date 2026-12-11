@@ -1,15 +1,15 @@
-288269
-echo "=== [1] 等待登录窗口30秒 ==="
-sleep 30
-echo "=== [2] bot.log connected计数 ==="
-grep -c connected /root/bot/bot/bot.log 2>/dev/null
-echo "=== [3] bot.log最后5行 ==="
-tail -5 /root/bot/bot/bot.log 2>/dev/null
-echo "=== [4] NapCat重启日志登录进展(最后20行关键字) ==="
-tail -40 /root/napcat-restart.log 2>/dev/null | grep -iE '登录|二维码|quick|快速|login|qrcode|等候|扫码' | tail -12
-echo "=== [5] 二维码文件时间 ==="
-stat -c '%y %s' /root/Napcat/opt/QQ/resources/app/app_launcher/napcat/cache/qrcode.png 2>/dev/null
-echo "=== [6] QQ主进程 ==="
-ps -eo pid,ppid,cmd 2>/dev/null | grep '/root/Napcat/opt/QQ/[q]q -q 3427943187' | grep -v grep | awk '{print $1,$2}'
-echo "=== [7] 时间 ==="; date '+%F %T'
+288270
+echo "=== 断电重启后只读核对 12-11 ==="
+echo "[1]权威登录判定:"
+timeout 15 bash /root/logincheck.sh 2>&1 | head -12
+echo "[2]QQ进程+账密env(断电应已清零):"
+ps -eo pid,cmd | grep -E '[q]q --no-sandbox|[q]q -q|[o]pt/QQ/qq' | head -8
+echo "--账密env计数(/proc):"
+c=0; for p in $(pgrep -f '[o]pt/QQ/qq' 2>/dev/null); do n=$(tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -c 'NAPCAT_QUICK'); c=$((c+n)); done; echo "env_HIT=$c"
+echo "[3]NapCat进程:"
+pgrep -af '[n]apcat|[N]apCat' | head -5
+echo "[4]大脑进程:"
+pgrep -af '[m]ain.py' | head -5
+echo "[5]onebot11配置WS客户端(断电不丢磁盘):"
+find /root/Napcat -name 'onebot11_*.json' 2>/dev/null | head -3 | while read f; do echo "$f:"; grep -o '"websocketClients"[^]]*' "$f" 2>/dev/null | head -c 300; echo; done
 echo "=== END ==="
