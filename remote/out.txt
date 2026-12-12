@@ -1,64 +1,30 @@
-<<<task_288319.txt>>>
-===== 任务288319 12-13 01:15:24 =====
+<<<task_288320.txt>>>
+===== 任务288320 12-13 01:53:49 =====
 --- 命令 ---
-AUTO
-L=/root/bot/bot/bot.log
-echo "=== 00:45-00:55 时段 ==="
-grep -E "12-1[23] 0?0:5[0-5]|12-1[23] 00:4[5-9]" $L | tail -40
-echo "=== 灯灭/降级统计 ==="
-grep -c "灯灭" $L; grep "模型降级" $L | tail -5
-echo "=== 21:00后ERROR ==="
-tail -300 $L | grep -E "ERROR|灯灭" | tail -8
+echo ===备份===
+cp /root/bot/bot/plugins/ai_chat.py /root/bot/bot/plugins/ai_chat.py.bak_fallback_1213 && md5sum /root/bot/bot/plugins/ai_chat.py.bak_fallback_1213
+echo ===拉取===
+cd /root/asar-sync && timeout 90 bash asar_sync.sh pull 2>&1 | tail -3
+echo ===md5闸门===
+md5sum /root/bot/bot/plugins/ai_chat.py
+/root/bot/venv/bin/python -c "import ast;ast.parse(open('/root/bot/bot/plugins/ai_chat.py').read());print('SYNTAX_OK')" || echo SYNTAX_FAIL
+echo ===重启大脑(进程级,登录态保留)===
+pkill -f "python main.py"; sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
+sleep 10
+pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
+echo ===启动日志===
+tail -n 12 /root/bot/bot/bot.log
 echo END
 --- 输出 ---
-bash: line 1: AUTO: command not found
-=== 00:45-00:55 时段 ===
-12-13 00:54:36 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1310107026 from 3889001246@[群:590454333] '[markdown:content=[](%7B%22version%22%3A2%7D)\n【[@七嘻ttl](mqqapi://markdown/mention?at_...]【@七嘻ttl 的猪圈】\n📦 已收集：111 / 252\n⭐ 收集率：44.05%\n🐷 本命猪：【猪圆章】Lv.5（抓到过5次）'
-12-13 00:54:38 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-13 00:54:38 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 00:54:38 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-13 00:54:38 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-13 00:54:38 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-13 00:54:38 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 00:54:38 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-13 00:54:38 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-13 00:54:55 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1137180289 from 649203747@[群:590454333] '[at:qq=3889001246] /我的猪圈 '
-12-13 00:54:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-13 00:54:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-13 00:54:56 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-13 00:54:56 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 00:54:56 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-13 00:54:56 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-13 00:55:01 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1517088940 from 3889001246@[群:590454333] '[markdown:content=[](%7B%22version%22%3A2%7D)\n【[@天开始〆渐渐转晴了](mqqapi://markdown/mention...]【@天开始〆渐渐转晴了 的猪圈】\n📦 已收集：120 / 252\n⭐ 收集率：47.62%\n🐷 本命猪：【韭菜猪】Lv.6（抓到过6次）'
-12-13 00:55:03 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-13 00:55:03 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 00:55:03 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-13 00:55:03 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-13 00:55:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-13 00:55:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-13 00:55:29 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1401449799 from 3552275152@[群:590454333] '凭啥'
-12-13 00:55:32 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-13 00:55:32 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 00:55:32 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-13 00:55:32 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-13 00:55:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1664154255 from 1561950850@[群:590454333] '[at:qq=3889001246] /今日猪猪 '
-12-13 00:55:36 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-13 00:55:36 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 00:55:36 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-13 00:55:36 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-13 00:55:38 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 806698859 from 3889001246@[群:590454333] '[markdown:content=[](%7B%22version%22%3A2%7D)\n[@爱上齐豫是我的福报](mqqapi://markdown/mention?...]@爱上齐豫是我的福报 🎉 抓到一只新猪猪啦！\n🎉累计抽猪125天，连续抽猪2天啦~\n【猪骨汤】\n熬多了\n> 你曾是猪圈里最能熬的猪——别的猪天黑就睡，你凌晨三点还在刷手机。大家都劝你早睡，你不听。终于有一天，你熬着熬着，把自己熬成了一锅浓白猪骨汤。棒骨支棱着、汤面咕嘟冒泡，锅上还印着你那张熬出黑眼圈的脸。这就是熬夜的坏结局。\n> 🐝不需要@就可以玩幽幽子的方法'
-12-13 00:55:41 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-13 00:55:41 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 00:55:41 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-13 00:55:41 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-13 00:55:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-13 00:55:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-=== 灯灭/降级统计 ===
-2
-12-13 00:52:43 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
-12-13 00:52:51 [WARNING] ai_chat | [模型降级] glm-4.5-flash 调用失败(APITimeoutError)，尝试下一个
-12-13 00:53:03 [WARNING] ai_chat | [模型降级] glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
-12-13 00:53:11 [WARNING] ai_chat | [模型降级] glm-4.5-flash 调用失败(APITimeoutError)，尝试下一个
-12-13 00:53:21 [WARNING] ai_chat | [模型降级] glm-4-flash 调用失败(APITimeoutError)，尝试下一个
-=== 21:00后ERROR ===
-END
+===备份===
+ef8fd4781db52172c5d868c977cfc8cc  /root/bot/bot/plugins/ai_chat.py.bak_fallback_1213
+===拉取===
+ create mode 100644 remote/who_pulls_qq.txt
+✅ 代码已更新到 /root/bot/bot（data/ 未动）
+如需生效请重启大脑：pkill -f 'python main.py'; cd /root/bot/bot && nohup python main.py > /root/bot/bot/bot.log 2>&1 &
+===md5闸门===
+20aadab524930e527e29b31e05f28d0d  /root/bot/bot/plugins/ai_chat.py
+SYNTAX_OK
+bash: line 8: syntax error near unexpected token `('
+bash: line 8: `echo ===重启大脑(进程级,登录态保留)==='
