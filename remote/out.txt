@@ -1,53 +1,28 @@
-<<<task_288313.txt>>>
-===== 任务288313 12-12 18:21:58 =====
+<<<task_288314.txt>>>
+===== 任务288314 12-12 18:30:18 =====
 --- 命令 ---
 AUTO
-echo "===== 坑166扩容:千千音乐接入部署 song_request.py (md5 78e6a49f) $(date '+%m-%d %H:%M:%S') ====="
-free -m | awk 'NR==2{print "MemAvailable:",$7,"MB"}'
+echo "===== 288313部署终态核验(只读) $(date '+%m-%d %H:%M:%S') ====="
 T=/root/bot/bot/plugins/song_request.py
-EXPECT=78e6a49f990ee76ec4611987635cc11e
-echo "当前设备md5=$(md5sum $T | cut -d' ' -f1)（应为3d624cc4开头,坑166版）"
-MAV=$(free -m | awk 'NR==2{print $7}')
-[ "$MAV" -ge 300 ] || { echo "MemAvailable=$MAV<300MB 红线,中止,设备未动"; exit 1; }
-ok=0
-for i in 1 2 3; do
-  curl -sL --max-time 10 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_qianqian_1212/song_request.py?cb=$(date +%s%N)" -o /tmp/sr9.py && ok=1 && break
-  sleep 2
-done
-[ $ok -eq 1 ] || { echo "下载3次全败,中止,设备未动"; exit 1; }
-GOT=$(md5sum /tmp/sr9.py | cut -d' ' -f1)
-echo "下载md5=$GOT"
-[ "$GOT" = "$EXPECT" ] || { echo "md5闸门不通过,中止,设备未动"; exit 1; }
-/root/bot/venv/bin/python -m py_compile /tmp/sr9.py && echo "语法OK" || { echo "语法错误,中止,设备未动"; exit 1; }
-cp -f "$T" "$T.bak_qianqian_1212" && echo "备份OK=$(md5sum $T.bak_qianqian_1212 | cut -d' ' -f1)（回滚:cp -f $T.bak_qianqian_1212 $T）"
-cp -f /tmp/sr9.py "$T.new" && rm -f /tmp/sr9.py
-mv -f "$T.new" "$T" && echo "落地OK 新md5=$(md5sum $T | cut -d' ' -f1)"
-echo "--- 锚点核对(应各>=1) ---"
-grep -c "search_qianqian" $T
-grep -c "_qqn_sign" $T
-grep -c "千千" $T
-echo "--- 重启大脑(只杀main.py不动NapCat) ---"
-PYB=/root/bot/venv/bin/python
-MN=main
-pkill -f "$PYB $MN.py" 2>/dev/null; sleep 3
-pgrep -f "$PYB $MN.py" >/dev/null || ( cd /root/bot/bot && setsid nohup "$PYB" "$MN.py" >> /root/bot/bot/bot.log 2>&1 < /dev/null & )
-sleep 12
-NEWPID=$(pgrep -f "$PYB $MN.py" | head -1)
-[ -n "$NEWPID" ] && echo "大脑进程在 PID=$NEWPID" || echo "大脑未起(等autoheal,约90s)"
-sleep 100
-NEWPID2=$(pgrep -f "$PYB $MN.py" | head -1)
-echo "120s后大脑进程: PID=$NEWPID2"
+echo "落盘md5=$(md5sum $T | cut -d' ' -f1)（应78e6a49f开头）"
+echo "备份在=$(md5sum $T.bak_qianqian_1212 2>/dev/null | cut -d' ' -f1)（应3d624cc4开头）"
 L=/root/bot/bot/bot.log
+echo "--- 实例(应恰好1) ---"
+pgrep -f "venv/bin/python main.py"
+echo "--- song_request加载 ---"
 grep 'Succeeded to load plugin "song_request"' $L | tail -1
-echo "--- 设备端千千真验证(venv真跑) ---"
-timeout 60 $PYB - <<'PYV'
-import asyncio, hashlib, time, json, urllib.request
+echo "--- 部署后有无ERROR/Traceback(18:21后) ---"
+awk '/12-12 18:2[1-9]/,0' $L | grep -E "ERROR|Traceback" | tail -5 || echo "无错误"
+grep -cE "ERROR|Traceback" $L
+echo "--- 千千真验证(设备venv直跑API) ---"
+/root/bot/venv/bin/python - <<'PYV'
+import hashlib, time, json, urllib.request
+from urllib.parse import urlencode
 SECRET="0b50b02fd0d73a9c4c8c3a781c30845f"; APPID=16073360
 def signed(extra):
     p=dict(extra); p["timestamp"]=int(time.time()); p["appid"]=APPID
     s="&".join(f"{k}={p[k]}" for k in sorted(p))+SECRET
     p["sign"]=hashlib.md5(s.encode()).hexdigest(); return p
-from urllib.parse import urlencode
 def get(path, extra):
     url=f"https://api-qianqian.91q.com{path}?"+urlencode(signed(extra))
     req=urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0","Referer":"https://music.91q.com/"})
@@ -62,21 +37,23 @@ p=(d2.get("data") or {}).get("path")
 print("取流:", "OK直链" if p else "无直链(VIP)")
 print("PYV-ALL-OK")
 PYV
-echo "--- 错误检查 ---"
-tail -30 $L | grep -E "ERROR|Traceback" || echo "无错误"
 echo END
 --- 输出 ---
 bash: line 1: AUTO: command not found
-===== 坑166扩容:千千音乐接入部署 song_request.py (md5 78e6a49f) 12-12 18:21:58 =====
-MemAvailable: 2656 MB
-当前设备md5=3d624cc41948cf5b3c5a0edd6ee61914（应为3d624cc4开头,坑166版）
-下载md5=78e6a49f990ee76ec4611987635cc11e
-语法OK
-备份OK=3d624cc41948cf5b3c5a0edd6ee61914（回滚:cp -f /root/bot/bot/plugins/song_request.py.bak_qianqian_1212 /root/bot/bot/plugins/song_request.py）
-落地OK 新md5=78e6a49f990ee76ec4611987635cc11e
---- 锚点核对(应各>=1) ---
-4
-3
-23
---- 重启大脑(只杀main.py不动NapCat) ---
-大脑进程在 PID=28567
+===== 288313部署终态核验(只读) 12-12 18:30:19 =====
+落盘md5=78e6a49f990ee76ec4611987635cc11e（应78e6a49f开头）
+备份在=3d624cc41948cf5b3c5a0edd6ee61914（应3d624cc4开头）
+--- 实例(应恰好1) ---
+28567
+--- song_request加载 ---
+12-12 18:22:13 [SUCCESS] nonebot | Succeeded to load plugin "song_request" from "plugins.song_request"
+--- 部署后有无ERROR/Traceback(18:21后) ---
+0
+--- 千千真验证(设备venv直跑API) ---
+Traceback (most recent call last):
+  File "<stdin>", line 12, in <module>
+  File "<stdin>", line 11, in get
+  File "/usr/lib/python3.10/json/__init__.py", line 341, in loads
+    s = s.decode(detect_encoding(s), 'surrogatepass')
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte
+END
