@@ -1,0 +1,38 @@
+288314
+AUTO
+echo "===== 288313部署终态核验(只读) $(date '+%m-%d %H:%M:%S') ====="
+T=/root/bot/bot/plugins/song_request.py
+echo "落盘md5=$(md5sum $T | cut -d' ' -f1)（应78e6a49f开头）"
+echo "备份在=$(md5sum $T.bak_qianqian_1212 2>/dev/null | cut -d' ' -f1)（应3d624cc4开头）"
+L=/root/bot/bot/bot.log
+echo "--- 实例(应恰好1) ---"
+pgrep -f "venv/bin/python main.py"
+echo "--- song_request加载 ---"
+grep 'Succeeded to load plugin "song_request"' $L | tail -1
+echo "--- 部署后有无ERROR/Traceback(18:21后) ---"
+awk '/12-12 18:2[1-9]/,0' $L | grep -E "ERROR|Traceback" | tail -5 || echo "无错误"
+grep -cE "ERROR|Traceback" $L
+echo "--- 千千真验证(设备venv直跑API) ---"
+/root/bot/venv/bin/python - <<'PYV'
+import hashlib, time, json, urllib.request
+from urllib.parse import urlencode
+SECRET="0b50b02fd0d73a9c4c8c3a781c30845f"; APPID=16073360
+def signed(extra):
+    p=dict(extra); p["timestamp"]=int(time.time()); p["appid"]=APPID
+    s="&".join(f"{k}={p[k]}" for k in sorted(p))+SECRET
+    p["sign"]=hashlib.md5(s.encode()).hexdigest(); return p
+def get(path, extra):
+    url=f"https://api-qianqian.91q.com{path}?"+urlencode(signed(extra))
+    req=urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0","Referer":"https://music.91q.com/"})
+    return json.loads(urllib.request.urlopen(req, timeout=10).read())
+d=get("/v1/search", {"word":"雪落下的声音","type":1,"pageNo":1,"pageSize":5})
+ts=d["data"]["typeTrack"]
+print("搜索OK,条数:",len(ts))
+for t in ts[:3]:
+    print(" ", t["title"], "-", t["artist"][0]["name"] if t["artist"] else "", "isVip:", t.get("isVip"))
+d2=get("/v1/song/tracklink", {"TSID":ts[0]["TSID"],"from":"webapp"})
+p=(d2.get("data") or {}).get("path")
+print("取流:", "OK直链" if p else "无直链(VIP)")
+print("PYV-ALL-OK")
+PYV
+echo END
