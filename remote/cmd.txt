@@ -1,6 +1,9 @@
-288322
-echo "===ai_chat加载与错误检查==="
-grep -c "ai_chat" /root/bot/bot/bot.log
-grep "ai_chat" /root/bot/bot/bot.log | head -3
+288324
+echo "===ai_chat加载检查==="
+grep -c "load plugin" /root/bot/bot/bot.log
+grep "ai_chat" /root/bot/bot/bot.log | head -2
+echo "===ERROR计数==="
 grep -ci "error\|traceback" /root/bot/bot/bot.log
+echo "===进程==="
+pgrep -fc "python main.py"
 echo END
