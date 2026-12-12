@@ -1,0 +1,13 @@
+288318
+AUTO
+echo "===== 288318 APITimeoutError透传取证(只读) $(date '+%m-%d %H:%M:%S') ====="
+L=/root/bot/bot/bot.log
+echo "--- 00:50-00:55 时段日志 ---"
+grep -E "12-13 00:5[0-9]" $L | tail -60
+echo "--- APITimeoutError 出现处(全log) ---"
+grep -n "APITimeoutError\|API Key\|请检查" $L | tail -20
+echo "--- ai_chat.py 错误处理相关段 ---"
+grep -n "APITimeoutError\|except.*Error\|except Exception\|请检查\|失败\|fallback\|retry" /root/bot/bot/plugins/ai_chat.py | head -30
+echo "--- 进程与实例 ---"
+pgrep -fc "venv/bin/python main.py"
+echo END
