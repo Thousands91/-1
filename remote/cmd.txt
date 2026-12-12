@@ -1,16 +1,9 @@
-288320
-echo ===备份===
-cp /root/bot/bot/plugins/ai_chat.py /root/bot/bot/plugins/ai_chat.py.bak_fallback_1213 && md5sum /root/bot/bot/plugins/ai_chat.py.bak_fallback_1213
-echo ===拉取===
-cd /root/asar-sync && timeout 90 bash asar_sync.sh pull 2>&1 | tail -3
-echo ===md5闸门===
-md5sum /root/bot/bot/plugins/ai_chat.py
-/root/bot/venv/bin/python -c "import ast;ast.parse(open('/root/bot/bot/plugins/ai_chat.py').read());print('SYNTAX_OK')" || echo SYNTAX_FAIL
-echo ===重启大脑(进程级,登录态保留)===
+288321
+echo "===重启大脑==="
 pkill -f "python main.py"; sleep 3
 cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
 sleep 10
 pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
-echo ===启动日志===
-tail -n 12 /root/bot/bot/bot.log
+echo "===启动日志==="
+tail -n 15 /root/bot/bot/bot.log
 echo END
