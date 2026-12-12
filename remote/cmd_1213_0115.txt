@@ -1,0 +1,10 @@
+288319
+AUTO
+L=/root/bot/bot/bot.log
+echo "=== 00:45-00:55 时段 ==="
+grep -E "12-1[23] 0?0:5[0-5]|12-1[23] 00:4[5-9]" $L | tail -40
+echo "=== 灯灭/降级统计 ==="
+grep -c "灯灭" $L; grep "模型降级" $L | tail -5
+echo "=== 21:00后ERROR ==="
+tail -300 $L | grep -E "ERROR|灯灭" | tail -8
+echo END
