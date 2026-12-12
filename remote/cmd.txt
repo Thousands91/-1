@@ -1,9 +1,6 @@
-288321
-echo "===重启大脑==="
-pkill -f "python main.py"; sleep 3
-cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
-sleep 10
-pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
-echo "===启动日志==="
-tail -n 15 /root/bot/bot/bot.log
+288322
+echo "===ai_chat加载与错误检查==="
+grep -c "ai_chat" /root/bot/bot/bot.log
+grep "ai_chat" /root/bot/bot/bot.log | head -3
+grep -ci "error\|traceback" /root/bot/bot/bot.log
 echo END
