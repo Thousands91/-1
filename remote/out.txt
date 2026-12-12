@@ -1,19 +1,20 @@
-<<<task_288321.txt>>>
-===== 任务288321 12-13 01:58:57 =====
+<<<task_288324.txt>>>
+===== 任务288324 12-13 02:04:06 =====
 --- 命令 ---
-echo "===重启大脑==="
-pkill -f "python main.py"; sleep 3
-cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
-sleep 10
-pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
-echo "===启动日志==="
-tail -n 15 /root/bot/bot/bot.log
+echo "===ai_chat加载检查==="
+grep -c "load plugin" /root/bot/bot/bot.log
+grep "ai_chat" /root/bot/bot/bot.log | head -2
+echo "===ERROR计数==="
+grep -ci "error\|traceback" /root/bot/bot/bot.log
+echo "===进程==="
+pgrep -fc "python main.py"
 echo END
 --- 输出 ---
-===重启大脑===
-BRAIN_UP
-===启动日志===
-12-13 01:59:04 [SUCCESS] nonebot | NoneBot is initializing...
-12-13 01:59:04 [INFO] nonebot | Current Env: prod
-12-13 01:59:10 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
+===ai_chat加载检查===
+14
+12-13 01:59:13 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+===ERROR计数===
+0
+===进程===
+1
 END
