@@ -1,10 +1,15 @@
-288344
-echo "===确认旧版已删==="
-ls /root/bot/bot/plugins/ | grep image
-echo "===multisource健在==="
-md5sum /root/bot/bot/plugins/image_search_multisource.py
-echo "===大脑==="
-pgrep -fc "python main.py"
-grep "image_search_multisource" /root/bot/bot/bot.log | head -1
+288345
+echo "===STEP1备份==="
+cd /root/bot/bot/plugins && tar czf /root/image_search_old_1213.tgz image_search.py && echo TAR_OK
+echo "===STEP2删除==="
+rm -f /root/bot/bot/plugins/image_search.py
+ls /root/bot/bot/plugins/ | grep "^image_search.py$" || echo OLD_REMOVED
+echo "===STEP3重启大脑==="
+pkill -f "python main.py"; sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
+sleep 12
+pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
+echo "===STEP4加载核查==="
+grep "image" /root/bot/bot/bot.log | head -3
 grep -ci "error\|traceback" /root/bot/bot/bot.log
 echo END
