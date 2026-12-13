@@ -1,0 +1,10 @@
+288361
+echo "===埋点实时验证288361 $(date '+%F %T') ==="
+L=/root/bot/bot/bot.log
+echo "---当前全部耗时日志---"
+grep -a "\[耗时\]" "$L" | tail -20 | cut -c1-120
+echo "---耗时日志总数---"
+grep -ac "\[耗时\]" "$L"
+echo "---非0秒的耗时日志---"
+grep -a "\[耗时\]" "$L" | grep -vE "0\.0秒" | tail -10 | cut -c1-120
+echo "===END288361==="
