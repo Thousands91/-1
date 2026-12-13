@@ -1,0 +1,17 @@
+288356
+echo "===耗时取证2 T288356 $(date '+%F %T') ==="
+L=/root/bot/bot/bot.log
+echo "---真日志时间跨度---"
+head -1 "$L" | cut -c1-19
+tail -1 "$L" | cut -c1-19
+echo "---今日12-13消息进入条数---"
+grep -ac "12-13.*message.group.normal" "$L" || echo 0
+echo "---今日ai_chat完成条数---"
+grep -ac "12-13.*ai_chat.*running complete" "$L" || echo 0
+echo "---今日模型降级/退避/429---"
+grep -a "12-13" "$L" | grep -acE "模型降级|退避|429|RateLimit" || echo 0
+echo "---今日报错行数---"
+grep -a "12-13" "$L" | grep -acE "ERROR|Traceback|Exception|Error" || echo 0
+echo "===今日关键行(消息/ai_chat/降级/报错,截100字符)==="
+grep -a "12-13" "$L" | grep -aE "message.group.normal|ai_chat|模型降级|退避|429|RateLimit|ERROR|Traceback" | tail -60 | cut -c1-100
+echo "===END288356==="
