@@ -1,4 +1,4 @@
-288345
+288346
 echo "===STEP1备份==="
 cd /root/bot/bot/plugins && tar czf /root/image_search_old_1213.tgz image_search.py && echo TAR_OK
 echo "===STEP2删除==="
