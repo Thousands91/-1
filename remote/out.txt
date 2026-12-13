@@ -1,94 +1,76 @@
-<<<task_288356.txt>>>
-===== 任务288356 12-13 13:56:55 =====
+<<<task_288357.txt>>>
+===== 任务288357 12-13 14:02:06 =====
 --- 命令 ---
-echo "===耗时取证2 T288356 $(date '+%F %T') ==="
-L=/root/bot/bot/bot.log
-echo "---真日志时间跨度---"
-head -1 "$L" | cut -c1-19
-tail -1 "$L" | cut -c1-19
-echo "---今日12-13消息进入条数---"
-grep -ac "12-13.*message.group.normal" "$L" || echo 0
-echo "---今日ai_chat完成条数---"
-grep -ac "12-13.*ai_chat.*running complete" "$L" || echo 0
-echo "---今日模型降级/退避/429---"
-grep -a "12-13" "$L" | grep -acE "模型降级|退避|429|RateLimit" || echo 0
-echo "---今日报错行数---"
-grep -a "12-13" "$L" | grep -acE "ERROR|Traceback|Exception|Error" || echo 0
-echo "===今日关键行(消息/ai_chat/降级/报错,截100字符)==="
-grep -a "12-13" "$L" | grep -aE "message.group.normal|ai_chat|模型降级|退避|429|RateLimit|ERROR|Traceback" | tail -60 | cut -c1-100
-echo "===END288356==="
+echo "===耗时精确采集288357 $(date '+%F %T') ==="
+python3 - <<'PY' | tee /root/latency_res_288357.txt
+import re, datetime
+p='/root/bot/bot/bot.log'
+ls=open(p,errors='replace').read().splitlines()
+def ts(s):
+    m=re.match(r'(\d\d-\d\d) (\d\d:\d\d:\d\d)',s)
+    if not m: return None
+    return datetime.datetime.strptime('2026-'+m.group(1)+' '+m.group(2),'%Y-%m-%d %H:%M:%S')
+st=[]; cost=[]
+for l in ls:
+    if '12-13' not in l: continue
+    t=ts(l)
+    if t is None: continue
+    if 'Event will be handled' in l and 'ai_chat' in l:
+        st.append(t)
+    elif 'running complete' in l and 'ai_chat' in l and st:
+        cost.append((st[-1],(t-st[-1]).total_seconds()))
+cost=[c for c in cost if c[1]>=0]
+print('今日ai_chat配对数:',len(cost))
+vals=[c for _,c in cost]
+if vals:
+    ss=sorted(vals); n=len(ss)
+    print('最小/中位/最大:',round(ss[0],1),round(ss[n//2],1),round(ss[-1],1))
+    print('0-1秒(快回):',sum(1 for v in vals if v<1))
+    print('1-5秒:',sum(1 for v in vals if 1<=v<5))
+    print('5-10秒:',sum(1 for v in vals if 5<=v<10))
+    print('>=10秒:',sum(1 for v in vals if v>=10))
+print('最近30条(时刻 耗时秒):')
+for t,c in cost[-30:]:
+    print(t.strftime('%H:%M:%S'),round(c,1))
+PY
+echo "===END288357==="
 --- 输出 ---
-===耗时取证2 T288356 2026-12-13 13:56:55 ===
----真日志时间跨度---
-12-13 13:36:38 [SUC
-12-13 13:56:55 [SUC
----今日12-13消息进入条数---
-43
----今日ai_chat完成条数---
-46
----今日模型降级/退避/429---
-15
----今日报错行数---
-16
-===今日关键行(消息/ai_chat/降级/报错,截100字符)===
-12-13 13:53:39 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:53:40 [INFO] ai_chat | [联网] 模型自报搜词：民国时期歌星嗓音像陈年醋�
-12-13 13:53:51 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 264265362
-12-13 13:53:52 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:53:52 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:53:56 [WARNING] ai_chat | [联网] 检索失败（TimeoutError），用原答案兜底
-12-13 13:53:56 [INFO] ai_chat | [存疑] 「民国时期就在了？」没查到线索，要求它�
-12-13 13:54:00 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 23258266 
-12-13 13:54:00 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:54:00 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:54:00 [WARNING] ai_chat | [联网] 所有搜索源都没抓到期，五分钟后重试
-12-13 13:54:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 290893947
-12-13 13:54:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:54:05 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:54:05 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(APITimeoutError)
-12-13 13:54:07 [INFO] ai_chat | [核对·调试] ask='民国时期就在了？' lead=False contra=Fa
-12-13 13:54:07 [INFO] ai_chat | [防复读] 与近期回复雷同，重答：'口误了，我说的�
-12-13 13:54:11 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 142384514
-12-13 13:54:12 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:54:12 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:54:13 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 限流(RateLimitError)，退�
-12-13 13:54:18 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(RateLimitError)�
-12-13 13:54:23 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:54:44 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 207463895
-12-13 13:54:44 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:54:44 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:54:51 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 153384805
-12-13 13:54:52 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:54:52 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:55:14 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 112913700
-12-13 13:55:15 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:55:15 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:55:16 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 67840833 
-12-13 13:55:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:55:17 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:55:19 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 131947633
-12-13 13:55:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:55:19 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:55:20 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 482085219
-12-13 13:55:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 157319923
-12-13 13:55:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:55:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:55:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:55:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:55:23 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 206391102
-12-13 13:55:23 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:55:23 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:55:46 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 134445356
-12-13 13:55:47 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:55:47 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:55:56 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 131954231
-12-13 13:55:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:55:57 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:56:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 102146855
-12-13 13:56:07 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:56:07 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:56:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 238218678
-12-13 13:56:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
-12-13 13:56:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
-12-13 13:56:55 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 205569145
-===END288356===
+===耗时精确采集288357 2026-12-13 14:02:06 ===
+今日ai_chat配对数: 67
+最小/中位/最大: 0.0 0.0 32.0
+0-1秒(快回): 62
+1-5秒: 2
+5-10秒: 1
+>=10秒: 2
+最近30条(时刻 耗时秒):
+13:55:17 0.0
+13:55:19 0.0
+13:55:21 0.0
+13:55:21 0.0
+13:55:23 0.0
+13:55:47 0.0
+13:55:57 0.0
+13:56:07 0.0
+13:56:21 0.0
+13:56:55 0.0
+13:57:03 0.0
+13:57:04 0.0
+13:57:09 0.0
+13:57:14 0.0
+13:57:41 0.0
+13:57:55 0.0
+13:58:13 0.0
+13:58:17 0.0
+13:58:23 0.0
+13:58:29 0.0
+13:58:31 0.0
+13:58:54 0.0
+13:59:00 0.0
+13:59:24 0.0
+13:59:32 0.0
+13:59:35 0.0
+14:00:15 0.0
+14:00:18 0.0
+14:00:20 0.0
+14:00:24 0.0
+===END288357===
