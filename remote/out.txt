@@ -1,2 +1,60 @@
-<<<ALERT.txt>>>
-2026-12-13 02:19:24 阿萨尔已恢复在线
+<<<task_288326.txt>>>
+===== 任务288326 12-13 09:57:17 =====
+--- 命令 ---
+echo "===现场==="
+date "+%m-%d %H:%M:%S"
+pgrep -fc "python main.py"
+free -m | awk '/MemAvailable/{print "MemAvailable_MB="$2}'
+echo "===今晨抽签相关==="
+grep -a "抽签\|命书\|签力\|qianxi\|fortune" /root/bot/bot/bot.log | tail -15
+echo "===今晨灯灭降级==="
+grep -a "灯灭\|模型降级" /root/bot/bot/bot.log | grep "12-13 0[6-9]" | tail -12
+echo "===今晨ERROR==="
+grep -a "12-13 0[6-9]" /root/bot/bot/bot.log | grep -ci "error\|traceback"
+echo "===09:45后消息流==="
+grep -a "12-13 09:4[5-9]\|12-13 09:5" /root/bot/bot/bot.log | tail -30
+echo END
+--- 输出 ---
+===现场===
+12-13 09:57:17
+1
+===今晨抽签相关===
+12-13 01:59:13 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
+12-13 09:52:20 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 608968719 from 1561950850@[群:590454333] '[at:qq=3427943187] 抽签'
+12-13 09:52:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.fortune, lineno=25)
+12-13 09:52:29 [INFO] nonebot | Matcher(type='message', module=plugins.fortune, lineno=25) running complete
+===今晨灯灭降级===
+===今晨ERROR===
+0
+===09:45后消息流===
+12-13 09:54:46 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1396225969 from 1538719747@[群:1109952783] '洗把脸就好了'
+12-13 09:54:46 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-13 09:54:46 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 09:54:46 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
+12-13 09:54:46 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 09:54:48 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1331136457 from 1538719747@[群:1109952783] '❤️'
+12-13 09:54:49 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-13 09:54:49 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 09:54:49 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
+12-13 09:54:49 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 09:55:04 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-13 09:55:04 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-13 09:55:34 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-13 09:55:34 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-13 09:56:01 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1181730780 from 1145612502@[群:562796842] '[image:summary=,file=E3CDD963CD14833C4019BA317B694D18.png,sub_type=11,url=https://multimedia.nt.qq.com.cn/download?appid=1407&fileid=EhQKMyi-...,file_size=9505983]'
+12-13 09:56:02 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-13 09:56:02 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 09:56:02 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
+12-13 09:56:02 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 09:56:04 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-13 09:56:04 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-13 09:56:20 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1956385539 from 2959186535@[群:1109952783] '行'
+12-13 09:56:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-13 09:56:21 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 09:56:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
+12-13 09:56:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 09:56:34 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-13 09:56:34 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-13 09:57:04 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-13 09:57:04 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+END
