@@ -1,24 +1,73 @@
-<<<task_288354.txt>>>
-===== 任务288354 12-13 13:41:30 =====
+<<<task_288355.txt>>>
+===== 任务288355 12-13 13:55:16 =====
 --- 命令 ---
-echo "===设备ai_chat版本==="
-md5sum /root/bot/bot/plugins/ai_chat.py
-echo "===退避日志锚点==="
-grep -c "退避\|AI_RL" /root/bot/bot/plugins/ai_chat.py
-echo "===今日429/降级统计==="
-grep -a "12-13" /root/bot/bot/bot.log | grep -ac "429\|限流\|模型降级" || echo 0
-echo "===今日灯灭==="
-grep -a "12-13" /root/bot/bot/bot.log | grep -ac "灯灭" || echo 0
-echo END
+echo "===耗时取证T288355 $(date '+%F %T') ==="
+echo "---日志路径核对---"
+for f in /root/bot.log /root/bot/bot/bot.log; do stat -c "$f => %y %s bytes" "$f" 2>/dev/null || echo "$f => 不存在"; done
+echo "---主日志行数---"
+wc -l /root/bot.log 2>/dev/null || echo nofile
+echo "---主日志最早行---"
+head -1 /root/bot.log 2>/dev/null | cut -c1-24
+echo "---主日志最晚行---"
+tail -1 /root/bot.log 2>/dev/null | cut -c1-24
+echo "---主日志尾40行---"
+tail -40 /root/bot.log 2>/dev/null | cut -c1-150
+echo "---收发日志锚点计数---"
+grep -ac "Sending\|收到消息\|消息" /root/bot.log 2>/dev/null || echo 0
+echo "===END288355==="
 --- 输出 ---
-===设备ai_chat版本===
-20aadab524930e527e29b31e05f28d0d  /root/bot/bot/plugins/ai_chat.py
-===退避日志锚点===
-9
-===今日429/降级统计===
+===耗时取证T288355 2026-12-13 13:55:16 ===
+---日志路径核对---
+/root/bot.log => 2026-12-11 20:07:27.140000000 +0800 50419 bytes
+/root/bot/bot/bot.log => 2026-12-13 13:55:16.540000000 +0800 48441 bytes
+---主日志行数---
+382 /root/bot.log
+---主日志最早行---
+12-11 19:19:19 [SUCCESS]
+---主日志最晚行---
+12-11 20:07:27 [INFO] uv
+---主日志尾40行---
+12-11 20:03:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-11 20:03:39 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-11 20:03:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
+12-11 20:03:39 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+12-11 20:03:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 20:03:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 20:04:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1039548724 from 2045344206@[群:590454333] '直接看词性
+12-11 20:04:09 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-11 20:04:09 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-11 20:04:09 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
+12-11 20:04:09 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+12-11 20:04:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 20:04:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 20:04:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 20:04:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 20:05:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 20:05:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 20:05:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 20:05:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 20:05:55 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2018649123 from 3552275152@[群:590454333] '哈哈哈哈'
+12-11 20:05:56 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-11 20:05:56 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-11 20:05:56 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
+12-11 20:05:56 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+12-11 20:06:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 698906366 from 3552275152@[群:590454333] '可以可以'
+12-11 20:06:04 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-11 20:06:04 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-11 20:06:04 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
+12-11 20:06:04 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
+12-11 20:06:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 20:06:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 20:06:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 20:06:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 20:07:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-11 20:07:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-11 20:07:27 [INFO] uvicorn | Shutting down
+12-11 20:07:27 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
+12-11 20:07:27 [INFO] uvicorn | Waiting for application shutdown.
+12-11 20:07:27 [INFO] uvicorn | Application shutdown complete.
+12-11 20:07:27 [INFO] uvicorn | Finished server process [15813]
+---收发日志锚点计数---
 0
 0
-===今日灯灭===
-0
-0
-END
+===END288355===
