@@ -1,14 +1,10 @@
-288326
-echo "===现场==="
-date "+%m-%d %H:%M:%S"
-pgrep -fc "python main.py"
-free -m | awk '/MemAvailable/{print "MemAvailable_MB="$2}'
-echo "===今晨抽签相关==="
-grep -a "抽签\|命书\|签力\|qianxi\|fortune" /root/bot/bot/bot.log | tail -15
-echo "===今晨灯灭降级==="
-grep -a "灯灭\|模型降级" /root/bot/bot/bot.log | grep "12-13 0[6-9]" | tail -12
-echo "===今晨ERROR==="
-grep -a "12-13 0[6-9]" /root/bot/bot/bot.log | grep -ci "error\|traceback"
-echo "===09:45后消息流==="
-grep -a "12-13 09:4[5-9]\|12-13 09:5" /root/bot/bot/bot.log | tail -30
+288327
+echo "===fortune_log==="
+cat /root/bot/bot/data/fortune_log.json 2>/dev/null | head -c 1500
+echo ""
+echo "===该用户今日抽签次数==="
+grep -a "1561950850.*抽签\|抽签" /root/bot/bot/bot.log | grep "12-13" | grep -c "1561950850"
+grep -a "1561950850" /root/bot/bot/bot.log | grep "12-13" | head -8
+echo "===昨日该用户消息==="
+grep -a "1561950850" /root/bot/bot/bot.log | grep "12-12" | tail -6
 echo END
