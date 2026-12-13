@@ -1,4 +1,4 @@
-288347
+288348
 echo "===加载清单==="
 grep -a "Succeeded to load plugin" /root/bot/bot/bot.log | tail -14
 echo "===旧版不复活==="
