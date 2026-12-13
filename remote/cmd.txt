@@ -1,15 +1,17 @@
-288355
-echo "===耗时取证T288355 $(date '+%F %T') ==="
-echo "---日志路径核对---"
-for f in /root/bot.log /root/bot/bot/bot.log; do stat -c "$f => %y %s bytes" "$f" 2>/dev/null || echo "$f => 不存在"; done
-echo "---主日志行数---"
-wc -l /root/bot.log 2>/dev/null || echo nofile
-echo "---主日志最早行---"
-head -1 /root/bot.log 2>/dev/null | cut -c1-24
-echo "---主日志最晚行---"
-tail -1 /root/bot.log 2>/dev/null | cut -c1-24
-echo "---主日志尾40行---"
-tail -40 /root/bot.log 2>/dev/null | cut -c1-150
-echo "---收发日志锚点计数---"
-grep -ac "Sending\|收到消息\|消息" /root/bot.log 2>/dev/null || echo 0
-echo "===END288355==="
+288356
+echo "===耗时取证2 T288356 $(date '+%F %T') ==="
+L=/root/bot/bot/bot.log
+echo "---真日志时间跨度---"
+head -1 "$L" | cut -c1-19
+tail -1 "$L" | cut -c1-19
+echo "---今日12-13消息进入条数---"
+grep -ac "12-13.*message.group.normal" "$L" || echo 0
+echo "---今日ai_chat完成条数---"
+grep -ac "12-13.*ai_chat.*running complete" "$L" || echo 0
+echo "---今日模型降级/退避/429---"
+grep -a "12-13" "$L" | grep -acE "模型降级|退避|429|RateLimit" || echo 0
+echo "---今日报错行数---"
+grep -a "12-13" "$L" | grep -acE "ERROR|Traceback|Exception|Error" || echo 0
+echo "===今日关键行(消息/ai_chat/降级/报错,截100字符)==="
+grep -a "12-13" "$L" | grep -aE "message.group.normal|ai_chat|模型降级|退避|429|RateLimit|ERROR|Traceback" | tail -60 | cut -c1-100
+echo "===END288356==="
