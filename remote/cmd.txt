@@ -1,5 +1,5 @@
-288337
-echo "===image_search文件信息==="
+288338
+echo "===wc与md5==="
 wc -l /root/bot/bot/plugins/image_search.py
 md5sum /root/bot/bot/plugins/image_search.py
 echo "===base64全文==="
