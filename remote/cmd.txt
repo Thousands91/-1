@@ -1,6 +1,8 @@
-288340
-echo "===插件全清单==="
-ls /root/bot/bot/plugins/*.py | grep -v bak
-echo "===web搜图==="
-ls /root/bot/bot/plugins/image_search_web.py 2>/dev/null || echo NO_WEBFILE
+288341
+echo "===multisource现状==="
+md5sum /root/bot/bot/plugins/image_search_multisource.py
+grep -c "_owner_only_private\|OWNER_QQ\|主人号" /root/bot/bot/plugins/image_search_multisource.py
+grep -n "on_command" /root/bot/bot/plugins/image_search_multisource.py
+echo "===旧版注册命令==="
+grep -n "on_command" /root/bot/bot/plugins/image_search.py
 echo END
