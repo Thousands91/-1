@@ -1,0 +1,15 @@
+288355
+echo "===耗时取证T288355 $(date '+%F %T') ==="
+echo "---日志路径核对---"
+for f in /root/bot.log /root/bot/bot/bot.log; do stat -c "$f => %y %s bytes" "$f" 2>/dev/null || echo "$f => 不存在"; done
+echo "---主日志行数---"
+wc -l /root/bot.log 2>/dev/null || echo nofile
+echo "---主日志最早行---"
+head -1 /root/bot.log 2>/dev/null | cut -c1-24
+echo "---主日志最晚行---"
+tail -1 /root/bot.log 2>/dev/null | cut -c1-24
+echo "---主日志尾40行---"
+tail -40 /root/bot.log 2>/dev/null | cut -c1-150
+echo "---收发日志锚点计数---"
+grep -ac "Sending\|收到消息\|消息" /root/bot.log 2>/dev/null || echo 0
+echo "===END288355==="
