@@ -1,16 +1,19 @@
-288333
-echo "===插件md5全量==="
-md5sum /root/bot/bot/plugins/*.py | grep -v bak
-echo "===本轮加载清单==="
-grep -a "Succeeded to load plugin" /root/bot/bot/bot.log | tail -14
-echo "===重启后ERROR/WARNING==="
-grep -a "10:0[7-9]\|10:[1-4]" /root/bot/bot/bot.log | grep -a "ERROR\|WARNING\|Traceback" | grep -v "模型降级" | tail -12
-echo "===内存磁盘==="
-free -m | grep Mem
-df -h /root | tail -1
-du -sh /root/bot/bot/data 2>/dev/null
-echo "===看护日志近1小时==="
-tail -n 8 /root/remote_ctl.log 2>/dev/null
-echo "===进程数==="
-pgrep -fc "python main.py"
+288335
+echo "===备份旧版留证==="
+cp /root/bot/bot/plugins/song_request.py /root/bot/bot/plugins/song_request.py.bak_rollback_1213 && md5sum /root/bot/bot/plugins/song_request.py.bak_rollback_1213
+echo "===拉取==="
+cd /root/asar-sync && timeout 90 bash asar_sync.sh pull 2>&1 | tail -2
+echo "===md5闸门==="
+md5sum /root/bot/bot/plugins/song_request.py
+echo "===锚点==="
+grep -c "search_qianqian\|_qqn_sign" /root/bot/bot/plugins/song_request.py
+grep -c "千千" /root/bot/bot/plugins/song_request.py
+/root/bot/venv/bin/python -c "import ast;ast.parse(open('/root/bot/bot/plugins/song_request.py').read());print('SYNTAX_OK')" || echo SYNTAX_FAIL
+echo "===重启大脑==="
+pkill -f "python main.py"; sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
+sleep 12
+pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
+grep "song_request" /root/bot/bot/bot.log | head -1
+grep -ci "error\|traceback" /root/bot/bot/bot.log
 echo END
