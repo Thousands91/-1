@@ -1,62 +1,49 @@
-<<<task_288359.txt>>>
-===== 任务288359 12-13 16:31:26 =====
+<<<task_288360.txt>>>
+===== 任务288360 12-13 16:35:00 =====
 --- 命令 ---
-set -e
-echo "===== 耗时埋点部署 288359 $(date '+%F %T') ====="
-D=/root/bot/bot/plugins/ai_chat.py
+echo "===埋点部署核验288360 $(date '+%F %T') ==="
 L=/root/bot/bot/bot.log
-mkdir -p /root/deploy_tmp
-echo "--- 下载新版 ---"
-curl -sL --max-time 60 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_latency_1213/ai_chat.py?cb=$(date +%s%N)" -o /root/deploy_tmp/ai_chat_latency.py
-GOT=$(md5sum /root/deploy_tmp/ai_chat_latency.py | cut -d' ' -f1)
-echo "下载md5: $GOT"
-[ "$GOT" = "c7656faf6a82c94693645dad54f94d8d" ] || { echo "md5不符,中止(不动现网)"; exit 1; }
-echo "md5闸门通过"
-PY=/root/bot/venv/bin/python
-$PY -m py_compile /root/deploy_tmp/ai_chat_latency.py && echo "编译OK"
-echo "--- 备份现网 ---"
-cp "$D" /root/bot/bot/plugins/ai_chat.py.bak_preLatency_1213
-echo "备份md5: $(md5sum /root/bot/bot/plugins/ai_chat.py.bak_preLatency_1213 | cut -d' ' -f1) (应20aadab5)"
-echo "--- 原子落地 ---"
-mv /root/deploy_tmp/ai_chat_latency.py "$D"
-echo "落地md5: $(md5sum "$D" | cut -d' ' -f1)"
-echo "--- 精确重启(先kill旧,再标准拉起) ---"
-OLD=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
-echo "旧大脑PID: $OLD"
-[ -n "$OLD" ] && kill "$OLD"
-sleep 6
-STILL=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
-[ -n "$STILL" ] && { echo "旧进程仍在,补kill -9: $STILL"; kill -9 "$STILL"; sleep 2; }
-cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 &
-sleep 8
-NEW=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
-echo "新大脑PID: $NEW"
-echo "--- 验证 ---"
-sleep 8
-echo "插件加载数: $(grep -c 'Succeeded to load plugin' "$L")"
-grep "ai_chat.*Succeeded\|Succeeded.*ai_chat" "$L" | tail -1
-echo "WS连接: $(grep 'Bot 3427943187 connected' "$L" | tail -1)"
-echo "近20行错误:"; tail -20 "$L" | grep -E "ERROR|Traceback" || echo "无错误"
-$PY -m py_compile "$D" && echo "现网编译OK"
-echo "===== END 288359 ====="
+echo "---进程---"
+ps -eo pid,etime,args | grep "[m]ain.py"
+echo "---落地md5(应c7656faf)---"
+md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1
+echo "---埋点代码锚点---"
+grep -c "耗时\|_latency_start\|_latency_end" /root/bot/bot/plugins/ai_chat.py
+echo "---16:31后新连接---"
+grep -a "Bot 3427943187 connected" "$L" | tail -3
+echo "---重启后加载/连接完成时戳---"
+grep -aE "16:3[1-9].*(Succeeded to load plugin|connected|Application startup)" "$L" | tail -8 | cut -c1-110
+echo "---埋点日志出现次数(现网真实打印)---"
+grep -ac "\[耗时\]" "$L" || echo 0
+echo "---最新耗时日志样本---"
+grep -a "\[耗时\]" "$L" | tail -5 | cut -c1-120
+echo "---近30行错误---"
+tail -30 "$L" | grep -E "ERROR|Traceback|Exception" || echo "无错误"
+echo "===END288360==="
 --- 输出 ---
-===== 耗时埋点部署 288359 2026-12-13 16:31:26 =====
---- 下载新版 ---
-下载md5: c7656faf6a82c94693645dad54f94d8d
-md5闸门通过
-编译OK
---- 备份现网 ---
-备份md5: 20aadab524930e527e29b31e05f28d0d (应20aadab5)
---- 原子落地 ---
-落地md5: c7656faf6a82c94693645dad54f94d8d
---- 精确重启(先kill旧,再标准拉起) ---
-旧大脑PID: 29186
-新大脑PID: 18243
---- 验证 ---
-插件加载数: 28
+===埋点部署核验288360 2026-12-13 16:35:01 ===
+---进程---
+18243       00:00 /root/bot/venv/bin/python main.py
+---落地md5(应c7656faf)---
+c7656faf6a82c94693645dad54f94d8d
+---埋点代码锚点---
+6
+---16:31后新连接---
+12-13 13:36:52 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+12-13 16:31:59 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+---重启后加载/连接完成时戳---
+12-13 16:31:53 [SUCCESS] nonebot | Succeeded to load plugin "weather" from "plugins.weather"
+12-13 16:31:53 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
 12-13 16:31:53 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
-WS连接: 12-13 13:36:52 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-近20行错误:
+12-13 16:31:53 [SUCCESS] nonebot | Succeeded to load plugin "games" from "plugins.games"
+12-13 16:31:53 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+12-13 16:31:54 [SUCCESS] nonebot | Succeeded to load plugin "chess_game" from "plugins.chess_game"
+12-13 16:31:55 [INFO] uvicorn | Application startup complete.
+12-13 16:31:59 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+---埋点日志出现次数(现网真实打印)---
+1
+---最新耗时日志样本---
+12-13 16:32:17 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+---近30行错误---
 无错误
-现网编译OK
-===== END 288359 =====
+===END288360===
