@@ -1,90 +1,62 @@
-<<<task_288358.txt>>>
-===== 任务288358 12-13 14:03:54 =====
+<<<task_288359.txt>>>
+===== 任务288359 12-13 16:31:26 =====
 --- 命令 ---
-echo "===慢回复上下文288358 $(date '+%F %T') ==="
-python3 - <<'PY' | tee /root/latency_ctx_288358.txt
-import re,datetime
-p='/root/bot/bot/bot.log'
-ls=open(p,errors='replace').read().splitlines()
-def ts(s):
-    m=re.match(r'(\d\d-\d\d) (\d\d:\d\d:\d\d)',s)
-    return datetime.datetime.strptime('2026-'+m.group(1)+' '+m.group(2),'%Y-%m-%d %H:%M:%S') if m else None
-pairs=[]
-for i,l in enumerate(ls):
-    if '12-13' not in l: continue
-    if 'running complete' in l and 'ai_chat' in l:
-        tc=ts(l)
-        if not tc: continue
-        for j in range(i-1,-1,-1):
-            if 'Event will be handled' in ls[j] and 'ai_chat' in ls[j]:
-                d=(tc-ts(ls[j])).total_seconds()
-                if 0<=d: pairs.append((i,j,d))
-                break
-slow=[x for x in pairs if x[2]>=1]
-print('慢回复数(>=1s):',len(slow))
-for i,j,d in slow:
-    print('---- 耗时',round(d,1),'秒 ----')
-    for k in range(max(0,j-1),min(len(ls),i+2)):
-        print(ls[k][:120])
-print('===今日关键词锚点===')
-import collections
-c=collections.Counter()
-for l in ls:
-    if '12-13' not in l: continue
-    for kw in ['模型降级','退避','429','RateLimit','Traceback','灯灭']:
-        if kw in l: c[kw]+=1
-print(dict(c))
-PY
-echo "===END288358==="
+set -e
+echo "===== 耗时埋点部署 288359 $(date '+%F %T') ====="
+D=/root/bot/bot/plugins/ai_chat.py
+L=/root/bot/bot/bot.log
+mkdir -p /root/deploy_tmp
+echo "--- 下载新版 ---"
+curl -sL --max-time 60 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_latency_1213/ai_chat.py?cb=$(date +%s%N)" -o /root/deploy_tmp/ai_chat_latency.py
+GOT=$(md5sum /root/deploy_tmp/ai_chat_latency.py | cut -d' ' -f1)
+echo "下载md5: $GOT"
+[ "$GOT" = "c7656faf6a82c94693645dad54f94d8d" ] || { echo "md5不符,中止(不动现网)"; exit 1; }
+echo "md5闸门通过"
+PY=/root/bot/venv/bin/python
+$PY -m py_compile /root/deploy_tmp/ai_chat_latency.py && echo "编译OK"
+echo "--- 备份现网 ---"
+cp "$D" /root/bot/bot/plugins/ai_chat.py.bak_preLatency_1213
+echo "备份md5: $(md5sum /root/bot/bot/plugins/ai_chat.py.bak_preLatency_1213 | cut -d' ' -f1) (应20aadab5)"
+echo "--- 原子落地 ---"
+mv /root/deploy_tmp/ai_chat_latency.py "$D"
+echo "落地md5: $(md5sum "$D" | cut -d' ' -f1)"
+echo "--- 精确重启(先kill旧,再标准拉起) ---"
+OLD=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
+echo "旧大脑PID: $OLD"
+[ -n "$OLD" ] && kill "$OLD"
+sleep 6
+STILL=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
+[ -n "$STILL" ] && { echo "旧进程仍在,补kill -9: $STILL"; kill -9 "$STILL"; sleep 2; }
+cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 &
+sleep 8
+NEW=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
+echo "新大脑PID: $NEW"
+echo "--- 验证 ---"
+sleep 8
+echo "插件加载数: $(grep -c 'Succeeded to load plugin' "$L")"
+grep "ai_chat.*Succeeded\|Succeeded.*ai_chat" "$L" | tail -1
+echo "WS连接: $(grep 'Bot 3427943187 connected' "$L" | tail -1)"
+echo "近20行错误:"; tail -20 "$L" | grep -E "ERROR|Traceback" || echo "无错误"
+$PY -m py_compile "$D" && echo "现网编译OK"
+echo "===== END 288359 ====="
 --- 输出 ---
-===慢回复上下文288358 2026-12-13 14:03:54 ===
-慢回复数(>=1s): 5
----- 耗时 5.0 秒 ----
-12-13 13:49:43 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 13:49:43 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
-12-13 13:49:45 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 限流(RateLimitError)，退避5.0s后原地重试(1/1)
-12-13 13:49:48 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
-12-13 13:50:00 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(APITimeoutError)，尝试下一个
----- 耗时 2.0 秒 ----
-12-13 13:50:13 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 13:50:13 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
-12-13 13:50:13 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
-12-13 13:50:15 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 572507785 from 1538719747@[群:
-12-13 13:50:15 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
-12-13 13:50:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=17
----- 耗时 4.0 秒 ----
-12-13 13:51:17 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 13:51:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
-12-13 13:51:17 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
-12-13 13:51:20 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1457056238 from 1538719747@[群
-12-13 13:51:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
-12-13 13:51:22 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=17
----- 耗时 32.0 秒 ----
-12-13 13:51:53 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 13:51:53 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
-12-13 13:51:53 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
-12-13 13:51:53 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(APITimeoutError)，尝试下一个
-12-13 13:51:57 [INFO] ai_chat | [联网] 模型自报搜词：潘越云
-12-13 13:52:01 [INFO] ai_chat | [联网] 走Bing抓到 3 条
-12-13 13:52:01 [INFO] ai_chat | [联网] 「我是问你说的是谁」检索到线索，重答一次
-12-13 13:52:08 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 限流(RateLimitError)，退避5.0s后原地重试(1/1)
-12-13 13:52:11 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
-12-13 13:52:11 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-13 13:52:15 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
-12-13 13:52:16 [INFO] ai_chat | [搜标记] 拦下漏出的内部标记：'【搜:潘越云】\n台湾歌手，滚石唱片首位签约艺人。'
-12-13 13:52:16 [INFO] ai_chat | [核对·调试] ask='我是问你说的是谁' lead=False contra=False agree=False dodge=False ans='台湾歌手，滚石唱片首位签
-12-13 13:52:25 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
-12-13 13:52:32 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 849820690 from 2338094559@[群:
----- 耗时 11.0 秒 ----
-12-13 13:54:12 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-13 13:54:12 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
-12-13 13:54:12 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
-12-13 13:54:12 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
-12-13 13:54:12 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-13 13:54:13 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 限流(RateLimitError)，退避5.0s后原地重试(1/1)
-12-13 13:54:18 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
-12-13 13:54:23 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
-12-13 13:54:42 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
-===今日关键词锚点===
-{'模型降级': 15, '退避': 6, 'RateLimit': 10}
-===END288358===
+===== 耗时埋点部署 288359 2026-12-13 16:31:26 =====
+--- 下载新版 ---
+下载md5: c7656faf6a82c94693645dad54f94d8d
+md5闸门通过
+编译OK
+--- 备份现网 ---
+备份md5: 20aadab524930e527e29b31e05f28d0d (应20aadab5)
+--- 原子落地 ---
+落地md5: c7656faf6a82c94693645dad54f94d8d
+--- 精确重启(先kill旧,再标准拉起) ---
+旧大脑PID: 29186
+新大脑PID: 18243
+--- 验证 ---
+插件加载数: 28
+12-13 16:31:53 [SUCCESS] nonebot | Succeeded to load plugin "ai_chat" from "plugins.ai_chat"
+WS连接: 12-13 13:36:52 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+近20行错误:
+无错误
+现网编译OK
+===== END 288359 =====
