@@ -1,10 +1,18 @@
-288329
-echo "===fortune_log近几日==="
-tail -c 1200 /root/bot/bot/data/fortune_log.json 2>/dev/null
-echo ""
-echo "===该用户今晨抽签次数==="
-grep -a "12-13 09:5" /root/bot/bot/bot.log | grep -c "1561950850"
-grep -a "1561950850" /root/bot/bot/bot.log | grep "12-13 0" | head -10
-echo "===昨日该用户==="
-grep -a "1561950850" /root/bot/bot/bot.log | grep "12-12 2" | tail -5
+288331
+echo "===备份==="
+cp /root/bot/bot/plugins/fortune.py /root/bot/bot/plugins/fortune.py.bak_p54_1213 && md5sum /root/bot/bot/plugins/fortune.py.bak_p54_1213
+echo "===拉取==="
+cd /root/asar-sync && timeout 90 bash asar_sync.sh pull 2>&1 | tail -2
+echo "===md5闸门==="
+md5sum /root/bot/bot/plugins/fortune.py
+/root/bot/venv/bin/python -c "import ast;ast.parse(open('/root/bot/bot/plugins/fortune.py').read());print('SYNTAX_OK')" || echo SYNTAX_FAIL
+echo "===重启大脑==="
+pkill -f "python main.py"; sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
+sleep 10
+pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
+echo "===加载核查==="
+sleep 5
+grep "fortune" /root/bot/bot/bot.log | head -2
+grep -ci "error\|traceback" /root/bot/bot/bot.log
 echo END
