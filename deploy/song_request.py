@@ -22,10 +22,17 @@
 4. 长度红线从 300s 放宽到 600s：voice_probe.log 里 7 次成功都在
    300s 以内纯属"代码没敢试"，11.7MB 都发出去过——先试再说，
    probe 会记下真实上限在哪
+
+搜索源（2026-12-12）：默认并发搜网易云+酷我+QQ+千千 合并（12-03 方案
+扩容）。千千接入要点：api-qianqian 走 appid+md5 签名（前端 JS 提取），
+**只有免费曲给音频直链**（isVip=1 → tracklink path=null）——千千侧
+能出声的必然是免费曲，与坑166"免费优先"同向。无官方卡类型，
+卡片走 custom 卡（直链现取现用，带时效令牌）/文字卡兜底。
 """
 import re
 import ast
 import asyncio
+import hashlib
 import time
 from datetime import datetime
 from pathlib import Path
@@ -53,6 +60,14 @@ QQ_SEARCH = "https://c.y.qq.com/soso/fcgi-bin/client_search_cp"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 KW_SEARCH = "http://search.kuwo.cn/r.s"
 KW_STREAM = "http://antiserver.kuwo.cn/anti.s"
+# 千千音乐（2026-12-12 接入，沙箱实测搜索+取流全链路可用）：api-qianqian
+# 需要 appid + md5 签名——appid/secret 与拼法从官网前端 JS 提取（参数按 key
+# 字典序拼 k=v，& 连接，尾部拼 secret，取 md5）。搜索 /v1/search，
+# 取流 /v1/song/tracklink。**只有免费曲（isVip=0）返回 path 直链**，
+# VIP 曲 path=null——天然配合坑166"免费优先"：千千侧免费曲都能直接出语音。
+QQN_API = "https://api-qianqian.91q.com"
+QQN_APPID = 16073360
+QQN_SECRET = "0b50b02fd0d73a9c4c8c3a781c30845f"
 
 # 超过这个大小就不下载了，QQ 传大文件容易超时
 MAX_BYTES = 16 * 1024 * 1024
@@ -85,7 +100,7 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, arg: Messa
     # 复用网易云搜索拿歌名歌手（这两家没可用搜索接口），把歌名塞进条目 id，
     # 签名代理 v4 收到 music("kugou"/"migu", 歌名) 后用 OIAPI 出对应标真卡。
     src = "netease"
-    m = re.search(r"\s+(酷我|kuwo|qq|qq音乐|QQ音乐|酷狗|kugou|咪咕|migu)$", kw, re.I)
+    m = re.search(r"\s+(酷我|kuwo|qq|qq音乐|QQ音乐|酷狗|kugou|咪咕|migu|千千|qianqian)$", kw, re.I)
     if m:
         tag = m.group(1).lower()
         kw = kw[: m.start()].strip()
@@ -95,6 +110,8 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, arg: Messa
             src = "qq"
         elif "酷狗" in tag or tag == "kugou":
             src = "kugou"
+        elif "千千" in tag or tag == "qianqian":
+            src = "qianqian"
         else:
             src = "migu"
 
@@ -104,8 +121,17 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, arg: Messa
     await song_cmd.send(f"翻柜子找「{kw}」，稍等一下……")
 
     # 坑114：按平台后缀分发搜索；song 条目统一带 src 字段（netease/qq/kuwo/kugou/migu）
-    songs = await search(kw) if src == "netease" else (
-        await search_kuwo(kw) if src == "kuwo" else await search_qq(kw))
+    # 12-03 方案（用户拍板）：默认并发搜网易云+酷我+QQ，合并去重成一个歌单，
+    # 歌单不标平台——群友不用知道平台这回事；明确后缀时仍只搜指定平台。
+    songs = (await search_all(kw) if src == "netease"
+             else await search_kuwo(kw) if src == "kuwo"
+             # 坑124：酷狗/咪咕没有可用搜索接口，复用网易云搜索拿歌名歌手
+             # （12-03 改分发时曾漏掉这条链，kugou/migu 掉进 else 去搜 QQ——
+             # 单测抓回，2026-12-03）
+             else await search(kw) if src in ("kugou", "migu")
+             # 2026-12-12：千千接入（搜索/取流全链路可用）
+             else await search_qianqian(kw) if src == "qianqian"
+             else await search_qq(kw))
     # 坑124方案：酷狗/咪咕没有可用搜索接口，复用网易云搜索结果拿"歌名-歌手"，
     # 再把歌名塞进 id（签名代理拿它当 song 喂 OIAPI 出对应平台标），打上 src 标记。
     # 官方卡是纯跳转链接，歌名对了卡就对了，不需要该平台的真实 id/音频。
@@ -140,10 +166,7 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, arg: Messa
         f"{i + 1}. {s['name']} - {s['artists'] or '佚名'}"
         + ("（VIP）" if s.get("fee") == 1 else "")
         + (f" 《{s['album']}》" if s.get("album") else "")
-        + ("" if s.get("src", "netease") == "netease"
-           else "〔酷我〕" if s["src"] == "kuwo"
-           else "〔酷狗〕" if s["src"] == "kugou"
-           else "〔咪咕〕" if s["src"] == "migu" else "〔QQ〕")
+        # 12-03 用户拍板：歌单不再标平台（〔酷我〕〔QQ〕等），平台对听歌的人不可见
         for i, s in enumerate(picks)
     ]
     _now = time.time()
@@ -189,6 +212,11 @@ async def try_official_card(matcher, s: dict) -> bool:
             # 坑124方案：歌名存在 id 里，代理 v4 拿它当 song 喂 OIAPI 出对应标真卡
             await matcher.send(MessageSegment.music(src, str(s["id"])))
             logger.info(f"[发卡] {src}官方卡 OK 歌名={s['id']} (坑124 OIAPI全平台标)")
+        elif src == "qianqian":
+            # 2026-12-12：千千没有 QQ 消息官方卡类型（163/qq/kuwo/kugou/migu
+            # 之外 NapCat 不认）——不放假卡，返回 False 落 custom 卡/文字卡
+            logger.info("[发卡] 千千无官方卡类型，走custom卡兜底")
+            return False
         else:
             await matcher.send(MessageSegment.music("163", str(s["id"])))
             logger.info(f"[发卡] 163官方卡 OK id={s['id']}")
@@ -349,7 +377,13 @@ async def deliver(matcher, bot: Bot, event: GroupMessageEvent | PrivateMessageEv
             _t = 60 + len(audio) // (200 * 1024)
             await matcher.send(MessageSegment.record(audio), _timeout=_t)
             probe(sec, len(audio), "ok", "")
-            if card_note:
+            # 坑160订正（11-22 用户澄清）：VIP 试听片段照发，但要如实标注
+            # "这是试听"——用户要卡片+音频都收到，只是别误当完整曲。
+            if s.get("fee") == 1 and sec and sec < 60:
+                await matcher.send(
+                    f"这条是 {sec} 秒的试听片段（这首要 VIP，只拿到试听）——"
+                    "不是完整曲，点上面的卡片去网易云、有会员能听整首。")
+            elif card_note:
                 await matcher.send(card_note)
             return
         except FinishedException:
@@ -482,6 +516,11 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent):
         # 把官方卡和 custom 卡搞混的误判。QQ 找补卡显示"QQ音乐"标，降为兜底。
         if s.get("src", "netease") == "netease" and s.get("fee") == 1:
             if await try_official_card(pick_cmd, s):
+                if err == "试听片段":
+                    await pick_cmd.finish(
+                        f"「{s['name']}」这首要 VIP——柜上只取到 {sec} 秒试听片段，"
+                        f"没法给你整首（卡片播放键也只能播这段）。"
+                        f"点上面这张卡片去网易云，有会员就能听完整版。")
                 await pick_cmd.finish(
                     f"这首是「{s['artists']}」的原曲，两边平台都要 VIP，柜上拿不来整首的音频"
                     f"——点上面这张卡片去网易云听（有会员就能听整首）。")
@@ -596,6 +635,14 @@ async def send_custom_card(s: dict) -> bool:
         audio_url = (f"{KW_STREAM}?type=convert_url&format=mp3"
                      f"&response=url&rid={s['id']}")
         # 酷我拿不到稳定封面，缺图时 NapCat 会拒卡 → 走文字卡兜底
+    elif src == "qianqian":
+        # 2026-12-12：千千直链带时效令牌，发卡那一刻现取一个新 token；
+        # VIP 曲拿不到直链 → 返回 False 落文字卡（不放假音频卡）
+        page = f"https://music.91q.com/song/{s['id']}"
+        audio_url = await _qqn_stream_url(s["id"])
+        if not audio_url:
+            logger.warning(f"[发卡] 千千custom卡放弃: 无直链(疑似VIP) id={s['id']}")
+            return False
     else:
         page = f"https://music.163.com/song?id={s['id']}"
         audio_url = f"{STREAM}?type=url&server=netease&id={s['id']}"
@@ -690,6 +737,118 @@ async def search(keyword: str) -> list:
     except Exception as e:
         logger.warning(f"[点歌] 搜索「{keyword}」异常: {e!r}")
         return []
+
+
+def _qqn_sign(params: dict) -> dict:
+    """千千 api 签名（2026-12-12 从官网前端 JS 提取的算法）：
+    补 appid + timestamp，参数按 key 字典序拼 k=v（& 连接），尾拼 secret 取 md5。"""
+    p = dict(params)
+    p["appid"] = QQN_APPID
+    p["timestamp"] = int(time.time())
+    qs = "&".join(f"{k}={p[k]}" for k in sorted(p)) + QQN_SECRET
+    p["sign"] = hashlib.md5(qs.encode()).hexdigest()
+    return p
+
+
+async def search_qianqian(keyword: str) -> list:
+    """千千音乐搜索，条目转统一结构（src='qianqian'，id=TSID）。
+    isVip=1 记 fee=1，其余记免费；tracklink 只有免费曲给直链，
+    VIP 曲取流会如实报"千千VIP曲"，不会拿到半截音频冒充。"""
+    try:
+        async with aiohttp.ClientSession(
+            headers={"User-Agent": UA, "Referer": "https://music.91q.com/"},
+        ) as sess:
+            async with sess.get(
+                f"{QQN_API}/v1/search",
+                params=_qqn_sign({"word": keyword, "type": 1,
+                                  "pageNo": 1, "pageSize": 12}),
+                timeout=aiohttp.ClientTimeout(total=8),
+            ) as r:
+                d = await r.json(content_type=None)
+        out = []
+        for s in ((d.get("data") or {}).get("typeTrack")) or []:
+            if not (s.get("TSID") and s.get("title")):
+                continue
+            out.append({
+                "id": s["TSID"],
+                "name": s["title"],
+                "artists": "/".join(a.get("name", "") for a in s.get("artist") or []),
+                "album": s.get("albumTitle") or "",
+                "pic": s.get("pic") or "",
+                "sec": int(s.get("duration") or 0),
+                "fee": 1 if s.get("isVip") == 1 else 0,
+                "src": "qianqian",
+            })
+        return out
+    except Exception as e:
+        logger.warning(f"[点歌] 千千搜索「{keyword}」异常: {e!r}")
+        return []
+
+
+async def _qqn_stream_url(tsid: str) -> str:
+    """千千音频直链现取（带时效令牌）；VIP 曲或接口异常返回空串。"""
+    try:
+        async with aiohttp.ClientSession(
+            headers={"User-Agent": UA, "Referer": "https://music.91q.com/"},
+        ) as sess:
+            async with sess.get(
+                f"{QQN_API}/v1/song/tracklink",
+                params=_qqn_sign({"TSID": tsid, "from": "webapp"}),
+                timeout=aiohttp.ClientTimeout(total=10),
+            ) as r:
+                d = await r.json(content_type=None)
+        return ((d.get("data") or {}).get("path")) or ""
+    except Exception:
+        return ""
+
+
+async def fetch_audio_qianqian(tsid: str):
+    """千千音频：tracklink 签名接口给带时效令牌的 mp3 直链，再下载二进制。"""
+    try:
+        url = await _qqn_stream_url(tsid)
+        if not url.startswith("http"):
+            return None, 0, "千千VIP曲"
+        async with aiohttp.ClientSession(headers={"User-Agent": UA}) as sess:
+            async with sess.get(url, timeout=aiohttp.ClientTimeout(total=30)) as r:
+                if r.status != 200:
+                    return None, 0, f"HTTP {r.status}"
+                data = await r.read()
+        if len(data) < 20 * 1024:
+            return None, 0, "文件过小"
+        return data, mp3_seconds(data), ""
+    except Exception as e:
+        return None, 0, type(e).__name__
+
+
+async def search_all(kw: str) -> list:
+    """12-03 方案（用户拍板）：并发搜网易云+酷我+QQ，合并成一个歌单。
+
+    2026-12-12：千千音乐（search_qianqian）并入合并队列，顺位第四。
+
+    - 网易云结果排前；同一首歌（歌名+主唱归一化相同）只保留一条；
+    - 坑166（12-04 用户拍板）：**任何时候免费优先于 VIP**——同曲去重时，
+      先收到的若是 VIP、后面平台有免费版，就原位替换成免费版
+      （位置不动保平台顺位；反过来免费在前不动，VIP 不抢位置）；
+    - 某家接口挂/超时按空结果处理，不拖垮整体（QQ 12-03 实测 500 也不影响）；
+    - 条目保留各自 src，发送阶段照常按平台取音频/发卡，行为不变。"""
+    rs = await asyncio.gather(search(kw), search_kuwo(kw), search_qq(kw),
+                              search_qianqian(kw),
+                              return_exceptions=True)
+    merged, seen = [], {}
+    for lst in rs:
+        if not isinstance(lst, list):
+            continue  # 单家异常 → 当空结果跳过
+        for s in lst:
+            key = _norm(s.get("name", "")) + "|" + _norm((s.get("artists") or "").split("/")[0])
+            if not s.get("name"):
+                continue
+            i = seen.get(key)
+            if i is None:
+                seen[key] = len(merged)
+                merged.append(s)
+            elif merged[i].get("fee") == 1 and s.get("fee") != 1:
+                merged[i] = s  # 已存的是VIP、这条免费 → 免费版顶上
+    return merged
 
 
 def _norm(t: str) -> str:
@@ -887,13 +1046,25 @@ async def fetch_audio_any(s: dict):
     """按条目 src 分发取音频 → (bytes, 秒, err)。"""
     src = s.get("src", "netease")
     if src == "kuwo":
-        return await fetch_audio_kuwo(s["id"])
-    if src == "qq":
-        return await fetch_audio_qq(s["id"])
-    if src in ("kugou", "migu"):
+        r = await fetch_audio_kuwo(s["id"])
+    elif src == "qq":
+        r = await fetch_audio_qq(s["id"])
+    elif src == "qianqian":
+        # 2026-12-12：千千取流（免费曲直链，VIP 曲如实报"千千VIP曲"）
+        r = await fetch_audio_qianqian(s["id"])
+    elif src in ("kugou", "migu"):
         # 坑124：这两家只发官方卡（跳转链接），不取音频；id 里存的是歌名
         return None, 0, "官方卡平台"
-    return await fetch_audio(s["id"])
+    else:
+        r = await fetch_audio(s["id"])
+    # 坑160订正（2026-11-22 用户澄清）：VIP 歌第三方源只给 30~45s 试听片段，
+    # 用户要的是「卡片 + 音频都照发，只是标注这是试听」——不是砍掉音频。
+    # 所以这里照常返回音频(a 非空)，只在 err 上打"试听片段"标记，
+    # 由下游 deliver 发完卡+语音后追加一句试听说明。
+    a, sec, err = r
+    if a and s.get("fee") == 1 and sec and sec < 60 and not err:
+        return a, sec, "试听片段"
+    return r
 
 
 async def kuwo_find_same(s: dict):
@@ -943,7 +1114,7 @@ def _why_no_audio(s: dict, err: str) -> str:
     """如实播报本平台为什么放不了——什么平台什么原因就说什么（坑113续）。"""
     # 坑148全路径审计：kugou/migu 也要有名字，字典缺键=以后改路径就 KeyError
     pname = {"netease": "网易云", "qq": "QQ音乐", "kuwo": "酷我",
-             "kugou": "酷狗", "migu": "咪咕"}.get(s.get("src", "netease"), "该平台")
+             "kugou": "酷狗", "migu": "咪咕", "qianqian": "千千音乐"}.get(s.get("src", "netease"), "该平台")
     if s.get("fee") == 1:
         return f"{pname}这首歌要 VIP，柜上取不出免费的音频"
     if err == "不是音频":
@@ -1036,6 +1207,9 @@ def build_card(s: dict) -> str:
         link = f"https://y.qq.com/n/ryqq/songDetail/{s['id']}"
     elif src == "kuwo":
         link = f"https://www.kuwo.cn/play_detail/{s['id']}"
+    elif src == "qianqian":
+        # 2026-12-12：千千歌曲页路由 /song/:id（官网前端路由表实查）
+        link = f"https://music.91q.com/song/{s['id']}"
     else:
         link = f"https://music.163.com/song?id={s['id']}"
     return (
