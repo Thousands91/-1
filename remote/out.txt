@@ -1,73 +1,94 @@
-<<<task_288355.txt>>>
-===== 任务288355 12-13 13:55:16 =====
+<<<task_288356.txt>>>
+===== 任务288356 12-13 13:56:55 =====
 --- 命令 ---
-echo "===耗时取证T288355 $(date '+%F %T') ==="
-echo "---日志路径核对---"
-for f in /root/bot.log /root/bot/bot/bot.log; do stat -c "$f => %y %s bytes" "$f" 2>/dev/null || echo "$f => 不存在"; done
-echo "---主日志行数---"
-wc -l /root/bot.log 2>/dev/null || echo nofile
-echo "---主日志最早行---"
-head -1 /root/bot.log 2>/dev/null | cut -c1-24
-echo "---主日志最晚行---"
-tail -1 /root/bot.log 2>/dev/null | cut -c1-24
-echo "---主日志尾40行---"
-tail -40 /root/bot.log 2>/dev/null | cut -c1-150
-echo "---收发日志锚点计数---"
-grep -ac "Sending\|收到消息\|消息" /root/bot.log 2>/dev/null || echo 0
-echo "===END288355==="
+echo "===耗时取证2 T288356 $(date '+%F %T') ==="
+L=/root/bot/bot/bot.log
+echo "---真日志时间跨度---"
+head -1 "$L" | cut -c1-19
+tail -1 "$L" | cut -c1-19
+echo "---今日12-13消息进入条数---"
+grep -ac "12-13.*message.group.normal" "$L" || echo 0
+echo "---今日ai_chat完成条数---"
+grep -ac "12-13.*ai_chat.*running complete" "$L" || echo 0
+echo "---今日模型降级/退避/429---"
+grep -a "12-13" "$L" | grep -acE "模型降级|退避|429|RateLimit" || echo 0
+echo "---今日报错行数---"
+grep -a "12-13" "$L" | grep -acE "ERROR|Traceback|Exception|Error" || echo 0
+echo "===今日关键行(消息/ai_chat/降级/报错,截100字符)==="
+grep -a "12-13" "$L" | grep -aE "message.group.normal|ai_chat|模型降级|退避|429|RateLimit|ERROR|Traceback" | tail -60 | cut -c1-100
+echo "===END288356==="
 --- 输出 ---
-===耗时取证T288355 2026-12-13 13:55:16 ===
----日志路径核对---
-/root/bot.log => 2026-12-11 20:07:27.140000000 +0800 50419 bytes
-/root/bot/bot/bot.log => 2026-12-13 13:55:16.540000000 +0800 48441 bytes
----主日志行数---
-382 /root/bot.log
----主日志最早行---
-12-11 19:19:19 [SUCCESS]
----主日志最晚行---
-12-11 20:07:27 [INFO] uv
----主日志尾40行---
-12-11 20:03:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-11 20:03:39 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-11 20:03:39 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-11 20:03:39 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-11 20:03:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:03:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:04:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1039548724 from 2045344206@[群:590454333] '直接看词性
-12-11 20:04:09 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-11 20:04:09 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-11 20:04:09 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-11 20:04:09 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-11 20:04:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:04:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:04:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:04:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:05:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:05:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:05:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:05:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:05:55 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2018649123 from 3552275152@[群:590454333] '哈哈哈哈'
-12-11 20:05:56 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-11 20:05:56 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-11 20:05:56 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-11 20:05:56 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-11 20:06:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 698906366 from 3552275152@[群:590454333] '可以可以'
-12-11 20:06:04 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-11 20:06:04 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-11 20:06:04 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2108)
-12-11 20:06:04 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-11 20:06:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:06:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:06:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:06:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:07:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:07:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:07:27 [INFO] uvicorn | Shutting down
-12-11 20:07:27 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-11 20:07:27 [INFO] uvicorn | Waiting for application shutdown.
-12-11 20:07:27 [INFO] uvicorn | Application shutdown complete.
-12-11 20:07:27 [INFO] uvicorn | Finished server process [15813]
----收发日志锚点计数---
-0
-0
-===END288355===
+===耗时取证2 T288356 2026-12-13 13:56:55 ===
+---真日志时间跨度---
+12-13 13:36:38 [SUC
+12-13 13:56:55 [SUC
+---今日12-13消息进入条数---
+43
+---今日ai_chat完成条数---
+46
+---今日模型降级/退避/429---
+15
+---今日报错行数---
+16
+===今日关键行(消息/ai_chat/降级/报错,截100字符)===
+12-13 13:53:39 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:53:40 [INFO] ai_chat | [联网] 模型自报搜词：民国时期歌星嗓音像陈年醋�
+12-13 13:53:51 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 264265362
+12-13 13:53:52 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:53:52 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:53:56 [WARNING] ai_chat | [联网] 检索失败（TimeoutError），用原答案兜底
+12-13 13:53:56 [INFO] ai_chat | [存疑] 「民国时期就在了？」没查到线索，要求它�
+12-13 13:54:00 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 23258266 
+12-13 13:54:00 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:54:00 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:54:00 [WARNING] ai_chat | [联网] 所有搜索源都没抓到期，五分钟后重试
+12-13 13:54:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 290893947
+12-13 13:54:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:54:05 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:54:05 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(APITimeoutError)
+12-13 13:54:07 [INFO] ai_chat | [核对·调试] ask='民国时期就在了？' lead=False contra=Fa
+12-13 13:54:07 [INFO] ai_chat | [防复读] 与近期回复雷同，重答：'口误了，我说的�
+12-13 13:54:11 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 142384514
+12-13 13:54:12 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:54:12 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:54:13 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 限流(RateLimitError)，退�
+12-13 13:54:18 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(RateLimitError)�
+12-13 13:54:23 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:54:44 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 207463895
+12-13 13:54:44 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:54:44 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:54:51 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 153384805
+12-13 13:54:52 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:54:52 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:55:14 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 112913700
+12-13 13:55:15 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:55:15 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:55:16 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 67840833 
+12-13 13:55:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:55:17 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:55:19 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 131947633
+12-13 13:55:19 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:55:19 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:55:20 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 482085219
+12-13 13:55:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 157319923
+12-13 13:55:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:55:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:55:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:55:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:55:23 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 206391102
+12-13 13:55:23 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:55:23 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:55:46 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 134445356
+12-13 13:55:47 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:55:47 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:55:56 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 131954231
+12-13 13:55:57 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:55:57 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:56:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 102146855
+12-13 13:56:07 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:56:07 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:56:21 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 238218678
+12-13 13:56:21 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_c
+12-13 13:56:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running
+12-13 13:56:55 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 205569145
+===END288356===
