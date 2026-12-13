@@ -1,9 +1,14 @@
-288324
-echo "===ai_chat加载检查==="
-grep -c "load plugin" /root/bot/bot/bot.log
-grep "ai_chat" /root/bot/bot/bot.log | head -2
-echo "===ERROR计数==="
-grep -ci "error\|traceback" /root/bot/bot/bot.log
-echo "===进程==="
+288326
+echo "===现场==="
+date "+%m-%d %H:%M:%S"
 pgrep -fc "python main.py"
+free -m | awk '/MemAvailable/{print "MemAvailable_MB="$2}'
+echo "===今晨抽签相关==="
+grep -a "抽签\|命书\|签力\|qianxi\|fortune" /root/bot/bot/bot.log | tail -15
+echo "===今晨灯灭降级==="
+grep -a "灯灭\|模型降级" /root/bot/bot/bot.log | grep "12-13 0[6-9]" | tail -12
+echo "===今晨ERROR==="
+grep -a "12-13 0[6-9]" /root/bot/bot/bot.log | grep -ci "error\|traceback"
+echo "===09:45后消息流==="
+grep -a "12-13 09:4[5-9]\|12-13 09:5" /root/bot/bot/bot.log | tail -30
 echo END
