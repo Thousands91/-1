@@ -1,6 +1,6 @@
-288339
-echo "===设备插件全清单==="
+288340
+echo "===插件全清单==="
 ls /root/bot/bot/plugins/*.py | grep -v bak
-echo "===有无image_search_web==="
+echo "===web搜图==="
 ls /root/bot/bot/plugins/image_search_web.py 2>/dev/null || echo NO_WEBFILE
 echo END
