@@ -1,7 +1,7 @@
-288351
+288352
 echo "===日志里的看图==="
 grep -a "看图" /root/bot/bot/bot.log | tail -8
-echo "===旧日志轮转==="
-ls -la /root/bot/bot/bot.log* /root/bot/bot/*.log* 2>/dev/null | head -8
+echo "===旧日志==="
+ls /root/bot/bot/*.log* 2>/dev/null | head -6
 grep -a "看图" /root/bot/bot/bot.log.1 2>/dev/null | tail -5
 echo END
