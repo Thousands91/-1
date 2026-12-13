@@ -1,17 +1,34 @@
-288356
-echo "===耗时取证2 T288356 $(date '+%F %T') ==="
-L=/root/bot/bot/bot.log
-echo "---真日志时间跨度---"
-head -1 "$L" | cut -c1-19
-tail -1 "$L" | cut -c1-19
-echo "---今日12-13消息进入条数---"
-grep -ac "12-13.*message.group.normal" "$L" || echo 0
-echo "---今日ai_chat完成条数---"
-grep -ac "12-13.*ai_chat.*running complete" "$L" || echo 0
-echo "---今日模型降级/退避/429---"
-grep -a "12-13" "$L" | grep -acE "模型降级|退避|429|RateLimit" || echo 0
-echo "---今日报错行数---"
-grep -a "12-13" "$L" | grep -acE "ERROR|Traceback|Exception|Error" || echo 0
-echo "===今日关键行(消息/ai_chat/降级/报错,截100字符)==="
-grep -a "12-13" "$L" | grep -aE "message.group.normal|ai_chat|模型降级|退避|429|RateLimit|ERROR|Traceback" | tail -60 | cut -c1-100
-echo "===END288356==="
+288357
+echo "===耗时精确采集288357 $(date '+%F %T') ==="
+python3 - <<'PY' | tee /root/latency_res_288357.txt
+import re, datetime
+p='/root/bot/bot/bot.log'
+ls=open(p,errors='replace').read().splitlines()
+def ts(s):
+    m=re.match(r'(\d\d-\d\d) (\d\d:\d\d:\d\d)',s)
+    if not m: return None
+    return datetime.datetime.strptime('2026-'+m.group(1)+' '+m.group(2),'%Y-%m-%d %H:%M:%S')
+st=[]; cost=[]
+for l in ls:
+    if '12-13' not in l: continue
+    t=ts(l)
+    if t is None: continue
+    if 'Event will be handled' in l and 'ai_chat' in l:
+        st.append(t)
+    elif 'running complete' in l and 'ai_chat' in l and st:
+        cost.append((st[-1],(t-st[-1]).total_seconds()))
+cost=[c for c in cost if c[1]>=0]
+print('今日ai_chat配对数:',len(cost))
+vals=[c for _,c in cost]
+if vals:
+    ss=sorted(vals); n=len(ss)
+    print('最小/中位/最大:',round(ss[0],1),round(ss[n//2],1),round(ss[-1],1))
+    print('0-1秒(快回):',sum(1 for v in vals if v<1))
+    print('1-5秒:',sum(1 for v in vals if 1<=v<5))
+    print('5-10秒:',sum(1 for v in vals if 5<=v<10))
+    print('>=10秒:',sum(1 for v in vals if v>=10))
+print('最近30条(时刻 耗时秒):')
+for t,c in cost[-30:]:
+    print(t.strftime('%H:%M:%S'),round(c,1))
+PY
+echo "===END288357==="
