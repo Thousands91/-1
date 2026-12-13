@@ -1,76 +1,90 @@
-<<<task_288357.txt>>>
-===== 任务288357 12-13 14:02:06 =====
+<<<task_288358.txt>>>
+===== 任务288358 12-13 14:03:54 =====
 --- 命令 ---
-echo "===耗时精确采集288357 $(date '+%F %T') ==="
-python3 - <<'PY' | tee /root/latency_res_288357.txt
-import re, datetime
+echo "===慢回复上下文288358 $(date '+%F %T') ==="
+python3 - <<'PY' | tee /root/latency_ctx_288358.txt
+import re,datetime
 p='/root/bot/bot/bot.log'
 ls=open(p,errors='replace').read().splitlines()
 def ts(s):
     m=re.match(r'(\d\d-\d\d) (\d\d:\d\d:\d\d)',s)
-    if not m: return None
-    return datetime.datetime.strptime('2026-'+m.group(1)+' '+m.group(2),'%Y-%m-%d %H:%M:%S')
-st=[]; cost=[]
+    return datetime.datetime.strptime('2026-'+m.group(1)+' '+m.group(2),'%Y-%m-%d %H:%M:%S') if m else None
+pairs=[]
+for i,l in enumerate(ls):
+    if '12-13' not in l: continue
+    if 'running complete' in l and 'ai_chat' in l:
+        tc=ts(l)
+        if not tc: continue
+        for j in range(i-1,-1,-1):
+            if 'Event will be handled' in ls[j] and 'ai_chat' in ls[j]:
+                d=(tc-ts(ls[j])).total_seconds()
+                if 0<=d: pairs.append((i,j,d))
+                break
+slow=[x for x in pairs if x[2]>=1]
+print('慢回复数(>=1s):',len(slow))
+for i,j,d in slow:
+    print('---- 耗时',round(d,1),'秒 ----')
+    for k in range(max(0,j-1),min(len(ls),i+2)):
+        print(ls[k][:120])
+print('===今日关键词锚点===')
+import collections
+c=collections.Counter()
 for l in ls:
     if '12-13' not in l: continue
-    t=ts(l)
-    if t is None: continue
-    if 'Event will be handled' in l and 'ai_chat' in l:
-        st.append(t)
-    elif 'running complete' in l and 'ai_chat' in l and st:
-        cost.append((st[-1],(t-st[-1]).total_seconds()))
-cost=[c for c in cost if c[1]>=0]
-print('今日ai_chat配对数:',len(cost))
-vals=[c for _,c in cost]
-if vals:
-    ss=sorted(vals); n=len(ss)
-    print('最小/中位/最大:',round(ss[0],1),round(ss[n//2],1),round(ss[-1],1))
-    print('0-1秒(快回):',sum(1 for v in vals if v<1))
-    print('1-5秒:',sum(1 for v in vals if 1<=v<5))
-    print('5-10秒:',sum(1 for v in vals if 5<=v<10))
-    print('>=10秒:',sum(1 for v in vals if v>=10))
-print('最近30条(时刻 耗时秒):')
-for t,c in cost[-30:]:
-    print(t.strftime('%H:%M:%S'),round(c,1))
+    for kw in ['模型降级','退避','429','RateLimit','Traceback','灯灭']:
+        if kw in l: c[kw]+=1
+print(dict(c))
 PY
-echo "===END288357==="
+echo "===END288358==="
 --- 输出 ---
-===耗时精确采集288357 2026-12-13 14:02:06 ===
-今日ai_chat配对数: 67
-最小/中位/最大: 0.0 0.0 32.0
-0-1秒(快回): 62
-1-5秒: 2
-5-10秒: 1
->=10秒: 2
-最近30条(时刻 耗时秒):
-13:55:17 0.0
-13:55:19 0.0
-13:55:21 0.0
-13:55:21 0.0
-13:55:23 0.0
-13:55:47 0.0
-13:55:57 0.0
-13:56:07 0.0
-13:56:21 0.0
-13:56:55 0.0
-13:57:03 0.0
-13:57:04 0.0
-13:57:09 0.0
-13:57:14 0.0
-13:57:41 0.0
-13:57:55 0.0
-13:58:13 0.0
-13:58:17 0.0
-13:58:23 0.0
-13:58:29 0.0
-13:58:31 0.0
-13:58:54 0.0
-13:59:00 0.0
-13:59:24 0.0
-13:59:32 0.0
-13:59:35 0.0
-14:00:15 0.0
-14:00:18 0.0
-14:00:20 0.0
-14:00:24 0.0
-===END288357===
+===慢回复上下文288358 2026-12-13 14:03:54 ===
+慢回复数(>=1s): 5
+---- 耗时 5.0 秒 ----
+12-13 13:49:43 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 13:49:43 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
+12-13 13:49:45 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 限流(RateLimitError)，退避5.0s后原地重试(1/1)
+12-13 13:49:48 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 13:50:00 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(APITimeoutError)，尝试下一个
+---- 耗时 2.0 秒 ----
+12-13 13:50:13 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 13:50:13 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
+12-13 13:50:13 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 13:50:15 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 572507785 from 1538719747@[群:
+12-13 13:50:15 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 13:50:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=17
+---- 耗时 4.0 秒 ----
+12-13 13:51:17 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 13:51:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
+12-13 13:51:17 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 13:51:20 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1457056238 from 1538719747@[群
+12-13 13:51:21 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 13:51:22 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=17
+---- 耗时 32.0 秒 ----
+12-13 13:51:53 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 13:51:53 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
+12-13 13:51:53 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 13:51:53 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(APITimeoutError)，尝试下一个
+12-13 13:51:57 [INFO] ai_chat | [联网] 模型自报搜词：潘越云
+12-13 13:52:01 [INFO] ai_chat | [联网] 走Bing抓到 3 条
+12-13 13:52:01 [INFO] ai_chat | [联网] 「我是问你说的是谁」检索到线索，重答一次
+12-13 13:52:08 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 限流(RateLimitError)，退避5.0s后原地重试(1/1)
+12-13 13:52:11 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
+12-13 13:52:11 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-13 13:52:15 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-13 13:52:16 [INFO] ai_chat | [搜标记] 拦下漏出的内部标记：'【搜:潘越云】\n台湾歌手，滚石唱片首位签约艺人。'
+12-13 13:52:16 [INFO] ai_chat | [核对·调试] ask='我是问你说的是谁' lead=False contra=False agree=False dodge=False ans='台湾歌手，滚石唱片首位签
+12-13 13:52:25 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 13:52:32 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 849820690 from 2338094559@[群:
+---- 耗时 11.0 秒 ----
+12-13 13:54:12 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 13:54:12 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=2123)
+12-13 13:54:12 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 13:54:12 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
+12-13 13:54:12 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-13 13:54:13 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 限流(RateLimitError)，退避5.0s后原地重试(1/1)
+12-13 13:54:18 [WARNING] ai_chat | [模型降级] 智谱/glm-4.7-flash 调用失败(RateLimitError)，尝试下一个
+12-13 13:54:23 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
+12-13 13:54:42 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89
+===今日关键词锚点===
+{'模型降级': 15, '退避': 6, 'RateLimit': 10}
+===END288358===
