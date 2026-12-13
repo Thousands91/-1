@@ -1,0 +1,36 @@
+288358
+echo "===慢回复上下文288358 $(date '+%F %T') ==="
+python3 - <<'PY' | tee /root/latency_ctx_288358.txt
+import re,datetime
+p='/root/bot/bot/bot.log'
+ls=open(p,errors='replace').read().splitlines()
+def ts(s):
+    m=re.match(r'(\d\d-\d\d) (\d\d:\d\d:\d\d)',s)
+    return datetime.datetime.strptime('2026-'+m.group(1)+' '+m.group(2),'%Y-%m-%d %H:%M:%S') if m else None
+pairs=[]
+for i,l in enumerate(ls):
+    if '12-13' not in l: continue
+    if 'running complete' in l and 'ai_chat' in l:
+        tc=ts(l)
+        if not tc: continue
+        for j in range(i-1,-1,-1):
+            if 'Event will be handled' in ls[j] and 'ai_chat' in ls[j]:
+                d=(tc-ts(ls[j])).total_seconds()
+                if 0<=d: pairs.append((i,j,d))
+                break
+slow=[x for x in pairs if x[2]>=1]
+print('慢回复数(>=1s):',len(slow))
+for i,j,d in slow:
+    print('---- 耗时',round(d,1),'秒 ----')
+    for k in range(max(0,j-1),min(len(ls),i+2)):
+        print(ls[k][:120])
+print('===今日关键词锚点===')
+import collections
+c=collections.Counter()
+for l in ls:
+    if '12-13' not in l: continue
+    for kw in ['模型降级','退避','429','RateLimit','Traceback','灯灭']:
+        if kw in l: c[kw]+=1
+print(dict(c))
+PY
+echo "===END288358==="
