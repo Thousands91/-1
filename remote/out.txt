@@ -1,36 +1,24 @@
-<<<task_288353.txt>>>
-===== 任务288353 12-13 13:36:21 =====
+<<<task_288354.txt>>>
+===== 任务288354 12-13 13:41:30 =====
 --- 命令 ---
-echo "===拉取==="
-cd /root/asar-sync && timeout 90 bash asar_sync.sh pull 2>&1 | tail -2
-echo "===md5闸门==="
-md5sum /root/bot/bot/plugins/image_search_web.py
-echo "===ddgs依赖==="
-/root/bot/venv/bin/python -c "from ddgs import DDGS; print('DDGS_OK')" || echo DDGS_MISSING
-echo "===语法==="
-/root/bot/venv/bin/python -c "import ast;ast.parse(open('/root/bot/bot/plugins/image_search_web.py').read());print('SYNTAX_OK')" || echo SYNTAX_FAIL
-echo "===重启大脑==="
-pkill -f "python main.py"; sleep 3
-cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
-sleep 12
-pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
-echo "===加载核查==="
-grep "image_search_web" /root/bot/bot/bot.log | head -1
-grep -ci "error\|traceback" /root/bot/bot/bot.log
+echo "===设备ai_chat版本==="
+md5sum /root/bot/bot/plugins/ai_chat.py
+echo "===退避日志锚点==="
+grep -c "退避\|AI_RL" /root/bot/bot/plugins/ai_chat.py
+echo "===今日429/降级统计==="
+grep -a "12-13" /root/bot/bot/bot.log | grep -ac "429\|限流\|模型降级" || echo 0
+echo "===今日灯灭==="
+grep -a "12-13" /root/bot/bot/bot.log | grep -ac "灯灭" || echo 0
 echo END
 --- 输出 ---
-===拉取===
-✅ 代码已更新到 /root/bot/bot（data/ 未动）
-如需生效请重启大脑：pkill -f 'python main.py'; cd /root/bot/bot && nohup python main.py > /root/bot/bot/bot.log 2>&1 &
-===md5闸门===
-d58c4847f82ba7dcd632f8072845280a  /root/bot/bot/plugins/image_search_web.py
-===ddgs依赖===
-DDGS_OK
-===语法===
-SYNTAX_OK
-===重启大脑===
-BRAIN_UP
-===加载核查===
-12-13 13:36:47 [SUCCESS] nonebot | Succeeded to load plugin "image_search_web" from "plugins.image_search_web"
+===设备ai_chat版本===
+20aadab524930e527e29b31e05f28d0d  /root/bot/bot/plugins/ai_chat.py
+===退避日志锚点===
+9
+===今日429/降级统计===
+0
+0
+===今日灯灭===
+0
 0
 END
