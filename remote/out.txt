@@ -1,24 +1,37 @@
-<<<task_288329.txt>>>
-===== 任务288329 12-13 10:02:27 =====
+<<<ALERT.txt>>>
+2026-12-13 10:07:45 大脑进程异常退出,已自动拉起
+<<<task_288331.txt>>>
+===== 任务288331 12-13 10:07:31 =====
 --- 命令 ---
-echo "===fortune_log近几日==="
-tail -c 1200 /root/bot/bot/data/fortune_log.json 2>/dev/null
-echo ""
-echo "===该用户今晨抽签次数==="
-grep -a "12-13 09:5" /root/bot/bot/bot.log | grep -c "1561950850"
-grep -a "1561950850" /root/bot/bot/bot.log | grep "12-13 0" | head -10
-echo "===昨日该用户==="
-grep -a "1561950850" /root/bot/bot/bot.log | grep "12-12 2" | tail -5
+echo "===备份==="
+cp /root/bot/bot/plugins/fortune.py /root/bot/bot/plugins/fortune.py.bak_p54_1213 && md5sum /root/bot/bot/plugins/fortune.py.bak_p54_1213
+echo "===拉取==="
+cd /root/asar-sync && timeout 90 bash asar_sync.sh pull 2>&1 | tail -2
+echo "===md5闸门==="
+md5sum /root/bot/bot/plugins/fortune.py
+/root/bot/venv/bin/python -c "import ast;ast.parse(open('/root/bot/bot/plugins/fortune.py').read());print('SYNTAX_OK')" || echo SYNTAX_FAIL
+echo "===重启大脑==="
+pkill -f "python main.py"; sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
+sleep 10
+pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
+echo "===加载核查==="
+sleep 5
+grep "fortune" /root/bot/bot/bot.log | head -2
+grep -ci "error\|traceback" /root/bot/bot/bot.log
 echo END
 --- 输出 ---
-===fortune_log近几日===
-"key": "吉", "name": "月升"}, {"d": "2026-11-21", "key": "平", "name": "旧账"}, {"d": "2026-11-23", "key": "凶", "name": "折卡之日"}, {"d": "2026-11-28", "key": "未定", "name": "沙上字"}, {"d": "2026-12-12", "key": "凶", "name": "刀刃"}, {"d": "2026-12-13", "key": "凶", "name": "刀刃"}], "3273077048": [{"d": "2026-11-19", "key": "小凶", "name": "黑街雨"}, {"d": "2026-11-21", "key": "小凶", "name": "逆风"}, {"d": "2026-11-23", "key": "大吉", "name": "破城"}, {"d": "2026-11-28", "key": "小凶", "name": "黑街雨"}, {"d": "2026-12-12", "key": "大吉", "name": "灯下人"}, {"d": "2026-12-13", "key": "小吉", "name": "灯下"}], "568187738": [{"d": "2026-11-19", "key": "平", "name": "旧账"}], "3174876714": [{"d": "2026-11-19", "key": "未定", "name": "沙上字"}], "2939420548": [{"d": "2026-11-19", "key": "小吉", "name": "灯下"}, {"d": "2026-11-21", "key": "未定", "name": "沙上字"}], "2959186535": [{"d": "2026-11-22", "key": "未定", "name": "沙上字"}, {"d": "2026-11-26", "key": "大吉", "name": "破城"}, {"d": "2026-12-05", "key": "小吉", "name": "苦尽"}], "553414459": [{"d": "2026-12-05", "key": "吉", "name": "断绳"}]}
-===该用户今晨抽签次数===
-4
-12-13 09:39:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1944571495 from 2534970154@[群:1109952783] '[reply:id=1727656021][at:qq=1561950850] 就是借鉴了这个，同时还有一点星露谷物语的影子'
-12-13 09:51:04 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1525297217 from 1561950850@[群:1109952783] '原来金曲奖是蔡琴发明的'
-12-13 09:51:18 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 487130182 from 1561950850@[群:562796842] '[at:qq=1145612502] '
-12-13 09:52:01 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 458295434 from 1561950850@[群:590454333] 'ttl'
-12-13 09:52:20 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 608968719 from 1561950850@[群:590454333] '[at:qq=3427943187] 抽签'
-===昨日该用户===
+===备份===
+7fbc90f8d8aea71b564d6e893e7bc602  /root/bot/bot/plugins/fortune.py.bak_p54_1213
+===拉取===
+✅ 代码已更新到 /root/bot/bot（data/ 未动）
+如需生效请重启大脑：pkill -f 'python main.py'; cd /root/bot/bot && nohup python main.py > /root/bot/bot/bot.log 2>&1 &
+===md5闸门===
+3c35b624134f22c8ac6c750040788ac7  /root/bot/bot/plugins/fortune.py
+SYNTAX_OK
+===重启大脑===
+BRAIN_UP
+===加载核查===
+12-13 10:08:00 [SUCCESS] nonebot | Succeeded to load plugin "fortune" from "plugins.fortune"
+0
 END
