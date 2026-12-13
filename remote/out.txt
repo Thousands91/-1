@@ -1,23 +1,52 @@
-<<<task_288361.txt>>>
-===== 任务288361 12-13 16:37:05 =====
+<<<task_288362.txt>>>
+===== 任务288362 12-13 16:40:31 =====
 --- 命令 ---
-echo "===埋点实时验证288361 $(date '+%F %T') ==="
+echo "===0秒上下文核查288362 $(date '+%F %T') ==="
 L=/root/bot/bot/bot.log
-echo "---当前全部耗时日志---"
-grep -a "\[耗时\]" "$L" | tail -20 | cut -c1-120
-echo "---耗时日志总数---"
-grep -ac "\[耗时\]" "$L"
-echo "---非0秒的耗时日志---"
-grep -a "\[耗时\]" "$L" | grep -vE "0\.0秒" | tail -10 | cut -c1-120
-echo "===END288361==="
+for T in 16:32:17 16:36:16 16:36:25 16:36:37; do
+  echo "--- $T 前后5行 ---"
+  grep -an "$T" "$L" | grep "耗时" | head -1 | cut -d: -f1 | while read N; do
+    S=$((N-6)); [ $S -lt 1 ] && S=1
+    sed -n "${S},$((N+1))p" "$L" | cut -c1-115
+  done
+done
+echo "===END288362==="
 --- 输出 ---
-===埋点实时验证288361 2026-12-13 16:37:05 ===
----当前全部耗时日志---
+===0秒上下文核查288362 2026-12-13 16:40:31 ===
+--- 16:32:17 前后5行 ---
+12-13 16:32:14 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-13 16:32:17 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 538445096 from 144516927
+12-13 16:32:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, line
+12-13 16:32:17 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 16:32:17 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=212
+12-13 16:32:17 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
 12-13 16:32:17 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-13 16:32:44 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, line
+--- 16:36:16 前后5行 ---
+12-13 16:36:14 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-13 16:36:15 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 576804310 from 156195085
+12-13 16:36:16 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, line
+12-13 16:36:16 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 16:36:16 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=212
+12-13 16:36:16 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
 12-13 16:36:16 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-13 16:36:25 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 679806763 from 156195085
+--- 16:36:25 前后5行 ---
+12-13 16:36:16 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-13 16:36:25 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 679806763 from 156195085
+12-13 16:36:25 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, line
+12-13 16:36:25 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 16:36:25 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=212
+12-13 16:36:25 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
 12-13 16:36:25 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-13 16:36:37 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1575796432 from 15619508
+--- 16:36:37 前后5行 ---
+12-13 16:36:25 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-13 16:36:37 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1575796432 from 15619508
+12-13 16:36:37 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, line
+12-13 16:36:37 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-13 16:36:37 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.ai_chat, lineno=212
+12-13 16:36:37 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
 12-13 16:36:37 [INFO] ai_chat | [耗时] ai_chat 0.0秒
----耗时日志总数---
-4
----非0秒的耗时日志---
-===END288361===
+12-13 16:36:44 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, line
+===END288362===
