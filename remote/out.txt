@@ -1,26 +1,27 @@
-<<<task_288344.txt>>>
-===== 任务288344 12-13 12:32:56 =====
+<<<task_288346.txt>>>
+===== 任务288346 12-13 12:38:20 =====
 --- 命令 ---
-echo "===确认旧版已删==="
-ls /root/bot/bot/plugins/ | grep image
-echo "===multisource健在==="
-md5sum /root/bot/bot/plugins/image_search_multisource.py
-echo "===大脑==="
-pgrep -fc "python main.py"
-grep "image_search_multisource" /root/bot/bot/bot.log | head -1
+echo "===STEP1备份==="
+cd /root/bot/bot/plugins && tar czf /root/image_search_old_1213.tgz image_search.py && echo TAR_OK
+echo "===STEP2删除==="
+rm -f /root/bot/bot/plugins/image_search.py
+ls /root/bot/bot/plugins/ | grep "^image_search.py$" || echo OLD_REMOVED
+echo "===STEP3重启大脑==="
+pkill -f "python main.py"; sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
+sleep 12
+pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
+echo "===STEP4加载核查==="
+grep "image" /root/bot/bot/bot.log | head -3
 grep -ci "error\|traceback" /root/bot/bot/bot.log
 echo END
 --- 输出 ---
-===确认旧版已删===
-image_search.py
-image_search_multisource.py
-image_search_multisource.py.bak_1123
-image_search_multisource.py.bak_pre169_1205
-image_see.py
-===multisource健在===
-4cd896d11d29e77077ffd44df0733101  /root/bot/bot/plugins/image_search_multisource.py
-===大脑===
-1
-12-13 10:54:09 [SUCCESS] nonebot | Succeeded to load plugin "image_search_multisource" from "plugins.image_search_multisource"
+===STEP1备份===
+TAR_OK
+===STEP2删除===
+OLD_REMOVED
+===STEP3重启大脑===
+BRAIN_UP
+===STEP4加载核查===
 0
 END
