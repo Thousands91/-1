@@ -1,10 +1,10 @@
-288327
-echo "===fortune_log==="
-cat /root/bot/bot/data/fortune_log.json 2>/dev/null | head -c 1500
+288329
+echo "===fortune_log近几日==="
+tail -c 1200 /root/bot/bot/data/fortune_log.json 2>/dev/null
 echo ""
-echo "===该用户今日抽签次数==="
-grep -a "1561950850.*抽签\|抽签" /root/bot/bot/bot.log | grep "12-13" | grep -c "1561950850"
-grep -a "1561950850" /root/bot/bot/bot.log | grep "12-13" | head -8
-echo "===昨日该用户消息==="
-grep -a "1561950850" /root/bot/bot/bot.log | grep "12-12" | tail -6
+echo "===该用户今晨抽签次数==="
+grep -a "12-13 09:5" /root/bot/bot/bot.log | grep -c "1561950850"
+grep -a "1561950850" /root/bot/bot/bot.log | grep "12-13 0" | head -10
+echo "===昨日该用户==="
+grep -a "1561950850" /root/bot/bot/bot.log | grep "12-12 2" | tail -5
 echo END
