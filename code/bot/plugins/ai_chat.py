@@ -2123,6 +2123,38 @@ def _with_quote(event, msg):
 ai_chat = on_message(priority=99, block=False)
 
 
+# ===== 回复耗时埋点（2026-12-13 用户要求：日志直读每条回复用了几秒）=====
+# 用 NoneBot 的 run_pre/postprocessor，覆盖所有出口（return/finish/异常）——
+# finish() 抛 FinishedException 会被 matcher 吞掉，postprocessor 仍无条件执行，
+# 这是唯一不用改 1100 行 handler、又不漏短回复路径的埋点方式。
+# 只对 ai_chat 本身埋点（matcher.__class__ is ai_chat），keyword_reply/抽签/识图
+# 等其他 matcher 完全不受影响，日志不会被稀释。
+# monotonic 单调时钟：系统时间被 NTP 回拨也不会算出负耗时。
+from nonebot.message import run_preprocessor as _run_pre, run_postprocessor as _run_post
+from nonebot.matcher import Matcher as _Matcher
+
+_LATENCY_TAG = "[耗时]"
+
+
+@_run_pre
+async def _latency_start(matcher: _Matcher, state: T_State):
+    if matcher.__class__ is ai_chat:
+        state["_latency_t0"] = _time.monotonic()
+
+
+@_run_post
+async def _latency_end(matcher: _Matcher, state: T_State, exception: Exception | None = None):
+    if matcher.__class__ is not ai_chat:
+        return
+    _t0 = state.get("_latency_t0")
+    if _t0 is None:
+        return
+    _cost = _time.monotonic() - _t0
+    # 只报时长 + 触发人，便于日志直读与交叉核对；异常路径加 ERR 标记
+    _flag = " ERR" if exception else ""
+    logger.info(f"{_LATENCY_TAG} ai_chat {_cost:.1f}秒{_flag}")
+
+
 from nonebot.exception import NetworkError
 
 
