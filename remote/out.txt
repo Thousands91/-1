@@ -1,27 +1,22 @@
-<<<task_288340.txt>>>
-===== 任务288340 12-13 12:22:39 =====
+<<<task_288342.txt>>>
+===== 任务288342 12-13 12:27:42 =====
 --- 命令 ---
-echo "===插件全清单==="
-ls /root/bot/bot/plugins/*.py | grep -v bak
-echo "===web搜图==="
-ls /root/bot/bot/plugins/image_search_web.py 2>/dev/null || echo NO_WEBFILE
+echo "===multisource现状==="
+md5sum /root/bot/bot/plugins/image_search_multisource.py
+grep -c "_owner_only_private\|OWNER_QQ\|主人号" /root/bot/bot/plugins/image_search_multisource.py
+grep -n "on_command" /root/bot/bot/plugins/image_search_multisource.py
+echo "===旧版注册命令==="
+grep -n "on_command" /root/bot/bot/plugins/image_search.py
 echo END
 --- 输出 ---
-===插件全清单===
-/root/bot/bot/plugins/ai_chat.py
-/root/bot/bot/plugins/book_find.py
-/root/bot/bot/plugins/chess_game.py
-/root/bot/bot/plugins/doudizhu.py
-/root/bot/bot/plugins/fortune.py
-/root/bot/bot/plugins/games.py
-/root/bot/bot/plugins/image_search.py
-/root/bot/bot/plugins/image_search_multisource.py
-/root/bot/bot/plugins/image_see.py
-/root/bot/bot/plugins/keyword_reply.py
-/root/bot/bot/plugins/link_probe.py
-/root/bot/bot/plugins/news.py
-/root/bot/bot/plugins/song_request.py
-/root/bot/bot/plugins/weather.py
-===web搜图===
-NO_WEBFILE
+===multisource现状===
+4cd896d11d29e77077ffd44df0733101  /root/bot/bot/plugins/image_search_multisource.py
+9
+18:from nonebot import on_command
+77:image_search = on_command(
+236:scenery = on_command(
+===旧版注册命令===
+15:from nonebot import on_command
+37:image_search = on_command(
+105:scenery = on_command(
 END
