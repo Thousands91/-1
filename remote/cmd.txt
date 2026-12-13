@@ -1,8 +1,15 @@
-288342
-echo "===multisource现状==="
-md5sum /root/bot/bot/plugins/image_search_multisource.py
-grep -c "_owner_only_private\|OWNER_QQ\|主人号" /root/bot/bot/plugins/image_search_multisource.py
-grep -n "on_command" /root/bot/bot/plugins/image_search_multisource.py
-echo "===旧版注册命令==="
-grep -n "on_command" /root/bot/bot/plugins/image_search.py
+288343
+echo "===tar备份==="
+cd /root/bot/bot/plugins && tar czf /root/image_search_old_1213.tgz image_search.py && md5sum image_search.py && tar tzf /root/image_search_old_1213.tgz
+echo "===删除旧版==="
+rm /root/bot/bot/plugins/image_search.py
+ls /root/bot/bot/plugins/ | grep image
+echo "===重启大脑==="
+pkill -f "python main.py"; sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
+sleep 12
+pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
+echo "===加载核查==="
+grep "image" /root/bot/bot/bot.log | head -3
+grep -ci "error\|traceback" /root/bot/bot/bot.log
 echo END
