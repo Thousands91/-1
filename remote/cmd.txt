@@ -1,20 +1,10 @@
-288360
-echo "===埋点部署核验288360 $(date '+%F %T') ==="
+288361
+echo "===埋点实时验证288361 $(date '+%F %T') ==="
 L=/root/bot/bot/bot.log
-echo "---进程---"
-ps -eo pid,etime,args | grep "[m]ain.py"
-echo "---落地md5(应c7656faf)---"
-md5sum /root/bot/bot/plugins/ai_chat.py | cut -d' ' -f1
-echo "---埋点代码锚点---"
-grep -c "耗时\|_latency_start\|_latency_end" /root/bot/bot/plugins/ai_chat.py
-echo "---16:31后新连接---"
-grep -a "Bot 3427943187 connected" "$L" | tail -3
-echo "---重启后加载/连接完成时戳---"
-grep -aE "16:3[1-9].*(Succeeded to load plugin|connected|Application startup)" "$L" | tail -8 | cut -c1-110
-echo "---埋点日志出现次数(现网真实打印)---"
-grep -ac "\[耗时\]" "$L" || echo 0
-echo "---最新耗时日志样本---"
-grep -a "\[耗时\]" "$L" | tail -5 | cut -c1-120
-echo "---近30行错误---"
-tail -30 "$L" | grep -E "ERROR|Traceback|Exception" || echo "无错误"
-echo "===END288360==="
+echo "---当前全部耗时日志---"
+grep -a "\[耗时\]" "$L" | tail -20 | cut -c1-120
+echo "---耗时日志总数---"
+grep -ac "\[耗时\]" "$L"
+echo "---非0秒的耗时日志---"
+grep -a "\[耗时\]" "$L" | grep -vE "0\.0秒" | tail -10 | cut -c1-120
+echo "===END288361==="
