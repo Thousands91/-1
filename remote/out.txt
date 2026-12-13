@@ -1,17 +1,36 @@
-<<<task_288352.txt>>>
-===== 任务288352 12-13 13:31:04 =====
+<<<task_288353.txt>>>
+===== 任务288353 12-13 13:36:21 =====
 --- 命令 ---
-echo "===日志里的看图==="
-grep -a "看图" /root/bot/bot/bot.log | tail -8
-echo "===旧日志==="
-ls /root/bot/bot/*.log* 2>/dev/null | head -6
-grep -a "看图" /root/bot/bot/bot.log.1 2>/dev/null | tail -5
+echo "===拉取==="
+cd /root/asar-sync && timeout 90 bash asar_sync.sh pull 2>&1 | tail -2
+echo "===md5闸门==="
+md5sum /root/bot/bot/plugins/image_search_web.py
+echo "===ddgs依赖==="
+/root/bot/venv/bin/python -c "from ddgs import DDGS; print('DDGS_OK')" || echo DDGS_MISSING
+echo "===语法==="
+/root/bot/venv/bin/python -c "import ast;ast.parse(open('/root/bot/bot/plugins/image_search_web.py').read());print('SYNTAX_OK')" || echo SYNTAX_FAIL
+echo "===重启大脑==="
+pkill -f "python main.py"; sleep 3
+cd /root/bot/bot && nohup /root/bot/venv/bin/python main.py > /root/bot/bot/bot.log 2>&1 &
+sleep 12
+pgrep -f "python main.py" >/dev/null && echo BRAIN_UP || echo BRAIN_DOWN
+echo "===加载核查==="
+grep "image_search_web" /root/bot/bot/bot.log | head -1
+grep -ci "error\|traceback" /root/bot/bot/bot.log
 echo END
 --- 输出 ---
-===日志里的看图===
-12-13 13:27:51 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 401824865 from 1561950850 '看图 苏丹'
-12-13 13:28:07 [INFO] ai_chat | [核对·调试] ask='看图 苏丹' lead=False contra=False agree=False dodge=False ans='民国时期的歌星，嗓音像陈年的醋坛子，您这比喻倒贴切。'
-===旧日志===
-/root/bot/bot/bot.log
-/root/bot/bot/bot_run.log
+===拉取===
+✅ 代码已更新到 /root/bot/bot（data/ 未动）
+如需生效请重启大脑：pkill -f 'python main.py'; cd /root/bot/bot && nohup python main.py > /root/bot/bot/bot.log 2>&1 &
+===md5闸门===
+d58c4847f82ba7dcd632f8072845280a  /root/bot/bot/plugins/image_search_web.py
+===ddgs依赖===
+DDGS_OK
+===语法===
+SYNTAX_OK
+===重启大脑===
+BRAIN_UP
+===加载核查===
+12-13 13:36:47 [SUCCESS] nonebot | Succeeded to load plugin "image_search_web" from "plugins.image_search_web"
+0
 END
