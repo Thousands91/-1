@@ -1,12 +1,17 @@
-<<<task_288350.txt>>>
-===== 任务288350 12-13 12:59:37 =====
+<<<task_288352.txt>>>
+===== 任务288352 12-13 13:31:04 =====
 --- 命令 ---
-echo "===image_see设备版==="
-md5sum /root/bot/bot/plugins/image_see.py
-grep -a "image_see" /root/bot/bot/bot.log | head -1
+echo "===日志里的看图==="
+grep -a "看图" /root/bot/bot/bot.log | tail -8
+echo "===旧日志==="
+ls /root/bot/bot/*.log* 2>/dev/null | head -6
+grep -a "看图" /root/bot/bot/bot.log.1 2>/dev/null | tail -5
 echo END
 --- 输出 ---
-===image_see设备版===
-5549f94be169e7e4eaa248b9ec20f146  /root/bot/bot/plugins/image_see.py
-12-13 12:38:37 [SUCCESS] nonebot | Succeeded to load plugin "image_see" from "plugins.image_see"
+===日志里的看图===
+12-13 13:27:51 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.private.friend]: Message 401824865 from 1561950850 '看图 苏丹'
+12-13 13:28:07 [INFO] ai_chat | [核对·调试] ask='看图 苏丹' lead=False contra=False agree=False dodge=False ans='民国时期的歌星，嗓音像陈年的醋坛子，您这比喻倒贴切。'
+===旧日志===
+/root/bot/bot/bot.log
+/root/bot/bot/bot_run.log
 END
