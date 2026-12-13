@@ -1,36 +1,39 @@
-288358
-echo "===慢回复上下文288358 $(date '+%F %T') ==="
-python3 - <<'PY' | tee /root/latency_ctx_288358.txt
-import re,datetime
-p='/root/bot/bot/bot.log'
-ls=open(p,errors='replace').read().splitlines()
-def ts(s):
-    m=re.match(r'(\d\d-\d\d) (\d\d:\d\d:\d\d)',s)
-    return datetime.datetime.strptime('2026-'+m.group(1)+' '+m.group(2),'%Y-%m-%d %H:%M:%S') if m else None
-pairs=[]
-for i,l in enumerate(ls):
-    if '12-13' not in l: continue
-    if 'running complete' in l and 'ai_chat' in l:
-        tc=ts(l)
-        if not tc: continue
-        for j in range(i-1,-1,-1):
-            if 'Event will be handled' in ls[j] and 'ai_chat' in ls[j]:
-                d=(tc-ts(ls[j])).total_seconds()
-                if 0<=d: pairs.append((i,j,d))
-                break
-slow=[x for x in pairs if x[2]>=1]
-print('慢回复数(>=1s):',len(slow))
-for i,j,d in slow:
-    print('---- 耗时',round(d,1),'秒 ----')
-    for k in range(max(0,j-1),min(len(ls),i+2)):
-        print(ls[k][:120])
-print('===今日关键词锚点===')
-import collections
-c=collections.Counter()
-for l in ls:
-    if '12-13' not in l: continue
-    for kw in ['模型降级','退避','429','RateLimit','Traceback','灯灭']:
-        if kw in l: c[kw]+=1
-print(dict(c))
-PY
-echo "===END288358==="
+288359
+set -e
+echo "===== 耗时埋点部署 288359 $(date '+%F %T') ====="
+D=/root/bot/bot/plugins/ai_chat.py
+L=/root/bot/bot/bot.log
+mkdir -p /root/deploy_tmp
+echo "--- 下载新版 ---"
+curl -sL --max-time 60 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_latency_1213/ai_chat.py?cb=$(date +%s%N)" -o /root/deploy_tmp/ai_chat_latency.py
+GOT=$(md5sum /root/deploy_tmp/ai_chat_latency.py | cut -d' ' -f1)
+echo "下载md5: $GOT"
+[ "$GOT" = "c7656faf6a82c94693645dad54f94d8d" ] || { echo "md5不符,中止(不动现网)"; exit 1; }
+echo "md5闸门通过"
+PY=/root/bot/venv/bin/python
+$PY -m py_compile /root/deploy_tmp/ai_chat_latency.py && echo "编译OK"
+echo "--- 备份现网 ---"
+cp "$D" /root/bot/bot/plugins/ai_chat.py.bak_preLatency_1213
+echo "备份md5: $(md5sum /root/bot/bot/plugins/ai_chat.py.bak_preLatency_1213 | cut -d' ' -f1) (应20aadab5)"
+echo "--- 原子落地 ---"
+mv /root/deploy_tmp/ai_chat_latency.py "$D"
+echo "落地md5: $(md5sum "$D" | cut -d' ' -f1)"
+echo "--- 精确重启(先kill旧,再标准拉起) ---"
+OLD=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
+echo "旧大脑PID: $OLD"
+[ -n "$OLD" ] && kill "$OLD"
+sleep 6
+STILL=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
+[ -n "$STILL" ] && { echo "旧进程仍在,补kill -9: $STILL"; kill -9 "$STILL"; sleep 2; }
+cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 &
+sleep 8
+NEW=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
+echo "新大脑PID: $NEW"
+echo "--- 验证 ---"
+sleep 8
+echo "插件加载数: $(grep -c 'Succeeded to load plugin' "$L")"
+grep "ai_chat.*Succeeded\|Succeeded.*ai_chat" "$L" | tail -1
+echo "WS连接: $(grep 'Bot 3427943187 connected' "$L" | tail -1)"
+echo "近20行错误:"; tail -20 "$L" | grep -E "ERROR|Traceback" || echo "无错误"
+$PY -m py_compile "$D" && echo "现网编译OK"
+echo "===== END 288359 ====="
