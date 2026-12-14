@@ -1,0 +1,16 @@
+288364
+echo "===引用识别取证288364 $(date '+%F %T') ==="
+L=/root/bot/bot/bot.log
+echo "---[1]日志文件元信息---"
+ls -la "$L" 2>/dev/null
+echo "---[2]get_msg取引用失败告警总数---"
+grep -c "get_msg 取引用失败" "$L" 2>/dev/null
+echo "---[3]get_msg失败告警明细(最后8条)---"
+grep "get_msg 取引用失败" "$L" 2>/dev/null | tail -8
+echo "---[4]引用相关日志(最后25条)---"
+grep -aE "引用了一条|get_msg|reply" "$L" 2>/dev/null | tail -25
+echo "---[5]ai_chat最近耗时(最后10条)---"
+grep -a "耗时" "$L" 2>/dev/null | tail -10
+echo "---[6]日志总行数---"
+wc -l "$L" 2>/dev/null
+echo "===END288364==="
