@@ -1,16 +1,16 @@
-288363
-echo "===埋点防回滚核验288363 $(date '+%F %T') ==="
-echo "---设备各插件md5(ai_chat应c7656faf/fortune应3c35b624)---"
-for p in ai_chat.py fortune.py song_request.py image_search_web.py image_search_multisource.py image_see.py; do
-  md5sum /root/bot/bot/plugins/$p 2>/dev/null || echo "$p 缺失"
-done
-echo "---旧image_search.py是否复活(应无)---"
-ls /root/bot/bot/plugins/image_search.py 2>/dev/null || echo "已删(正确)"
-echo "---埋点函数锚点(应2: start+end)---"
-grep -cE "async def _latency_(start|end)" /root/bot/bot/plugins/ai_chat.py
-echo "---设备运行时长/进程---"
-ps -eo pid,etime,args | grep "[m]ain.py"
-echo "---今日耗时日志条数与非0样本---"
-grep -ac "\[耗时\]" /root/bot/bot/bot.log || echo 0
-grep -a "\[耗时\]" /root/bot/bot/bot.log | grep -v "0.0秒" | tail -5 | cut -c1-110
-echo "===END288363==="
+288364
+echo "===引用识别取证288364 $(date '+%F %T') ==="
+L=/root/bot/bot/bot.log
+echo "---[1]日志文件元信息---"
+ls -la "$L" 2>/dev/null
+echo "---[2]get_msg取引用失败告警总数---"
+grep -c "get_msg 取引用失败" "$L" 2>/dev/null
+echo "---[3]get_msg失败告警明细(最后8条)---"
+grep "get_msg 取引用失败" "$L" 2>/dev/null | tail -8
+echo "---[4]引用相关日志(最后25条)---"
+grep -aE "引用了一条|get_msg|reply" "$L" 2>/dev/null | tail -25
+echo "---[5]ai_chat最近耗时(最后10条)---"
+grep -a "耗时" "$L" 2>/dev/null | tail -10
+echo "---[6]日志总行数---"
+wc -l "$L" 2>/dev/null
+echo "===END288364==="
