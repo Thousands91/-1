@@ -1,0 +1,14 @@
+288366
+echo "===引用前缀取证288366 $(date '+%F %T') ==="
+L=/root/bot/bot/bot.log
+echo "---[1]日志里是否打印过引用前缀(对方引用了一条消息)---"
+grep -a "对方引用了一条消息" "$L" 2>/dev/null | tail -10 || echo "无"
+echo "---[2]19:19那条60秒回复全文上下文---"
+N=$(grep -an "19:19:53.*60.4秒" "$L" | head -1 | cut -d: -f1)
+echo "行号:$N"
+if [ -n "$N" ]; then S=$((N-6)); E=$((N+2)); sed -n "${S},${E}p" "$L"; fi
+echo "---[3]所有reply消息里带at的(引用+艾特场景)最后12条---"
+grep -aE "\[reply:.*\]\[at:" "$L" 2>/dev/null | tail -12
+echo "---[4]ai_chat.py里quoted_sender那行实际落地内容---"
+grep -n "这条消息来自QQ号" /root/bot/bot/plugins/ai_chat.py 2>/dev/null
+echo "===END288366==="
