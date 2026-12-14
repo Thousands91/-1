@@ -1,36 +1,65 @@
-<<<task_288363.txt>>>
-===== 任务288363 12-13 16:44:48 =====
+<<<task_288364.txt>>>
+===== 任务288364 12-14 19:21:31 =====
 --- 命令 ---
-echo "===埋点防回滚核验288363 $(date '+%F %T') ==="
-echo "---设备各插件md5(ai_chat应c7656faf/fortune应3c35b624)---"
-for p in ai_chat.py fortune.py song_request.py image_search_web.py image_search_multisource.py image_see.py; do
-  md5sum /root/bot/bot/plugins/$p 2>/dev/null || echo "$p 缺失"
-done
-echo "---旧image_search.py是否复活(应无)---"
-ls /root/bot/bot/plugins/image_search.py 2>/dev/null || echo "已删(正确)"
-echo "---埋点函数锚点(应2: start+end)---"
-grep -cE "async def _latency_(start|end)" /root/bot/bot/plugins/ai_chat.py
-echo "---设备运行时长/进程---"
-ps -eo pid,etime,args | grep "[m]ain.py"
-echo "---今日耗时日志条数与非0样本---"
-grep -ac "\[耗时\]" /root/bot/bot/bot.log || echo 0
-grep -a "\[耗时\]" /root/bot/bot/bot.log | grep -v "0.0秒" | tail -5 | cut -c1-110
-echo "===END288363==="
+echo "===引用识别取证288364 $(date '+%F %T') ==="
+L=/root/bot/bot/bot.log
+echo "---[1]日志文件元信息---"
+ls -la "$L" 2>/dev/null
+echo "---[2]get_msg取引用失败告警总数---"
+grep -c "get_msg 取引用失败" "$L" 2>/dev/null
+echo "---[3]get_msg失败告警明细(最后8条)---"
+grep "get_msg 取引用失败" "$L" 2>/dev/null | tail -8
+echo "---[4]引用相关日志(最后25条)---"
+grep -aE "引用了一条|get_msg|reply" "$L" 2>/dev/null | tail -25
+echo "---[5]ai_chat最近耗时(最后10条)---"
+grep -a "耗时" "$L" 2>/dev/null | tail -10
+echo "---[6]日志总行数---"
+wc -l "$L" 2>/dev/null
+echo "===END288364==="
 --- 输出 ---
-===埋点防回滚核验288363 2026-12-13 16:44:48 ===
----设备各插件md5(ai_chat应c7656faf/fortune应3c35b624)---
-c7656faf6a82c94693645dad54f94d8d  /root/bot/bot/plugins/ai_chat.py
-3c35b624134f22c8ac6c750040788ac7  /root/bot/bot/plugins/fortune.py
-78e6a49f990ee76ec4611987635cc11e  /root/bot/bot/plugins/song_request.py
-d58c4847f82ba7dcd632f8072845280a  /root/bot/bot/plugins/image_search_web.py
-4cd896d11d29e77077ffd44df0733101  /root/bot/bot/plugins/image_search_multisource.py
-5549f94be169e7e4eaa248b9ec20f146  /root/bot/bot/plugins/image_see.py
----旧image_search.py是否复活(应无)---
-已删(正确)
----埋点函数锚点(应2: start+end)---
-2
----设备运行时长/进程---
-18243       00:00 /root/bot/venv/bin/python main.py
----今日耗时日志条数与非0样本---
-16
-===END288363===
+===引用识别取证288364 2026-12-14 19:21:31 ===
+---[1]日志文件元信息---
+-rw-r--r-- 1 root root 2357258 Dec 14 19:21 /root/bot/bot/bot.log
+---[2]get_msg取引用失败告警总数---
+0
+---[3]get_msg失败告警明细(最后8条)---
+---[4]引用相关日志(最后25条)---
+12-14 18:59:50 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:00:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1156484220 from 2959186535@[群:1109952783] '[reply:id=663211121][at:qq=1538719747] 我要看'
+12-14 19:00:03 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:00:03 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:00:04 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:00:05 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:01:03 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:01:03 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:01:10 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:01:10 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:01:41 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:01:41 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:10:49 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:10:49 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:12:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 697247635 from 1561950850@[群:1109952783] '[reply:id=845469874][at:qq=2534970154] ttl'
+12-14 19:12:09 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:12:09 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:13:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:13:05 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:14:29 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:14:29 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:18:53 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:18:53 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:19:16 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:19:16 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+---[5]ai_chat最近耗时(最后10条)---
+12-14 19:00:05 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-14 19:01:03 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-14 19:01:10 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-14 19:01:41 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-14 19:10:49 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-14 19:12:09 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-14 19:13:05 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-14 19:14:29 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+12-14 19:19:19 [INFO] ai_chat | [耗时] ai_chat 3.5秒
+12-14 19:19:53 [INFO] ai_chat | [耗时] ai_chat 60.4秒
+---[6]日志总行数---
+19508 /root/bot/bot/bot.log
+===END288364===
