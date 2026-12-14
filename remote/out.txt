@@ -1,68 +1,71 @@
-<<<task_288370.txt>>>
-===== 任务288370 12-14 20:01:09 =====
+<<<task_288371.txt>>>
+===== 任务288371 12-14 20:09:30 =====
 --- 命令 ---
-set -e
-echo "===== 引用身份-撤强调版部署 288370 $(date '+%F %T') ====="
-D=/root/bot/bot/plugins/ai_chat.py
+echo "===人设真实日志取证288371 $(date '+%F %T') ==="
 L=/root/bot/bot/bot.log
-mkdir -p /root/deploy_tmp
-echo "--- 部署前落地md5(应5bced9e6=带强调版) ---"
-md5sum "$D" | cut -d' ' -f1
-echo "--- 下载撤强调版 ---"
-curl -sL --max-time 60 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_quote_1214/ai_chat.py?cb=$(date +%s%N)" -o /root/deploy_tmp/ai_chat_quote2.py
-GOT=$(md5sum /root/deploy_tmp/ai_chat_quote2.py | cut -d' ' -f1)
-echo "下载md5: $GOT"
-[ "$GOT" = "68015b3d83166982ec862cb2e3785b56" ] || { echo "md5不符,中止(不动现网)"; exit 1; }
-echo "md5闸门通过"
-PY=/root/bot/venv/bin/python
-$PY -m py_compile /root/deploy_tmp/ai_chat_quote2.py && echo "编译OK"
-echo "--- 备份现网(回滚用) ---"
-cp "$D" /root/bot/bot/plugins/ai_chat.py.bak_quote2_1214
-echo "备份md5: $(md5sum /root/bot/bot/plugins/ai_chat.py.bak_quote2_1214 | cut -d' ' -f1) (应5bced9e6)"
-echo "--- 原子落地 ---"
-mv /root/deploy_tmp/ai_chat_quote2.py "$D"
-echo "落地md5: $(md5sum "$D" | cut -d' ' -f1)"
-echo "--- 精确重启(先kill旧,再标准拉起) ---"
-OLD=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
-echo "旧大脑PID: $OLD"
-[ -n "$OLD" ] && kill "$OLD"
-sleep 6
-STILL=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
-[ -n "$STILL" ] && { echo "旧进程仍在,补kill -9: $STILL"; kill -9 "$STILL"; sleep 2; }
-cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 &
-sleep 8
-NEW=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
-echo "新大脑PID: $NEW"
-echo "--- 验证 ---"
-sleep 8
-echo "新WS连接: $(grep 'Bot 3427943187 connected' "$L" | tail -1)"
-echo "三态身份锚点数: $(grep -c '这句引用的其实是你自己先前说过' "$D")"
-echo "禁复述强调残留(应0): $(grep -c '绝不要复述成' "$D")"
-echo "插件加载数: $(grep -c 'Succeeded to load plugin' "$L")"
-echo "近20行错误:"; tail -20 "$L" | grep -E "ERROR|Traceback" || echo "无错误"
-$PY -m py_compile "$D" && echo "现网编译OK"
-echo "===== END 288370 ====="
+echo "---[1]最近入站用户消息(带at机器人的)最后20条---"
+grep -aE "\[at:qq=1538719747\]" "$L" | tail -20 | cut -c1-220
+echo "---[2]最近阿萨尔实际回复(SUCCESS发送/日志文本)最后30条---"
+grep -aiE "发送|reply|Bot.*send|回复:" "$L" | tail -30 | cut -c1-220
+echo "---[3]重答/护栏触发次数统计---"
+echo "重答(重答被惯性污染): $(grep -ac '重答' "$L")"
+echo "防复读(签名雷同): $(grep -ac '雷同\|复读\|签名' "$L")"
+echo "认账纠正(记岔了/立场): $(grep -ac '记岔\|立场一致\|翻脸' "$L")"
+echo "---[4]最近耗时非0的真实回复时间点---"
+grep -aE "\[耗时\] ai_chat [1-9]" "$L" | tail -12
+echo "===END288371==="
 --- 输出 ---
-===== 引用身份-撤强调版部署 288370 2026-12-14 20:01:09 =====
---- 部署前落地md5(应5bced9e6=带强调版) ---
-5bced9e6380a8983c120667b06a9d68c
---- 下载撤强调版 ---
-下载md5: 68015b3d83166982ec862cb2e3785b56
-md5闸门通过
-编译OK
---- 备份现网(回滚用) ---
-备份md5: 5bced9e6380a8983c120667b06a9d68c (应5bced9e6)
---- 原子落地 ---
-落地md5: 68015b3d83166982ec862cb2e3785b56
---- 精确重启(先kill旧,再标准拉起) ---
-旧大脑PID: 4817
-新大脑PID: 12365
---- 验证 ---
-新WS连接: 12-14 20:01:38 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-三态身份锚点数: 1
-禁复述强调残留(应0): 0
-插件加载数: 56
-近20行错误:
-无错误
-现网编译OK
-===== END 288370 =====
+===人设真实日志取证288371 2026-12-14 20:09:30 ===
+---[1]最近入站用户消息(带at机器人的)最后20条---
+12-13 13:50:09 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2080820062 from 1561950850@[群:1109952783] '[reply:id=886742725][at:qq=1538719747] 看着好一般'
+12-13 13:57:40 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1238461930 from 3781668714@[群:1109952783] '[reply:id=1950729278][at:qq=1538719747] 太少了，简简单单给我几百亿就�
+12-13 14:29:44 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 146988734 from 2959186535@[群:1109952783] '[reply:id=1807643196][at:qq=1538719747] 星布谷地'
+12-13 14:30:23 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1791526168 from 2959186535@[群:1109952783] '[reply:id=529755857][at:qq=1538719747] ？'
+12-13 14:31:12 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 523073294 from 2959186535@[群:1109952783] '[reply:id=430907075][at:qq=1538719747] 傻子玉'
+12-14 18:41:29 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 730447195 from 984291082@[群:1109952783] '[reply:id=1421886294][at:qq=1538719747] 我也想吃'
+12-14 18:57:10 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 470013335 from 2534970154@[群:1109952783] '[reply:id=1663866046][at:qq=1538719747] 这是真好吃的样子🤤'
+12-14 18:58:32 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1398112118 from 553414459@[群:1109952783] '[reply:id=663211121][at:qq=1538719747] 我们这边也快了'
+12-14 18:59:11 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1807168061 from 2534970154@[群:1109952783] '[reply:id=663211121][at:qq=1538719747] 我们这也快了🤤'
+12-14 19:00:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1156484220 from 2959186535@[群:1109952783] '[reply:id=663211121][at:qq=1538719747] 我要看'
+12-14 19:49:53 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 600915740 from 2959186535@[群:1109952783] '[reply:id=1021377330][at:qq=1538719747] 打'
+---[2]最近阿萨尔实际回复(SUCCESS发送/日志文本)最后30条---
+12-14 19:46:13 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:46:16 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:46:16 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:48:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1021377330 from 1538719747@[群:1109952783] '[reply:id=103837445][at:qq=2959186535] 啊～～'
+12-14 19:48:06 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:48:06 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:49:53 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 600915740 from 2959186535@[群:1109952783] '[reply:id=1021377330][at:qq=1538719747] 打'
+12-14 19:49:54 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:49:54 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:49:56 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:49:56 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:56:36 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:56:36 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:56:44 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:56:44 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:56:48 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:56:48 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:56:50 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:56:50 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 19:56:54 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 19:56:54 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 20:01:09 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 20:01:09 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 20:01:36 [SUCCESS] nonebot | Succeeded to load plugin "keyword_reply" from "plugins.keyword_reply"
+12-14 20:06:24 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 20:06:24 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 20:06:27 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 20:06:27 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+12-14 20:06:50 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
+12-14 20:06:50 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
+---[3]重答/护栏触发次数统计---
+重答(重答被惯性污染): 5
+防复读(签名雷同): 4
+认账纠正(记岔了/立场): 0
+---[4]最近耗时非0的真实回复时间点---
+12-13 21:34:27 [INFO] ai_chat | [耗时] ai_chat 34.6秒
+12-13 21:49:09 [INFO] ai_chat | [耗时] ai_chat 42.6秒
+12-14 19:19:19 [INFO] ai_chat | [耗时] ai_chat 3.5秒
+12-14 19:19:53 [INFO] ai_chat | [耗时] ai_chat 60.4秒
+===END288371===
