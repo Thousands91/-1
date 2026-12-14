@@ -1,65 +1,46 @@
-<<<task_288364.txt>>>
-===== 任务288364 12-14 19:21:31 =====
+<<<task_288366.txt>>>
+===== 任务288366 12-14 19:26:13 =====
 --- 命令 ---
-echo "===引用识别取证288364 $(date '+%F %T') ==="
+echo "===引用前缀取证288366 $(date '+%F %T') ==="
 L=/root/bot/bot/bot.log
-echo "---[1]日志文件元信息---"
-ls -la "$L" 2>/dev/null
-echo "---[2]get_msg取引用失败告警总数---"
-grep -c "get_msg 取引用失败" "$L" 2>/dev/null
-echo "---[3]get_msg失败告警明细(最后8条)---"
-grep "get_msg 取引用失败" "$L" 2>/dev/null | tail -8
-echo "---[4]引用相关日志(最后25条)---"
-grep -aE "引用了一条|get_msg|reply" "$L" 2>/dev/null | tail -25
-echo "---[5]ai_chat最近耗时(最后10条)---"
-grep -a "耗时" "$L" 2>/dev/null | tail -10
-echo "---[6]日志总行数---"
-wc -l "$L" 2>/dev/null
-echo "===END288364==="
+echo "---[1]日志里是否打印过引用前缀(对方引用了一条消息)---"
+grep -a "对方引用了一条消息" "$L" 2>/dev/null | tail -10 || echo "无"
+echo "---[2]19:19那条60秒回复全文上下文---"
+N=$(grep -an "19:19:53.*60.4秒" "$L" | head -1 | cut -d: -f1)
+echo "行号:$N"
+if [ -n "$N" ]; then S=$((N-6)); E=$((N+2)); sed -n "${S},${E}p" "$L"; fi
+echo "---[3]所有reply消息里带at的(引用+艾特场景)最后12条---"
+grep -aE "\[reply:.*\]\[at:" "$L" 2>/dev/null | tail -12
+echo "---[4]ai_chat.py里quoted_sender那行实际落地内容---"
+grep -n "这条消息来自QQ号" /root/bot/bot/plugins/ai_chat.py 2>/dev/null
+echo "===END288366==="
 --- 输出 ---
-===引用识别取证288364 2026-12-14 19:21:31 ===
----[1]日志文件元信息---
--rw-r--r-- 1 root root 2357258 Dec 14 19:21 /root/bot/bot/bot.log
----[2]get_msg取引用失败告警总数---
-0
----[3]get_msg失败告警明细(最后8条)---
----[4]引用相关日志(最后25条)---
-12-14 18:59:50 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-14 19:00:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1156484220 from 2959186535@[群:1109952783] '[reply:id=663211121][at:qq=1538719747] 我要看'
-12-14 19:00:03 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-14 19:00:03 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-14 19:00:04 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-14 19:00:05 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-14 19:01:03 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-14 19:01:03 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-14 19:01:10 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-14 19:01:10 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-14 19:01:41 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-14 19:01:41 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-14 19:10:49 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-14 19:10:49 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-14 19:12:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 697247635 from 1561950850@[群:1109952783] '[reply:id=845469874][at:qq=2534970154] ttl'
-12-14 19:12:09 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-14 19:12:09 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-14 19:13:05 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-14 19:13:05 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-14 19:14:29 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-14 19:14:29 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-14 19:18:53 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-14 19:18:53 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
-12-14 19:19:16 [INFO] nonebot | Event will be handled by Matcher(type='message', module=plugins.keyword_reply, lineno=178)
-12-14 19:19:16 [INFO] nonebot | Matcher(type='message', module=plugins.keyword_reply, lineno=178) running complete
----[5]ai_chat最近耗时(最后10条)---
-12-14 19:00:05 [INFO] ai_chat | [耗时] ai_chat 0.0秒
-12-14 19:01:03 [INFO] ai_chat | [耗时] ai_chat 0.0秒
-12-14 19:01:10 [INFO] ai_chat | [耗时] ai_chat 0.0秒
-12-14 19:01:41 [INFO] ai_chat | [耗时] ai_chat 0.0秒
-12-14 19:10:49 [INFO] ai_chat | [耗时] ai_chat 0.0秒
-12-14 19:12:09 [INFO] ai_chat | [耗时] ai_chat 0.0秒
-12-14 19:13:05 [INFO] ai_chat | [耗时] ai_chat 0.0秒
-12-14 19:14:29 [INFO] ai_chat | [耗时] ai_chat 0.0秒
+===引用前缀取证288366 2026-12-14 19:26:13 ===
+---[1]日志里是否打印过引用前缀(对方引用了一条消息)---
+---[2]19:19那条60秒回复全文上下文---
+行号:19502
+12-14 19:19:19 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
 12-14 19:19:19 [INFO] ai_chat | [耗时] ai_chat 3.5秒
+12-14 19:19:29 [WARNING] ai_chat | [模型降级] 智谱/glm-4.5-flash 调用失败(APITimeoutError)，尝试下一个
+12-14 19:19:34 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-14 19:19:34 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+12-14 19:19:53 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
 12-14 19:19:53 [INFO] ai_chat | [耗时] ai_chat 60.4秒
----[6]日志总行数---
-19508 /root/bot/bot/bot.log
-===END288364===
+12-14 19:20:04 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
+12-14 19:20:04 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
+---[3]所有reply消息里带at的(引用+艾特场景)最后12条---
+12-14 18:49:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1821565952 from 553414459@[群:1109952783] '[reply:id=1314010616][at:qq=2959186535] （丢石头'
+12-14 18:54:32 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1458213612 from 2959186535@[群:1109952783] '[reply:id=1821565952][at:qq=553414459] （晕倒😵'
+12-14 18:56:17 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 210280747 from 2534970154@[群:1109952783] '[reply:id=1821565952][at:qq=553414459] 像我求偶吗'
+12-14 18:56:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2059960135 from 553414459@[群:1109952783] '[reply:id=210280747][at:qq=2534970154] 被你发现了❤'
+12-14 18:57:10 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 470013335 from 2534970154@[群:1109952783] '[reply:id=1663866046][at:qq=1538719747] 这是真好吃的样子🤤'
+12-14 18:57:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 645309242 from 1538719747@[群:1109952783] '[reply:id=470013335][at:qq=2534970154] 暖暖的宝宝'
+12-14 18:58:32 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1398112118 from 553414459@[群:1109952783] '[reply:id=663211121][at:qq=1538719747] 我们这边也快了'
+12-14 18:59:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 410360408 from 1538719747@[群:1109952783] '[reply:id=1398112118][at:qq=553414459] 不错'
+12-14 18:59:11 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1807168061 from 2534970154@[群:1109952783] '[reply:id=663211121][at:qq=1538719747] 我们这也快了🤤'
+12-14 18:59:31 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1757494653 from 1538719747@[群:1109952783] '[reply:id=1807168061][at:qq=2534970154] 不错宝宝'
+12-14 19:00:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1156484220 from 2959186535@[群:1109952783] '[reply:id=663211121][at:qq=1538719747] 我要看'
+12-14 19:12:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 697247635 from 1561950850@[群:1109952783] '[reply:id=845469874][at:qq=2534970154] ttl'
+---[4]ai_chat.py里quoted_sender那行实际落地内容---
+2339:        who = f"（这条消息来自QQ号 {quoted_sender}）" if quoted_sender else ""
+===END288366===
