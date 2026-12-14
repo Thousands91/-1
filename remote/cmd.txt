@@ -1,5 +1,5 @@
-288368
-echo "===引用身份判定部署核验288368 $(date '+%F %T') ==="
+288369
+echo "===引用身份判定部署核验288369 $(date '+%F %T') ==="
 echo "---[1]新大脑PID4817存活?---"
 ps -eo pid,etime,args | grep "[m]ain.py" | head -3
 echo "---[2]落地md5(应5bced9e6)---"
@@ -14,4 +14,4 @@ echo "---[6]重启后错误扫描---"
 tail -40 /root/bot/bot/bot.log | grep -E "ERROR|Traceback" | tail -5 || echo "无错误"
 echo "---[7]防回滚:其他插件md5---"
 for p in fortune.py song_request.py image_search_web.py image_see.py; do md5sum /root/bot/bot/plugins/$p 2>/dev/null; done
-echo "===END288368==="
+echo "===END288369==="
