@@ -1,46 +1,66 @@
-<<<task_288366.txt>>>
-===== 任务288366 12-14 19:26:13 =====
+<<<task_288367.txt>>>
+===== 任务288367 12-14 19:37:11 =====
 --- 命令 ---
-echo "===引用前缀取证288366 $(date '+%F %T') ==="
+set -e
+echo "===== 引用者身份判定部署 288367 $(date '+%F %T') ====="
+D=/root/bot/bot/plugins/ai_chat.py
 L=/root/bot/bot/bot.log
-echo "---[1]日志里是否打印过引用前缀(对方引用了一条消息)---"
-grep -a "对方引用了一条消息" "$L" 2>/dev/null | tail -10 || echo "无"
-echo "---[2]19:19那条60秒回复全文上下文---"
-N=$(grep -an "19:19:53.*60.4秒" "$L" | head -1 | cut -d: -f1)
-echo "行号:$N"
-if [ -n "$N" ]; then S=$((N-6)); E=$((N+2)); sed -n "${S},${E}p" "$L"; fi
-echo "---[3]所有reply消息里带at的(引用+艾特场景)最后12条---"
-grep -aE "\[reply:.*\]\[at:" "$L" 2>/dev/null | tail -12
-echo "---[4]ai_chat.py里quoted_sender那行实际落地内容---"
-grep -n "这条消息来自QQ号" /root/bot/bot/plugins/ai_chat.py 2>/dev/null
-echo "===END288366==="
+mkdir -p /root/deploy_tmp
+echo "--- 部署前落地md5(应为c7656faf,确认没被pull回滚) ---"
+md5sum "$D" | cut -d' ' -f1
+echo "--- 下载新版 ---"
+curl -sL --max-time 60 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_quote_1214/ai_chat.py?cb=$(date +%s%N)" -o /root/deploy_tmp/ai_chat_quote.py
+GOT=$(md5sum /root/deploy_tmp/ai_chat_quote.py | cut -d' ' -f1)
+echo "下载md5: $GOT"
+[ "$GOT" = "5bced9e6380a8983c120667b06a9d68c" ] || { echo "md5不符,中止(不动现网)"; exit 1; }
+echo "md5闸门通过"
+PY=/root/bot/venv/bin/python
+$PY -m py_compile /root/deploy_tmp/ai_chat_quote.py && echo "编译OK"
+echo "--- 备份现网(回滚用) ---"
+cp "$D" /root/bot/bot/plugins/ai_chat.py.bak_quote_1214
+echo "备份md5: $(md5sum /root/bot/bot/plugins/ai_chat.py.bak_quote_1214 | cut -d' ' -f1) (应c7656faf)"
+echo "--- 原子落地 ---"
+mv /root/deploy_tmp/ai_chat_quote.py "$D"
+echo "落地md5: $(md5sum "$D" | cut -d' ' -f1)"
+echo "--- 精确重启(先kill旧,再标准拉起) ---"
+OLD=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
+echo "旧大脑PID: $OLD"
+[ -n "$OLD" ] && kill "$OLD"
+sleep 6
+STILL=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
+[ -n "$STILL" ] && { echo "旧进程仍在,补kill -9: $STILL"; kill -9 "$STILL"; sleep 2; }
+cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 &
+sleep 8
+NEW=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
+echo "新大脑PID: $NEW"
+echo "--- 验证 ---"
+sleep 8
+echo "新WS连接: $(grep 'Bot 3427943187 connected' "$L" | tail -1)"
+echo "身份判定锚点数: $(grep -c '这句引用的其实是你自己先前说过' "$D")"
+echo "插件加载数: $(grep -c 'Succeeded to load plugin' "$L")"
+echo "近20行错误:"; tail -20 "$L" | grep -E "ERROR|Traceback" || echo "无错误"
+$PY -m py_compile "$D" && echo "现网编译OK"
+echo "===== END 288367 ====="
 --- 输出 ---
-===引用前缀取证288366 2026-12-14 19:26:13 ===
----[1]日志里是否打印过引用前缀(对方引用了一条消息)---
----[2]19:19那条60秒回复全文上下文---
-行号:19502
-12-14 19:19:19 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
-12-14 19:19:19 [INFO] ai_chat | [耗时] ai_chat 3.5秒
-12-14 19:19:29 [WARNING] ai_chat | [模型降级] 智谱/glm-4.5-flash 调用失败(APITimeoutError)，尝试下一个
-12-14 19:19:34 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-14 19:19:34 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-14 19:19:53 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2123) running complete
-12-14 19:19:53 [INFO] ai_chat | [耗时] ai_chat 60.4秒
-12-14 19:20:04 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-14 19:20:04 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
----[3]所有reply消息里带at的(引用+艾特场景)最后12条---
-12-14 18:49:06 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1821565952 from 553414459@[群:1109952783] '[reply:id=1314010616][at:qq=2959186535] （丢石头'
-12-14 18:54:32 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1458213612 from 2959186535@[群:1109952783] '[reply:id=1821565952][at:qq=553414459] （晕倒😵'
-12-14 18:56:17 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 210280747 from 2534970154@[群:1109952783] '[reply:id=1821565952][at:qq=553414459] 像我求偶吗'
-12-14 18:56:33 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 2059960135 from 553414459@[群:1109952783] '[reply:id=210280747][at:qq=2534970154] 被你发现了❤'
-12-14 18:57:10 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 470013335 from 2534970154@[群:1109952783] '[reply:id=1663866046][at:qq=1538719747] 这是真好吃的样子🤤'
-12-14 18:57:34 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 645309242 from 1538719747@[群:1109952783] '[reply:id=470013335][at:qq=2534970154] 暖暖的宝宝'
-12-14 18:58:32 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1398112118 from 553414459@[群:1109952783] '[reply:id=663211121][at:qq=1538719747] 我们这边也快了'
-12-14 18:59:07 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 410360408 from 1538719747@[群:1109952783] '[reply:id=1398112118][at:qq=553414459] 不错'
-12-14 18:59:11 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1807168061 from 2534970154@[群:1109952783] '[reply:id=663211121][at:qq=1538719747] 我们这也快了🤤'
-12-14 18:59:31 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1757494653 from 1538719747@[群:1109952783] '[reply:id=1807168061][at:qq=2534970154] 不错宝宝'
-12-14 19:00:02 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 1156484220 from 2959186535@[群:1109952783] '[reply:id=663211121][at:qq=1538719747] 我要看'
-12-14 19:12:08 [SUCCESS] nonebot | OneBot V11 3427943187 | [message.group.normal]: Message 697247635 from 1561950850@[群:1109952783] '[reply:id=845469874][at:qq=2534970154] ttl'
----[4]ai_chat.py里quoted_sender那行实际落地内容---
-2339:        who = f"（这条消息来自QQ号 {quoted_sender}）" if quoted_sender else ""
-===END288366===
+===== 引用者身份判定部署 288367 2026-12-14 19:37:11 =====
+--- 部署前落地md5(应为c7656faf,确认没被pull回滚) ---
+c7656faf6a82c94693645dad54f94d8d
+--- 下载新版 ---
+下载md5: 5bced9e6380a8983c120667b06a9d68c
+md5闸门通过
+编译OK
+--- 备份现网(回滚用) ---
+备份md5: c7656faf6a82c94693645dad54f94d8d (应c7656faf)
+--- 原子落地 ---
+落地md5: 5bced9e6380a8983c120667b06a9d68c
+--- 精确重启(先kill旧,再标准拉起) ---
+旧大脑PID: 18243
+新大脑PID: 4817
+--- 验证 ---
+新WS连接: 12-13 16:31:59 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+身份判定锚点数: 1
+插件加载数: 42
+近20行错误:
+无错误
+现网编译OK
+===== END 288367 =====
