@@ -2971,8 +2971,10 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, state: T_S
         r"书上说|书上有云|书里没记错|"  # 多轮实锤补漏："书上说'身体是革命的本钱'"漏网
         r"书[上中里](?:记载|写着)"  # batch5 回归补漏：F3 重答换形式残留"书上记载"
     )
-    if answer and _is_realworld_topic(_ask) and _BOOKDODGE_RE.search(answer):
-        logger.info(f"[反书呆] 现实话题扯到书上，重答：{answer[:24]!r}")
+    _dodge_by_kw = _is_realworld_topic(_ask) and bool(_BOOKDODGE_RE.search(answer))
+    _dodge_by_out = _is_bare_dodge(answer)  # 输出侧通道：不依赖关键词，抓"不结婚/比特币"等盲区的空壳挡箭牌
+    if answer and (_dodge_by_kw or _dodge_by_out):
+        logger.info(f"[反书呆] {'关键词' if _dodge_by_kw else '输出侧空壳'}命中，重答：{answer[:24]!r}")
         # 2026-11-29 延迟实测：单次调用 3~5 秒。重打 2 次最多 +7 秒，太久——
         # 压缩为只重打 1 次（+3 秒左右），验收不过不再二次重打，
         # 直接交给下方程序级删短语（0 延迟、确定性）兜底。
@@ -2996,7 +2998,7 @@ async def _(bot: Bot, event: GroupMessageEvent | PrivateMessageEvent, state: T_S
         # 终极兜底（程序级，2026-11-29）：重答两次仍拿"书上没记/不敢妄言"挡——7B 模型
         # prompt 层压不死（同坑163 结论）。这些短语是插入语，正则删除后句子仍通顺：
         # "书上没记，但我想…"→"不过，我想…"；"这我可说不准，书上没记"→"这我可说不准"。
-        if answer and _is_realworld_topic(_ask):
+        if answer and (_is_realworld_topic(_ask) or _dodge_by_out):
             _pre_dodge = answer
             answer = _re.sub(r"(?:书上没记|书里没记|书中没记|不敢妄言|书[上中里](?:记载|写着))[，,]?但", "不过，", answer)
             answer = _re.sub(r"(?:书上没记|书里没记|书中没记|不敢妄言|书[上中里](?:记载|写着))[。.，,！!]*\s*", "", answer)
@@ -3422,6 +3424,27 @@ _REALTOPIC_RE = __import__("re").compile(
 
 def _is_realworld_topic(text: str) -> bool:
     return bool(_REALTOPIC_RE.search(text or ""))
+
+
+# 反书呆输出侧通道（2026-12-15）：关键词表加不完（不结婚/比特币等现实话题漏网），
+# 补一条不依赖输入关键词的通道——直接看回答本身是不是"纯空壳挡箭牌"。
+# 判据：命中挡箭牌话术，且删掉这些话术后剩余汉字 < 阈值（答了等于没答）→ 判空壳。
+# 有实质内容的（如"书上没记，不过据我所知…"）放过，保住"阿萨尔确实不知道"的人设。
+# 阈值12来自 A/B 实测 + 单测边界：抓盲点#18(删后10字)、纯挡(3字)，同时放过简短的正当纠正
+# （如"这城没有名字。您提到的苏丹城，书上没记不敢妄言"删后13字）——低于12才算答了等于没答。
+_DODGE_BARE_THRESHOLD = 12
+_DODGE_BARE_RE = __import__("re").compile(
+    r"书上没记|书里没记|书中没记|不敢妄言|写进书里|书上说|书上有云|"
+    r"书[上中里](?:记载|写着)"
+)
+
+def _is_bare_dodge(answer: str) -> bool:
+    """回答是不是"纯空壳挡箭牌"——不看输入话题，只看输出质量。"""
+    if not answer or not _DODGE_BARE_RE.search(answer):
+        return False
+    left = _DODGE_BARE_RE.sub("", answer)
+    han = len(__import__("re").findall(r"[\u4e00-\u9fff]", left))
+    return han < _DODGE_BARE_THRESHOLD
 
 
 # B 事实兜底二次校验：兜底重答仍在编具体断言就弃用（实测同一问题问两次，
