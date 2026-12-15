@@ -1,0 +1,15 @@
+288380
+echo '===== WS核查288380 ====='
+date '+%F %T'
+PID=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
+echo "PID=$PID"
+ps -p "$PID" -o pid,etime,stat
+echo '--- 网络连接 ---'
+ss -tn 2>/dev/null | grep -E ':8080|:443|ESTAB' | head -8
+echo '--- connected最后3条 ---'
+grep connected /root/bot/bot/bot.log | tail -3
+echo '--- 日志mtime ---'
+stat -c '%y' /root/bot/bot/bot.log
+echo '--- 日志尾8行 ---'
+tail -8 /root/bot/bot/bot.log
+echo '===== END288380 ====='
