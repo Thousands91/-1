@@ -1,43 +1,23 @@
-288374
-set -e
-echo "===== 反书呆输出侧通道部署 288374 $(date '+%F %T') ====="
+288375
+echo "===== 反书呆输出侧通道部署核验 288375 $(date '+%F %T') ====="
 D=/root/bot/bot/plugins/ai_chat.py
 L=/root/bot/bot/bot.log
-mkdir -p /root/deploy_tmp
-echo "--- 部署前落地md5(应68015b3d=上一版) ---"
+echo "--- 进程 ---
+ps -eo pid,etime,args | grep "[m]ain.py"
+echo "--- 落地md5(应e8fb90d1) ---
 md5sum "$D" | cut -d' ' -f1
-echo "--- 下载输出侧通道版 ---"
-curl -sL --max-time 60 "https://raw.githubusercontent.com/Thousands91/-1/main/code/deploy_antidodge_1215/ai_chat.py?cb=$(date +%s%N)" -o /root/deploy_tmp/ai_chat_antidodge.py
-GOT=$(md5sum /root/deploy_tmp/ai_chat_antidodge.py | cut -d' ' -f1)
-echo "下载md5: $GOT"
-[ "$GOT" = "e8fb90d121073bed90206f1cb786101f" ] || { echo "md5不符,中止(不动现网)"; exit 1; }
-echo "md5闸门通过"
-PY=/root/bot/venv/bin/python
-$PY -m py_compile /root/deploy_tmp/ai_chat_antidodge.py && echo "编译OK"
-echo "--- 备份现网(回滚用) ---"
-cp "$D" /root/bot/bot/plugins/ai_chat.py.bak_antidodge_1215
-echo "备份md5: $(md5sum /root/bot/bot/plugins/ai_chat.py.bak_antidodge_1215 | cut -d' ' -f1) (应68015b3d)"
-echo "--- 原子落地 ---"
-mv /root/deploy_tmp/ai_chat_antidodge.py "$D"
-echo "落地md5: $(md5sum "$D" | cut -d' ' -f1)"
-echo "--- 精确重启(先kill旧,再标准拉起) ---"
-OLD=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
-echo "旧大脑PID: $OLD"
-[ -n "$OLD" ] && kill "$OLD"
-sleep 6
-STILL=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
-[ -n "$STILL" ] && { echo "旧进程仍在,补kill -9: $STILL"; kill -9 "$STILL"; sleep 2; }
-cd /root/bot/bot && setsid nohup /root/bot/venv/bin/python main.py >> /root/bot/bot/bot.log 2>&1 &
-sleep 8
-NEW=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
-echo "新大脑PID: $NEW"
-echo "--- 验证 ---"
-sleep 8
-echo "新WS连接: $(grep 'Bot 3427943187 connected' "$L" | tail -1)"
-echo "输出侧通道函数锚点(应1): $(grep -c 'def _is_bare_dodge' "$D")"
-echo "F3输出侧触发锚点(应1): $(grep -c '_dodge_by_out = _is_bare_dodge' "$D")"
+echo "--- 输出侧通道锚点 ---
+echo "函数锚点(应1): $(grep -c 'def _is_bare_dodge' "$D")"
+echo "F3触发锚点(应1): $(grep -c '_dodge_by_out = _is_bare_dodge' "$D")"
+echo "程序删通道(应1): $(grep -c '_is_realworld_topic(_ask) or _dodge_by_out' "$D")"
 echo "阈值常量(应1): $(grep -c '_DODGE_BARE_THRESHOLD = 12' "$D")"
-echo "插件加载数: $(grep -c 'Succeeded to load plugin' "$L")"
-echo "近20行错误:"; tail -20 "$L" | grep -E "ERROR|Traceback" || echo "无错误"
-$PY -m py_compile "$D" && echo "现网编译OK"
-echo "===== END 288374 ====="
+echo "--- 今日新WS连接(12-15) ---
+grep '12-15.*Bot 3427943187 connected' "$L" | tail -3 || echo "无12-15连接记录"
+echo "--- ai_chat加载 ---
+grep '12-15.*Succeeded to load plugin "ai_chat"' "$L" | tail -2 || echo "无匹配"
+echo "--- 近30行错误 ---
+tail -30 "$L" | grep -E "ERROR|Traceback" || echo "无错误"
+echo "--- 防回滚:其他插件md5 ---
+for p in fortune song_request image_search_web image_search_multisource image_see; do echo -n "$p: "; md5sum /root/bot/bot/plugins/$p.py 2>/dev/null | cut -d' ' -f1 || echo "缺失"; done
+echo "旧image_search.py是否复活: $([ -f /root/bot/bot/plugins/image_search.py ] && echo 在 || echo 未复活)"
+echo "===== END 288375 ====="
