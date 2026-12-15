@@ -1,59 +1,19 @@
-<<<task_288383.txt>>>
-===== 任务288383 12-15 16:10:30 =====
+<<<task_288384.txt>>>
+===== 任务288384 12-15 16:13:05 =====
 --- 命令 ---
-echo "===== 1 TIME ====="
-date '+%F %T'
-echo "===== 2 LOGINCHECK ====="
-timeout 10 bash /root/logincheck.sh 2>&1 || echo "logincheck_rc=$?"
-echo "===== 3 BOTLOG ====="
-for f in /root/bot/bot/bot.log /root/bot.log; do if [ -f "$f" ]; then echo "-- $f --"; stat -c 'mtime=%y size=%s' "$f"; tail -n 12 "$f"; fi; done
-echo "===== 4 NAPCAT OFFLINE GREP (read-only) ====="
-for f in /root/napcat-restart.log /root/napcat.log; do if [ -f "$f" ]; then echo "-- $f --"; stat -c 'mtime=%y size=%s' "$f"; grep -n -E '账号状态变更为离线|KickedOffLine|bot_offline|closed by peer|登录已失效' "$f" | tail -n 15; fi; done
-echo "===== 5 PROCS ====="
-ps -eo pid,ppid,etime,args | grep -E '[n]apcat|[q]q -q|[p]ython' | head -n 25
-echo "===== 6 PORT8080 ====="
-ss -tnp 2>/dev/null | grep ':8080' | head -n 10 || echo no-ss
-echo "===== END ====="
+echo "=1 NAPCAT OFFLINE GREP="
+grep -h -n -E '账号状态变更为离线|KickedOffLine|bot_offline|closed by peer|登录已失效|账号状态变更' /root/napcat-restart.log /root/napcat.log 2>/dev/null | tail -n 12
+echo "=2 NAPCAT FILE INFO="
+stat -c '%n mtime=%y size=%s' /root/napcat-restart.log /root/napcat.log 2>/dev/null
+echo "=3 OFFLINE FORENSICS TAIL="
+tail -n 15 /root/offline_forensics.log 2>/dev/null
+echo "=4 PROCS="
+ps -eo pid,ppid,etime,args | grep -E '[n]apcat|[q]q -q|[p]ython' | head -n 15
+echo "=5 PORT8080 ESTAB="
+ss -tnp 2>/dev/null | grep ':8080' | head -n 8
+echo "=6 END="
 --- 输出 ---
-===== 1 TIME =====
-2026-12-15 16:10:30
-===== 2 LOGINCHECK =====
-=== 登录状态（权威判定）===
-[未登录] 当前没有有效会话
-阶段: waiting_qrcode
-最近错误: 无
-===== 3 BOTLOG =====
--- /root/bot/bot/bot.log --
-mtime=2026-12-15 13:39:39.010000000 +0800 size=2737624
-12-15 13:39:38 [SUCCESS] nonebot | Running NoneBot...
-12-15 13:39:38 [SUCCESS] nonebot | Loaded adapters: OneBot V11
-12-15 13:39:38 [INFO] uvicorn | Started server process [20949]
-12-15 13:39:38 [INFO] uvicorn | Waiting for application startup.
-12-15 13:39:38 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
-12-15 13:39:38 [INFO] __main__ | ==================================================
-12-15 13:39:38 [INFO] __main__ | QQ 群机器人启动成功 ✅
-12-15 13:39:38 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
-12-15 13:39:38 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
-12-15 13:39:38 [INFO] __main__ | ==================================================
-12-15 13:39:38 [INFO] uvicorn | Application startup complete.
-12-15 13:39:39 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
--- /root/bot.log --
-mtime=2026-12-11 20:07:27.140000000 +0800 size=50419
-12-11 20:06:04 [INFO] nonebot | Matcher(type='message', module=plugins.ai_chat, lineno=2108) running complete
-12-11 20:06:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:06:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:06:55 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:06:55 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:07:25 [INFO] nonebot | Event will be handled by Matcher(type='meta_event', module=plugins.link_probe, lineno=89)
-12-11 20:07:25 [INFO] nonebot | Matcher(type='meta_event', module=plugins.link_probe, lineno=89) running complete
-12-11 20:07:27 [INFO] uvicorn | Shutting down
-12-11 20:07:27 [WARNING] nonebot | OneBot V11 | WebSocket for Bot 3427943187 closed by peer
-12-11 20:07:27 [INFO] uvicorn | Waiting for application shutdown.
-12-11 20:07:27 [INFO] uvicorn | Application shutdown complete.
-12-11 20:07:27 [INFO] uvicorn | Finished server process [15813]
-===== 4 NAPCAT OFFLINE GREP (read-only) =====
--- /root/napcat-restart.log --
-mtime=2026-12-15 16:10:33.350000000 +0800 size=31769311
+=1 NAPCAT OFFLINE GREP=
 135999:12-03 15:51:41 [[31merror[39m] 阿萨尔 | [KickedOffLine] [下线通知] 你的账号当前登录已失效，请重新登录。
 136001:12-03 15:51:42 [[32minfo[39m] 阿萨尔 | 账号状态变更为离线 InfoDump={"uid":"u_ZaKIQv9zrcsuUGkeCEOB4A","uin":"3427943187","status":20,"extStatus":0,"batteryStatus":0,"termType":0,"netType":0,"iconType":0,"customStatus":null,"setTime":"0","specialFlag":0,"abiFlag":0,"eNetworkType":0,"showName":"","termDesc":"","musicInfo":{"buf":{}},"extOnlineBusinessInfo":{"buf":{},"customStatus":null,"videoBizInfo":{"cid":"","tvUrl":"","synchType":""},"videoInfo":{"name":""}},"extBuffer":{"buf":{}},"customStatusDescInfo":null,"offlineType":0,"activeState":0,"activeStateChangeTime":"0"}
 208069:12-05 13:57:19 [[32minfo[39m] 阿萨尔 | 账号状态变更为离线 InfoDump={"uid":"u_ZaKIQv9zrcsuUGkeCEOB4A","uin":"3427943187","status":20,"extStatus":0,"batteryStatus":0,"termType":0,"netType":0,"iconType":0,"customStatus":null,"setTime":"0","specialFlag":0,"abiFlag":0,"eNetworkType":0,"showName":"","termDesc":"","musicInfo":{"buf":{}},"extOnlineBusinessInfo":{"buf":{},"customStatus":null,"videoBizInfo":{"cid":"","tvUrl":"","synchType":""},"videoInfo":{"name":""}},"extBuffer":{"buf":{}},"customStatusDescInfo":null,"offlineType":0,"activeState":0,"activeStateChangeTime":"0"}
@@ -61,11 +21,28 @@ mtime=2026-12-15 16:10:33.350000000 +0800 size=31769311
 209283:12-06 00:19:00 [[32minfo[39m] 阿萨尔 | 账号状态变更为离线 InfoDump={"uid":"u_ZaKIQv9zrcsuUGkeCEOB4A","uin":"3427943187","status":20,"extStatus":0,"batteryStatus":0,"termType":0,"netType":0,"iconType":0,"customStatus":null,"setTime":"0","specialFlag":0,"abiFlag":0,"eNetworkType":0,"showName":"","termDesc":"","musicInfo":{"buf":{}},"extOnlineBusinessInfo":{"buf":{},"customStatus":null,"videoBizInfo":{"cid":"","tvUrl":"","synchType":""},"videoInfo":{"name":""}},"extBuffer":{"buf":{}},"customStatusDescInfo":null,"offlineType":0,"activeState":0,"activeStateChangeTime":"0"}
 211804:12-07 02:16:31 [[32minfo[39m] 阿萨尔 | 账号状态变更为离线 InfoDump={"uid":"u_ZaKIQv9zrcsuUGkeCEOB4A","uin":"3427943187","status":20,"extStatus":0,"batteryStatus":0,"termType":0,"netType":0,"iconType":0,"customStatus":null,"setTime":"0","specialFlag":0,"abiFlag":0,"eNetworkType":0,"showName":"","termDesc":"","musicInfo":{"buf":{}},"extOnlineBusinessInfo":{"buf":{},"customStatus":null,"videoBizInfo":{"cid":"","tvUrl":"","synchType":""},"videoInfo":{"name":""}},"extBuffer":{"buf":{}},"customStatusDescInfo":null,"offlineType":0,"activeState":0,"activeStateChangeTime":"0"}
 268408:12-07 22:25:06 [[32minfo[39m] 账号状态变更为离线 InfoDump={"uid":"u_ZaKIQv9zrcsuUGkeCEOB4A","uin":"3427943187","status":20,"extStatus":0,"batteryStatus":0,"termType":0,"netType":0,"iconType":0,"customStatus":null,"setTime":"0","specialFlag":0,"abiFlag":0,"eNetworkType":0,"showName":"","termDesc":"","musicInfo":{"buf":{}},"extOnlineBusinessInfo":{"buf":{},"customStatus":null,"videoBizInfo":{"cid":"","tvUrl":"","synchType":""},"videoInfo":{"name":""}},"extBuffer":{"buf":{}},"customStatusDescInfo":null,"offlineType":0,"activeState":0,"activeStateChangeTime":"0"}
--- /root/napcat.log --
-mtime=2026-12-15 02:18:45.150000000 +0800 size=1035002
 3970:12-13 02:17:42 [[32minfo[39m] 阿萨尔 | 账号状态变更为离线 InfoDump={"uid":"u_ZaKIQv9zrcsuUGkeCEOB4A","uin":"3427943187","status":20,"extStatus":0,"batteryStatus":0,"termType":0,"netType":0,"iconType":0,"customStatus":null,"setTime":"0","specialFlag":0,"abiFlag":0,"eNetworkType":0,"showName":"","termDesc":"","musicInfo":{"buf":{}},"extOnlineBusinessInfo":{"buf":{},"customStatus":null,"videoBizInfo":{"cid":"","tvUrl":"","synchType":""},"videoInfo":{"name":""}},"extBuffer":{"buf":{}},"customStatusDescInfo":null,"offlineType":0,"activeState":0,"activeStateChangeTime":"0"}
 6929:12-15 02:18:07 [[32minfo[39m] 阿萨尔 | 账号状态变更为离线 InfoDump={"uid":"u_ZaKIQv9zrcsuUGkeCEOB4A","uin":"3427943187","status":20,"extStatus":0,"batteryStatus":0,"termType":0,"netType":0,"iconType":0,"customStatus":null,"setTime":"0","specialFlag":0,"abiFlag":0,"eNetworkType":0,"showName":"","termDesc":"","musicInfo":{"buf":{}},"extOnlineBusinessInfo":{"buf":{},"customStatus":null,"videoBizInfo":{"cid":"","tvUrl":"","synchType":""},"videoInfo":{"name":""}},"extBuffer":{"buf":{}},"customStatusDescInfo":null,"offlineType":0,"activeState":0,"activeStateChangeTime":"0"}
-===== 5 PROCS =====
+=2 NAPCAT FILE INFO=
+/root/napcat-restart.log mtime=2026-12-15 16:13:05.380000000 +0800 size=31778962
+/root/napcat.log mtime=2026-12-15 02:18:45.150000000 +0800 size=1035002
+=3 OFFLINE FORENSICS TAIL=
+出口IP: 2026-12-15 01:26:12 14.19.177.206
+登录态台账尾: 2026-12-15 02:04:03 [在线] 2026-12-15 02:09:04 [在线] 2026-12-15 02:14:05 [在线] 
+
+---- ⑧ 日志尾部 ----
+2536f6c627c03cb5afd59fcff8945de282dc06a34f7a6aab96ad91d006bdc767
+[I] <MMKV_IO.cpp:516::writeActualSize> [nt_mmkv_united_config_no_login_v3] increase sequence to 211, crc 3930983007, actualSize 16034
+[I] <MMKV.cpp:1178::sync> MMKV::sync, SyncFlag = 1
+12-15 02:18:07 [[32minfo[39m] 阿萨尔 | 账号状态变更为离线 InfoDump={"uid":"u_ZaKIQv9zrcsuUGkeCEOB4A","uin":"3427943187","status":20,"extStatus":0,"batteryStatus":0,"termType":0,"netType":0,"iconType":0,"customStatus":null,"setTime":"0","specialFlag":0,"abiFlag":0,"eNetworkType":0,"showName":"","termDesc":"","musicInfo":{"buf":{}},"extOnlineBusinessInfo":{"buf":{},"customStatus":null,"videoBizInfo":{"cid":"","tvUrl":"","synchType":""},"videoInfo":{"name":""}},"extBuffer":{"buf":{}},"customStatusDescInfo":null,"offlineType":0,"activeState":0,"activeStateChangeTime":"0"}
+75a5ae033432e6abc97666f0ba81cfd53730eb425bf7fd2c51d154398830ec08
+[16039:1215/021844.975382:ERROR:content/common/zygote/zygote_communication_linux.cc:293] Failed to send GetTerminationStatus message to zygote
+[16039:1215/021845.045224:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[16039:1215/021845.089880:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[16039:1215/021845.154495:ERROR:content/browser/gpu/gpu_process_host.cc:997] GPU process launch failed: error_code=1002
+[16039:1215/021845.155177:FATAL:content/browser/gpu/gpu_data_manager_impl_private.cc:415] GPU process isn't usable. Goodbye.
+===== 取证结束 id=20261215_021818_CST =====
+=4 PROCS=
 20949 20947       00:00 /root/bot/venv/bin/python main.py
-===== 6 PORT8080 =====
-===== END =====
+=5 PORT8080 ESTAB=
+=6 END=
