@@ -1,23 +1,12 @@
-288376
-echo '===== 反书呆输出侧通道部署核验 288376 ====='
-D=/root/bot/bot/plugins/ai_chat.py
+288377
+echo '===== WS连接核查 288377 ====='
 L=/root/bot/bot/bot.log
-echo '--- 进程 ---'
-ps -eo pid,etime,args | grep "[m]ain.py"
-echo '--- 落地md5 应e8fb90d1 ---'
-md5sum "$D" | cut -d" " -f1
-echo '--- 输出侧通道锚点 ---'
-echo -n '函数锚点应1: '; grep -c 'def _is_bare_dodge' "$D"
-echo -n 'F3触发锚点应1: '; grep -c '_dodge_by_out = _is_bare_dodge' "$D"
-echo -n '程序删通道应1: '; grep -c '_is_realworld_topic(_ask) or _dodge_by_out' "$D"
-echo -n '阈值常量应1: '; grep -c '_DODGE_BARE_THRESHOLD = 12' "$D"
-echo '--- 今日新WS连接 12-15 ---'
-grep '12-15.*Bot 3427943187 connected' "$L" | tail -3
-echo '--- ai_chat加载 ---'
-grep '12-15.*Succeeded to load plugin "ai_chat"' "$L" | tail -2
-echo '--- 近30行错误 ---'
-tail -30 "$L" | grep -E "ERROR|Traceback" || echo '无错误'
-echo '--- 防回滚其他插件md5 ---'
-for p in fortune song_request image_search_web image_search_multisource image_see; do echo -n "$p: "; md5sum /root/bot/bot/plugins/$p.py 2>/dev/null | cut -d" " -f1; done
-echo -n '旧image_search.py复活检查: '; test -f /root/bot/bot/plugins/image_search.py && echo 在 || echo 未复活
-echo '===== END 288376 ====='
+echo '--- 日志最后修改时间 ---'
+stat -c '%y' "$L"
+echo '--- 最近5条 connected 原文 ---'
+grep 'connected' "$L" | tail -5
+echo '--- 13:39之后的处理活动(耗时/进入) 计数 ---'
+grep -E '13:4[0-9]:|13:5[0-9]:' "$L" | grep -c '耗时'
+echo '--- 最近3条耗时日志 ---'
+grep '\[耗时\]' "$L" | tail -3
+echo '===== END 288377 ====='
