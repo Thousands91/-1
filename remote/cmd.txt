@@ -1,13 +1,15 @@
-288379
-echo '===== WS深度核查 288379 ====='
-echo -n '设备当前时间: '; date '+%F %T'
-echo '--- 进程完整信息 ---'
-ps -eo pid,etime,stat,args | grep "[m]ain.py"
-echo '--- 该进程网络连接(ESTABLISHED) ---'
+288380
+echo '===== WS核查288380 ====='
+date '+%F %T'
 PID=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
-ss -tnp 2>/dev/null | grep "pid=$PID" | head -10 || netstat -tnp 2>/dev/null | grep "$PID" | head -10
-echo '--- 日志最后修改时间 ---'
+echo "PID=$PID"
+ps -p "$PID" -o pid,etime,stat
+echo '--- 网络连接 ---'
+ss -tn 2>/dev/null | grep -E ':8080|:443|ESTAB' | head -8
+echo '--- connected最后3条 ---'
+grep connected /root/bot/bot/bot.log | tail -3
+echo '--- 日志mtime ---'
 stat -c '%y' /root/bot/bot/bot.log
-echo '--- 日志最后12行原文 ---'
-tail -12 /root/bot/bot/bot.log
-echo '===== END 288379 ====='
+echo '--- 日志尾8行 ---'
+tail -8 /root/bot/bot/bot.log
+echo '===== END288380 ====='
