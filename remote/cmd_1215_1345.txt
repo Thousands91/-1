@@ -1,0 +1,12 @@
+288378
+echo '===== WS连接核查 288378 ====='
+L=/root/bot/bot/bot.log
+echo '--- 日志最后修改时间 ---'
+stat -c '%y' "$L"
+echo '--- 最近5条 connected 原文 ---'
+grep 'connected' "$L" | tail -5
+echo '--- 13:39之后的处理活动(耗时/进入) 计数 ---'
+grep -E '13:4[0-9]:|13:5[0-9]:' "$L" | grep -c '耗时'
+echo '--- 最近3条耗时日志 ---'
+grep '\[耗时\]' "$L" | tail -3
+echo '===== END 288378 ====='
