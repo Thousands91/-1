@@ -1,30 +1,40 @@
-<<<task_288378.txt>>>
-===== 任务288378 12-15 13:46:23 =====
+<<<task_288380.txt>>>
+===== 任务288380 12-15 13:51:24 =====
 --- 命令 ---
-echo '===== WS连接核查 288378 ====='
-L=/root/bot/bot/bot.log
-echo '--- 日志最后修改时间 ---'
-stat -c '%y' "$L"
-echo '--- 最近5条 connected 原文 ---'
-grep 'connected' "$L" | tail -5
-echo '--- 13:39之后的处理活动(耗时/进入) 计数 ---'
-grep -E '13:4[0-9]:|13:5[0-9]:' "$L" | grep -c '耗时'
-echo '--- 最近3条耗时日志 ---'
-grep '\[耗时\]' "$L" | tail -3
-echo '===== END 288378 ====='
+echo '===== WS核查288380 ====='
+date '+%F %T'
+PID=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
+echo "PID=$PID"
+ps -p "$PID" -o pid,etime,stat
+echo '--- 网络连接 ---'
+ss -tn 2>/dev/null | grep -E ':8080|:443|ESTAB' | head -8
+echo '--- connected最后3条 ---'
+grep connected /root/bot/bot/bot.log | tail -3
+echo '--- 日志mtime ---'
+stat -c '%y' /root/bot/bot/bot.log
+echo '--- 日志尾8行 ---'
+tail -8 /root/bot/bot/bot.log
+echo '===== END288380 ====='
 --- 输出 ---
-===== WS连接核查 288378 =====
---- 日志最后修改时间 ---
-2026-12-15 13:39:39.010000000 +0800
---- 最近5条 connected 原文 ---
-12-13 13:36:52 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
+===== WS核查288380 =====
+2026-12-15 13:51:24
+PID=20949
+  PID     ELAPSED STAT
+20949       00:00 S<sl
+--- 网络连接 ---
+--- connected最后3条 ---
 12-13 16:31:59 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
 12-14 19:37:42 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
 12-14 20:01:38 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
---- 13:39之后的处理活动(耗时/进入) 计数 ---
-6
---- 最近3条耗时日志 ---
-12-15 00:35:59 [INFO] ai_chat | [耗时] ai_chat 0.0秒
-12-15 00:36:06 [INFO] ai_chat | [耗时] ai_chat 0.0秒
-12-15 00:36:12 [INFO] ai_chat | [耗时] ai_chat 0.0秒
-===== END 288378 =====
+--- 日志mtime ---
+2026-12-15 13:39:39.010000000 +0800
+--- 日志尾8行 ---
+12-15 13:39:38 [INFO] link_probe | [连接探针] 已启动，监听 lifecycle + heartbeat
+12-15 13:39:38 [INFO] __main__ | ==================================================
+12-15 13:39:38 [INFO] __main__ | QQ 群机器人启动成功 ✅
+12-15 13:39:38 [INFO] __main__ | OneBot v11 反向 WS：/onebot/v11/ws
+12-15 13:39:38 [INFO] __main__ | 请确认 NapCat / go-cqhttp 已登录
+12-15 13:39:38 [INFO] __main__ | ==================================================
+12-15 13:39:38 [INFO] uvicorn | Application startup complete.
+12-15 13:39:39 [INFO] uvicorn | Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+===== END288380 =====
