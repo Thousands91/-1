@@ -1,15 +1,13 @@
-288380
-echo '===== WS核查288380 ====='
-date '+%F %T'
-PID=$(ps -eo pid,args | grep "[m]ain.py" | awk '{print $1}' | head -1)
-echo "PID=$PID"
-ps -p "$PID" -o pid,etime,stat
-echo '--- 网络连接 ---'
-ss -tn 2>/dev/null | grep -E ':8080|:443|ESTAB' | head -8
-echo '--- connected最后3条 ---'
-grep connected /root/bot/bot/bot.log | tail -3
-echo '--- 日志mtime ---'
-stat -c '%y' /root/bot/bot/bot.log
-echo '--- 日志尾8行 ---'
-tail -8 /root/bot/bot/bot.log
-echo '===== END288380 ====='
+288381
+echo '===== NapCat状态核查288381 ====='
+echo '--- 所有相关进程 ---'
+ps -eo pid,etime,args | grep -iE "[n]apcat|[g]o-cqhttp|[m]ain.py|[n]ode" | head -15
+echo '--- 8080监听 ---
+ss -tlnp 2>/dev/null | grep 8080
+echo '--- WSESTAB连接 ---
+ss -tnp 2>/dev/null | grep 8080
+echo '--- napcat日志候选路径mtime ---
+for f in /root/napcat/logs/*.log /opt/napcat/logs/*.log /root/NapCat*/logs/*.log; do [ -f "$f" ] && stat -c '%y %n' "$f"; done 2>/dev/null | tail -5
+echo '--- 在线人数探针/心跳(最近) ---
+grep -iE 'heartbeat|lifecycle|连接探针|connected|disconnect' /root/bot/bot/bot.log | tail -8
+echo '===== END288381 ====='
