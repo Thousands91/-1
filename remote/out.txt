@@ -1,20 +1,2 @@
-<<<task_288382.txt>>>
-===== 任务288382 12-15 13:56:40 =====
---- 命令 ---
-ps -eo pid,etime,args | grep -iE "[n]apcat|[m]ain.py" 
-echo CONN
-grep connected /root/bot/bot/bot.log | tail -2
-echo MTIME
-stat -c '%y' /root/bot/bot/bot.log
---- 输出 ---
-10199       00:00 /bin/sh /usr/bin/xvfb-run -a /root/Napcat/opt/QQ/qq --no-sandbox
-10284       00:00 /root/Napcat/opt/QQ/qq --no-sandbox
-10292       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-10294       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-sandbox
-10356       00:00 /root/Napcat/opt/QQ/qq --type=zygote --no-zygote-sandbox --no-sandbox
-20949       00:00 /root/bot/venv/bin/python main.py
-CONN
-12-14 19:37:42 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-12-14 20:01:38 [INFO] nonebot | OneBot V11 | Bot 3427943187 connected
-MTIME
-2026-12-15 13:39:39.010000000 +0800
+<<<ALERT.txt>>>
+2026-12-15 15:05:46 阿萨尔掉线([未登录])! 本次在线3646分/间隔未知;已自愈,5分钟不恢复需本人扫码
