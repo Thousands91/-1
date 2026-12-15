@@ -1,0 +1,10 @@
+288385
+echo "=1 12-15 OFFLINE WORDS="
+grep -h -E '12-15.*(账号状态变更为离线|KickedOffLine|bot_offline|登录已失效|下线通知)' /root/napcat-restart.log /root/napcat.log 2>/dev/null | cut -c1-170 | tail -n 20
+echo "=2 12-15 15:00-15:10 CONTEXT="
+grep -h -E '12-15 15:0[0-9]' /root/napcat-restart.log 2>/dev/null | cut -c1-150 | tail -n 25
+echo "=3 OFFLINE FORENSICS LAST="
+tail -n 20 /root/offline_forensics.log 2>/dev/null | cut -c1-170
+echo "=4 LOGIN STATE LOG LAST="
+tail -n 12 /root/login_state.log 2>/dev/null | cut -c1-150
+echo "=5 END="
