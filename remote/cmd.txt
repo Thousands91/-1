@@ -1,6 +1,14 @@
-288382
-ps -eo pid,etime,args | grep -iE "[n]apcat|[m]ain.py" 
-echo CONN
-grep connected /root/bot/bot/bot.log | tail -2
-echo MTIME
-stat -c '%y' /root/bot/bot/bot.log
+288383
+echo "===== 1 TIME ====="
+date '+%F %T'
+echo "===== 2 LOGINCHECK ====="
+timeout 10 bash /root/logincheck.sh 2>&1 || echo "logincheck_rc=$?"
+echo "===== 3 BOTLOG ====="
+for f in /root/bot/bot/bot.log /root/bot.log; do if [ -f "$f" ]; then echo "-- $f --"; stat -c 'mtime=%y size=%s' "$f"; tail -n 12 "$f"; fi; done
+echo "===== 4 NAPCAT OFFLINE GREP (read-only) ====="
+for f in /root/napcat-restart.log /root/napcat.log; do if [ -f "$f" ]; then echo "-- $f --"; stat -c 'mtime=%y size=%s' "$f"; grep -n -E '账号状态变更为离线|KickedOffLine|bot_offline|closed by peer|登录已失效' "$f" | tail -n 15; fi; done
+echo "===== 5 PROCS ====="
+ps -eo pid,ppid,etime,args | grep -E '[n]apcat|[q]q -q|[p]ython' | head -n 25
+echo "===== 6 PORT8080 ====="
+ss -tnp 2>/dev/null | grep ':8080' | head -n 10 || echo no-ss
+echo "===== END ====="
